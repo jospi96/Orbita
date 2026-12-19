@@ -2,6 +2,8 @@ package it.orbita.customer.dto;
 
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import it.orbita.customer.model.ContactChannel;
 
 /** Recapiti del cliente per l'invio delle notifiche. Uso interno tra moduli, mai esposto via API. */
@@ -10,6 +12,6 @@ public record CustomerContact(
         String firstName,
         String lastName,
         String phone,
-        String email,
+        @Nullable String email,
         ContactChannel preferredChannel,
-        String telegramChatId) {}
+        @Nullable String telegramChatId) {}

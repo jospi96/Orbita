@@ -2,4 +2,6 @@ package it.orbita.agenda.dto;
 
 import java.util.UUID;
 
-public record SkillResponse(UUID id, String name, UUID categoryId, boolean active) {}
+import org.jspecify.annotations.Nullable;
+
+public record SkillResponse(UUID id, String name, @Nullable UUID categoryId, boolean active) {}

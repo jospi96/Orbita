@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import it.orbita.agenda.model.AppointmentStatus;
 import it.orbita.agenda.model.BookingChannel;
 
@@ -16,7 +18,7 @@ public record AppointmentResponse(
         Instant endsAt,
         AppointmentStatus status,
         BookingChannel channel,
-        Instant rejectableUntil,
-        String rejectionReason,
+        @Nullable Instant rejectableUntil,
+        @Nullable String rejectionReason,
         boolean forced,
         List<AppointmentLineResponse> lines) {}

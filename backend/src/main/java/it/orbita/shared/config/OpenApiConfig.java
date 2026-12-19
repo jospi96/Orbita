@@ -37,6 +37,22 @@ class OpenApiConfig {
                 .addSecurityItem(new SecurityRequirement().addList(BEARER));
     }
 
+    /**
+     * Operation id stabili e leggibili (controller + metodo, es. {@code staffList}): diventano i nomi
+     * delle funzioni del client TypeScript generato, che non devono cambiare con l'ordine di scansione.
+     */
+    @Bean
+    OperationCustomizer operationIdCustomizer() {
+        return (operation, handlerMethod) -> {
+            String controller = handlerMethod.getBeanType().getSimpleName().replace("Controller", "");
+            String method = handlerMethod.getMethod().getName();
+            return operation.operationId(Character.toLowerCase(controller.charAt(0))
+                    + controller.substring(1)
+                    + Character.toUpperCase(method.charAt(0))
+                    + method.substring(1));
+        };
+    }
+
     /** Documenta l'header del tenant: serve alla prenotazione online e al super admin. */
     @Bean
     OperationCustomizer tenantHeaderCustomizer() {

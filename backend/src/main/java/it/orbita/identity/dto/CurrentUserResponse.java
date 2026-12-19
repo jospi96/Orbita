@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import it.orbita.identity.model.Permission;
 import it.orbita.identity.model.SystemRole;
 
@@ -18,7 +20,7 @@ public record CurrentUserResponse(
         String email,
         String displayName,
         boolean superAdmin,
-        UUID tenantId,
+        @Nullable UUID tenantId,
         Set<SystemRole> roles,
         Set<Permission> permissions,
         List<TenantMembershipResponse> memberships) {
