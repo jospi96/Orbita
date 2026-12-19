@@ -1,6 +1,7 @@
 package it.orbita.customer.entity;
 
 import java.time.Instant;
+import java.util.Locale;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,7 +16,7 @@ import it.orbita.shared.util.Strings;
 
 /**
  * Cliente finale del tenant. Puo' essere ospite o registrato (solo i registrati hanno
- * appuntamenti ricorrenti). Identificato da telefono + nome + cognome.
+ * appuntamenti ricorrenti). Identificato da telefono + nome + cognome, unici nel tenant.
  */
 @Entity
 @Table(name = "customer")
@@ -29,6 +30,10 @@ public class Customer extends TenantScopedEntity {
 
     @Column(nullable = false, length = 30)
     private String phone;
+
+    /** Nome e cognome normalizzati: con tenant e telefono formano l'identità unica del cliente. */
+    @Column(name = "match_key", nullable = false, length = 201)
+    private String matchKey;
 
     @Column(length = 254)
     private String email;
@@ -70,9 +75,15 @@ public class Customer extends TenantScopedEntity {
         this.firstName = Strings.requireText(firstName, "Nome");
         this.lastName = Strings.requireText(lastName, "Cognome");
         this.phone = PhoneNumbers.normalize(phone);
+        this.matchKey = matchKey(this.firstName, this.lastName);
         this.email = Strings.trimToNull(email);
         this.marketingConsent = marketingConsent;
         this.privacyConsentAt = privacyConsentAt;
+    }
+
+    /** Chiave di confronto per nome e cognome: spazi esterni e maiuscole non contano. */
+    public static String matchKey(String firstName, String lastName) {
+        return (firstName.strip() + "|" + lastName.strip()).toLowerCase(Locale.ROOT);
     }
 
     /** Registra un no-show; alla soglia blocca la prenotazione online (lo staff puo' ancora prenotare). */

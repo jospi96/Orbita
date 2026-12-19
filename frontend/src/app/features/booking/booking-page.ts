@@ -2,6 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { finalize, switchMap } from 'rxjs';
 import {
   Appointment,
   Location,
@@ -45,6 +46,9 @@ export class BookingPage {
     privacyConsent: false,
     marketingConsent: false,
   };
+
+  /** Vero mentre identificazione e prenotazione sono in corso: evita invii doppi. */
+  protected readonly submitting = signal(false);
 
   protected readonly selectedServices = computed(() =>
     this.services().filter((s) => this.selected().has(s.id)),
@@ -122,14 +126,20 @@ export class BookingPage {
     if (!locationId || !op || !startsAt) {
       return;
     }
+    if (this.submitting()) {
+      return;
+    }
     this.error.set(null);
-    this.api.identify(this.customer).subscribe({
-      next: (c) =>
-        this.api
-          .book({ customerId: c.id, locationId, operatorId: op.id, startsAt, serviceIds: [...this.selected()] })
-          .subscribe({ next: (a) => this.booked.set(a), error: (e) => this.fail(e) }),
-      error: (e) => this.fail(e),
-    });
+    this.submitting.set(true);
+    this.api
+      .identify(this.customer)
+      .pipe(
+        switchMap((c) =>
+          this.api.book({ customerId: c.id, locationId, operatorId: op.id, startsAt, serviceIds: [...this.selected()] }),
+        ),
+        finalize(() => this.submitting.set(false)),
+      )
+      .subscribe({ next: (a) => this.booked.set(a), error: (e) => this.fail(e) });
   }
 
   private fail(e: HttpErrorResponse): void {

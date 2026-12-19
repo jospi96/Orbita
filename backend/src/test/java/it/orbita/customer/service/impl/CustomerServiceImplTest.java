@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mapstruct.factory.Mappers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import it.orbita.customer.dao.CustomerRepository;
 import it.orbita.customer.dto.IdentifyCustomerRequest;
@@ -46,25 +47,36 @@ class CustomerServiceImplTest {
     @Test
     void existingCustomerIsFoundByNormalizedPhoneAndName() {
         var giulia = TestEntities.withRandomId(new Customer("Giulia", "Rossi", "+393331234567", null, false, NOW));
-        when(customers.findByPhoneAndFirstNameIgnoreCaseAndLastNameIgnoreCase("+393331234567", "giulia", "ROSSI"))
-                .thenReturn(Optional.of(giulia));
+        when(customers.findByPhoneAndMatchKey("+393331234567", "giulia|rossi")).thenReturn(Optional.of(giulia));
 
         var response = service.identify(request(" giulia ", "ROSSI", "333 123 4567"));
 
         assertThat(response.id()).isEqualTo(giulia.getId());
-        verify(customers, never()).save(any());
+        verify(customers, never()).saveAndFlush(any());
     }
 
     @Test
     void newCustomerIsCreatedAsGuestWithConsentTimestamp() {
-        when(customers.findByPhoneAndFirstNameIgnoreCaseAndLastNameIgnoreCase(any(), any(), any()))
-                .thenReturn(Optional.empty());
-        when(customers.save(any())).thenAnswer(call -> TestEntities.withRandomId(call.getArgument(0)));
+        when(customers.findByPhoneAndMatchKey(any(), any())).thenReturn(Optional.empty());
+        when(customers.saveAndFlush(any())).thenAnswer(call -> TestEntities.withRandomId(call.getArgument(0)));
 
         var response = service.identify(request("Giulia", "Rossi", "333 1234567"));
 
         assertThat(response.registered()).isFalse();
         assertThat(response.onlineBookingBlocked()).isFalse();
+    }
+
+    @Test
+    void concurrentCreationReturnsTheCustomerSavedByTheOtherRequest() {
+        var saved = TestEntities.withRandomId(new Customer("Giulia", "Rossi", "+393331234567", null, false, NOW));
+        when(customers.findByPhoneAndMatchKey("+393331234567", "giulia|rossi"))
+                .thenReturn(Optional.empty())
+                .thenReturn(Optional.of(saved));
+        when(customers.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("uq_customer_identity"));
+
+        var response = service.identify(request("Giulia", "Rossi", "333 1234567"));
+
+        assertThat(response.id()).isEqualTo(saved.getId());
     }
 
     @Test

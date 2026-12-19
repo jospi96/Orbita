@@ -103,7 +103,7 @@
             <input name="marketing" type="checkbox" [(ngModel)]="customer.marketingConsent" />
             Voglio ricevere offerte e novità
           </label>
-          <button type="submit" [disabled]="f.invalid">Conferma prenotazione</button>
+          <button type="submit" [disabled]="f.invalid || submitting()">Conferma prenotazione</button>
         </fieldset>
       </form>
     }

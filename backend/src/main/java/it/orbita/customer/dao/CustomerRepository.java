@@ -9,6 +9,6 @@ import it.orbita.customer.entity.Customer;
 
 public interface CustomerRepository extends JpaRepository<Customer, UUID> {
 
-    Optional<Customer> findByPhoneAndFirstNameIgnoreCaseAndLastNameIgnoreCase(
-            String phone, String firstName, String lastName);
+    /** Cerca per identità: telefono normalizzato e {@link Customer#matchKey(String, String)}. */
+    Optional<Customer> findByPhoneAndMatchKey(String phone, String matchKey);
 }
