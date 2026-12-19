@@ -1,10 +1,22 @@
 <header class="topbar">
-  <strong>CRM</strong>
+  <strong>Orbita</strong>
   <nav>
     <a routerLink="/prenota" routerLinkActive="active">Prenota</a>
-    <a routerLink="/agenda" routerLinkActive="active">Agenda</a>
-    <a routerLink="/admin" routerLinkActive="active">Admin</a>
+    @if (session.loggedIn()) {
+      <a routerLink="/agenda" routerLinkActive="active">Agenda</a>
+    }
+    @if (session.superAdmin()) {
+      <a routerLink="/admin" routerLinkActive="active">Admin</a>
+    }
   </nav>
+  <div class="account">
+    @if (session.user(); as user) {
+      <span>{{ user.displayName }}</span>
+      <button type="button" (click)="logout()">Esci</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Accedi</a>
+    }
+  </div>
 </header>
 <main>
   <router-outlet />

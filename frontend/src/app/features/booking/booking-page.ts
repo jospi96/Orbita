@@ -2,6 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { finalize, switchMap } from 'rxjs';
 import {
   Appointment,
@@ -10,6 +11,7 @@ import {
   OperatorProposal,
   ServiceOffering,
 } from '../../core/api.models';
+import { TenantStore } from '../../core/tenant';
 import { BookingApi, CustomerForm } from './booking-api';
 
 /**
@@ -61,6 +63,15 @@ export class BookingPage {
   );
 
   constructor() {
+    const salon = inject(ActivatedRoute).snapshot.queryParamMap.get('salone');
+    const tenants = inject(TenantStore);
+    if (salon) {
+      tenants.set(salon);
+    }
+    if (!tenants.tenantId()) {
+      this.error.set('Link di prenotazione incompleto: chiedi al salone il suo link.');
+      return;
+    }
     this.api.locations().subscribe({
       next: (locations) => {
         this.locations.set(locations);

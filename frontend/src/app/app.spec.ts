@@ -10,10 +10,10 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('shows the main navigation', async () => {
+  it('shows the public navigation to anonymous visitors', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const links = (fixture.nativeElement as HTMLElement).querySelectorAll('nav a');
-    expect(Array.from(links).map((a) => a.textContent?.trim())).toEqual(['Prenota', 'Agenda', 'Admin']);
+    const links = (fixture.nativeElement as HTMLElement).querySelectorAll('header a');
+    expect(Array.from(links).map((a) => a.textContent?.trim())).toEqual(['Prenota', 'Accedi']);
   });
 });

@@ -1,0 +1,100 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Observable, finalize, map, shareReplay, tap } from 'rxjs';
+import { API_BASE } from '../api.config';
+import { TenantStore } from '../tenant';
+import { Session, TokenResponse } from './auth.models';
+
+const STORAGE_KEY = 'orbita.session';
+
+/** Indirizzi di accesso: non portano il token, altrimenti un token scaduto bloccherebbe il rinnovo. */
+export const AUTH_URL = `${API_BASE}/auth`;
+export const PUBLIC_AUTH_URLS = ['login', 'refresh', 'logout', 'switch-tenant'].map((p) => `${AUTH_URL}/${p}`);
+
+/**
+ * Sessione dello staff: token, utente e permessi. Il refresh token resta nel localStorage per
+ * sopravvivere alla chiusura della scheda; il backend lo ruota a ogni rinnovo.
+ */
+@Injectable({ providedIn: 'root' })
+export class AuthSession {
+  private readonly http = inject(HttpClient);
+  private readonly tenants = inject(TenantStore);
+  private readonly session = signal<Session | null>(readStored());
+  private refreshing: Observable<string> | null = null;
+
+  readonly user = computed(() => this.session()?.user ?? null);
+  readonly loggedIn = computed(() => this.session() !== null);
+  readonly superAdmin = computed(() => this.user()?.superAdmin ?? false);
+
+  accessToken(): string | null {
+    return this.session()?.accessToken ?? null;
+  }
+
+  can(permission: string): boolean {
+    return this.user()?.permissions.includes(permission) ?? false;
+  }
+
+  canAny(permissions: string[]): boolean {
+    return permissions.some((p) => this.can(p));
+  }
+
+  login(email: string, password: string): Observable<void> {
+    return this.http
+      .post<TokenResponse>(`${AUTH_URL}/login`, { email, password })
+      .pipe(map((tokens) => this.store(tokens)));
+  }
+
+  /** Rinnova i token una sola volta anche se piu' richieste ricevono 401 insieme. */
+  refresh(): Observable<string> {
+    const refreshToken = this.session()?.refreshToken;
+    if (!refreshToken) {
+      throw new Error('Nessuna sessione da rinnovare');
+    }
+    this.refreshing ??= this.http.post<TokenResponse>(`${AUTH_URL}/refresh`, { refreshToken }).pipe(
+      tap((tokens) => this.store(tokens)),
+      map((tokens) => tokens.accessToken),
+      finalize(() => (this.refreshing = null)),
+      shareReplay(1),
+    );
+    return this.refreshing;
+  }
+
+  switchTenant(tenantId: string): Observable<void> {
+    const refreshToken = this.session()?.refreshToken;
+    return this.http
+      .post<TokenResponse>(`${AUTH_URL}/switch-tenant`, { refreshToken, tenantId })
+      .pipe(map((tokens) => this.store(tokens)));
+  }
+
+  logout(): void {
+    const refreshToken = this.session()?.refreshToken;
+    if (refreshToken) {
+      this.http.post(`${AUTH_URL}/logout`, { refreshToken }).subscribe({ error: () => undefined });
+    }
+    this.clear();
+  }
+
+  /** Chiude la sessione senza chiamare il backend, per esempio quando il rinnovo fallisce. */
+  clear(): void {
+    localStorage.removeItem(STORAGE_KEY);
+    this.session.set(null);
+  }
+
+  private store(tokens: TokenResponse): void {
+    const session: Session = { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, user: tokens.user };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    this.session.set(session);
+    if (tokens.user.tenantId) {
+      this.tenants.set(tokens.user.tenantId);
+    }
+  }
+}
+
+function readStored(): Session | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Session) : null;
+  } catch {
+    return null;
+  }
+}
