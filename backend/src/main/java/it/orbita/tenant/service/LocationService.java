@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import it.orbita.tenant.dto.CreateLocationRequest;
 import it.orbita.tenant.dto.LocationResponse;
+import it.orbita.tenant.dto.UpdateOpeningHoursRequest;
 
 /** Sedi del tenant corrente. */
 public interface LocationService {
@@ -14,4 +15,6 @@ public interface LocationService {
     LocationResponse get(UUID id);
 
     LocationResponse create(CreateLocationRequest request);
+
+    LocationResponse updateOpeningHours(UUID id, UpdateOpeningHoursRequest request);
 }

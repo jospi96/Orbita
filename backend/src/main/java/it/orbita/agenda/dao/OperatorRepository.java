@@ -13,9 +13,14 @@ import org.springframework.data.repository.query.Param;
 
 import it.orbita.agenda.entity.Operator;
 
+/** Operatori del salone, ordinati per priorita' di proposta e nome. */
 public interface OperatorRepository extends JpaRepository<Operator, UUID> {
 
     List<Operator> findByActiveTrueOrderByPriorityAscDisplayNameAsc();
+
+    List<Operator> findAllByOrderByPriorityAscDisplayNameAsc();
+
+    List<Operator> findByUserId(UUID userId);
 
     /** Blocca la riga dell'operatore: serializza le prenotazioni concorrenti sulla sua agenda (RF-14). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

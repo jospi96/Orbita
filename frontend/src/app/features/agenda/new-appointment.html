@@ -1,0 +1,115 @@
+<app-modal label="Nuovo appuntamento" (closed)="closed.emit()">
+  <form class="stack" (ngSubmit)="book()">
+    @if (error(); as message) {
+      <app-alert>{{ message }}</app-alert>
+    }
+    <fieldset class="stack">
+      <legend>Cliente</legend>
+      <div class="grid-2">
+        <label class="field">
+          Nome
+          <input
+            name="firstName"
+            required
+            maxlength="100"
+            autocomplete="off"
+            [(ngModel)]="customer.firstName"
+          />
+        </label>
+        <label class="field">
+          Cognome
+          <input
+            name="lastName"
+            required
+            maxlength="100"
+            autocomplete="off"
+            [(ngModel)]="customer.lastName"
+          />
+        </label>
+        <label class="field">
+          Telefono
+          <input name="phone" type="tel" required maxlength="30" [(ngModel)]="customer.phone" />
+        </label>
+        <label class="field">
+          Email <small>facoltativa</small>
+          <input name="email" type="email" maxlength="254" [(ngModel)]="customer.email" />
+        </label>
+      </div>
+      <small class="muted"
+        >Se il telefono è già registrato si usa la scheda cliente esistente.</small
+      >
+    </fieldset>
+
+    <fieldset class="stack">
+      <legend>Servizi</legend>
+      <div class="row">
+        @for (s of services(); track s.id) {
+          <label class="check">
+            <input
+              type="checkbox"
+              [checked]="serviceIds.includes(s.id)"
+              (change)="toggleService(s.id)"
+            />
+            {{ s.name }} <small class="muted">{{ s.durationMinutes }} min</small>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <div class="row">
+      <label class="field">
+        Operatore
+        <select name="operator" [(ngModel)]="choice.operatorId" (ngModelChange)="loadSlots()">
+          @for (o of operators(); track o.id) {
+            <option [value]="o.id">{{ o.displayName }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        Giorno
+        <input
+          name="date"
+          type="date"
+          required
+          [(ngModel)]="choice.date"
+          (ngModelChange)="loadSlots()"
+        />
+      </label>
+      <label class="field">
+        Ora
+        <input name="time" type="time" required [(ngModel)]="choice.time" />
+      </label>
+    </div>
+    @if (slots(); as list) {
+      <div class="row" aria-label="Orari liberi">
+        @for (s of list; track s) {
+          <button
+            type="button"
+            class="btn btn--small"
+            [class.btn--primary]="isPicked(s)"
+            (click)="pickSlot(s)"
+          >
+            {{ s | date: 'HH:mm' }}
+          </button>
+        } @empty {
+          <span class="muted">Nessun orario libero: scegli un altro giorno o operatore.</span>
+        }
+      </div>
+    }
+    @if (canForce) {
+      <label class="check">
+        <input name="force" type="checkbox" [(ngModel)]="choice.force" />
+        Forza anche se fuori turno o sovrapposto
+      </label>
+    }
+    <div class="row">
+      <button
+        class="btn btn--primary"
+        type="submit"
+        [disabled]="busy() || !serviceIds.length || !choice.time"
+      >
+        Prenota
+      </button>
+    </div>
+  </form>
+</app-modal>

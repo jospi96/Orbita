@@ -1,0 +1,184 @@
+.layout {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.sticky {
+  position: sticky;
+  top: 5rem;
+}
+
+.templates {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+
+.template {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.9rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  &.selected {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+  }
+}
+
+.colors {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+
+  input[type='color'] {
+    width: 2.5rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: calc(var(--radius) * 0.5);
+    background: none;
+    cursor: pointer;
+  }
+
+  input[type='text'] {
+    width: 6.5rem;
+    font-family: ui-monospace, monospace;
+  }
+}
+
+.images {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+}
+
+.image {
+  display: grid;
+  gap: 0.5rem;
+
+  .label {
+    font-weight: 500;
+  }
+}
+
+.thumb {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  height: 5rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    padding: 0.4rem;
+    object-fit: contain;
+  }
+
+  &.cover img {
+    padding: 0;
+    object-fit: cover;
+  }
+}
+
+// L'anteprima usa le variabili del form, non quelle dell'app: si vede il tema prima di salvarlo.
+.preview {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: 0.85rem;
+}
+
+.preview-bar {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.6rem 0.75rem;
+  background: var(--color-surface);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+
+  img {
+    height: 20px;
+  }
+
+  strong {
+    margin-right: auto;
+  }
+}
+
+.preview-link {
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius);
+
+  &.active {
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  }
+}
+
+.preview-cover {
+  height: 60px;
+  background-size: cover;
+  background-position: center;
+}
+
+.preview-body {
+  padding: 0.9rem;
+}
+
+.preview-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.8rem;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+
+.preview-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+
+.preview-btn {
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius);
+  font-weight: 600;
+
+  &.primary {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  &.secondary {
+    background: var(--color-secondary);
+    color: var(--color-on-secondary);
+  }
+}

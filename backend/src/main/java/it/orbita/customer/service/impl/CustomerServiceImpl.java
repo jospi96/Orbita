@@ -1,6 +1,8 @@
 package it.orbita.customer.service.impl;
 
 import java.time.Clock;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -18,6 +20,7 @@ import it.orbita.customer.service.CustomerService;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.util.PhoneNumbers;
 
+/** Clienti finali: riconoscimento per telefono, consensi e contatti per l'agenda. */
 @Service
 @Transactional(readOnly = true)
 class CustomerServiceImpl implements CustomerService {
@@ -56,6 +59,11 @@ class CustomerServiceImpl implements CustomerService {
     @Override
     public CustomerContact getContact(UUID id) {
         return mapper.toContact(find(id));
+    }
+
+    @Override
+    public List<CustomerContact> getContacts(Collection<UUID> ids) {
+        return customers.findAllById(ids).stream().map(mapper::toContact).toList();
     }
 
     @Override

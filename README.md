@@ -31,7 +31,9 @@ backend/src/main/java/it/orbita/
   identity/      CORE  account, appartenenza ai tenant, ruoli e permessi (service in fase 2)
   customer/      CORE  clienti finali, consensi, no-show
   notification/  CORE  notifiche programmate dagli eventi dei moduli
-  agenda/        MODULO catalogo, staff, prenotazioni
+  appearance/    CORE  tema per piattaforma e salone, template grafico, immagini caricate
+  platform/      CORE  parametri globali e registro delle attività degli amministratori
+  agenda/        MODULO catalogo, staff, prenotazioni, agenda dello staff
   demo/          dati di esempio (solo profilo "demo")
 ```
 
@@ -85,11 +87,24 @@ frontend/src/app/
     auth/        sessione, interceptor del token, guard
     tenant/      salone corrente e header X-Tenant-ID
     errors/      messaggi dai Problem Details del backend
-  shared/ui/     componenti riusabili senza stato (es. app-alert)
-  layout/        guscio dell'app; un template diverso della fase 4 sarà una cartella accanto
+    theme/       tema corrente applicato come variabili CSS, font e favicon
+  shared/        componenti e funzioni riusabili (app-alert, app-modal, giorni della settimana)
+  layout/        template grafici: registro, host e una cartella per template (classico/)
   features/      una cartella per area, caricata in lazy con il suo <feature>.routes.ts:
-                 booking, login, agenda, admin, settings
+                 booking, login, agenda, salon-admin, settings
 ```
+
+#### Tema e template
+
+Il backend salva un tema per la piattaforma e, se serve, uno per ogni salone (altrimenti il salone
+eredita quello della piattaforma). `GET /api/v1/appearance` restituisce il tema in uso; `ThemeService`
+lo applica come variabili CSS (`--color-primary`, `--color-surface`, `--font-family`, `--radius`...)
+e i componenti usano solo quelle.
+
+Il template decide la forma dell'interfaccia: layout e stile dei componenti condivisi. Per
+aggiungerne uno: un valore nuovo in `UiTemplate` (backend), una cartella in `layout/` con il suo
+componente di layout, una voce in `layout/template.registry.ts` e un foglio in
+`src/styles/templates/` sotto `[data-template='codice']`. Le feature non cambiano.
 
 Le pagine importano con gli alias `@core/`, `@shared/`, `@layout/`, `@features/`. Una feature non
 importa da un'altra: quello che serve a più feature va in `core` o `shared`.
@@ -148,8 +163,22 @@ Senza Docker: `backend\\run-local.cmd` avvia PostgreSQL embedded e i dati demo.
   chiamate anonime della prenotazione online devono indicarlo, altrimenti ricevono 400.
 - I ruoli (`ADMIN`, `MANAGER`, `OPERATOR`) sono insiemi di permessi (`Permission`). I controller li
   controllano con `@PreAuthorize`; `PreAuthorizeAuthoritiesTest` fallisce se un permesso è scritto male.
-- Pubbliche senza login: sedi, servizi, operatori e orari liberi, identificazione del cliente e
-  prenotazione online (canale diverso da `STAFF`, senza forzatura).
+- Pubbliche senza login: sedi, servizi, operatori e orari liberi, identificazione del cliente,
+  prenotazione online (canale diverso da `STAFF`, senza forzatura), tema in uso e immagini.
+- Solo super admin: `/api/v1/platform/**` (saloni, sospensione, moduli attivi) e `/api/v1/admin/**`
+  (aspetto, template di settore, parametri globali, registro attività). Un salone sospeso riceve
+  403 `TENANT_SUSPENDED` su tutte le chiamate tranne quelle del super admin.
+
+## Pagine
+
+- **Prenota**: prenotazione online con i colori, il logo e la copertina del salone.
+- **Agenda**: vista giorno con una colonna per operatore e vista settimana; nuovo appuntamento dal
+  banco (canale `STAFF`), riconferma, disdetta, non presentato, rifiuto entro la finestra e
+  spostamento, anche forzato con `BOOKING_FORCE`. Chi ha solo `AGENDA_EDIT_OWN` vede i propri.
+- **Gestione**: servizi con le fasi, categorie e competenze, staff (priorità di proposta, colore,
+  account collegato, matrice delle competenze, turni) e orari delle sedi.
+- **Impostazioni** (super admin): aspetto con anteprima dal vivo e caricamento di logo, favicon e
+  copertina; saloni; template di settore; parametri globali; registro attività.
 
 In produzione servono queste variabili:
 
@@ -157,6 +186,7 @@ In produzione servono queste variabili:
 | --- | --- |
 | `ORBITA_JWT_SECRET` | segreto di firma dei token, almeno 32 caratteri casuali |
 | `ORBITA_SUPERADMIN_EMAIL`, `ORBITA_SUPERADMIN_PASSWORD` | super admin creato al primo avvio, se non ne esiste uno |
+| `ORBITA_MEDIA_DIR` | cartella delle immagini caricate (predefinita `.local-media`); PNG, JPEG, WebP e ICO per la favicon, massimo 2 MB |
 
 ## Test e qualità
 
@@ -181,8 +211,8 @@ cd frontend; npm run lint; npm run format:check; npm test
 ## Prossimi passi
 
 - Accesso dei clienti con OTP sul telefono, per disdire e riconfermare da soli.
-- Agenda dell'operatore limitata ai propri appuntamenti (`AGENDA_EDIT_OWN`).
-- Agenda staff (vista giorno/settimana), configurazione catalogo e matrice competenze in Admin.
+- Secondo template grafico, per verificare il cambio al volo su un caso reale.
+- Archiviazione delle immagini su storage a oggetti (S3 o compatibile) dietro `MediaStorage`.
 - Invio reale delle notifiche: email (SMTP) e bot Telegram.
 - Appuntamenti ricorrenti e lista d'attesa lato API.
 

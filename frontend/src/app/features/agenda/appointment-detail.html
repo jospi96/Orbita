@@ -1,0 +1,157 @@
+<app-modal label="Appuntamento" (closed)="closed.emit()">
+  @let e = entry();
+  <div class="stack">
+    @if (error(); as message) {
+      <app-alert>{{ message }}</app-alert>
+    }
+    <dl class="details">
+      <dt>Cliente</dt>
+      <dd>
+        {{ e.customerName }}
+        @if (e.customerPhone) {
+          <a [href]="'tel:' + e.customerPhone">{{ e.customerPhone }}</a>
+        }
+      </dd>
+      <dt>Quando</dt>
+      <dd>{{ e.startsAt | date: 'EEEE d MMMM, HH:mm' }}-{{ e.endsAt | date: 'HH:mm' }}</dd>
+      <dt>Operatore</dt>
+      <dd>{{ operatorName() }}</dd>
+      <dt>Servizi</dt>
+      <dd>
+        @for (l of e.lines; track $index) {
+          <div>
+            {{ l.serviceName }} <small class="muted">{{ l.durationMinutes }} min</small>
+          </div>
+        }
+        <strong>{{ total() | currency: 'EUR' }}</strong>
+      </dd>
+      <dt>Stato</dt>
+      <dd>
+        {{ statusLabels[e.status] }}
+        <small class="muted">prenotato da {{ channelLabels[e.channel] }}</small>
+        @if (e.forced) {
+          <span class="badge">Forzato</span>
+        }
+        @if (canReject()) {
+          <div class="muted">
+            Si può rifiutare fino alle {{ e.rejectableUntil | date: 'HH:mm' }}
+          </div>
+        }
+      </dd>
+    </dl>
+
+    @switch (mode()) {
+      @case ('reject') {
+        <form class="stack" (ngSubmit)="reject()">
+          <label class="field">
+            Motivo (lo riceve il cliente)
+            <textarea name="reason" rows="2" maxlength="300" [(ngModel)]="reason"></textarea>
+          </label>
+          <div class="row">
+            <button class="btn btn--danger" type="submit" [disabled]="busy()">
+              Rifiuta prenotazione
+            </button>
+            <button class="btn btn--ghost" type="button" (click)="mode.set('view')">
+              Indietro
+            </button>
+          </div>
+        </form>
+      }
+      @case ('move') {
+        <form class="stack" (ngSubmit)="reschedule()">
+          <div class="row">
+            <label class="field">
+              Operatore
+              <select name="operator" [(ngModel)]="move.operatorId" (ngModelChange)="loadSlots()">
+                @for (o of operators(); track o.id) {
+                  <option [value]="o.id">{{ o.displayName }}</option>
+                }
+              </select>
+            </label>
+            <label class="field">
+              Giorno
+              <input
+                name="date"
+                type="date"
+                required
+                [(ngModel)]="move.date"
+                (ngModelChange)="loadSlots()"
+              />
+            </label>
+            <label class="field">
+              Ora
+              <input name="time" type="time" required [(ngModel)]="move.time" />
+            </label>
+          </div>
+          @if (slots(); as list) {
+            <div class="row slots" aria-label="Orari liberi">
+              @for (s of list; track s) {
+                <button
+                  type="button"
+                  class="btn btn--small"
+                  [class.btn--primary]="isPicked(s)"
+                  (click)="pickSlot(s)"
+                >
+                  {{ s | date: 'HH:mm' }}
+                </button>
+              } @empty {
+                <span class="muted">Nessun orario libero per questo operatore.</span>
+              }
+            </div>
+          }
+          @if (canForce) {
+            <label class="check">
+              <input name="force" type="checkbox" [(ngModel)]="move.force" />
+              Forza anche se fuori turno o sovrapposto
+            </label>
+          }
+          <div class="row">
+            <button class="btn btn--primary" type="submit" [disabled]="busy()">Sposta</button>
+            <button class="btn btn--ghost" type="button" (click)="mode.set('view')">
+              Indietro
+            </button>
+          </div>
+        </form>
+      }
+      @default {
+        <div class="row">
+          @if (canChange()) {
+            <button
+              class="btn btn--primary"
+              type="button"
+              [disabled]="busy()"
+              (click)="startMove()"
+            >
+              Sposta
+            </button>
+          }
+          @if (canReconfirm()) {
+            <button class="btn" type="button" [disabled]="busy()" (click)="reconfirm()">
+              Segna riconfermato
+            </button>
+          }
+          @if (canNoShow()) {
+            <button class="btn" type="button" [disabled]="busy()" (click)="noShow()">
+              Non presentato
+            </button>
+          }
+          @if (canReject()) {
+            <button
+              class="btn btn--danger"
+              type="button"
+              [disabled]="busy()"
+              (click)="mode.set('reject')"
+            >
+              Rifiuta
+            </button>
+          }
+          @if (canChange()) {
+            <button class="btn btn--ghost" type="button" [disabled]="busy()" (click)="cancel()">
+              Disdici
+            </button>
+          }
+        </div>
+      }
+    }
+  </div>
+</app-modal>

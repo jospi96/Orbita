@@ -22,13 +22,13 @@ import org.springframework.context.ApplicationEventPublisher;
 
 import it.orbita.agenda.dao.AbsenceRepository;
 import it.orbita.agenda.dao.AppointmentRepository;
-import it.orbita.agenda.dao.BookingRulesRepository;
 import it.orbita.agenda.dao.OperatorRepository;
 import it.orbita.agenda.dao.ServiceOfferingRepository;
 import it.orbita.agenda.dao.WorkShiftRepository;
 import it.orbita.agenda.dto.BookAppointmentRequest;
 import it.orbita.agenda.entity.Appointment;
 import it.orbita.agenda.entity.AppointmentLine;
+import it.orbita.agenda.entity.BookingRules;
 import it.orbita.agenda.entity.Operator;
 import it.orbita.agenda.entity.ServiceOffering;
 import it.orbita.agenda.entity.ServicePhase;
@@ -38,6 +38,7 @@ import it.orbita.agenda.exception.AgendaErrorCode;
 import it.orbita.agenda.mapper.AppointmentMapper;
 import it.orbita.agenda.mapper.StaffMapper;
 import it.orbita.agenda.model.BookingChannel;
+import it.orbita.agenda.service.BookingRulesService;
 import it.orbita.customer.dto.CustomerResponse;
 import it.orbita.customer.service.CustomerService;
 import it.orbita.shared.exception.OrbitaException;
@@ -69,7 +70,7 @@ class BookingServiceImplTest {
     AppointmentRepository appointments;
 
     @Mock
-    BookingRulesRepository rules;
+    BookingRulesService rules;
 
     @Mock
     ServiceOfferingRepository services;
@@ -133,8 +134,7 @@ class BookingServiceImplTest {
                         null,
                         "Europe/Rome",
                         List.of(new OpeningHoursDto(DayOfWeek.TUESDAY, LocalTime.of(9, 0), LocalTime.of(19, 0)))));
-        lenient().when(rules.findByLocationId(locationId)).thenReturn(Optional.empty());
-        lenient().when(rules.findByLocationIdIsNull()).thenReturn(Optional.empty());
+        lenient().when(rules.forLocation(any())).thenReturn(new BookingRules());
         lenient().when(services.findAllById(Set.of(cut.getId()))).thenReturn(List.of(cut));
         lenient().when(operators.findByIdForUpdate(anna.getId())).thenReturn(Optional.of(anna));
         lenient()

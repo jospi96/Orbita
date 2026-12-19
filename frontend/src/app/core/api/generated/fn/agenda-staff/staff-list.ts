@@ -9,7 +9,9 @@ import { RequestBuilder } from '../../request-builder';
 
 import { OperatorResponse } from '../../models/operator-response';
 
-export interface StaffList$Params {}
+export interface StaffList$Params {
+  includeInactive?: boolean;
+}
 
 export function staffList(
   http: HttpClient,
@@ -19,6 +21,7 @@ export function staffList(
 ): Observable<StrictHttpResponse<Array<OperatorResponse>>> {
   const rb = new RequestBuilder(rootUrl, staffList.PATH, 'get');
   if (params) {
+    rb.query('includeInactive', params.includeInactive, {});
   }
 
   return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(

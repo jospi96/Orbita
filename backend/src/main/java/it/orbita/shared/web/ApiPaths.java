@@ -7,6 +7,12 @@ public final class ApiPaths {
     public static final String PLATFORM = API_V1 + "/platform";
     public static final String AGENDA = API_V1 + "/agenda";
     public static final String AUTH = API_V1 + "/auth";
+    /** Impostazioni della piattaforma: solo super admin. */
+    public static final String ADMIN = API_V1 + "/admin";
+    /** Tema e immagini: pubblici, il salone e' facoltativo. */
+    public static final String APPEARANCE = API_V1 + "/appearance";
+
+    public static final String MEDIA = API_V1 + "/media";
 
     private ApiPaths() {}
 }

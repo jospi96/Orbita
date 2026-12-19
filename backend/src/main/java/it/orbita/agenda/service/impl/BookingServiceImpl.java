@@ -18,19 +18,21 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.agenda.dao.AbsenceRepository;
 import it.orbita.agenda.dao.AppointmentRepository;
-import it.orbita.agenda.dao.BookingRulesRepository;
 import it.orbita.agenda.dao.OperatorRepository;
 import it.orbita.agenda.dao.ServiceOfferingRepository;
 import it.orbita.agenda.dao.WorkShiftRepository;
+import it.orbita.agenda.dto.AgendaEntryResponse;
 import it.orbita.agenda.dto.AppointmentResponse;
 import it.orbita.agenda.dto.BookAppointmentRequest;
 import it.orbita.agenda.dto.OperatorProposalResponse;
+import it.orbita.agenda.dto.RescheduleAppointmentRequest;
 import it.orbita.agenda.entity.Appointment;
 import it.orbita.agenda.entity.AppointmentLine;
 import it.orbita.agenda.entity.BookingRules;
@@ -43,12 +45,14 @@ import it.orbita.agenda.exception.AgendaErrorCode;
 import it.orbita.agenda.mapper.AppointmentMapper;
 import it.orbita.agenda.mapper.StaffMapper;
 import it.orbita.agenda.model.AppointmentStatus;
+import it.orbita.agenda.service.BookingRulesService;
 import it.orbita.agenda.service.BookingService;
 import it.orbita.agenda.service.scheduling.OperatorProposer;
 import it.orbita.agenda.service.scheduling.SlotFinder;
 import it.orbita.agenda.service.scheduling.SlotFinder.Busy;
 import it.orbita.agenda.service.scheduling.SlotFinder.SlotQuery;
 import it.orbita.agenda.service.scheduling.SlotFinder.TimeWindow;
+import it.orbita.customer.dto.CustomerContact;
 import it.orbita.customer.service.CustomerService;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
@@ -56,6 +60,7 @@ import it.orbita.shared.util.TimeUtils;
 import it.orbita.tenant.dto.LocationResponse;
 import it.orbita.tenant.service.LocationService;
 
+/** Prenotazioni: orari liberi, inserimento, spostamento, stati dell'appuntamento e agenda dello staff. */
 @Service
 @Transactional(readOnly = true)
 class BookingServiceImpl implements BookingService {
@@ -64,8 +69,11 @@ class BookingServiceImpl implements BookingService {
             .filter(AppointmentStatus::occupiesSlot)
             .collect(Collectors.toCollection(() -> EnumSet.noneOf(AppointmentStatus.class)));
 
+    /** In agenda restano visibili anche i completati e i no-show, non i rifiutati e i disdetti. */
+    private static final Set<AppointmentStatus> VISIBLE_IN_AGENDA = OCCUPYING;
+
     private final AppointmentRepository appointments;
-    private final BookingRulesRepository rulesRepository;
+    private final BookingRulesService bookingRules;
     private final ServiceOfferingRepository services;
     private final OperatorRepository operators;
     private final WorkShiftRepository shifts;
@@ -79,7 +87,7 @@ class BookingServiceImpl implements BookingService {
 
     BookingServiceImpl(
             AppointmentRepository appointments,
-            BookingRulesRepository rulesRepository,
+            BookingRulesService bookingRules,
             ServiceOfferingRepository services,
             OperatorRepository operators,
             WorkShiftRepository shifts,
@@ -91,7 +99,7 @@ class BookingServiceImpl implements BookingService {
             ApplicationEventPublisher events,
             Clock clock) {
         this.appointments = appointments;
-        this.rulesRepository = rulesRepository;
+        this.bookingRules = bookingRules;
         this.services = services;
         this.operators = operators;
         this.shifts = shifts;
@@ -119,7 +127,7 @@ class BookingServiceImpl implements BookingService {
     @Override
     public List<Instant> freeSlots(
             UUID locationId, UUID operatorId, LocalDate date, List<UUID> serviceIds, boolean online) {
-        return computeFreeSlots(locations.get(locationId), operatorId, date, loadServices(serviceIds), online);
+        return computeFreeSlots(locations.get(locationId), operatorId, date, loadServices(serviceIds), online, null);
     }
 
     @Override
@@ -141,7 +149,7 @@ class BookingServiceImpl implements BookingService {
         if (!forced) {
             checkOperatorEligible(operator, request.locationId(), chosen);
             LocalDate date = request.startsAt().atZone(location.zone()).toLocalDate();
-            if (!computeFreeSlots(location, operator.getId(), date, chosen, online)
+            if (!computeFreeSlots(location, operator.getId(), date, chosen, online, null)
                     .contains(request.startsAt())) {
                 throw new BusinessRuleException(AgendaErrorCode.SLOT_NOT_AVAILABLE, "Orario non disponibile");
             }
@@ -178,6 +186,76 @@ class BookingServiceImpl implements BookingService {
     @Override
     public AppointmentResponse get(UUID appointmentId) {
         return appointmentMapper.toResponse(find(appointmentId));
+    }
+
+    @Override
+    public List<AgendaEntryResponse> agenda(
+            UUID locationId, Instant from, Instant to, @Nullable UUID operatorId, @Nullable UUID ownUserId) {
+        Set<UUID> allowedOperators = ownUserId == null
+                ? null
+                : operators.findByUserId(ownUserId).stream()
+                        .map(Operator::getId)
+                        .collect(Collectors.toSet());
+        List<Appointment> found = appointments
+                .findByLocationIdAndStatusInAndStartsAtBeforeAndEndsAtAfterOrderByStartsAtAsc(
+                        locationId, VISIBLE_IN_AGENDA, to, from)
+                .stream()
+                .filter(appointment ->
+                        operatorId == null || appointment.getOperatorId().equals(operatorId))
+                .filter(appointment ->
+                        allowedOperators == null || allowedOperators.contains(appointment.getOperatorId()))
+                .toList();
+        Map<UUID, CustomerContact> byId =
+                customers
+                        .getContacts(
+                                found.stream().map(Appointment::getCustomerId).collect(Collectors.toSet()))
+                        .stream()
+                        .collect(Collectors.toMap(CustomerContact::id, Function.identity()));
+        return found.stream()
+                .map(appointment -> {
+                    CustomerContact customer = byId.get(appointment.getCustomerId());
+                    return new AgendaEntryResponse(
+                            appointment.getId(),
+                            appointment.getLocationId(),
+                            appointment.getOperatorId(),
+                            appointment.getCustomerId(),
+                            customer == null ? "Cliente" : customer.firstName() + " " + customer.lastName(),
+                            customer == null ? null : customer.phone(),
+                            appointment.getStartsAt(),
+                            appointment.getEndsAt(),
+                            appointment.getStatus(),
+                            appointment.getChannel(),
+                            appointment.getRejectableUntil(),
+                            appointment.isForced(),
+                            appointment.getLines().stream()
+                                    .map(appointmentMapper::toResponse)
+                                    .toList());
+                })
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public AppointmentResponse reschedule(UUID appointmentId, RescheduleAppointmentRequest request) {
+        Appointment appointment = find(appointmentId);
+        LocationResponse location = locations.get(appointment.getLocationId());
+        Operator operator = operators
+                .findByIdForUpdate(request.operatorId())
+                .orElseThrow(() -> new ResourceNotFoundException("Operatore", request.operatorId()));
+        if (!request.force()) {
+            List<ServiceOffering> chosen = loadServices(appointment.getLines().stream()
+                    .map(AppointmentLine::getServiceId)
+                    .toList());
+            checkOperatorEligible(operator, appointment.getLocationId(), chosen);
+            LocalDate date = request.startsAt().atZone(location.zone()).toLocalDate();
+            if (!computeFreeSlots(location, operator.getId(), date, chosen, false, appointment.getId())
+                    .contains(request.startsAt())) {
+                throw new BusinessRuleException(AgendaErrorCode.SLOT_NOT_AVAILABLE, "Orario non disponibile");
+            }
+        }
+        appointment.reschedule(operator.getId(), request.startsAt(), request.force());
+        appointments.flush();
+        return appointmentMapper.toResponse(appointment);
     }
 
     @Override
@@ -261,7 +339,12 @@ class BookingServiceImpl implements BookingService {
     }
 
     private List<Instant> computeFreeSlots(
-            LocationResponse location, UUID operatorId, LocalDate date, List<ServiceOffering> chosen, boolean online) {
+            LocationResponse location,
+            UUID operatorId,
+            LocalDate date,
+            List<ServiceOffering> chosen,
+            boolean online,
+            @Nullable UUID ignoredAppointmentId) {
         ZoneId zone = location.zone();
         BookingRules rules = rules(location.id());
         List<TimeWindow> opening = location.openingHours().stream()
@@ -280,16 +363,23 @@ class BookingServiceImpl implements BookingService {
                 date,
                 zone,
                 SlotFinder.intersect(shiftWindows, opening),
-                busyIntervals(operatorId, TimeUtils.startOfDay(date, zone), TimeUtils.endOfDay(date, zone)),
+                busyIntervals(
+                        operatorId,
+                        TimeUtils.startOfDay(date, zone),
+                        TimeUtils.endOfDay(date, zone),
+                        ignoredAppointmentId),
                 chosen.stream().mapToInt(ServiceOffering::totalDurationMinutes).sum(),
                 rules.getSlotGranularityMinutes(),
                 earliest));
     }
 
-    private List<Busy> busyIntervals(UUID operatorId, Instant from, Instant to) {
+    private List<Busy> busyIntervals(UUID operatorId, Instant from, Instant to, @Nullable UUID ignoredAppointmentId) {
         List<Busy> busy = new ArrayList<>();
         appointments
                 .findByOperatorIdAndStatusInAndStartsAtBeforeAndEndsAtAfter(operatorId, OCCUPYING, to, from)
+                .stream()
+                .filter(appointment ->
+                        ignoredAppointmentId == null || !ignoredAppointmentId.equals(appointment.getId()))
                 .forEach(appointment -> busy.add(new Busy(appointment.getStartsAt(), appointment.getEndsAt())));
         absences.findByOperatorIdAndApprovedTrueAndStartsAtBeforeAndEndsAtAfter(operatorId, to, from)
                 .forEach(absence -> busy.add(new Busy(absence.getStartsAt(), absence.getEndsAt())));
@@ -297,12 +387,8 @@ class BookingServiceImpl implements BookingService {
         return busy;
     }
 
-    /** Regole della sede, altrimenti del tenant, altrimenti i valori di default. */
     private BookingRules rules(UUID locationId) {
-        return rulesRepository
-                .findByLocationId(locationId)
-                .or(rulesRepository::findByLocationIdIsNull)
-                .orElseGet(BookingRules::new);
+        return bookingRules.forLocation(locationId);
     }
 
     /** Servizi nell'ordine scelto dal cliente; fallisce se uno non esiste. */

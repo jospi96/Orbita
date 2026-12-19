@@ -55,6 +55,15 @@ public class Tenant extends BaseEntity {
         active = false;
     }
 
+    public void activate() {
+        active = true;
+    }
+
+    public void replaceModules(Set<ModuleCode> newModules) {
+        modules.clear();
+        modules.addAll(newModules);
+    }
+
     public String getName() {
         return name;
     }

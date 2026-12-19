@@ -1,12 +1,15 @@
-<section class="booking">
+<section class="page page--narrow booking">
   <h1>Prenota un appuntamento</h1>
 
+  @if (!theme.tenantActive()) {
+    <app-alert tone="info">Il salone non accetta prenotazioni online in questo momento.</app-alert>
+  }
   @if (error(); as message) {
     <app-alert>{{ message }}</app-alert>
   }
 
   @if (booked(); as a) {
-    <div class="done">
+    <div class="card done">
       <h2>Prenotazione confermata</h2>
       <p>{{ a.startsAt | date: 'EEEE d MMMM, HH:mm' }}</p>
       @if (a.rejectableUntil) {
@@ -18,7 +21,7 @@
     </div>
   } @else {
     @if (locations().length > 1) {
-      <label class="step">
+      <label class="card step">
         <span>Sede</span>
         <select [ngModel]="locationId()" (ngModelChange)="locationId.set($event)">
           @for (l of locations(); track l.id) {
@@ -28,7 +31,7 @@
       </label>
     }
 
-    <fieldset class="step">
+    <fieldset class="card step">
       <legend>1. Servizi</legend>
       @for (s of services(); track s.id) {
         <label class="service">
@@ -41,12 +44,14 @@
       }
       @if (selected().size > 0) {
         <p class="total">Totale: {{ totalMinutes() }} min · {{ totalPrice() | currency: 'EUR' }}</p>
-        <button type="button" (click)="findOperators()">Scegli l'operatore</button>
+        <button type="button" class="btn btn--primary" (click)="findOperators()">
+          Scegli l'operatore
+        </button>
       }
     </fieldset>
 
     @if (proposal(); as p) {
-      <fieldset class="step">
+      <fieldset class="card step">
         <legend>2. Operatore</legend>
         @if (p.proposed.length === 0) {
           <p class="note">Nessun operatore può eseguire tutti i servizi scelti.</p>
@@ -55,6 +60,7 @@
           @for (o of p.proposed; track o.id) {
             <button
               type="button"
+              class="btn"
               [class.active]="operator()?.id === o.id"
               (click)="chooseOperator(o)"
             >
@@ -82,12 +88,12 @@
     }
 
     @if (operator()) {
-      <fieldset class="step">
+      <fieldset class="card step">
         <legend>3. Giorno e orario</legend>
         <input type="date" [ngModel]="date()" (ngModelChange)="date.set($event); loadSlots()" />
         <div class="choices">
           @for (s of slots() ?? []; track s) {
-            <button type="button" [class.active]="slot() === s" (click)="slot.set(s)">
+            <button type="button" class="btn" [class.active]="slot() === s" (click)="slot.set(s)">
               {{ s | date: 'HH:mm' }}
             </button>
           } @empty {
@@ -98,7 +104,7 @@
     }
 
     @if (slot()) {
-      <form class="step" (ngSubmit)="confirm()" #f="ngForm">
+      <form class="card step" (ngSubmit)="confirm()" #f="ngForm">
         <fieldset>
           <legend>4. I tuoi dati</legend>
           <input name="firstName" placeholder="Nome" required [(ngModel)]="customer.firstName" />
@@ -119,7 +125,7 @@
             <input name="marketing" type="checkbox" [(ngModel)]="customer.marketingConsent" />
             Voglio ricevere offerte e novità
           </label>
-          <button type="submit" [disabled]="f.invalid || submitting()">
+          <button type="submit" class="btn btn--primary" [disabled]="f.invalid || submitting()">
             Conferma prenotazione
           </button>
         </fieldset>

@@ -14,4 +14,10 @@ export class TenantStore {
     localStorage.setItem(STORAGE_KEY, id);
     this.tenantId.set(id);
   }
+
+  /** Nessun salone: il super admin lavora sulla piattaforma. */
+  clear(): void {
+    localStorage.removeItem(STORAGE_KEY);
+    this.tenantId.set(null);
+  }
 }

@@ -5,9 +5,13 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
+import it.orbita.agenda.dto.AgendaEntryResponse;
 import it.orbita.agenda.dto.AppointmentResponse;
 import it.orbita.agenda.dto.BookAppointmentRequest;
 import it.orbita.agenda.dto.OperatorProposalResponse;
+import it.orbita.agenda.dto.RescheduleAppointmentRequest;
 
 /** Prenotazioni: proposta operatori, disponibilita', ciclo di vita dell'appuntamento. */
 public interface BookingService {
@@ -22,6 +26,16 @@ public interface BookingService {
     AppointmentResponse book(BookAppointmentRequest request);
 
     AppointmentResponse get(UUID appointmentId);
+
+    /**
+     * Appuntamenti della sede che si sovrappongono a [from, to), esclusi rifiutati e disdetti.
+     * Con {@code ownUserId} solo quelli dell'operatore collegato a quell'utente.
+     */
+    List<AgendaEntryResponse> agenda(
+            UUID locationId, Instant from, Instant to, @Nullable UUID operatorId, @Nullable UUID ownUserId);
+
+    /** Sposta l'appuntamento con le stesse regole della prenotazione dello staff. */
+    AppointmentResponse reschedule(UUID appointmentId, RescheduleAppointmentRequest request);
 
     AppointmentResponse reject(UUID appointmentId, String reason);
 

@@ -1,8 +1,13 @@
 package it.orbita.demo;
 
+import java.time.Clock;
 import java.time.DayOfWeek;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -16,11 +21,18 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import it.orbita.agenda.dto.BookAppointmentRequest;
 import it.orbita.agenda.dto.CreateOperatorRequest;
+import it.orbita.agenda.dto.ServiceResponse;
 import it.orbita.agenda.dto.SkillResponse;
+import it.orbita.agenda.dto.UpdateOperatorRequest;
 import it.orbita.agenda.dto.WorkShiftRequest;
+import it.orbita.agenda.model.BookingChannel;
+import it.orbita.agenda.service.BookingService;
 import it.orbita.agenda.service.CatalogService;
 import it.orbita.agenda.service.StaffService;
+import it.orbita.customer.dto.IdentifyCustomerRequest;
+import it.orbita.customer.service.CustomerService;
 import it.orbita.identity.dto.CreateUserRequest;
 import it.orbita.identity.model.SystemRole;
 import it.orbita.identity.service.UserService;
@@ -52,18 +64,27 @@ class DemoDataLoader implements ApplicationRunner {
     private final CatalogService catalog;
     private final StaffService staff;
     private final UserService users;
+    private final CustomerService customers;
+    private final BookingService booking;
+    private final Clock clock;
 
     DemoDataLoader(
             TenantService tenants,
             LocationService locations,
             CatalogService catalog,
             StaffService staff,
-            UserService users) {
+            UserService users,
+            CustomerService customers,
+            BookingService booking,
+            Clock clock) {
         this.tenants = tenants;
         this.locations = locations;
         this.catalog = catalog;
         this.staff = staff;
         this.users = users;
+        this.customers = customers;
+        this.booking = booking;
+        this.clock = clock;
     }
 
     @Override
@@ -87,8 +108,23 @@ class DemoDataLoader implements ApplicationRunner {
         }
         users.addMember(new CreateUserRequest(
                 "admin@salone-demo.it", "Amministratore demo", "Demo-admin-2026", Set.of(SystemRole.ADMIN)));
-        users.addMember(
-                new CreateUserRequest("anna@salone-demo.it", "Anna", "Demo-staff-2026", Set.of(SystemRole.OPERATOR)));
+        UUID annaUser = users.addMember(new CreateUserRequest(
+                        "anna@salone-demo.it", "Anna", "Demo-staff-2026", Set.of(SystemRole.OPERATOR)))
+                .userId();
+        // L'account di Anna vede la propria agenda: lo si collega all'operatrice Anna.
+        staff.listOperators().stream()
+                .filter(operator -> operator.displayName().equals("Anna"))
+                .findFirst()
+                .ifPresent(operator -> staff.updateOperator(
+                        operator.id(),
+                        new UpdateOperatorRequest(
+                                operator.displayName(),
+                                operator.priority(),
+                                operator.bookableOnline(),
+                                operator.active(),
+                                operator.locationIds(),
+                                "#DB2777",
+                                annaUser)));
         log.info("Account demo: admin@salone-demo.it / Demo-admin-2026, anna@salone-demo.it / Demo-staff-2026");
     }
 
@@ -109,13 +145,50 @@ class DemoDataLoader implements ApplicationRunner {
                 new DemoOperator("Diego", 3, women),
                 new DemoOperator("Elisa", 4, women),
                 new DemoOperator("Marco", 5, List.of("Taglio uomo", "Barba")));
+        Map<String, UUID> operators = new HashMap<>();
         for (DemoOperator member : team) {
             Set<UUID> skillIds = member.skills().stream().map(skills::get).collect(Collectors.toSet());
             UUID operatorId = staff.createOperator(
                             new CreateOperatorRequest(member.name(), member.priority(), Set.of(locationId), skillIds))
                     .id();
+            operators.put(member.name(), operatorId);
             WORKDAYS.forEach(day -> staff.addWeeklyShift(
                     operatorId, new WorkShiftRequest(locationId, day, LocalTime.of(9, 0), LocalTime.of(18, 0))));
+        }
+        bookSampleDay(locationId, operators);
+    }
+
+    /** Qualche appuntamento nel prossimo giorno lavorativo, per vedere l'agenda piena. */
+    private void bookSampleDay(UUID locationId, Map<String, UUID> operators) {
+        ZoneId zone = ZoneId.of("Europe/Rome");
+        LocalDate day = LocalDate.now(clock.withZone(zone)).plusDays(1);
+        while (!WORKDAYS.contains(day.getDayOfWeek())) {
+            day = day.plusDays(1);
+        }
+        Map<String, UUID> services =
+                catalog.listServices().stream().collect(Collectors.toMap(ServiceResponse::name, ServiceResponse::id));
+        List<Object[]> samples = List.of(
+                new Object[] {"Giulia", "Rossi", "3331112233", "Anna", "09:00", "Taglio donna"},
+                new Object[] {"Marta", "Bianchi", "3332223344", "Anna", "10:30", "Colore"},
+                new Object[] {"Sara", "Verdi", "3333334455", "Carla", "09:30", "Piega"},
+                new Object[] {"Luca", "Neri", "3334445566", "Marco", "11:00", "Taglio uomo"},
+                new Object[] {"Paolo", "Gallo", "3335556677", "Marco", "15:00", "Barba"},
+                new Object[] {"Elena", "Costa", "3336667788", "Diego", "14:00", "Taglio donna"});
+        for (Object[] sample : samples) {
+            UUID customerId = customers
+                    .identify(new IdentifyCustomerRequest(
+                            (String) sample[0], (String) sample[1], (String) sample[2], null, true, false))
+                    .id();
+            Instant startsAt =
+                    day.atTime(LocalTime.parse((String) sample[4])).atZone(zone).toInstant();
+            booking.book(new BookAppointmentRequest(
+                    customerId,
+                    locationId,
+                    operators.get((String) sample[3]),
+                    startsAt,
+                    List.of(services.get((String) sample[5])),
+                    BookingChannel.STAFF,
+                    false));
         }
     }
 }

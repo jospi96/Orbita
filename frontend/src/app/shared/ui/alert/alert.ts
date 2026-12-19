@@ -15,20 +15,22 @@ export type AlertTone = 'error' | 'info' | 'success';
     :host {
       display: block;
       padding: 0.75rem 1rem;
-      border-radius: 0.5rem;
       border: 1px solid currentColor;
     }
+    :host {
+      border-radius: var(--radius);
+    }
     :host(.alert--error) {
-      color: #9f1239;
-      background: #fff1f2;
+      color: var(--color-danger);
+      background: color-mix(in srgb, var(--color-danger) 8%, var(--color-surface));
     }
     :host(.alert--info) {
-      color: #1e3a8a;
-      background: #eff6ff;
+      color: var(--color-primary);
+      background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
     }
     :host(.alert--success) {
-      color: #14532d;
-      background: #f0fdf4;
+      color: var(--color-success);
+      background: color-mix(in srgb, var(--color-success) 8%, var(--color-surface));
     }
   `,
 })

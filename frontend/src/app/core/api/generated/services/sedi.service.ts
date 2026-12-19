@@ -17,6 +17,8 @@ import { LocationGet$Params } from '../fn/sedi/location-get';
 import { locationList } from '../fn/sedi/location-list';
 import { LocationList$Params } from '../fn/sedi/location-list';
 import { LocationResponse } from '../models/location-response';
+import { locationUpdateOpeningHours } from '../fn/sedi/location-update-opening-hours';
+import { LocationUpdateOpeningHours$Params } from '../fn/sedi/location-update-opening-hours';
 
 @Injectable({ providedIn: 'root' })
 export class SediService extends BaseService {
@@ -137,6 +139,45 @@ export class SediService extends BaseService {
    */
   locationGet(params: LocationGet$Params, context?: HttpContext): Observable<LocationResponse> {
     const resp = this.locationGet$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<LocationResponse>): LocationResponse => r.body));
+  }
+
+  /** Path part for operation `locationUpdateOpeningHours()` */
+  static readonly LocationUpdateOpeningHoursPath = '/api/v1/locations/{id}/opening-hours';
+
+  /**
+   * Sostituisce gli orari di apertura della sede.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `locationUpdateOpeningHours()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  locationUpdateOpeningHours$Response(
+    params: LocationUpdateOpeningHours$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<LocationResponse>> {
+    const obs = locationUpdateOpeningHours(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Sostituisce gli orari di apertura della sede.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `locationUpdateOpeningHours$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  locationUpdateOpeningHours(
+    params: LocationUpdateOpeningHours$Params,
+    context?: HttpContext,
+  ): Observable<LocationResponse> {
+    const resp = this.locationUpdateOpeningHours$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<LocationResponse>): LocationResponse => r.body));
   }
 }

@@ -1,0 +1,18 @@
+// Template "Classico": schede morbide con ombra leggera, pulsanti pieni, titoli pesanti.
+[data-template='classico'] {
+  .card {
+    border-color: transparent;
+    box-shadow:
+      0 1px 2px color-mix(in srgb, var(--color-text) 8%, transparent),
+      0 6px 20px color-mix(in srgb, var(--color-text) 6%, transparent);
+  }
+
+  h1 {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .btn--primary {
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 30%, transparent);
+  }
+}

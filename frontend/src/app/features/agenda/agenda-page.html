@@ -1,0 +1,158 @@
+<section class="page page--wide">
+  <div class="page-header">
+    <h1>Agenda</h1>
+    <button
+      class="btn btn--primary"
+      type="button"
+      [disabled]="!location()"
+      (click)="creating.set(true)"
+    >
+      Nuovo appuntamento
+    </button>
+  </div>
+
+  <div class="toolbar card">
+    <div class="row">
+      <button
+        class="btn btn--ghost btn--small"
+        type="button"
+        aria-label="Periodo precedente"
+        (click)="move(-1)"
+      >
+        ‹
+      </button>
+      <button class="btn btn--ghost btn--small" type="button" (click)="today()">Oggi</button>
+      <button
+        class="btn btn--ghost btn--small"
+        type="button"
+        aria-label="Periodo successivo"
+        (click)="move(1)"
+      >
+        ›
+      </button>
+      <input
+        type="date"
+        aria-label="Data"
+        [ngModel]="isoDate(date())"
+        (ngModelChange)="setDate($event)"
+      />
+      <strong class="period">{{ title() }}</strong>
+    </div>
+    <div class="row">
+      @if (locations().length > 1) {
+        <select aria-label="Sede" [ngModel]="locationId()" (ngModelChange)="locationId.set($event)">
+          @for (l of locations(); track l.id) {
+            <option [value]="l.id">{{ l.name }}</option>
+          }
+        </select>
+      }
+      @if (viewAll) {
+        <select
+          aria-label="Operatore"
+          [ngModel]="operatorFilter()"
+          (ngModelChange)="operatorFilter.set($event)"
+        >
+          <option [ngValue]="null">Tutti gli operatori</option>
+          @for (o of operators(); track o.id) {
+            <option [ngValue]="o.id">{{ o.displayName }}</option>
+          }
+        </select>
+      }
+      <div class="segmented" role="group" aria-label="Vista">
+        <button type="button" [attr.aria-pressed]="view() === 'day'" (click)="view.set('day')">
+          Giorno
+        </button>
+        <button type="button" [attr.aria-pressed]="view() === 'week'" (click)="view.set('week')">
+          Settimana
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <app-alert>{{ message }}</app-alert>
+  }
+  @if (closed()) {
+    <app-alert class="closed" tone="info">La sede è chiusa in questo giorno.</app-alert>
+  }
+
+  <div class="calendar card" [class.loading]="loading()" [style.--columns]="columns().length || 1">
+    <div class="head">
+      <div class="axis-head"></div>
+      @for (c of columns(); track c.key) {
+        @if (view() === 'week') {
+          <button type="button" class="col-head col-head--link" (click)="openDay(c.day)">
+            <span>{{ c.title }}</span>
+            <small>{{ c.subtitle }}</small>
+          </button>
+        } @else {
+          <div class="col-head">
+            <span>{{ c.title }}</span>
+          </div>
+        }
+      }
+    </div>
+    <div class="body" [style.height.px]="height()">
+      <div class="axis">
+        @for (m of marks(); track m) {
+          <span [style.top.px]="(m - range().start) * pxPerMinute">{{ markLabel(m) }}</span>
+        }
+      </div>
+      @for (c of columns(); track c.key) {
+        <div class="col">
+          @for (m of marks(); track m) {
+            <div class="line" [style.top.px]="(m - range().start) * pxPerMinute"></div>
+          }
+          @for (p of c.entries; track p.item.id) {
+            <button
+              type="button"
+              class="entry"
+              [class.entry--pending]="p.item.status === 'CONFIRMED' && p.item.rejectableUntil"
+              [class.entry--done]="p.item.status === 'NO_SHOW' || p.item.status === 'COMPLETED'"
+              [style.top.px]="p.top"
+              [style.height.px]="p.height"
+              [style.left.%]="(p.lane / p.lanes) * 100"
+              [style.width.%]="100 / p.lanes"
+              [style.background]="color(p.item)"
+              [style.color]="textColor(p.item)"
+              (click)="selected.set(p.item)"
+            >
+              <span class="time">
+                {{ p.item.startsAt | date: 'HH:mm' }}-{{ p.item.endsAt | date: 'HH:mm' }}
+                @if (p.item.forced) {
+                  <span title="Inserito forzando i vincoli">!</span>
+                }
+              </span>
+              <strong>{{ p.item.customerName }}</strong>
+              <span class="services">{{ serviceNames(p.item) }}</span>
+              @if (view() === 'week') {
+                <span class="services">{{ operatorName(p.item.operatorId) }}</span>
+              }
+            </button>
+          }
+        </div>
+      } @empty {
+        <p class="empty muted">Nessun operatore da mostrare in questa sede.</p>
+      }
+    </div>
+  </div>
+</section>
+
+@if (selected(); as entry) {
+  <app-appointment-detail
+    [entry]="entry"
+    [operators]="visibleOperators()"
+    (changed)="changed()"
+    (closed)="selected.set(null)"
+  />
+}
+@if (creating() && location(); as loc) {
+  <app-new-appointment
+    [location]="loc"
+    [operators]="visibleOperators()"
+    [services]="services()"
+    [date]="isoDate(date())"
+    (booked)="changed()"
+    (closed)="creating.set(false)"
+  />
+}

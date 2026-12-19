@@ -6,6 +6,7 @@ import java.util.List;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -35,6 +36,7 @@ import it.orbita.shared.exception.CommonErrorCode;
 import it.orbita.shared.security.OrbitaClaims;
 import it.orbita.shared.security.SecurityProperties;
 import it.orbita.shared.tenancy.TenantFilter;
+import it.orbita.shared.tenancy.TenantStatus;
 import it.orbita.shared.web.ApiPaths;
 import it.orbita.shared.web.ProblemWriter;
 
@@ -49,7 +51,8 @@ import it.orbita.shared.web.ProblemWriter;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http, ProblemWriter problems) throws Exception {
+    SecurityFilterChain apiSecurity(
+            HttpSecurity http, ProblemWriter problems, ObjectProvider<TenantStatus> tenantStatus) throws Exception {
         http.csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth.requestMatchers(
@@ -70,7 +73,10 @@ public class SecurityConfig {
                                 ApiPaths.API_V1 + "/customers/identify",
                                 ApiPaths.AGENDA + "/appointments")
                         .permitAll()
-                        .requestMatchers(ApiPaths.PLATFORM + "/**")
+                        // Tema e immagini servono anche alla pagina di login e alla prenotazione.
+                        .requestMatchers(HttpMethod.GET, ApiPaths.APPEARANCE, ApiPaths.MEDIA + "/*")
+                        .permitAll()
+                        .requestMatchers(ApiPaths.PLATFORM + "/**", ApiPaths.ADMIN + "/**")
                         .hasAuthority(OrbitaClaims.ROLE_SUPER_ADMIN)
                         .requestMatchers(ApiPaths.API_V1 + "/**")
                         .authenticated()
@@ -86,7 +92,7 @@ public class SecurityConfig {
                                 problems.write(response, CommonErrorCode.AUTHENTICATION_REQUIRED, "Accesso richiesto"))
                         .accessDeniedHandler((request, response, ex) -> problems.write(
                                 response, CommonErrorCode.ACCESS_DENIED, "Permesso mancante per questa operazione")))
-                .addFilterAfter(new TenantFilter(problems), BearerTokenAuthenticationFilter.class);
+                .addFilterAfter(new TenantFilter(problems, tenantStatus), BearerTokenAuthenticationFilter.class);
         return http.build();
     }
 

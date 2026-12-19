@@ -50,6 +50,20 @@ public class BookingRules extends TenantScopedEntity {
     /** Regole con i valori di default, usate quando il tenant non ne ha configurate. */
     public BookingRules() {}
 
+    /** Regole non salvate con i valori predefiniti decisi dal super admin nei parametri globali. */
+    public static BookingRules platformDefaults(
+            int rejectionWindowMinutes,
+            int minBookingNoticeMinutes,
+            int minCancellationNoticeHours,
+            int reconfirmationDaysBefore) {
+        BookingRules rules = new BookingRules();
+        rules.rejectionWindowMinutes = rejectionWindowMinutes;
+        rules.minBookingNoticeMinutes = minBookingNoticeMinutes;
+        rules.minCancellationNoticeHours = minCancellationNoticeHours;
+        rules.reconfirmationDaysBefore = reconfirmationDaysBefore;
+        return rules;
+    }
+
     public UUID getLocationId() {
         return locationId;
     }

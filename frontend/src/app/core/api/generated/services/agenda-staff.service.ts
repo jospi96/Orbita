@@ -19,12 +19,16 @@ import { staffGet } from '../fn/agenda-staff/staff-get';
 import { StaffGet$Params } from '../fn/agenda-staff/staff-get';
 import { staffList } from '../fn/agenda-staff/staff-list';
 import { StaffList$Params } from '../fn/agenda-staff/staff-list';
+import { staffRemoveShift } from '../fn/agenda-staff/staff-remove-shift';
+import { StaffRemoveShift$Params } from '../fn/agenda-staff/staff-remove-shift';
 import { staffReplaceSkills } from '../fn/agenda-staff/staff-replace-skills';
 import { StaffReplaceSkills$Params } from '../fn/agenda-staff/staff-replace-skills';
 import { staffSelectAllSkills } from '../fn/agenda-staff/staff-select-all-skills';
 import { StaffSelectAllSkills$Params } from '../fn/agenda-staff/staff-select-all-skills';
 import { staffShifts } from '../fn/agenda-staff/staff-shifts';
 import { StaffShifts$Params } from '../fn/agenda-staff/staff-shifts';
+import { staffUpdate } from '../fn/agenda-staff/staff-update';
+import { StaffUpdate$Params } from '../fn/agenda-staff/staff-update';
 import { WorkShiftResponse } from '../models/work-shift-response';
 
 @Injectable({ providedIn: 'root' })
@@ -37,7 +41,7 @@ export class AgendaStaffService extends BaseService {
   static readonly StaffListPath = '/api/v1/agenda/operators';
 
   /**
-   * Elenca gli operatori attivi per priorita'.
+   * Elenca gli operatori per priorita': solo gli attivi, salvo includeInactive.
    *
    *
    *
@@ -55,7 +59,7 @@ export class AgendaStaffService extends BaseService {
   }
 
   /**
-   * Elenca gli operatori attivi per priorita'.
+   * Elenca gli operatori per priorita': solo gli attivi, salvo includeInactive.
    *
    *
    *
@@ -143,6 +147,42 @@ export class AgendaStaffService extends BaseService {
     return resp.pipe(map((r: StrictHttpResponse<OperatorResponse>): OperatorResponse => r.body));
   }
 
+  /** Path part for operation `staffUpdate()` */
+  static readonly StaffUpdatePath = '/api/v1/agenda/operators/{id}';
+
+  /**
+   * Modifica un operatore: nome, priorita', sedi, prenotabilita' online, colore.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `staffUpdate()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  staffUpdate$Response(
+    params: StaffUpdate$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<OperatorResponse>> {
+    const obs = staffUpdate(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Modifica un operatore: nome, priorita', sedi, prenotabilita' online, colore.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `staffUpdate$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  staffUpdate(params: StaffUpdate$Params, context?: HttpContext): Observable<OperatorResponse> {
+    const resp = this.staffUpdate$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<OperatorResponse>): OperatorResponse => r.body));
+  }
+
   /** Path part for operation `staffShifts()` */
   static readonly StaffShiftsPath = '/api/v1/agenda/operators/{id}/shifts';
 
@@ -221,6 +261,42 @@ export class AgendaStaffService extends BaseService {
   ): Observable<WorkShiftResponse> {
     const resp = this.staffAddShift$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<WorkShiftResponse>): WorkShiftResponse => r.body));
+  }
+
+  /** Path part for operation `staffRemoveShift()` */
+  static readonly StaffRemoveShiftPath = '/api/v1/agenda/operators/{id}/shifts/{shiftId}';
+
+  /**
+   * Elimina un turno settimanale.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `staffRemoveShift()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  staffRemoveShift$Response(
+    params: StaffRemoveShift$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<void>> {
+    const obs = staffRemoveShift(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Elimina un turno settimanale.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `staffRemoveShift$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  staffRemoveShift(params: StaffRemoveShift$Params, context?: HttpContext): Observable<void> {
+    const resp = this.staffRemoveShift$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
   }
 
   /** Path part for operation `staffReplaceSkills()` */

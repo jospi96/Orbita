@@ -27,6 +27,7 @@ import it.orbita.agenda.dto.CategoryRequest;
 import it.orbita.agenda.dto.CreateOperatorRequest;
 import it.orbita.agenda.dto.CreateServiceRequest;
 import it.orbita.agenda.dto.OperatorOption;
+import it.orbita.agenda.dto.RescheduleAppointmentRequest;
 import it.orbita.agenda.dto.ServicePhaseDto;
 import it.orbita.agenda.dto.ServiceResponse;
 import it.orbita.agenda.dto.SkillRequest;
@@ -196,5 +197,40 @@ class BookingFlowIntegrationTest {
         var online =
                 new BookAppointmentRequest(giulia, location, anna, slots.getLast(), cut, BookingChannel.WEB, false);
         assertThatThrownBy(() -> booking.book(online)).hasMessageContaining("bloccata");
+    }
+
+    @Test
+    void staffAgendaListsAppointmentsWithCustomerAndCanMoveThem() {
+        var cut = List.of(cutAndColor.getFirst());
+        var slots = booking.freeSlots(location, anna, TUESDAY, cut, false);
+        var appointment = booking.book(
+                new BookAppointmentRequest(giulia, location, anna, slots.getFirst(), cut, BookingChannel.STAFF, false));
+        Instant dayStart = Instant.parse("2027-01-11T23:00:00Z");
+        Instant dayEnd = Instant.parse("2027-01-12T23:00:00Z");
+
+        var agenda = booking.agenda(location, dayStart, dayEnd, null, null);
+        assertThat(agenda).singleElement().satisfies(entry -> {
+            assertThat(entry.customerName()).isEqualTo("Giulia Rossi");
+            assertThat(entry.customerPhone()).isEqualTo("+393331234567");
+            assertThat(entry.lines()).extracting(line -> line.serviceName()).containsExactly("Taglio donna test");
+        });
+        // Un utente senza operatore collegato non vede nulla della sola propria agenda.
+        assertThat(booking.agenda(location, dayStart, dayEnd, null, UUID.randomUUID()))
+                .isEmpty();
+
+        // Lo spostamento ignora l'appuntamento stesso: puo' slittare di 15 minuti sovrapponendosi a se'.
+        var moved = booking.reschedule(appointment.id(), new RescheduleAppointmentRequest(anna, slots.get(1), false));
+        assertThat(moved.startsAt()).isEqualTo(slots.get(1));
+        assertThat(moved.endsAt()).isEqualTo(slots.get(1).plusSeconds(45 * 60));
+
+        var outsideShift = Instant.parse("2027-01-12T15:00:00Z");
+        assertThatThrownBy(() -> booking.reschedule(
+                        appointment.id(), new RescheduleAppointmentRequest(anna, outsideShift, false)))
+                .isInstanceOf(OrbitaException.class)
+                .extracting(ex -> ((OrbitaException) ex).getErrorCode())
+                .isEqualTo(AgendaErrorCode.SLOT_NOT_AVAILABLE);
+        assertThat(booking.reschedule(appointment.id(), new RescheduleAppointmentRequest(anna, outsideShift, true))
+                        .forced())
+                .isTrue();
     }
 }

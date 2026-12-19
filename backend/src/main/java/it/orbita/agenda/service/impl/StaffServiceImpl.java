@@ -12,6 +12,7 @@ import it.orbita.agenda.dao.SkillRepository;
 import it.orbita.agenda.dao.WorkShiftRepository;
 import it.orbita.agenda.dto.CreateOperatorRequest;
 import it.orbita.agenda.dto.OperatorResponse;
+import it.orbita.agenda.dto.UpdateOperatorRequest;
 import it.orbita.agenda.dto.WorkShiftRequest;
 import it.orbita.agenda.dto.WorkShiftResponse;
 import it.orbita.agenda.entity.Operator;
@@ -22,6 +23,7 @@ import it.orbita.agenda.service.StaffService;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 
+/** Operatori, competenze e turni settimanali. */
 @Service
 @Transactional(readOnly = true)
 class StaffServiceImpl implements StaffService {
@@ -42,6 +44,35 @@ class StaffServiceImpl implements StaffService {
     @Override
     public List<OperatorResponse> listOperators() {
         return mapper.toOperatorResponses(operators.findByActiveTrueOrderByPriorityAscDisplayNameAsc());
+    }
+
+    @Override
+    public List<OperatorResponse> listAllOperators() {
+        return mapper.toOperatorResponses(operators.findAllByOrderByPriorityAscDisplayNameAsc());
+    }
+
+    @Override
+    @Transactional
+    public OperatorResponse updateOperator(UUID operatorId, UpdateOperatorRequest request) {
+        Operator operator = find(operatorId);
+        operator.update(
+                request.displayName(),
+                request.priority(),
+                request.bookableOnline(),
+                request.active(),
+                request.locationIds(),
+                request.color(),
+                request.userId());
+        return mapper.toResponse(operator);
+    }
+
+    @Override
+    @Transactional
+    public void removeShift(UUID operatorId, UUID shiftId) {
+        WorkShift shift = shifts.findById(shiftId)
+                .filter(found -> found.getOperatorId().equals(operatorId))
+                .orElseThrow(() -> new ResourceNotFoundException("Turno", shiftId));
+        shifts.delete(shift);
     }
 
     @Override

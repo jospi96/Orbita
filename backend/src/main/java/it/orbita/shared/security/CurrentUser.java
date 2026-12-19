@@ -28,6 +28,18 @@ public final class CurrentUser {
                 .map(UUID::fromString);
     }
 
+    /** Nome mostrato dell'utente, dal token. */
+    public static Optional<String> displayName() {
+        return token().map(token -> token.getToken().getClaimAsString(OrbitaClaims.NAME));
+    }
+
+    /** Vero se l'utente ha il permesso indicato (il super admin li ha tutti). */
+    public static boolean hasAuthority(String authority) {
+        return token().map(token ->
+                        token.getAuthorities().stream().anyMatch(granted -> authority.equals(granted.getAuthority())))
+                .orElse(false);
+    }
+
     static Optional<JwtAuthenticationToken> token() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication instanceof JwtAuthenticationToken jwt ? Optional.of(jwt) : Optional.empty();

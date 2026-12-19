@@ -29,7 +29,10 @@ import it.orbita.notification.model.NotificationTemplate;
 import it.orbita.notification.sender.NotificationSender;
 import it.orbita.notification.sender.OutgoingMessage;
 import it.orbita.notification.service.NotificationService;
+import it.orbita.platform.dto.PlatformSettingsResponse;
+import it.orbita.platform.service.PlatformSettingsService;
 
+/** Programma le notifiche dagli eventi delle prenotazioni e le invia sui canali attivi. */
 @Service
 @Transactional
 class NotificationServiceImpl implements NotificationService {
@@ -40,6 +43,7 @@ class NotificationServiceImpl implements NotificationService {
     private final CustomerService customers;
     private final Map<ContactChannel, NotificationSender> senders;
     private final NotificationProperties properties;
+    private final PlatformSettingsService platformSettings;
     private final Clock clock;
 
     NotificationServiceImpl(
@@ -47,11 +51,13 @@ class NotificationServiceImpl implements NotificationService {
             CustomerService customers,
             List<NotificationSender> senders,
             NotificationProperties properties,
+            PlatformSettingsService platformSettings,
             Clock clock) {
         this.notifications = notifications;
         this.customers = customers;
         this.senders = senders.stream().collect(Collectors.toMap(NotificationSender::channel, Function.identity()));
         this.properties = properties;
+        this.platformSettings = platformSettings;
         this.clock = clock;
     }
 
@@ -122,6 +128,10 @@ class NotificationServiceImpl implements NotificationService {
     }
 
     private void dispatch(Notification notification, Instant now) {
+        if (!channelEnabled(notification.getChannel())) {
+            notification.markFailed("Canale " + notification.getChannel() + " disattivato nei parametri globali");
+            return;
+        }
         NotificationSender sender = senders.get(notification.getChannel());
         if (sender == null) {
             notification.markFailed("Nessun sender configurato per " + notification.getChannel());
@@ -139,6 +149,15 @@ class NotificationServiceImpl implements NotificationService {
             log.warn("Invio della notifica {} fallito", notification.getId(), ex);
             notification.markFailed(ex.getMessage());
         }
+    }
+
+    private boolean channelEnabled(ContactChannel channel) {
+        PlatformSettingsResponse settings = platformSettings.get();
+        return switch (channel) {
+            case EMAIL -> settings.emailEnabled();
+            case TELEGRAM -> settings.telegramEnabled();
+            case WHATSAPP -> settings.whatsappEnabled();
+        };
     }
 
     private void notifyNow(UUID tenantId, UUID customerId, UUID appointmentId, NotificationTemplate template) {

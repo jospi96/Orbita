@@ -1,16 +1,4 @@
-// Stili globali minimi: i colori e i template personalizzabili arrivano nella fase 4.
-body {
-  margin: 0;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-}
-
-.page {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
-}
+// Stili di base: usano solo le variabili del tema (impostate da ThemeService). Ogni template
+// aggiunge il proprio foglio sotto [data-template='codice'].
+@use 'styles/base';
+@use 'styles/templates/classico';
