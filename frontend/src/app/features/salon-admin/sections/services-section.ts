@@ -1,7 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 import {
   CategoryResponse,
   ServicePhaseDto,
@@ -190,10 +190,11 @@ export class ServicesSection {
   protected draft = emptyDraft();
 
   constructor() {
+    // Categorie e competenze servono solo a etichette e scelte: senza, i servizi si vedono lo stesso.
     forkJoin([
       this.api.catalogServices(),
-      this.api.catalogCategories(),
-      this.api.catalogSkills(),
+      this.api.catalogCategories().pipe(catchError(() => of([]))),
+      this.api.catalogSkills().pipe(catchError(() => of([]))),
     ]).subscribe({
       next: ([services, categories, skills]) => {
         this.services.set(services);
@@ -226,6 +227,9 @@ export class ServicesSection {
   }
 
   protected create(): void {
+    if (this.busy()) {
+      return;
+    }
     const { categoryId, ...rest } = this.draft;
     this.busy.set(true);
     this.error.set(null);

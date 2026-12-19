@@ -160,6 +160,9 @@ export class AppointmentDetail {
   }
 
   private run(request: Observable<unknown>): void {
+    if (this.busy()) {
+      return;
+    }
     this.busy.set(true);
     this.error.set(null);
     request.subscribe({

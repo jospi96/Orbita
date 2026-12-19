@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Observable, catchError, forkJoin, of } from 'rxjs';
+import { Observable, Subscription, catchError, forkJoin, of } from 'rxjs';
 import {
   LocationResponse,
   MemberResponse,
@@ -139,10 +139,13 @@ export class StaffSection {
     );
   }
 
+  private shiftsRequest?: Subscription;
+
   protected select(operatorId: string): void {
     this.selectedId.set(operatorId);
     this.shifts.set([]);
-    this.api.staffShifts({ id: operatorId }).subscribe({
+    this.shiftsRequest?.unsubscribe();
+    this.shiftsRequest = this.api.staffShifts({ id: operatorId }).subscribe({
       next: (list) => this.shifts.set(sortShifts(list)),
       error: (e: unknown) => this.error.set(problemMessage(e)),
     });
@@ -165,7 +168,11 @@ export class StaffSection {
     this.skillsByOperator.set(Object.fromEntries(list.map((o) => [o.id, o.skillIds])));
   }
 
+  /** Una modifica alla volta: i comandi restano disabilitati finche' la precedente non risponde. */
   private run<T>(request: Observable<T>, done: (value: T) => void): void {
+    if (this.busy()) {
+      return;
+    }
     this.busy.set(true);
     this.error.set(null);
     this.notice.set(null);

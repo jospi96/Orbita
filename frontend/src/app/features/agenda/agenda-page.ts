@@ -2,13 +2,14 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { Subscription, catchError, forkJoin, of } from 'rxjs';
 import {
   AgendaEntryResponse,
   LocationResponse,
@@ -193,7 +194,10 @@ export class AgendaPage {
     forkJoin([
       inject(SediService).locationList(),
       inject(AgendaStaffService).staffList(),
-      inject(AgendaCatalogoService).catalogServices(),
+      // Senza catalogo l'agenda resta consultabile: manca solo la scelta dei servizi.
+      inject(AgendaCatalogoService)
+        .catalogServices()
+        .pipe(catchError(() => of([]))),
     ]).subscribe({
       next: ([locations, operators, services]) => {
         this.locations.set(locations);
@@ -204,6 +208,7 @@ export class AgendaPage {
       error: (e: unknown) => this.error.set(problemMessage(e)),
     });
     effect(() => this.load());
+    inject(DestroyRef).onDestroy(() => this.loading$?.unsubscribe());
   }
 
   protected isoDate(date: Date): string {
@@ -256,6 +261,9 @@ export class AgendaPage {
     this.load();
   }
 
+  /** Richiesta dell'agenda in corso: una nuova la sostituisce, cosi' non vince una risposta lenta. */
+  private loading$?: Subscription;
+
   private load(): void {
     const locationId = this.locationId();
     const days = this.days();
@@ -264,9 +272,10 @@ export class AgendaPage {
     }
     const from = days[0];
     const to = addDays(days[days.length - 1], 1);
+    this.loading$?.unsubscribe();
     this.loading.set(true);
     this.error.set(null);
-    this.appointmentsApi
+    this.loading$ = this.appointmentsApi
       .appointmentAgenda({ locationId, from: from.toISOString(), to: to.toISOString() })
       .subscribe({
         next: (list) => {

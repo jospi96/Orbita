@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Observable, catchError, finalize, of } from 'rxjs';
+import { Observable, Subscription, catchError, finalize, of } from 'rxjs';
 import { MediaResponse, ThemeRequest, ThemeResponse } from '@core/api/generated/models';
 import { ImpostazioniAspettoService, PiattaformaTenantService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
@@ -86,6 +86,8 @@ export class AppearanceSection implements OnDestroy {
   protected readonly imageUrls = signal<Partial<Record<ImageKind, string | null>>>({});
   protected readonly livePreview = signal(false);
   protected readonly saving = signal(false);
+  /** Richieste del salone in modifica: cambiando salone si annullano, cosi' non arrivano in ritardo. */
+  private inflight = new Subscription();
   protected readonly message = signal<{ tone: 'error' | 'success'; text: string } | null>(null);
 
   protected readonly previewStyle = computed(() => {
@@ -102,6 +104,7 @@ export class AppearanceSection implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.inflight.unsubscribe();
     this.themes.preview(null);
   }
 
@@ -128,15 +131,17 @@ export class AppearanceSection implements OnDestroy {
       return;
     }
     this.message.set(null);
-    this.api
-      .adminAppearanceUpload({ kind: slot.kind, tenantId: this.target(), body: { file } })
-      .subscribe({
-        next: (media) => {
-          this.patch(slot.idKey, media.id);
-          this.imageUrls.update((urls) => ({ ...urls, [slot.kind]: media.url }));
-        },
-        error: (e: unknown) => this.message.set({ tone: 'error', text: problemMessage(e) }),
-      });
+    this.inflight.add(
+      this.api
+        .adminAppearanceUpload({ kind: slot.kind, tenantId: this.target(), body: { file } })
+        .subscribe({
+          next: (media) => {
+            this.patch(slot.idKey, media.id);
+            this.imageUrls.update((urls) => ({ ...urls, [slot.kind]: media.url }));
+          },
+          error: (e: unknown) => this.message.set({ tone: 'error', text: problemMessage(e) }),
+        }),
+    );
   }
 
   protected removeImage(slot: ImageSlot): void {
@@ -175,26 +180,32 @@ export class AppearanceSection implements OnDestroy {
   private run(request: Observable<ThemeResponse>, success: string): void {
     this.saving.set(true);
     this.message.set(null);
-    request.pipe(finalize(() => this.saving.set(false))).subscribe({
-      next: (theme) => {
-        this.fill(theme);
-        this.themes.reload();
-        this.message.set({ tone: 'success', text: success });
-      },
-      error: (e: unknown) => this.message.set({ tone: 'error', text: problemMessage(e) }),
-    });
+    this.inflight.add(
+      request.pipe(finalize(() => this.saving.set(false))).subscribe({
+        next: (theme) => {
+          this.fill(theme);
+          this.themes.reload();
+          this.message.set({ tone: 'success', text: success });
+        },
+        error: (e: unknown) => this.message.set({ tone: 'error', text: problemMessage(e) }),
+      }),
+    );
   }
 
   private load(tenantId: string | null): void {
+    this.inflight.unsubscribe();
+    this.inflight = new Subscription();
     this.form.set(null);
     this.message.set(null);
     const request = tenantId
       ? this.api.adminAppearanceTenant({ tenantId })
       : this.api.adminAppearancePlatform();
-    request.subscribe({
-      next: (theme) => this.fill(theme),
-      error: (e: unknown) => this.message.set({ tone: 'error', text: problemMessage(e) }),
-    });
+    this.inflight.add(
+      request.subscribe({
+        next: (theme) => this.fill(theme),
+        error: (e: unknown) => this.message.set({ tone: 'error', text: problemMessage(e) }),
+      }),
+    );
   }
 
   private fill(theme: ThemeResponse): void {
