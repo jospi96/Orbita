@@ -1,0 +1,111 @@
+<section class="booking">
+  <h1>Prenota un appuntamento</h1>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (booked(); as a) {
+    <div class="done">
+      <h2>Prenotazione confermata</h2>
+      <p>{{ a.startsAt | date: 'EEEE d MMMM, HH:mm' }}</p>
+      @if (a.rejectableUntil) {
+        <p class="note">
+          Il salone può rifiutare la prenotazione entro le {{ a.rejectableUntil | date: 'HH:mm' }}; in quel caso
+          riceverai un avviso.
+        </p>
+      }
+    </div>
+  } @else {
+    @if (locations().length > 1) {
+      <label class="step">
+        <span>Sede</span>
+        <select [ngModel]="locationId()" (ngModelChange)="locationId.set($event)">
+          @for (l of locations(); track l.id) {
+            <option [value]="l.id">{{ l.name }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    <fieldset class="step">
+      <legend>1. Servizi</legend>
+      @for (s of services(); track s.id) {
+        <label class="service">
+          <input type="checkbox" [checked]="selected().has(s.id)" (change)="toggle(s.id)" />
+          <span class="name">{{ s.name }}</span>
+          <span class="meta">{{ s.durationMinutes }} min · {{ s.price | currency: 'EUR' }}</span>
+        </label>
+      } @empty {
+        <p class="note">Nessun servizio disponibile.</p>
+      }
+      @if (selected().size > 0) {
+        <p class="total">Totale: {{ totalMinutes() }} min · {{ totalPrice() | currency: 'EUR' }}</p>
+        <button type="button" (click)="findOperators()">Scegli l'operatore</button>
+      }
+    </fieldset>
+
+    @if (proposal(); as p) {
+      <fieldset class="step">
+        <legend>2. Operatore</legend>
+        @if (p.proposed.length === 0) {
+          <p class="note">Nessun operatore può eseguire tutti i servizi scelti.</p>
+        }
+        <div class="choices">
+          @for (o of p.proposed; track o.id) {
+            <button type="button" [class.active]="operator()?.id === o.id" (click)="chooseOperator(o)">
+              {{ o.displayName }}
+            </button>
+          }
+        </div>
+        @if (p.others.length > 0) {
+          <label>
+            <span>Altri operatori</span>
+            <input list="other-operators" placeholder="Cerca per nome" [ngModel]="otherSearch()"
+                   (ngModelChange)="chooseOther($event)" />
+            <datalist id="other-operators">
+              @for (o of p.others; track o.id) {
+                <option [value]="o.displayName"></option>
+              }
+            </datalist>
+          </label>
+        }
+      </fieldset>
+    }
+
+    @if (operator()) {
+      <fieldset class="step">
+        <legend>3. Giorno e orario</legend>
+        <input type="date" [ngModel]="date()" (ngModelChange)="date.set($event); loadSlots()" />
+        <div class="choices">
+          @for (s of slots() ?? []; track s) {
+            <button type="button" [class.active]="slot() === s" (click)="slot.set(s)">{{ s | date: 'HH:mm' }}</button>
+          } @empty {
+            <p class="note">Nessun orario libero in questo giorno.</p>
+          }
+        </div>
+      </fieldset>
+    }
+
+    @if (slot()) {
+      <form class="step" (ngSubmit)="confirm()" #f="ngForm">
+        <fieldset>
+          <legend>4. I tuoi dati</legend>
+          <input name="firstName" placeholder="Nome" required [(ngModel)]="customer.firstName" />
+          <input name="lastName" placeholder="Cognome" required [(ngModel)]="customer.lastName" />
+          <input name="phone" placeholder="Telefono" required [(ngModel)]="customer.phone" />
+          <input name="email" type="email" placeholder="Email" required [(ngModel)]="customer.email" />
+          <label class="check">
+            <input name="privacy" type="checkbox" required [(ngModel)]="customer.privacyConsent" />
+            Accetto l'informativa privacy
+          </label>
+          <label class="check">
+            <input name="marketing" type="checkbox" [(ngModel)]="customer.marketingConsent" />
+            Voglio ricevere offerte e novità
+          </label>
+          <button type="submit" [disabled]="f.invalid">Conferma prenotazione</button>
+        </fieldset>
+      </form>
+    }
+  }
+</section>
