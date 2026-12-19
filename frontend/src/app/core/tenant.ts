@@ -1,9 +1,10 @@
 import { Injectable, signal } from '@angular/core';
 
-const STORAGE_KEY = 'crm.tenantId';
+const STORAGE_KEY = 'orbita.tenantId';
 
 /**
- * Tenant corrente. Provvisorio: in futuro arrivera' dal login (staff) o dal dominio/link del salone (clienti).
+ * Salone su cui si lavora: quello del login per lo staff, quello scelto dal super admin o quello del
+ * link di prenotazione per i clienti.
  */
 @Injectable({ providedIn: 'root' })
 export class TenantStore {

@@ -18,6 +18,7 @@ import jakarta.persistence.Table;
 import it.orbita.identity.model.Permission;
 import it.orbita.identity.model.SystemRole;
 import it.orbita.shared.entity.TenantScopedEntity;
+import it.orbita.shared.exception.DomainValidationException;
 
 /** Appartenenza di un utente a un tenant, con uno o piu' ruoli. */
 @Entity
@@ -37,7 +38,15 @@ public class Membership extends TenantScopedEntity {
 
     public Membership(UUID userId, Set<SystemRole> roles) {
         this.userId = userId;
-        this.roles = EnumSet.copyOf(roles);
+        replaceRoles(roles);
+    }
+
+    /** Sostituisce i ruoli: un membro ha sempre almeno un ruolo. */
+    public void replaceRoles(Set<SystemRole> newRoles) {
+        if (newRoles == null || newRoles.isEmpty()) {
+            throw new DomainValidationException("Indicare almeno un ruolo");
+        }
+        this.roles = EnumSet.copyOf(newRoles);
     }
 
     public Set<Permission> permissions() {

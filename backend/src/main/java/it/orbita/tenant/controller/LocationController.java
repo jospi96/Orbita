@@ -6,6 +6,7 @@ import java.util.UUID;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -49,6 +50,7 @@ class LocationController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Crea una sede con i suoi orari di apertura")
+    @PreAuthorize("hasAuthority('LOCATIONS_CONFIGURE')")
     LocationResponse create(@Valid @RequestBody CreateLocationRequest request) {
         return locations.create(request);
     }

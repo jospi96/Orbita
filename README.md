@@ -24,7 +24,7 @@ backend/src/main/java/it/orbita/
     config/        Clock, auditing JPA, OpenAPI, filtri web, scheduling
     entity/        BaseEntity (id, audit, versione), TenantScopedEntity
     exception/     ErrorCode, OrbitaException e sottoclassi
-    tenancy/       TenantContext, filtro X-Tenant-ID, resolver Hibernate
+    tenancy/       TenantContext, filtro del tenant (token o header), resolver Hibernate
     util/          PhoneNumbers, TimeUtils, Strings
     web/           GlobalExceptionHandler (RFC 9457), ApiPaths
   tenant/        CORE  tenant, settore, moduli attivi, sedi e orari
@@ -80,8 +80,8 @@ Gli errori di validazione aggiungono `errors: [{ field, message }]`.
 
 ```
 frontend/src/app/
-  core/          tenant, interceptor HTTP, modelli API, API_BASE
-  features/      booking (prenotazione cliente), agenda (staff), admin
+  core/          sessione e guard (auth/), tenant, interceptor HTTP, modelli API, API_BASE
+  features/      booking (prenotazione cliente), login, agenda (staff), admin (super admin)
 ```
 
 La ristrutturazione del frontend è la fase 3.
@@ -102,12 +102,39 @@ cd backend; .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=demo"
 cd frontend; npm start
 ```
 
-Apri http://localhost:4200, vai su **Admin** e scegli "Salone Demo" come tenant, poi su **Prenota**.
+Apri http://localhost:4200 e accedi con uno degli account demo:
 
-Le API sono sotto `/api/v1` e richiedono l'header `X-Tenant-ID` (provvisorio, finché non c'è l'autenticazione).
-Documentazione: http://localhost:8080/swagger-ui.html
+| Account | Password | Ruolo |
+| --- | --- | --- |
+| `superadmin@orbita.local` | `Orbita-2026!` | super admin della piattaforma |
+| `admin@salone-demo.it` | `Demo-admin-2026` | amministratore del Salone Demo |
+| `anna@salone-demo.it` | `Demo-staff-2026` | operatrice del Salone Demo |
+
+Dopo il login dello staff la pagina **Prenota** usa il salone dell'account. Un cliente senza
+account apre la prenotazione con il link del salone: `http://localhost:4200/prenota?salone=<id>`.
+
+Le API sono sotto `/api/v1`. Documentazione: http://localhost:8080/swagger-ui.html
 
 Senza Docker: `backend\\run-local.cmd` avvia PostgreSQL embedded e i dati demo.
+
+## Accesso e permessi
+
+- Lo staff entra con email e password su `POST /api/v1/auth/login` e riceve un token di accesso
+  (JWT, 15 minuti) e un refresh token (30 giorni). Ogni rinnovo su `/auth/refresh` invalida il
+  refresh token usato; se ne arriva uno già usato, il backend revoca tutte le sessioni dell'utente.
+- Il salone arriva dal token. Il super admin sceglie il salone con l'header `X-Tenant-ID`; le
+  chiamate anonime della prenotazione online devono indicarlo, altrimenti ricevono 400.
+- I ruoli (`ADMIN`, `MANAGER`, `OPERATOR`) sono insiemi di permessi (`Permission`). I controller li
+  controllano con `@PreAuthorize`; `PreAuthorizeAuthoritiesTest` fallisce se un permesso è scritto male.
+- Pubbliche senza login: sedi, servizi, operatori e orari liberi, identificazione del cliente e
+  prenotazione online (canale diverso da `STAFF`, senza forzatura).
+
+In produzione servono queste variabili:
+
+| Variabile | Uso |
+| --- | --- |
+| `ORBITA_JWT_SECRET` | segreto di firma dei token, almeno 32 caratteri casuali |
+| `ORBITA_SUPERADMIN_EMAIL`, `ORBITA_SUPERADMIN_PASSWORD` | super admin creato al primo avvio, se non ne esiste uno |
 
 ## Test e qualità
 
@@ -129,8 +156,8 @@ cd frontend; npx ng test --watch=false
 
 ## Prossimi passi
 
-- Autenticazione: staff (email/password) e clienti (OTP su telefono), tenant dal token.
-- Controllo permessi sulle API (`Permission`).
+- Accesso dei clienti con OTP sul telefono, per disdire e riconfermare da soli.
+- Agenda dell'operatore limitata ai propri appuntamenti (`AGENDA_EDIT_OWN`).
 - Agenda staff (vista giorno/settimana), configurazione catalogo e matrice competenze in Admin.
 - Invio reale delle notifiche: email (SMTP) e bot Telegram.
 - Appuntamenti ricorrenti e lista d'attesa lato API.

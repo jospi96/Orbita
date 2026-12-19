@@ -6,8 +6,8 @@ import { TenantSummary } from '../../core/api.models';
 import { API_BASE } from '../../core/api.config';
 
 /**
- * Amministrazione. Per ora: scelta del tenant di lavoro (provvisoria, finche' non c'e' il login).
- * Da implementare: catalogo, competenze (matrice operatori x competenze), staff, orari, regole.
+ * Amministrazione della piattaforma (super admin): scelta del salone su cui lavorare.
+ * Le impostazioni complete arrivano nella fase 5.
  */
 @Component({
   selector: 'app-admin-page',
@@ -16,7 +16,7 @@ import { API_BASE } from '../../core/api.config';
     <section class="placeholder">
       <h1>Amministrazione</h1>
       <label>
-        Tenant di lavoro
+        Salone di lavoro
         <select [ngModel]="tenant.tenantId()" (ngModelChange)="tenant.set($event)">
           @for (t of tenants(); track t.id) {
             <option [value]="t.id">{{ t.name }} ({{ t.sector }})</option>

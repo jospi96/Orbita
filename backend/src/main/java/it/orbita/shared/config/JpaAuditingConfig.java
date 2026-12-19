@@ -3,12 +3,15 @@ package it.orbita.shared.config;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.auditing.DateTimeProvider;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
+
+import it.orbita.shared.security.CurrentUser;
 
 /**
  * Valorizza automaticamente i campi di audit di {@link it.orbita.shared.entity.BaseEntity}.
@@ -18,13 +21,12 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 @EnableJpaAuditing(auditorAwareRef = "auditorAware", dateTimeProviderRef = "auditingDateTimeProvider")
 public class JpaAuditingConfig {
 
-    /** Autore usato finche' non c'e' un utente autenticato (job, listener, avvio). */
+    /** Autore delle modifiche senza utente autenticato: job, listener, avvio, prenotazioni online. */
     public static final String SYSTEM_AUDITOR = "system";
 
     @Bean
     AuditorAware<String> auditorAware() {
-        // Fase 2: ricavare l'utente dal SecurityContext.
-        return () -> Optional.of(SYSTEM_AUDITOR);
+        return () -> Optional.of(CurrentUser.id().map(UUID::toString).orElse(SYSTEM_AUDITOR));
     }
 
     @Bean

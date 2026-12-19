@@ -21,6 +21,8 @@ import it.orbita.agenda.model.BookingChannel;
 import it.orbita.agenda.service.BookingService;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
+import it.orbita.shared.tenancy.TenantFilter;
+import it.orbita.support.TestTokens;
 import it.orbita.support.WebTestConfig;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -54,7 +56,10 @@ class AppointmentControllerTest {
     void validBookingReturns201WithTheAppointment() throws Exception {
         when(booking.book(any())).thenReturn(appointment());
 
-        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(validBody()))
+        mvc.perform(post(URL)
+                        .header(TenantFilter.HEADER, TestTokens.TENANT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validBody()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.status").value("CONFIRMED"))
@@ -63,7 +68,10 @@ class AppointmentControllerTest {
 
     @Test
     void invalidBookingReturnsProblemDetailsWithFieldErrors() throws Exception {
-        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content("{\"serviceIds\": []}"))
+        mvc.perform(post(URL)
+                        .header(TenantFilter.HEADER, TestTokens.TENANT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"serviceIds\": []}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
@@ -78,7 +86,10 @@ class AppointmentControllerTest {
         when(booking.book(any()))
                 .thenThrow(new BusinessRuleException(AgendaErrorCode.SLOT_NOT_AVAILABLE, "Orario non disponibile"));
 
-        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(validBody()))
+        mvc.perform(post(URL)
+                        .header(TenantFilter.HEADER, TestTokens.TENANT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validBody()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("AGENDA_SLOT_NOT_AVAILABLE"))
                 .andExpect(jsonPath("$.detail").value("Orario non disponibile"))
@@ -89,14 +100,14 @@ class AppointmentControllerTest {
     void missingAppointmentReturns404() throws Exception {
         when(booking.get(id)).thenThrow(new ResourceNotFoundException("Appuntamento", id));
 
-        mvc.perform(get(URL + "/{id}", id))
+        mvc.perform(get(URL + "/{id}", id).with(TestTokens.staff("AGENDA_VIEW_ALL")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
     }
 
     @Test
     void malformedIdReturns400WithACode() throws Exception {
-        mvc.perform(get(URL + "/not-a-uuid"))
+        mvc.perform(get(URL + "/not-a-uuid").with(TestTokens.staff("AGENDA_VIEW_ALL")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").exists());
     }
@@ -105,10 +116,69 @@ class AppointmentControllerTest {
     void unexpectedErrorsDoNotLeakDetails() throws Exception {
         when(booking.get(id)).thenThrow(new IllegalStateException("password=segreta"));
 
-        mvc.perform(get(URL + "/{id}", id))
+        mvc.perform(get(URL + "/{id}", id).with(TestTokens.staff("AGENDA_VIEW_ALL")))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
                 .andExpect(jsonPath("$.detail").value("Errore interno: riprovare piu' tardi"));
+    }
+
+    @Test
+    void anonymousRequestWithoutTenantIsRejected() throws Exception {
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(validBody()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("TENANT_REQUIRED"));
+    }
+
+    @Test
+    void appointmentDetailsRequireLogin() throws Exception {
+        mvc.perform(get(URL + "/{id}", id).header(TenantFilter.HEADER, TestTokens.TENANT))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("AUTHENTICATION_REQUIRED"));
+    }
+
+    @Test
+    void staffWithoutThePermissionGets403() throws Exception {
+        mvc.perform(post(URL + "/{id}/reject", id)
+                        .with(TestTokens.staff("ROLE_OPERATOR", "AGENDA_EDIT_OWN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reason\": \"chiuso\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
+        verifyNoInteractions(booking);
+    }
+
+    @Test
+    void staffCannotWorkOnAnotherTenant() throws Exception {
+        mvc.perform(get(URL + "/{id}", id)
+                        .with(TestTokens.staff("AGENDA_VIEW_ALL"))
+                        .header(TenantFilter.HEADER, UUID.randomUUID()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("TENANT_MISMATCH"));
+    }
+
+    @Test
+    void superAdminChoosesTheTenantWithTheHeader() throws Exception {
+        when(booking.get(id)).thenReturn(appointment());
+
+        mvc.perform(get(URL + "/{id}", id).with(TestTokens.superAdmin()).header(TenantFilter.HEADER, UUID.randomUUID()))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void anonymousCannotBookAsStaffOrForceASlot() throws Exception {
+        String staffBooking = validBody().replace("\"WEB\"", "\"STAFF\"");
+        mvc.perform(post(URL)
+                        .header(TenantFilter.HEADER, TestTokens.TENANT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(staffBooking))
+                .andExpect(status().isUnauthorized());
+        String forced = validBody().replace("\"channel\"", "\"force\": true, \"channel\"");
+        mvc.perform(post(URL)
+                        .with(TestTokens.staff("AGENDA_EDIT_ALL"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(forced))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(booking);
     }
 
     private String validBody() {
