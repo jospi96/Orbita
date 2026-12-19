@@ -1,0 +1,191 @@
+<div class="stack">
+  @if (error(); as message) {
+    <app-alert>{{ message }}</app-alert>
+  }
+  @if (notice(); as message) {
+    <app-alert tone="success">{{ message }}</app-alert>
+  }
+
+  <div class="card">
+    <h2>Operatori</h2>
+    <p class="muted">
+      La priorità decide chi viene proposto per primo quando il cliente sceglie "chiunque sia
+      libero" (1 = prima scelta).
+    </p>
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Colore</th>
+          <th scope="col">Nome</th>
+          <th scope="col">Priorità</th>
+          <th scope="col">Online</th>
+          <th scope="col">Attivo</th>
+          <th scope="col">Account</th>
+          <th scope="col"><span class="visually-hidden">Azioni</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (o of operators(); track o.id) {
+          <tr [class.inactive]="!o.active">
+            <td>
+              <input
+                type="color"
+                class="swatch"
+                [attr.aria-label]="'Colore di ' + o.displayName"
+                [(ngModel)]="o.color"
+              />
+            </td>
+            <td>
+              <input
+                class="name"
+                required
+                maxlength="80"
+                [attr.aria-label]="'Nome di ' + o.displayName"
+                [(ngModel)]="o.displayName"
+              />
+            </td>
+            <td>
+              <input
+                class="priority"
+                type="number"
+                min="1"
+                max="999"
+                [attr.aria-label]="'Priorità di ' + o.displayName"
+                [(ngModel)]="o.priority"
+              />
+            </td>
+            <td>
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Prenotabile online'"
+                [(ngModel)]="o.bookableOnline"
+              />
+            </td>
+            <td>
+              <input type="checkbox" [attr.aria-label]="'Attivo'" [(ngModel)]="o.active" />
+            </td>
+            <td>
+              <select [attr.aria-label]="'Account di ' + o.displayName" [(ngModel)]="o.userId">
+                <option [ngValue]="null">Nessuno</option>
+                @for (m of members(); track m.userId) {
+                  <option [ngValue]="m.userId">{{ m.displayName }}</option>
+                }
+              </select>
+            </td>
+            <td class="actions">
+              <button
+                class="btn btn--primary btn--small"
+                type="button"
+                [disabled]="busy()"
+                (click)="save(o)"
+              >
+                Salva
+              </button>
+              <button class="btn btn--ghost btn--small" type="button" (click)="select(o.id)">
+                Turni
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <form class="row add" (ngSubmit)="create()">
+      <label class="field">
+        Nuovo operatore
+        <input name="newName" required maxlength="80" [(ngModel)]="newName" />
+      </label>
+      <button class="btn btn--primary" type="submit" [disabled]="busy() || !newName.trim()">
+        Aggiungi
+      </button>
+    </form>
+  </div>
+
+  @if (skills().length && operators().length) {
+    <div class="card matrix">
+      <h2>Competenze</h2>
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Operatore</th>
+            @for (k of skills(); track k.id) {
+              <th scope="col">{{ k.name }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of operators(); track o.id) {
+            <tr>
+              <th scope="row">{{ o.displayName }}</th>
+              @for (k of skills(); track k.id) {
+                <td>
+                  <input
+                    type="checkbox"
+                    [attr.aria-label]="o.displayName + ': ' + k.name"
+                    [checked]="hasSkill(o.id, k.id)"
+                    [disabled]="busy()"
+                    (change)="toggleSkill(o.id, k.id)"
+                  />
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (selected(); as op) {
+    <div class="card stack">
+      <h2>Turni di {{ op.displayName }}</h2>
+      <ul class="shifts">
+        @for (s of shifts(); track s.id) {
+          <li>
+            <span>
+              {{ dayLabels[s.dayOfWeek] }}, {{ shortTime(s.startsAt) }}-{{ shortTime(s.endsAt) }}
+              <small class="muted">{{ locationNames().get(s.locationId) }}</small>
+            </span>
+            <button
+              class="btn btn--ghost btn--small"
+              type="button"
+              [disabled]="busy()"
+              (click)="removeShift(s)"
+            >
+              Rimuovi
+            </button>
+          </li>
+        } @empty {
+          <li class="muted">Nessun turno.</li>
+        }
+      </ul>
+      <form class="row" (ngSubmit)="addShift(op.id)">
+        <label class="field">
+          Giorno
+          <select name="day" [(ngModel)]="shiftDraft.dayOfWeek">
+            @for (d of days; track d.code) {
+              <option [value]="d.code">{{ d.label }}</option>
+            }
+          </select>
+        </label>
+        @if (locations().length > 1) {
+          <label class="field">
+            Sede
+            <select name="location" [(ngModel)]="shiftDraft.locationId">
+              @for (l of locations(); track l.id) {
+                <option [value]="l.id">{{ l.name }}</option>
+              }
+            </select>
+          </label>
+        }
+        <label class="field">
+          Dalle
+          <input name="from" type="time" required [(ngModel)]="shiftDraft.startsAt" />
+        </label>
+        <label class="field">
+          Alle
+          <input name="to" type="time" required [(ngModel)]="shiftDraft.endsAt" />
+        </label>
+        <button class="btn btn--primary" type="submit" [disabled]="busy()">Aggiungi turno</button>
+      </form>
+    </div>
+  }
+</div>

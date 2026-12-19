@@ -5,9 +5,11 @@ export interface OperatorResponse {
   active: boolean;
   bookableOnline: boolean;
   categoryIds: Array<string>;
+  color: string | null;
   displayName: string;
   id: string;
   locationIds: Array<string>;
   priority: number;
   skillIds: Array<string>;
+  userId: string | null;
 }

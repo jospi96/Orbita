@@ -13,12 +13,18 @@ import { StrictHttpResponse } from '../strict-http-response';
 import { MemberResponse } from '../models/member-response';
 import { platformMemberAdd } from '../fn/piattaforma-tenant/platform-member-add';
 import { PlatformMemberAdd$Params } from '../fn/piattaforma-tenant/platform-member-add';
+import { platformTenantActivate } from '../fn/piattaforma-tenant/platform-tenant-activate';
+import { PlatformTenantActivate$Params } from '../fn/piattaforma-tenant/platform-tenant-activate';
 import { platformTenantCreate } from '../fn/piattaforma-tenant/platform-tenant-create';
 import { PlatformTenantCreate$Params } from '../fn/piattaforma-tenant/platform-tenant-create';
 import { platformTenantGet } from '../fn/piattaforma-tenant/platform-tenant-get';
 import { PlatformTenantGet$Params } from '../fn/piattaforma-tenant/platform-tenant-get';
 import { platformTenantList } from '../fn/piattaforma-tenant/platform-tenant-list';
 import { PlatformTenantList$Params } from '../fn/piattaforma-tenant/platform-tenant-list';
+import { platformTenantSuspend } from '../fn/piattaforma-tenant/platform-tenant-suspend';
+import { PlatformTenantSuspend$Params } from '../fn/piattaforma-tenant/platform-tenant-suspend';
+import { platformTenantUpdateModules } from '../fn/piattaforma-tenant/platform-tenant-update-modules';
+import { PlatformTenantUpdateModules$Params } from '../fn/piattaforma-tenant/platform-tenant-update-modules';
 import { TenantResponse } from '../models/tenant-response';
 
 @Injectable({ providedIn: 'root' })
@@ -143,6 +149,123 @@ export class PiattaformaTenantService extends BaseService {
     context?: HttpContext,
   ): Observable<TenantResponse> {
     const resp = this.platformTenantGet$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<TenantResponse>): TenantResponse => r.body));
+  }
+
+  /** Path part for operation `platformTenantActivate()` */
+  static readonly PlatformTenantActivatePath = '/api/v1/platform/tenants/{id}/activate';
+
+  /**
+   * Riattiva un tenant sospeso.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `platformTenantActivate()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  platformTenantActivate$Response(
+    params: PlatformTenantActivate$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<TenantResponse>> {
+    const obs = platformTenantActivate(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Riattiva un tenant sospeso.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `platformTenantActivate$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  platformTenantActivate(
+    params: PlatformTenantActivate$Params,
+    context?: HttpContext,
+  ): Observable<TenantResponse> {
+    const resp = this.platformTenantActivate$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<TenantResponse>): TenantResponse => r.body));
+  }
+
+  /** Path part for operation `platformTenantUpdateModules()` */
+  static readonly PlatformTenantUpdateModulesPath = '/api/v1/platform/tenants/{id}/modules';
+
+  /**
+   * Sostituisce i moduli attivi del tenant.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `platformTenantUpdateModules()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  platformTenantUpdateModules$Response(
+    params: PlatformTenantUpdateModules$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<TenantResponse>> {
+    const obs = platformTenantUpdateModules(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Sostituisce i moduli attivi del tenant.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `platformTenantUpdateModules$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  platformTenantUpdateModules(
+    params: PlatformTenantUpdateModules$Params,
+    context?: HttpContext,
+  ): Observable<TenantResponse> {
+    const resp = this.platformTenantUpdateModules$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<TenantResponse>): TenantResponse => r.body));
+  }
+
+  /** Path part for operation `platformTenantSuspend()` */
+  static readonly PlatformTenantSuspendPath = '/api/v1/platform/tenants/{id}/suspend';
+
+  /**
+   * Sospende il tenant: staff e clienti non possono piu' usarlo.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `platformTenantSuspend()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  platformTenantSuspend$Response(
+    params: PlatformTenantSuspend$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<TenantResponse>> {
+    const obs = platformTenantSuspend(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Sospende il tenant: staff e clienti non possono piu' usarlo.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `platformTenantSuspend$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  platformTenantSuspend(
+    params: PlatformTenantSuspend$Params,
+    context?: HttpContext,
+  ): Observable<TenantResponse> {
+    const resp = this.platformTenantSuspend$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<TenantResponse>): TenantResponse => r.body));
   }
 

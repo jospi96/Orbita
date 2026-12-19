@@ -1,20 +1,21 @@
 import { Routes } from '@angular/router';
-import { DefaultLayout } from '@layout/default-layout/default-layout';
+import { TemplateHost } from '@layout/template-host';
 
 /**
- * Ogni feature porta le sue rotte e viene caricata solo quando serve: un modulo nuovo e' una riga
- * in piu' qui, senza toccare gli altri. Le guardie stanno nelle rotte della feature.
+ * Ogni feature porta le sue rotte e viene caricata solo quando serve. Il layout e' quello del
+ * template scelto nel tema (vedi layout/template.registry.ts). Le guardie stanno nelle rotte della
+ * feature.
  */
 export const routes: Routes = [
   {
     path: '',
-    component: DefaultLayout,
+    component: TemplateHost,
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'prenota' },
       { path: 'prenota', loadChildren: () => import('@features/booking/booking.routes') },
       { path: 'login', loadChildren: () => import('@features/login/login.routes') },
       { path: 'agenda', loadChildren: () => import('@features/agenda/agenda.routes') },
-      { path: 'admin', loadChildren: () => import('@features/admin/admin.routes') },
+      { path: 'gestione', loadChildren: () => import('@features/salon-admin/salon-admin.routes') },
       { path: 'impostazioni', loadChildren: () => import('@features/settings/settings.routes') },
     ],
   },

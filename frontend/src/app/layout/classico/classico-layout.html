@@ -1,0 +1,37 @@
+<header class="topbar">
+  <a class="brand" routerLink="/">
+    @if (theme.logoUrl(); as logo) {
+      <img [src]="logo" alt="" />
+    }
+    <span>{{ theme.brandName() }}</span>
+  </a>
+  <nav aria-label="Navigazione principale">
+    <a routerLink="/prenota" routerLinkActive="active">Prenota</a>
+    @if (session.loggedIn()) {
+      <a routerLink="/agenda" routerLinkActive="active">Agenda</a>
+    }
+    @if (canManageSalon()) {
+      <a routerLink="/gestione" routerLinkActive="active">Gestione</a>
+    }
+    @if (session.superAdmin()) {
+      <a routerLink="/impostazioni" routerLinkActive="active">Impostazioni</a>
+    }
+  </nav>
+  <div class="account">
+    @if (session.superAdmin()) {
+      <app-tenant-switcher />
+    }
+    @if (session.user(); as user) {
+      <span class="user">{{ user.displayName }}</span>
+      <button type="button" class="btn btn--ghost" (click)="logout()">Esci</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Accedi</a>
+    }
+  </div>
+</header>
+@if (showCover() && theme.coverUrl(); as cover) {
+  <div class="cover" [style.background-image]="'url(' + cover + ')'" role="presentation"></div>
+}
+<main class="content">
+  <router-outlet />
+</main>

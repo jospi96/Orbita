@@ -1,0 +1,182 @@
+<div class="layout">
+  <div class="stack">
+    <div class="card stack">
+      <label class="field">
+        Tema di
+        <select (change)="chooseTarget($any($event.target).value)">
+          <option value="">Piattaforma (predefinito per tutti i saloni)</option>
+          @for (t of tenants(); track t.id) {
+            <option [value]="t.id">{{ t.name }}</option>
+          }
+        </select>
+      </label>
+      @if (loaded(); as theme) {
+        @if (target() && theme.inherited) {
+          <p class="muted">
+            Questo salone usa il tema della piattaforma. Salvando ne crei uno suo.
+          </p>
+        }
+      }
+    </div>
+
+    @if (form(); as f) {
+      <div class="card stack">
+        <h2>Template</h2>
+        <div class="templates">
+          @for (t of templates(); track t.code) {
+            <label class="template" [class.selected]="f.template === t.code">
+              <input
+                type="radio"
+                name="template"
+                [checked]="f.template === t.code"
+                (change)="patch('template', t.code)"
+              />
+              <strong>{{ t.displayName }}</strong>
+              <span class="muted">{{ t.description }}</span>
+            </label>
+          }
+        </div>
+      </div>
+
+      <div class="card stack">
+        <h2>Colori e caratteri</h2>
+        <div class="colors">
+          @for (c of colors; track c.key) {
+            <label class="field color">
+              {{ c.label }}
+              <span class="row">
+                <input
+                  type="color"
+                  [value]="f[c.key]"
+                  (input)="setColor(c.key, $any($event.target).value)"
+                  [attr.aria-label]="c.label"
+                />
+                <input
+                  type="text"
+                  [value]="f[c.key]"
+                  maxlength="7"
+                  (change)="setColor(c.key, $any($event.target).value)"
+                  [attr.aria-label]="c.label + ' in esadecimale'"
+                />
+              </span>
+            </label>
+          }
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            Font
+            <select [ngModel]="f.fontFamily" (ngModelChange)="patch('fontFamily', $event)">
+              @for (font of fonts; track font.family) {
+                <option [value]="font.family">{{ font.family }}</option>
+              }
+            </select>
+          </label>
+          <label class="field">
+            Arrotondamento: {{ f.radiusPx }} px
+            <input
+              type="range"
+              min="0"
+              max="24"
+              [value]="f.radiusPx"
+              (input)="patch('radiusPx', +$any($event.target).value)"
+            />
+          </label>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <h2>Immagini</h2>
+        <div class="images">
+          @for (slot of images; track slot.kind) {
+            <div class="image">
+              <span class="label">{{ slot.label }}</span>
+              <div class="thumb" [class.cover]="slot.kind === 'COVER'">
+                @if (imageUrls()[slot.kind]; as url) {
+                  <img [src]="url" [alt]="slot.label" />
+                } @else {
+                  <span class="muted">Nessuna</span>
+                }
+              </div>
+              <div class="row">
+                <label class="btn btn--small">
+                  Carica
+                  <input
+                    class="visually-hidden"
+                    type="file"
+                    [accept]="slot.accept"
+                    (change)="upload(slot, $event)"
+                  />
+                </label>
+                @if (f[slot.idKey]) {
+                  <button
+                    type="button"
+                    class="btn btn--small btn--ghost"
+                    (click)="removeImage(slot)"
+                  >
+                    Togli
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+        <p class="muted">PNG, JPEG o WebP fino a 2 MB. Per la favicon va bene anche ICO.</p>
+      </div>
+    }
+  </div>
+
+  <aside class="side">
+    <div class="card stack sticky">
+      <h2>Anteprima</h2>
+      <div class="preview" [style]="previewStyle()">
+        <div class="preview-bar">
+          @if (imageUrls()['LOGO']; as logo) {
+            <img [src]="logo" alt="" />
+          }
+          <strong>{{ loaded()?.tenantName ?? 'Orbita' }}</strong>
+          <span class="preview-link">Prenota</span>
+          <span class="preview-link active">Agenda</span>
+        </div>
+        @if (imageUrls()['COVER']; as cover) {
+          <div class="preview-cover" [style.background-image]="'url(' + cover + ')'"></div>
+        }
+        <div class="preview-body">
+          <div class="preview-card">
+            <strong>Taglio donna</strong>
+            <span>45 min · 30,00 €</span>
+            <div class="preview-actions">
+              <span class="preview-btn primary">Prenota</span>
+              <span class="preview-btn secondary">Dettagli</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <label class="check">
+        <input
+          type="checkbox"
+          [checked]="livePreview()"
+          (change)="livePreview.set(!livePreview())"
+        />
+        Prova su tutta l'app prima di salvare
+      </label>
+      @if (message(); as m) {
+        <app-alert [tone]="m.tone">{{ m.text }}</app-alert>
+      }
+      <div class="row">
+        <button
+          type="button"
+          class="btn btn--primary"
+          [disabled]="!form() || saving()"
+          (click)="save()"
+        >
+          Salva tema
+        </button>
+        @if (target() && !loaded()?.inherited) {
+          <button type="button" class="btn btn--ghost" [disabled]="saving()" (click)="reset()">
+            Usa il tema della piattaforma
+          </button>
+        }
+      </div>
+    </div>
+  </aside>
+</div>

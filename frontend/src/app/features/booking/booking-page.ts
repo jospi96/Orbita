@@ -12,6 +12,7 @@ import {
 } from '@core/api/generated/models';
 import { problemMessage } from '@core/errors/problem-message';
 import { TenantStore } from '@core/tenant/tenant.store';
+import { ThemeService } from '@core/theme/theme.service';
 import { Alert } from '@shared/ui/alert/alert';
 import { BookingService, CustomerForm } from './booking.service';
 
@@ -28,6 +29,7 @@ import { BookingService, CustomerForm } from './booking.service';
 })
 export class BookingPage {
   private readonly api = inject(BookingService);
+  protected readonly theme = inject(ThemeService);
 
   protected readonly locations = signal<LocationResponse[]>([]);
   protected readonly services = signal<ServiceResponse[]>([]);

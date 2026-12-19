@@ -10,6 +10,9 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { AgendaEntryResponse } from '../models/agenda-entry-response';
+import { appointmentAgenda } from '../fn/agenda-appuntamenti/appointment-agenda';
+import { AppointmentAgenda$Params } from '../fn/agenda-appuntamenti/appointment-agenda';
 import { appointmentBook } from '../fn/agenda-appuntamenti/appointment-book';
 import { AppointmentBook$Params } from '../fn/agenda-appuntamenti/appointment-book';
 import { appointmentCancel } from '../fn/agenda-appuntamenti/appointment-cancel';
@@ -22,12 +25,57 @@ import { appointmentReconfirm } from '../fn/agenda-appuntamenti/appointment-reco
 import { AppointmentReconfirm$Params } from '../fn/agenda-appuntamenti/appointment-reconfirm';
 import { appointmentReject } from '../fn/agenda-appuntamenti/appointment-reject';
 import { AppointmentReject$Params } from '../fn/agenda-appuntamenti/appointment-reject';
+import { appointmentReschedule } from '../fn/agenda-appuntamenti/appointment-reschedule';
+import { AppointmentReschedule$Params } from '../fn/agenda-appuntamenti/appointment-reschedule';
 import { AppointmentResponse } from '../models/appointment-response';
 
 @Injectable({ providedIn: 'root' })
 export class AgendaAppuntamentiService extends BaseService {
   constructor(config: ApiConfiguration, http: HttpClient) {
     super(config, http);
+  }
+
+  /** Path part for operation `appointmentAgenda()` */
+  static readonly AppointmentAgendaPath = '/api/v1/agenda/appointments';
+
+  /**
+   * Agenda della sede in un intervallo, eventualmente di un solo operatore.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `appointmentAgenda()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  appointmentAgenda$Response(
+    params: AppointmentAgenda$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Array<AgendaEntryResponse>>> {
+    const obs = appointmentAgenda(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Agenda della sede in un intervallo, eventualmente di un solo operatore.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `appointmentAgenda$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  appointmentAgenda(
+    params: AppointmentAgenda$Params,
+    context?: HttpContext,
+  ): Observable<Array<AgendaEntryResponse>> {
+    const resp = this.appointmentAgenda$Response(params, context);
+    return resp.pipe(
+      map(
+        (r: StrictHttpResponse<Array<AgendaEntryResponse>>): Array<AgendaEntryResponse> => r.body,
+      ),
+    );
   }
 
   /** Path part for operation `appointmentBook()` */
@@ -271,6 +319,47 @@ export class AgendaAppuntamentiService extends BaseService {
     context?: HttpContext,
   ): Observable<AppointmentResponse> {
     const resp = this.appointmentReject$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<AppointmentResponse>): AppointmentResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `appointmentReschedule()` */
+  static readonly AppointmentReschedulePath = '/api/v1/agenda/appointments/{id}/reschedule';
+
+  /**
+   * Sposta un appuntamento (orario e/o operatore).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `appointmentReschedule()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  appointmentReschedule$Response(
+    params: AppointmentReschedule$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<AppointmentResponse>> {
+    const obs = appointmentReschedule(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Sposta un appuntamento (orario e/o operatore).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `appointmentReschedule$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  appointmentReschedule(
+    params: AppointmentReschedule$Params,
+    context?: HttpContext,
+  ): Observable<AppointmentResponse> {
+    const resp = this.appointmentReschedule$Response(params, context);
     return resp.pipe(
       map((r: StrictHttpResponse<AppointmentResponse>): AppointmentResponse => r.body),
     );

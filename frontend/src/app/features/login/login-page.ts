@@ -14,7 +14,7 @@ const INVALID_CREDENTIALS = 'IDENTITY_INVALID_CREDENTIALS';
   imports: [FormsModule, Alert],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="login">
+    <section class="card login">
       <h1>Accedi</h1>
       <form (ngSubmit)="submit()" #f="ngForm">
         <label>
@@ -34,7 +34,9 @@ const INVALID_CREDENTIALS = 'IDENTITY_INVALID_CREDENTIALS';
         @if (error(); as message) {
           <app-alert>{{ message }}</app-alert>
         }
-        <button type="submit" [disabled]="f.invalid || submitting()">Accedi</button>
+        <button type="submit" class="btn btn--primary" [disabled]="f.invalid || submitting()">
+          Accedi
+        </button>
       </form>
     </section>
   `,
@@ -50,6 +52,7 @@ const INVALID_CREDENTIALS = 'IDENTITY_INVALID_CREDENTIALS';
     label {
       display: grid;
       gap: 0.25rem;
+      font-weight: 500;
     }
   `,
 })
