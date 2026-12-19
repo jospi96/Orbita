@@ -6,6 +6,7 @@ import java.util.UUID;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,8 +23,9 @@ import it.orbita.tenant.dto.CreateTenantRequest;
 import it.orbita.tenant.dto.TenantResponse;
 import it.orbita.tenant.service.TenantService;
 
-/** API del Super Admin per i tenant. Fase 2: protette dal ruolo SUPER_ADMIN. */
+/** API del super admin per i tenant. */
 @RestController
+@PreAuthorize("hasRole('SUPER_ADMIN')")
 @RequestMapping(ApiPaths.PLATFORM + "/tenants")
 @Tag(name = "Piattaforma - Tenant")
 class PlatformTenantController {

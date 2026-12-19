@@ -1,6 +1,5 @@
 /**
- * Core - Identita': account utente, appartenenza ai tenant, ruoli multipli e permessi granulari.
- * Service e controller arrivano in fase 2 (autenticazione e autorizzazione).
+ * Core - Identità: account dello staff, appartenenza ai saloni, ruoli, permessi e accesso con JWT.
  */
 @ApplicationModule(displayName = "Utenti e ruoli")
 package it.orbita.identity;

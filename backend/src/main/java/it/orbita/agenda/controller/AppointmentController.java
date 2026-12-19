@@ -5,6 +5,7 @@ import java.util.UUID;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,36 +42,43 @@ class AppointmentController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Prenota un appuntamento")
+    @PreAuthorize(
+            "(#request.channel()?.name() != 'STAFF' or hasAnyAuthority('AGENDA_EDIT_ALL', 'AGENDA_EDIT_OWN')) and (!#request.force() or hasAuthority('BOOKING_FORCE'))")
     AppointmentResponse book(@Valid @RequestBody BookAppointmentRequest request) {
         return booking.book(request);
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Dettaglio di un appuntamento")
+    @PreAuthorize("hasAnyAuthority('AGENDA_VIEW_ALL', 'AGENDA_EDIT_OWN')")
     AppointmentResponse get(@PathVariable UUID id) {
         return booking.get(id);
     }
 
     @PostMapping("/{id}/reject")
     @Operation(summary = "Rifiuta una prenotazione online entro la finestra di rifiuto")
+    @PreAuthorize("hasAuthority('BOOKING_REJECT')")
     AppointmentResponse reject(@PathVariable UUID id, @Valid @RequestBody RejectAppointmentRequest request) {
         return booking.reject(id, request.reason());
     }
 
     @PostMapping("/{id}/cancel")
     @Operation(summary = "Disdice un appuntamento")
+    @PreAuthorize("hasAnyAuthority('AGENDA_EDIT_ALL', 'AGENDA_EDIT_OWN')")
     AppointmentResponse cancel(@PathVariable UUID id, @RequestParam(defaultValue = "false") boolean byCustomer) {
         return booking.cancel(id, byCustomer);
     }
 
     @PostMapping("/{id}/reconfirm")
     @Operation(summary = "Riconferma un appuntamento")
+    @PreAuthorize("hasAnyAuthority('AGENDA_EDIT_ALL', 'AGENDA_EDIT_OWN')")
     AppointmentResponse reconfirm(@PathVariable UUID id) {
         return booking.reconfirm(id);
     }
 
     @PostMapping("/{id}/no-show")
     @Operation(summary = "Segna il cliente come non presentato")
+    @PreAuthorize("hasAnyAuthority('AGENDA_EDIT_ALL', 'AGENDA_EDIT_OWN')")
     AppointmentResponse noShow(@PathVariable UUID id) {
         return booking.markNoShow(id);
     }

@@ -5,6 +5,7 @@ import java.util.List;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -45,6 +46,7 @@ class CatalogController {
     @PostMapping("/categories")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Crea una categoria operatore")
+    @PreAuthorize("hasAuthority('CATALOG_CONFIGURE')")
     CategoryResponse createCategory(@Valid @RequestBody CategoryRequest request) {
         return catalog.createCategory(request);
     }
@@ -58,6 +60,7 @@ class CatalogController {
     @PostMapping("/skills")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Crea una competenza")
+    @PreAuthorize("hasAuthority('CATALOG_CONFIGURE')")
     SkillResponse createSkill(@Valid @RequestBody SkillRequest request) {
         return catalog.createSkill(request);
     }
@@ -71,6 +74,7 @@ class CatalogController {
     @PostMapping("/services")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Crea un servizio a fasi")
+    @PreAuthorize("hasAuthority('CATALOG_CONFIGURE')")
     ServiceResponse createService(@Valid @RequestBody CreateServiceRequest request) {
         return catalog.createService(request);
     }

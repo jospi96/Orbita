@@ -1,0 +1,8 @@
+# Profilo per l'avvio in locale con dati di prova (LocalOrbitaApplication). Mai in produzione.
+orbita:
+  security:
+    jwt:
+      secret: segreto-solo-per-sviluppo-locale-orbita-demo
+    bootstrap:
+      email: superadmin@orbita.local
+      password: Orbita-2026!

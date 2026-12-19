@@ -42,6 +42,23 @@ public class UserAccount extends BaseEntity {
         this.displayName = Strings.requireText(displayName, "Nome visualizzato");
     }
 
+    /** Imposta la password, gia' trasformata in hash dal {@code PasswordEncoder}. */
+    public void changePassword(String passwordHash) {
+        this.passwordHash = Strings.requireText(passwordHash, "Password");
+    }
+
+    public void grantSuperAdmin() {
+        superAdmin = true;
+    }
+
+    public void deactivate() {
+        active = false;
+    }
+
+    public void activate() {
+        active = true;
+    }
+
     public String getEmail() {
         return email;
     }

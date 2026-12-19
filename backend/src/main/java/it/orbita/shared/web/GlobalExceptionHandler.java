@@ -1,9 +1,7 @@
 package it.orbita.shared.web;
 
-import java.net.URI;
 import java.time.Clock;
 import java.util.List;
-import java.util.Locale;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,6 +11,10 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -33,14 +35,14 @@ import it.orbita.shared.exception.OrbitaException;
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-    static final String PROBLEM_TYPE_PREFIX = "urn:orbita:problem:";
-
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     private final Clock clock;
+    private final ProblemWriter problems;
 
-    public GlobalExceptionHandler(Clock clock) {
+    public GlobalExceptionHandler(Clock clock, ProblemWriter problems) {
         this.clock = clock;
+        this.problems = problems;
     }
 
     /** Errore di validazione di un singolo campo. */
@@ -64,6 +66,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(
                 CommonErrorCode.DATA_INTEGRITY_VIOLATION,
                 "L'operazione viola un vincolo dei dati (duplicato o sovrapposizione)");
+    }
+
+    /**
+     * Permesso mancante su un metodo {@code @PreAuthorize}: 401 se la richiesta e' anonima, 403 se
+     * l'utente e' autenticato ma non ha il permesso.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    ProblemDetail handleAccessDenied(AccessDeniedException ex) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || authentication instanceof AnonymousAuthenticationToken) {
+            return problem(CommonErrorCode.AUTHENTICATION_REQUIRED, "Accesso richiesto");
+        }
+        return problem(CommonErrorCode.ACCESS_DENIED, "Permesso mancante per questa operazione");
     }
 
     @ExceptionHandler(Exception.class)
@@ -112,13 +127,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private ProblemDetail problem(ErrorCode code, String detail) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(code.status(), detail);
-        problem.setType(URI.create(
-                PROBLEM_TYPE_PREFIX + code.code().toLowerCase(Locale.ROOT).replace('_', '-')));
-        problem.setTitle(code.status().getReasonPhrase());
-        problem.setProperty("code", code.code());
-        problem.setProperty("timestamp", clock.instant());
-        return problem;
+        return problems.problem(code, detail);
     }
 
     private static FieldViolation toViolation(FieldError error) {

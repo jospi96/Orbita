@@ -40,6 +40,15 @@ springdoc:
   paths-to-match: /api/**
 
 orbita:
+  security:
+    jwt:
+      # Obbligatorio in produzione: almeno 32 caratteri casuali.
+      secret: ${ORBITA_JWT_SECRET:}
+      access-token-ttl: PT15M
+      refresh-token-ttl: P30D
+    bootstrap:
+      email: ${ORBITA_SUPERADMIN_EMAIL:}
+      password: ${ORBITA_SUPERADMIN_PASSWORD:}
   notifications:
     dispatch-delay: PT1M
     day-reminder-time: "08:00"

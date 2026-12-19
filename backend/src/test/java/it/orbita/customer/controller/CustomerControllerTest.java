@@ -12,6 +12,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import it.orbita.customer.dto.CustomerResponse;
 import it.orbita.customer.service.CustomerService;
+import it.orbita.shared.tenancy.TenantFilter;
+import it.orbita.support.TestTokens;
 import it.orbita.support.WebTestConfig;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -34,7 +36,10 @@ class CustomerControllerTest {
 
     @Test
     void privacyConsentIsMandatory() throws Exception {
-        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post(URL)
+                        .header(TenantFilter.HEADER, TestTokens.TENANT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
                         {"firstName": "Giulia", "lastName": "Rossi", "phone": "3331234567", "privacyConsent": false}
                         """))
                 .andExpect(status().isBadRequest())
@@ -46,7 +51,10 @@ class CustomerControllerTest {
         var id = UUID.randomUUID();
         when(customers.identify(any())).thenReturn(new CustomerResponse(id, "Giulia", "Rossi", false, false));
 
-        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post(URL)
+                        .header(TenantFilter.HEADER, TestTokens.TENANT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
                         {"firstName": "Giulia", "lastName": "Rossi", "phone": "3331234567", "privacyConsent": true}
                         """))
                 .andExpect(status().isOk())
