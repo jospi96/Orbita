@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+        "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<suppressions>
+    <!-- La classe main di Spring Boot deve restare istanziabile. -->
+    <suppress checks="HideUtilityClassConstructor" files="[/\\\\]OrbitaApplication\.java$"/>
+    <!-- Le regole ArchUnit sono campi static final con nomi descrittivi in camelCase. -->
+    <suppress checks="ConstantName|HideUtilityClassConstructor" files="[/\\\\]architecture[/\\\\].*Test\.java$"/>
+</suppressions>
