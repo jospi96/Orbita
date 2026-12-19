@@ -1,0 +1,22 @@
+package it.orbita.customer.service;
+
+import java.util.UUID;
+
+import it.orbita.customer.dto.CustomerContact;
+import it.orbita.customer.dto.CustomerResponse;
+import it.orbita.customer.dto.IdentifyCustomerRequest;
+
+/** Clienti finali del tenant corrente. */
+public interface CustomerService {
+
+    /** Ritrova il cliente per telefono + nome + cognome, o lo crea come ospite. */
+    CustomerResponse identify(IdentifyCustomerRequest request);
+
+    CustomerResponse get(UUID id);
+
+    /** Recapiti per le notifiche (usato dal modulo Notifiche). */
+    CustomerContact getContact(UUID id);
+
+    /** Registra un no-show e blocca la prenotazione online alla soglia indicata. */
+    void recordNoShow(UUID customerId, int blockThreshold);
+}

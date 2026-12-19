@@ -8,6 +8,7 @@ import {
   OperatorProposal,
   ServiceOffering,
 } from '../../core/api.models';
+import { API_BASE } from '../../core/api.config';
 
 export interface CustomerForm {
   firstName: string;
@@ -23,27 +24,27 @@ export class BookingApi {
   private readonly http = inject(HttpClient);
 
   locations(): Observable<Location[]> {
-    return this.http.get<Location[]>('/api/locations');
+    return this.http.get<Location[]>(`${API_BASE}/locations`);
   }
 
   services(): Observable<ServiceOffering[]> {
-    return this.http.get<ServiceOffering[]>('/api/agenda/services');
+    return this.http.get<ServiceOffering[]>(`${API_BASE}/agenda/services`);
   }
 
   operators(locationId: string, serviceIds: string[]): Observable<OperatorProposal> {
-    return this.http.get<OperatorProposal>('/api/agenda/booking/operators', {
+    return this.http.get<OperatorProposal>(`${API_BASE}/agenda/booking/operators`, {
       params: { locationId, serviceIds },
     });
   }
 
   slots(locationId: string, operatorId: string, date: string, serviceIds: string[]): Observable<string[]> {
-    return this.http.get<string[]>('/api/agenda/booking/slots', {
+    return this.http.get<string[]>(`${API_BASE}/agenda/booking/slots`, {
       params: { locationId, operatorId, date, serviceIds },
     });
   }
 
   identify(form: CustomerForm): Observable<Customer> {
-    return this.http.post<Customer>('/api/customers/identify', form);
+    return this.http.post<Customer>(`${API_BASE}/customers/identify`, form);
   }
 
   book(body: {
@@ -53,6 +54,6 @@ export class BookingApi {
     startsAt: string;
     serviceIds: string[];
   }): Observable<Appointment> {
-    return this.http.post<Appointment>('/api/agenda/appointments', { ...body, channel: 'WEB', force: false });
+    return this.http.post<Appointment>(`${API_BASE}/agenda/appointments`, { ...body, channel: 'WEB', force: false });
   }
 }
