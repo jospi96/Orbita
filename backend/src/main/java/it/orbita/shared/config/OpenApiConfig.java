@@ -19,6 +19,7 @@ import it.orbita.shared.tenancy.TenantFilter;
 class OpenApiConfig {
 
     private static final String BEARER = "bearer";
+    private static final String CONTROLLER = "Controller";
 
     @Bean
     OpenAPI orbitaOpenApi() {
@@ -43,14 +44,22 @@ class OpenApiConfig {
      */
     @Bean
     OperationCustomizer operationIdCustomizer() {
-        return (operation, handlerMethod) -> {
-            String controller = handlerMethod.getBeanType().getSimpleName().replace("Controller", "");
-            String method = handlerMethod.getMethod().getName();
-            return operation.operationId(Character.toLowerCase(controller.charAt(0))
-                    + controller.substring(1)
-                    + Character.toUpperCase(method.charAt(0))
-                    + method.substring(1));
-        };
+        return (operation, handlerMethod) -> operation.operationId(operationId(
+                handlerMethod.getBeanType().getSimpleName(),
+                handlerMethod.getMethod().getName()));
+    }
+
+    static String operationId(String controllerClass, String method) {
+        String controller = controllerClass.endsWith(CONTROLLER)
+                ? controllerClass.substring(0, controllerClass.length() - CONTROLLER.length())
+                : controllerClass;
+        if (controller.isEmpty()) {
+            return method;
+        }
+        return Character.toLowerCase(controller.charAt(0))
+                + controller.substring(1)
+                + Character.toUpperCase(method.charAt(0))
+                + method.substring(1);
     }
 
     /** Documenta l'header del tenant: serve alla prenotazione online e al super admin. */

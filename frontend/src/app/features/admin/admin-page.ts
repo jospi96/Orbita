@@ -1,8 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { catchError, of } from 'rxjs';
 import { PiattaformaTenantService } from '@core/api/generated/services';
+import { problemMessage } from '@core/errors/problem-message';
 import { TenantStore } from '@core/tenant/tenant.store';
+import { Alert } from '@shared/ui/alert/alert';
 
 /**
  * Amministrazione della piattaforma (super admin): scelta del salone su cui lavorare.
@@ -10,11 +13,14 @@ import { TenantStore } from '@core/tenant/tenant.store';
  */
 @Component({
   selector: 'app-admin-page',
-  imports: [FormsModule],
+  imports: [FormsModule, Alert],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
       <h1>Amministrazione</h1>
+      @if (error(); as message) {
+        <app-alert>{{ message }}</app-alert>
+      }
       <label>
         Salone di lavoro
         <select [ngModel]="tenant.tenantId()" (ngModelChange)="tenant.set($event)">
@@ -28,7 +34,16 @@ import { TenantStore } from '@core/tenant/tenant.store';
 })
 export class AdminPage {
   protected readonly tenant = inject(TenantStore);
-  protected readonly tenants = toSignal(inject(PiattaformaTenantService).platformTenantList(), {
-    initialValue: [],
-  });
+  protected readonly error = signal<string | null>(null);
+  protected readonly tenants = toSignal(
+    inject(PiattaformaTenantService)
+      .platformTenantList()
+      .pipe(
+        catchError((e: unknown) => {
+          this.error.set(problemMessage(e));
+          return of([]);
+        }),
+      ),
+    { initialValue: [] },
+  );
 }
