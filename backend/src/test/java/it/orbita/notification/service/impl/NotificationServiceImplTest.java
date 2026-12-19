@@ -26,12 +26,15 @@ import it.orbita.notification.entity.Notification;
 import it.orbita.notification.model.NotificationStatus;
 import it.orbita.notification.model.NotificationTemplate;
 import it.orbita.notification.sender.NotificationSender;
+import it.orbita.platform.dto.PlatformSettingsResponse;
+import it.orbita.platform.service.PlatformSettingsService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -49,6 +52,7 @@ class NotificationServiceImplTest {
     CustomerService customers;
 
     private final NotificationSender email = mock(NotificationSender.class);
+    private final PlatformSettingsService platformSettings = mock(PlatformSettingsService.class);
     private final UUID tenantId = UUID.randomUUID();
     private final UUID customerId = UUID.randomUUID();
     private NotificationServiceImpl service;
@@ -56,11 +60,15 @@ class NotificationServiceImplTest {
     @BeforeEach
     void setUp() {
         when(email.channel()).thenReturn(ContactChannel.EMAIL);
+        lenient()
+                .when(platformSettings.get())
+                .thenReturn(new PlatformSettingsResponse(true, true, true, 120, 180, 24, 2));
         service = new NotificationServiceImpl(
                 notifications,
                 customers,
                 List.of(email),
                 new NotificationProperties(Duration.ofMinutes(1), LocalTime.of(8, 0)),
+                platformSettings,
                 Clock.fixed(NOW, ZoneOffset.UTC));
         when(customers.getContact(customerId))
                 .thenReturn(new CustomerContact(

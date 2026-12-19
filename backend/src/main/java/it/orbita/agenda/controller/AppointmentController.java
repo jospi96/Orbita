@@ -1,9 +1,12 @@
 package it.orbita.agenda.controller;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.validation.Valid;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,10 +21,13 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import it.orbita.agenda.dto.AgendaEntryResponse;
 import it.orbita.agenda.dto.AppointmentResponse;
 import it.orbita.agenda.dto.BookAppointmentRequest;
 import it.orbita.agenda.dto.RejectAppointmentRequest;
+import it.orbita.agenda.dto.RescheduleAppointmentRequest;
 import it.orbita.agenda.service.BookingService;
+import it.orbita.shared.security.CurrentUser;
 import it.orbita.shared.web.ApiPaths;
 
 /**
@@ -46,6 +52,29 @@ class AppointmentController {
             "(#request.channel()?.name() != 'STAFF' or hasAnyAuthority('AGENDA_EDIT_ALL', 'AGENDA_EDIT_OWN')) and (!#request.force() or hasAuthority('BOOKING_FORCE'))")
     AppointmentResponse book(@Valid @RequestBody BookAppointmentRequest request) {
         return booking.book(request);
+    }
+
+    @GetMapping
+    @Operation(summary = "Agenda della sede in un intervallo, eventualmente di un solo operatore")
+    @PreAuthorize("hasAnyAuthority('AGENDA_VIEW_ALL', 'AGENDA_EDIT_OWN')")
+    List<AgendaEntryResponse> agenda(
+            @RequestParam UUID locationId,
+            @RequestParam Instant from,
+            @RequestParam Instant to,
+            @RequestParam(required = false) @Nullable UUID operatorId) {
+        // Chi non vede tutta l'agenda vede solo gli appuntamenti del proprio operatore.
+        UUID ownUserId = CurrentUser.hasAuthority("AGENDA_VIEW_ALL")
+                ? null
+                : CurrentUser.id().orElseThrow();
+        return booking.agenda(locationId, from, to, operatorId, ownUserId);
+    }
+
+    @PostMapping("/{id}/reschedule")
+    @Operation(summary = "Sposta un appuntamento (orario e/o operatore)")
+    @PreAuthorize(
+            "hasAnyAuthority('AGENDA_EDIT_ALL', 'AGENDA_EDIT_OWN') and (!#request.force() or hasAuthority('BOOKING_FORCE'))")
+    AppointmentResponse reschedule(@PathVariable UUID id, @Valid @RequestBody RescheduleAppointmentRequest request) {
+        return booking.reschedule(id, request);
     }
 
     @GetMapping("/{id}")

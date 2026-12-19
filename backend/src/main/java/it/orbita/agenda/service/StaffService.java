@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import it.orbita.agenda.dto.CreateOperatorRequest;
 import it.orbita.agenda.dto.OperatorResponse;
+import it.orbita.agenda.dto.UpdateOperatorRequest;
 import it.orbita.agenda.dto.WorkShiftRequest;
 import it.orbita.agenda.dto.WorkShiftResponse;
 
@@ -13,6 +14,13 @@ import it.orbita.agenda.dto.WorkShiftResponse;
 public interface StaffService {
 
     List<OperatorResponse> listOperators();
+
+    /** Anche gli operatori disattivati, per la schermata di gestione. */
+    List<OperatorResponse> listAllOperators();
+
+    OperatorResponse updateOperator(UUID operatorId, UpdateOperatorRequest request);
+
+    void removeShift(UUID operatorId, UUID shiftId);
 
     OperatorResponse get(UUID operatorId);
 

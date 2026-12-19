@@ -10,6 +10,7 @@ import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.tenant.dao.LocationRepository;
 import it.orbita.tenant.dto.CreateLocationRequest;
 import it.orbita.tenant.dto.LocationResponse;
+import it.orbita.tenant.dto.UpdateOpeningHoursRequest;
 import it.orbita.tenant.entity.Location;
 import it.orbita.tenant.mapper.TenantMapper;
 import it.orbita.tenant.service.LocationService;
@@ -46,5 +47,14 @@ class LocationServiceImpl implements LocationService {
         location.replaceOpeningHours(
                 request.openingHoursOrEmpty().stream().map(mapper::toEntity).toList());
         return mapper.toResponse(locations.save(location));
+    }
+
+    @Override
+    @Transactional
+    public LocationResponse updateOpeningHours(UUID id, UpdateOpeningHoursRequest request) {
+        Location location = locations.findById(id).orElseThrow(() -> new ResourceNotFoundException("Sede", id));
+        location.replaceOpeningHours(
+                request.openingHours().stream().map(mapper::toEntity).toList());
+        return mapper.toResponse(location);
     }
 }

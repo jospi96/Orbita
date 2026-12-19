@@ -5,6 +5,10 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/crm}
     username: ${DB_USER:crm}
     password: ${DB_PASSWORD:crm}
+  servlet:
+    multipart:
+      max-file-size: 3MB
+      max-request-size: 3MB
   jpa:
     open-in-view: false
     hibernate:
@@ -41,6 +45,9 @@ springdoc:
   paths-to-match: /api/**
 
 orbita:
+  media:
+    directory: ${ORBITA_MEDIA_DIR:.local-media}
+    max-size: 2MB
   security:
     jwt:
       # Obbligatorio in produzione: almeno 32 caratteri casuali.

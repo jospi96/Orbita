@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotNull;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,6 +25,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import it.orbita.agenda.dto.CreateOperatorRequest;
 import it.orbita.agenda.dto.OperatorResponse;
+import it.orbita.agenda.dto.UpdateOperatorRequest;
 import it.orbita.agenda.dto.WorkShiftRequest;
 import it.orbita.agenda.dto.WorkShiftResponse;
 import it.orbita.agenda.service.StaffService;
@@ -42,10 +44,25 @@ class StaffController {
     }
 
     @GetMapping
-    @Operation(summary = "Elenca gli operatori attivi per priorita'")
-    @PreAuthorize("hasAnyAuthority('STAFF_MANAGE', 'AGENDA_VIEW_ALL')")
-    List<OperatorResponse> list() {
-        return staff.listOperators();
+    @Operation(summary = "Elenca gli operatori per priorita': solo gli attivi, salvo includeInactive")
+    @PreAuthorize("hasAnyAuthority('STAFF_MANAGE', 'AGENDA_VIEW_ALL', 'AGENDA_EDIT_OWN')")
+    List<OperatorResponse> list(@RequestParam(defaultValue = "false") boolean includeInactive) {
+        return includeInactive ? staff.listAllOperators() : staff.listOperators();
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Modifica un operatore: nome, priorita', sedi, prenotabilita' online, colore")
+    @PreAuthorize("hasAuthority('STAFF_MANAGE')")
+    OperatorResponse update(@PathVariable UUID id, @Valid @RequestBody UpdateOperatorRequest request) {
+        return staff.updateOperator(id, request);
+    }
+
+    @DeleteMapping("/{id}/shifts/{shiftId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Elimina un turno settimanale")
+    @PreAuthorize("hasAuthority('STAFF_MANAGE')")
+    void removeShift(@PathVariable UUID id, @PathVariable UUID shiftId) {
+        staff.removeShift(id, shiftId);
     }
 
     @GetMapping("/{id}")

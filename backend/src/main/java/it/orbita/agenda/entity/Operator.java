@@ -14,6 +14,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 
 import it.orbita.shared.entity.TenantScopedEntity;
+import it.orbita.shared.exception.DomainValidationException;
 import it.orbita.shared.util.Strings;
 
 /**
@@ -64,6 +65,28 @@ public class Operator extends TenantScopedEntity {
         this.displayName = Strings.requireText(displayName, "Nome dell'operatore");
         this.priority = priority;
         this.locationIds = new HashSet<>(locationIds);
+    }
+
+    /** Dati modificabili dalla schermata di gestione del salone. */
+    public void update(
+            String newDisplayName,
+            int newPriority,
+            boolean newBookableOnline,
+            boolean newActive,
+            Set<UUID> newLocationIds,
+            String newColor,
+            UUID newUserId) {
+        if (newLocationIds.isEmpty()) {
+            throw new DomainValidationException("Un operatore deve lavorare in almeno una sede");
+        }
+        displayName = Strings.requireText(newDisplayName, "Nome dell'operatore");
+        priority = newPriority;
+        bookableOnline = newBookableOnline;
+        active = newActive;
+        locationIds.clear();
+        locationIds.addAll(newLocationIds);
+        color = Strings.trimToNull(newColor);
+        userId = newUserId;
     }
 
     public boolean hasAllSkills(Collection<UUID> required) {

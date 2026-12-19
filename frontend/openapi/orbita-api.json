@@ -1,6 +1,94 @@
 {
   "components" : {
     "schemas" : {
+      "ActivityResponse" : {
+        "properties" : {
+          "action" : {
+            "type" : "string"
+          },
+          "actorId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "actorName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "occurredAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "summary" : {
+            "type" : "string"
+          },
+          "tenantId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "action", "actorId", "actorName", "id", "occurredAt", "summary", "tenantId" ],
+        "type" : "object"
+      },
+      "AgendaEntryResponse" : {
+        "properties" : {
+          "channel" : {
+            "enum" : [ "WEB", "TELEGRAM", "WHATSAPP", "STAFF" ],
+            "type" : "string"
+          },
+          "customerId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "customerName" : {
+            "type" : "string"
+          },
+          "customerPhone" : {
+            "type" : [ "string", "null" ]
+          },
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "forced" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AppointmentLineResponse"
+            },
+            "type" : "array"
+          },
+          "locationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "operatorId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "rejectableUntil" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "CONFIRMED", "RECONFIRMED", "REJECTED", "CANCELLED", "COMPLETED", "NO_SHOW" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "channel", "customerId", "customerName", "customerPhone", "endsAt", "forced", "id", "lines", "locationId", "operatorId", "rejectableUntil", "startsAt", "status" ],
+        "type" : "object"
+      },
       "AppointmentLineResponse" : {
         "properties" : {
           "durationMinutes" : {
@@ -437,6 +525,34 @@
         "required" : [ "email", "password" ],
         "type" : "object"
       },
+      "MediaResponse" : {
+        "properties" : {
+          "contentType" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "LOGO", "FAVICON", "COVER" ],
+            "type" : "string"
+          },
+          "sizeBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "tenantId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "contentType", "id", "kind", "sizeBytes", "tenantId", "url" ],
+        "type" : "object"
+      },
       "MemberResponse" : {
         "properties" : {
           "active" : {
@@ -532,6 +648,9 @@
             "type" : "array",
             "uniqueItems" : true
           },
+          "color" : {
+            "type" : [ "string", "null" ]
+          },
           "displayName" : {
             "type" : "string"
           },
@@ -558,9 +677,82 @@
             },
             "type" : "array",
             "uniqueItems" : true
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "active", "bookableOnline", "categoryIds", "displayName", "id", "locationIds", "priority", "skillIds" ],
+        "required" : [ "active", "bookableOnline", "categoryIds", "color", "displayName", "id", "locationIds", "priority", "skillIds", "userId" ],
+        "type" : "object"
+      },
+      "PlatformSettingsRequest" : {
+        "properties" : {
+          "emailEnabled" : {
+            "type" : "boolean"
+          },
+          "minBookingNoticeMinutes" : {
+            "format" : "int32",
+            "maximum" : 10080,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "minCancellationNoticeHours" : {
+            "format" : "int32",
+            "maximum" : 720,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "reconfirmationDaysBefore" : {
+            "format" : "int32",
+            "maximum" : 30,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "rejectionWindowMinutes" : {
+            "format" : "int32",
+            "maximum" : 10080,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "telegramEnabled" : {
+            "type" : "boolean"
+          },
+          "whatsappEnabled" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "PlatformSettingsResponse" : {
+        "properties" : {
+          "emailEnabled" : {
+            "type" : "boolean"
+          },
+          "minBookingNoticeMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "minCancellationNoticeHours" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reconfirmationDaysBefore" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rejectionWindowMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "telegramEnabled" : {
+            "type" : "boolean"
+          },
+          "whatsappEnabled" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "emailEnabled", "minBookingNoticeMinutes", "minCancellationNoticeHours", "reconfirmationDaysBefore", "rejectionWindowMinutes", "telegramEnabled", "whatsappEnabled" ],
         "type" : "object"
       },
       "RefreshRequest" : {
@@ -581,6 +773,54 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "RescheduleAppointmentRequest" : {
+        "properties" : {
+          "force" : {
+            "type" : "boolean"
+          },
+          "operatorId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "operatorId", "startsAt" ],
+        "type" : "object"
+      },
+      "SectorProfileResponse" : {
+        "properties" : {
+          "defaultModules" : {
+            "items" : {
+              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "defaultUiTemplate" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "sector" : {
+            "enum" : [ "HAIRDRESSER", "MECHANIC" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "defaultModules", "defaultUiTemplate", "description", "displayName", "id", "sector" ],
         "type" : "object"
       },
       "ServicePhaseDto" : {
@@ -692,6 +932,22 @@
         "required" : [ "refreshToken", "tenantId" ],
         "type" : "object"
       },
+      "TemplateResponse" : {
+        "properties" : {
+          "code" : {
+            "enum" : [ "CLASSICO" ],
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "description", "displayName" ],
+        "type" : "object"
+      },
       "TenantMembershipResponse" : {
         "properties" : {
           "roles" : {
@@ -742,6 +998,131 @@
         "required" : [ "active", "createdAt", "id", "modules", "name", "sector" ],
         "type" : "object"
       },
+      "ThemeRequest" : {
+        "properties" : {
+          "backgroundColor" : {
+            "minLength" : 1,
+            "pattern" : "#[0-9a-fA-F]{6}",
+            "type" : "string"
+          },
+          "coverId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "faviconId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "fontFamily" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "[\\p{L}0-9 ,'-]+",
+            "type" : "string"
+          },
+          "logoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "primaryColor" : {
+            "minLength" : 1,
+            "pattern" : "#[0-9a-fA-F]{6}",
+            "type" : "string"
+          },
+          "radiusPx" : {
+            "format" : "int32",
+            "maximum" : 32,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "secondaryColor" : {
+            "minLength" : 1,
+            "pattern" : "#[0-9a-fA-F]{6}",
+            "type" : "string"
+          },
+          "surfaceColor" : {
+            "minLength" : 1,
+            "pattern" : "#[0-9a-fA-F]{6}",
+            "type" : "string"
+          },
+          "template" : {
+            "enum" : [ "CLASSICO" ],
+            "type" : "string"
+          },
+          "textColor" : {
+            "minLength" : 1,
+            "pattern" : "#[0-9a-fA-F]{6}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "backgroundColor", "fontFamily", "primaryColor", "secondaryColor", "surfaceColor", "template", "textColor" ],
+        "type" : "object"
+      },
+      "ThemeResponse" : {
+        "properties" : {
+          "backgroundColor" : {
+            "type" : "string"
+          },
+          "coverId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "coverUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "faviconId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "faviconUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "fontFamily" : {
+            "type" : "string"
+          },
+          "inherited" : {
+            "type" : "boolean"
+          },
+          "logoId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "logoUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "primaryColor" : {
+            "type" : "string"
+          },
+          "radiusPx" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "secondaryColor" : {
+            "type" : "string"
+          },
+          "surfaceColor" : {
+            "type" : "string"
+          },
+          "template" : {
+            "enum" : [ "CLASSICO" ],
+            "type" : "string"
+          },
+          "tenantActive" : {
+            "type" : "boolean"
+          },
+          "tenantId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "tenantName" : {
+            "type" : [ "string", "null" ]
+          },
+          "textColor" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "backgroundColor", "coverId", "coverUrl", "faviconId", "faviconUrl", "fontFamily", "inherited", "logoId", "logoUrl", "primaryColor", "radiusPx", "secondaryColor", "surfaceColor", "template", "tenantActive", "tenantId", "tenantName", "textColor" ],
+        "type" : "object"
+      },
       "TokenResponse" : {
         "properties" : {
           "accessToken" : {
@@ -764,6 +1145,72 @@
         "required" : [ "accessToken", "expiresIn", "refreshToken", "tokenType", "user" ],
         "type" : "object"
       },
+      "UpdateModulesRequest" : {
+        "properties" : {
+          "modules" : {
+            "items" : {
+              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE" ],
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "modules" ],
+        "type" : "object"
+      },
+      "UpdateOpeningHoursRequest" : {
+        "properties" : {
+          "openingHours" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OpeningHoursDto"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "openingHours" ],
+        "type" : "object"
+      },
+      "UpdateOperatorRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "bookableOnline" : {
+            "type" : "boolean"
+          },
+          "color" : {
+            "pattern" : "#[0-9a-fA-F]{6}",
+            "type" : "string"
+          },
+          "displayName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "locationIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "priority" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "locationIds" ],
+        "type" : "object"
+      },
       "UpdateRolesRequest" : {
         "properties" : {
           "roles" : {
@@ -777,6 +1224,36 @@
           }
         },
         "required" : [ "roles" ],
+        "type" : "object"
+      },
+      "UpdateSectorProfileRequest" : {
+        "properties" : {
+          "defaultModules" : {
+            "items" : {
+              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE" ],
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "defaultUiTemplate" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "description" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "displayName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "defaultModules", "defaultUiTemplate", "displayName" ],
         "type" : "object"
       },
       "WorkShiftRequest" : {
@@ -850,7 +1327,539 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/admin/activity" : {
+      "get" : {
+        "operationId" : "platformSettingsActivity",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "tenantId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 100,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ActivityResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Attività piu' recenti, eventualmente di un salone",
+        "tags" : [ "Impostazioni - Piattaforma" ]
+      }
+    },
+    "/api/v1/admin/appearance/media" : {
+      "post" : {
+        "operationId" : "adminAppearanceUpload",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "kind",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "LOGO", "FAVICON", "COVER" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "tenantId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MediaResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Carica un'immagine (PNG, JPEG, WebP; ICO solo per la favicon)",
+        "tags" : [ "Impostazioni - Aspetto" ]
+      }
+    },
+    "/api/v1/admin/appearance/platform" : {
+      "get" : {
+        "operationId" : "adminAppearancePlatform",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ThemeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Tema della piattaforma",
+        "tags" : [ "Impostazioni - Aspetto" ]
+      },
+      "put" : {
+        "operationId" : "adminAppearanceUpdatePlatform",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ThemeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ThemeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Salva il tema della piattaforma",
+        "tags" : [ "Impostazioni - Aspetto" ]
+      }
+    },
+    "/api/v1/admin/appearance/templates" : {
+      "get" : {
+        "operationId" : "adminAppearanceTemplates",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TemplateResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Template grafici disponibili",
+        "tags" : [ "Impostazioni - Aspetto" ]
+      }
+    },
+    "/api/v1/admin/appearance/tenants/{tenantId}" : {
+      "delete" : {
+        "operationId" : "adminAppearanceResetTenant",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "tenantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ThemeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Il salone torna al tema della piattaforma",
+        "tags" : [ "Impostazioni - Aspetto" ]
+      },
+      "get" : {
+        "operationId" : "adminAppearanceTenant",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "tenantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ThemeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Tema di un salone (o quello della piattaforma, se non ne ha uno)",
+        "tags" : [ "Impostazioni - Aspetto" ]
+      },
+      "put" : {
+        "operationId" : "adminAppearanceUpdateTenant",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "tenantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ThemeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ThemeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Salva il tema di un salone",
+        "tags" : [ "Impostazioni - Aspetto" ]
+      }
+    },
+    "/api/v1/admin/sectors" : {
+      "get" : {
+        "operationId" : "sectorProfileList",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SectorProfileResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Elenca i template di settore",
+        "tags" : [ "Impostazioni - Settori" ]
+      }
+    },
+    "/api/v1/admin/sectors/{sector}" : {
+      "put" : {
+        "operationId" : "sectorProfileUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sector",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "HAIRDRESSER", "MECHANIC" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateSectorProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SectorProfileResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica un template di settore",
+        "tags" : [ "Impostazioni - Settori" ]
+      }
+    },
+    "/api/v1/admin/settings" : {
+      "get" : {
+        "operationId" : "platformSettingsGet",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Parametri globali",
+        "tags" : [ "Impostazioni - Piattaforma" ]
+      },
+      "put" : {
+        "operationId" : "platformSettingsUpdate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlatformSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Salva i parametri globali",
+        "tags" : [ "Impostazioni - Piattaforma" ]
+      }
+    },
     "/api/v1/agenda/appointments" : {
+      "get" : {
+        "operationId" : "appointmentAgenda",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "locationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "operatorId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AgendaEntryResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Agenda della sede in un intervallo, eventualmente di un solo operatore",
+        "tags" : [ "Agenda - Appuntamenti" ]
+      },
       "post" : {
         "operationId" : "appointmentBook",
         "parameters" : [ {
@@ -1092,6 +2101,53 @@
         "tags" : [ "Agenda - Appuntamenti" ]
       }
     },
+    "/api/v1/agenda/appointments/{id}/reschedule" : {
+      "post" : {
+        "operationId" : "appointmentReschedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RescheduleAppointmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AppointmentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sposta un appuntamento (orario e/o operatore)",
+        "tags" : [ "Agenda - Appuntamenti" ]
+      }
+    },
     "/api/v1/agenda/booking/operators" : {
       "get" : {
         "operationId" : "bookingOperators",
@@ -1289,6 +2345,14 @@
       "get" : {
         "operationId" : "staffList",
         "parameters" : [ {
+          "in" : "query",
+          "name" : "includeInactive",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
           "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
           "in" : "header",
           "name" : "X-Tenant-ID",
@@ -1313,7 +2377,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Elenca gli operatori attivi per priorita'",
+        "summary" : "Elenca gli operatori per priorita': solo gli attivi, salvo includeInactive",
         "tags" : [ "Agenda - Staff" ]
       },
       "post" : {
@@ -1388,6 +2452,51 @@
           }
         },
         "summary" : "Dettaglio di un operatore",
+        "tags" : [ "Agenda - Staff" ]
+      },
+      "put" : {
+        "operationId" : "staffUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateOperatorRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OperatorResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica un operatore: nome, priorita', sedi, prenotabilita' online, colore",
         "tags" : [ "Agenda - Staff" ]
       }
     },
@@ -1473,6 +2582,44 @@
           }
         },
         "summary" : "Aggiunge un turno settimanale",
+        "tags" : [ "Agenda - Staff" ]
+      }
+    },
+    "/api/v1/agenda/operators/{id}/shifts/{shiftId}" : {
+      "delete" : {
+        "operationId" : "staffRemoveShift",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "shiftId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina un turno settimanale",
         "tags" : [ "Agenda - Staff" ]
       }
     },
@@ -1709,6 +2856,35 @@
         },
         "summary" : "Crea una competenza",
         "tags" : [ "Agenda - Catalogo" ]
+      }
+    },
+    "/api/v1/appearance" : {
+      "get" : {
+        "operationId" : "appearanceCurrent",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ThemeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Tema da applicare: del salone indicato (header o token) o della piattaforma",
+        "tags" : [ "Aspetto" ]
       }
     },
     "/api/v1/auth/login" : {
@@ -2034,6 +3210,91 @@
         "tags" : [ "Sedi" ]
       }
     },
+    "/api/v1/locations/{id}/opening-hours" : {
+      "put" : {
+        "operationId" : "locationUpdateOpeningHours",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateOpeningHoursRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LocationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sostituisce gli orari di apertura della sede",
+        "tags" : [ "Sedi" ]
+      }
+    },
+    "/api/v1/media/{id}" : {
+      "get" : {
+        "operationId" : "appearanceImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Immagine caricata (logo, favicon, copertina)",
+        "tags" : [ "Aspetto" ]
+      }
+    },
     "/api/v1/platform/tenants" : {
       "get" : {
         "operationId" : "platformTenantList",
@@ -2137,6 +3398,127 @@
           }
         },
         "summary" : "Dettaglio di un tenant",
+        "tags" : [ "Piattaforma - Tenant" ]
+      }
+    },
+    "/api/v1/platform/tenants/{id}/activate" : {
+      "post" : {
+        "operationId" : "platformTenantActivate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TenantResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Riattiva un tenant sospeso",
+        "tags" : [ "Piattaforma - Tenant" ]
+      }
+    },
+    "/api/v1/platform/tenants/{id}/modules" : {
+      "put" : {
+        "operationId" : "platformTenantUpdateModules",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateModulesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TenantResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sostituisce i moduli attivi del tenant",
+        "tags" : [ "Piattaforma - Tenant" ]
+      }
+    },
+    "/api/v1/platform/tenants/{id}/suspend" : {
+      "post" : {
+        "operationId" : "platformTenantSuspend",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TenantResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sospende il tenant: staff e clienti non possono piu' usarlo",
         "tags" : [ "Piattaforma - Tenant" ]
       }
     },

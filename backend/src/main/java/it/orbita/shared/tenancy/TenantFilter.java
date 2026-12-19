@@ -9,6 +9,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import it.orbita.shared.exception.CommonErrorCode;
@@ -36,9 +37,11 @@ public class TenantFilter extends OncePerRequestFilter {
     public static final String HEADER = "X-Tenant-ID";
 
     private final ProblemWriter problems;
+    private final ObjectProvider<TenantStatus> status;
 
-    public TenantFilter(ProblemWriter problems) {
+    public TenantFilter(ProblemWriter problems, ObjectProvider<TenantStatus> status) {
         this.problems = problems;
+        this.status = status;
     }
 
     @Override
@@ -77,6 +80,10 @@ public class TenantFilter extends OncePerRequestFilter {
                 return;
             }
         }
+        if (tenant.isPresent() && isSuspended(tenant.get(), request)) {
+            problems.write(response, CommonErrorCode.TENANT_SUSPENDED, "Il salone e' sospeso: contattare l'assistenza");
+            return;
+        }
         try {
             tenant.ifPresent(TenantContext::set);
             chain.doFilter(request, response);
@@ -85,11 +92,23 @@ public class TenantFilter extends OncePerRequestFilter {
         }
     }
 
+    /** Il super admin lavora anche sui saloni sospesi; accesso, tema e immagini restano aperti. */
+    private boolean isSuspended(UUID tenant, HttpServletRequest request) {
+        if (CurrentUser.isSuperAdmin() || isTenantless(request)) {
+            return false;
+        }
+        TenantStatus checker = status.getIfAvailable();
+        return checker != null && !checker.isActive(tenant);
+    }
+
     private static boolean isTenantless(HttpServletRequest request) {
         String path = request.getRequestURI();
         return path.startsWith(ApiPaths.AUTH + "/")
                 || path.startsWith(ApiPaths.PLATFORM + "/")
-                || path.equals(ApiPaths.PLATFORM);
+                || path.equals(ApiPaths.PLATFORM)
+                || path.startsWith(ApiPaths.ADMIN + "/")
+                || path.equals(ApiPaths.APPEARANCE)
+                || path.startsWith(ApiPaths.MEDIA + "/");
     }
 
     private static Optional<UUID> parse(String header) {

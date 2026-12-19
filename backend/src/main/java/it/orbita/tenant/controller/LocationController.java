@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -21,6 +22,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import it.orbita.shared.web.ApiPaths;
 import it.orbita.tenant.dto.CreateLocationRequest;
 import it.orbita.tenant.dto.LocationResponse;
+import it.orbita.tenant.dto.UpdateOpeningHoursRequest;
 import it.orbita.tenant.service.LocationService;
 
 /** Sedi del tenant corrente. Fase 2: creazione protetta da LOCATIONS_CONFIGURE. */
@@ -53,5 +55,12 @@ class LocationController {
     @PreAuthorize("hasAuthority('LOCATIONS_CONFIGURE')")
     LocationResponse create(@Valid @RequestBody CreateLocationRequest request) {
         return locations.create(request);
+    }
+
+    @PutMapping("/{id}/opening-hours")
+    @Operation(summary = "Sostituisce gli orari di apertura della sede")
+    @PreAuthorize("hasAuthority('LOCATIONS_CONFIGURE')")
+    LocationResponse updateOpeningHours(@PathVariable UUID id, @Valid @RequestBody UpdateOpeningHoursRequest request) {
+        return locations.updateOpeningHours(id, request);
     }
 }

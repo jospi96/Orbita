@@ -114,6 +114,15 @@ public class Appointment extends TenantScopedEntity {
         rejectionReason = reason;
     }
 
+    /** Sposta l'appuntamento: stessa durata, nuovo orario e/o operatore. */
+    public void reschedule(UUID newOperatorId, Instant newStartsAt, boolean outsideRules) {
+        requireActive();
+        operatorId = newOperatorId;
+        startsAt = newStartsAt;
+        endsAt = newStartsAt.plus(Duration.ofMinutes(totalDurationMinutes()));
+        forced = forced || outsideRules;
+    }
+
     public void reconfirm() {
         requireActive();
         status = AppointmentStatus.RECONFIRMED;

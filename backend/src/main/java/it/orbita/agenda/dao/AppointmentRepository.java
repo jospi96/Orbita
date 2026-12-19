@@ -15,4 +15,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
     /** Appuntamenti dell'operatore con uno degli stati indicati che si sovrappongono a [from, to). */
     List<Appointment> findByOperatorIdAndStatusInAndStartsAtBeforeAndEndsAtAfter(
             UUID operatorId, Collection<AppointmentStatus> statuses, Instant to, Instant from);
+
+    /** Appuntamenti della sede con uno degli stati indicati che si sovrappongono a [from, to). */
+    List<Appointment> findByLocationIdAndStatusInAndStartsAtBeforeAndEndsAtAfterOrderByStartsAtAsc(
+            UUID locationId, Collection<AppointmentStatus> statuses, Instant to, Instant from);
 }
