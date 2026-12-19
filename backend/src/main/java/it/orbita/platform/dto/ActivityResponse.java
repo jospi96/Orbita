@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+/** Voce del registro attivita': chi, quando, su quale salone e cosa e' cambiato. */
 public record ActivityResponse(
         UUID id,
         Instant occurredAt,

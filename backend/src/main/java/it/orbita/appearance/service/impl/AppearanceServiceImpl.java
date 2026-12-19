@@ -26,6 +26,7 @@ import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.tenant.dto.TenantResponse;
 import it.orbita.tenant.service.TenantService;
 
+/** Tema in uso, modifica del tema della piattaforma o del salone e ritorno a quello ereditato. */
 @Service
 @Transactional(readOnly = true)
 class AppearanceServiceImpl implements AppearanceService {

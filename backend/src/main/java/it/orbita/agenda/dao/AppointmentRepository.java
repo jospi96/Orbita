@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import it.orbita.agenda.entity.Appointment;
 import it.orbita.agenda.model.AppointmentStatus;
 
+/** Appuntamenti: ricerche per controllo delle sovrapposizioni e per l'agenda dello staff. */
 public interface AppointmentRepository extends JpaRepository<Appointment, UUID> {
 
     /** Appuntamenti dell'operatore con uno degli stati indicati che si sovrappongono a [from, to). */

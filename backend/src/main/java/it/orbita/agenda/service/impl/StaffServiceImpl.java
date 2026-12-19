@@ -23,6 +23,7 @@ import it.orbita.agenda.service.StaffService;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 
+/** Operatori, competenze e turni settimanali. */
 @Service
 @Transactional(readOnly = true)
 class StaffServiceImpl implements StaffService {

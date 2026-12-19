@@ -18,6 +18,7 @@ export function themeVariables(theme: ThemeTokens): Record<string, string> {
   };
 }
 
+/** Pila di font CSS: la famiglia scelta e i font di sistema come riserva. */
 export function fontStack(family: string): string {
   return family === 'system-ui'
     ? "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"

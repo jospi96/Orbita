@@ -4,12 +4,14 @@ import { dayOfWeek, minutesOf } from '@shared/util/week-days';
 /** Fascia oraria mostrata quando la sede non ha orari per il giorno. */
 const FALLBACK = { start: 8 * 60, end: 20 * 60 };
 
+/** Qualsiasi cosa con un inizio e una fine (istanti ISO), da disegnare in colonna. */
 export interface Timed {
   id: string;
   startsAt: string;
   endsAt: string;
 }
 
+/** Posizione in pixel di un elemento nella colonna e corsia occupata tra quelle sovrapposte. */
 export interface Placed<T extends Timed> {
   item: T;
   top: number;
@@ -18,10 +20,12 @@ export interface Placed<T extends Timed> {
   lanes: number;
 }
 
+/** Mezzanotte locale della data. */
 export function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
+/** Stessa ora locale spostata di `days` giorni, anche a cavallo dell'ora legale. */
 export function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
@@ -37,6 +41,7 @@ export function isoDate(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** Data locale da "2026-12-21" (new Date() la leggerebbe in UTC). */
 export function parseIsoDate(value: string): Date {
   const [y, m, d] = value.split('-').map(Number);
   return new Date(y, m - 1, d);

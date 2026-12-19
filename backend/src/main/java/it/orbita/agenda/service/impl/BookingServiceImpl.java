@@ -60,6 +60,7 @@ import it.orbita.shared.util.TimeUtils;
 import it.orbita.tenant.dto.LocationResponse;
 import it.orbita.tenant.service.LocationService;
 
+/** Prenotazioni: orari liberi, inserimento, spostamento, stati dell'appuntamento e agenda dello staff. */
 @Service
 @Transactional(readOnly = true)
 class BookingServiceImpl implements BookingService {

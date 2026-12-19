@@ -15,6 +15,7 @@ import it.orbita.tenant.entity.Location;
 import it.orbita.tenant.mapper.TenantMapper;
 import it.orbita.tenant.service.LocationService;
 
+/** Sedi del salone e orari di apertura. */
 @Service
 @Transactional(readOnly = true)
 class LocationServiceImpl implements LocationService {

@@ -22,6 +22,7 @@ import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.util.Strings;
 import it.orbita.shared.web.ApiPaths;
 
+/** Caricamento delle immagini: controlla dimensione e formato reale prima di salvarle. */
 @Service
 @Transactional(readOnly = true)
 class MediaServiceImpl implements MediaService {

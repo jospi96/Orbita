@@ -132,6 +132,10 @@ export class AgendaPage {
     () => new Map(this.operators().map((o) => [o.id, o.displayName] as const)),
   );
 
+  /**
+   * Colonne del calendario: nella vista giorno una per operatore, nella vista settimana una per
+   * giorno con gli appuntamenti di tutti gli operatori visibili.
+   */
   protected readonly columns = computed<Column[]>(() => {
     const range = this.range();
     const entries = this.entries();
@@ -221,6 +225,7 @@ export class AgendaPage {
     }
   }
 
+  /** Avanti o indietro di un giorno o di una settimana, secondo la vista. */
   protected move(step: number): void {
     this.date.update((d) => addDays(d, step * (this.view() === 'day' ? 1 : 7)));
   }
@@ -264,6 +269,7 @@ export class AgendaPage {
   /** Richiesta dell'agenda in corso: una nuova la sostituisce, cosi' non vince una risposta lenta. */
   private loading$?: Subscription;
 
+  /** Carica gli appuntamenti del periodo mostrato; parte di nuovo a ogni cambio di sede, giorno o vista. */
   private load(): void {
     const locationId = this.locationId();
     const days = this.days();

@@ -11,6 +11,7 @@ import it.orbita.platform.entity.PlatformSettings;
 import it.orbita.platform.service.PlatformSettingsService;
 import it.orbita.shared.activity.ActivityRecorded;
 
+/** Lettura e modifica dei parametri globali della piattaforma. */
 @Service
 @Transactional(readOnly = true)
 class PlatformSettingsServiceImpl implements PlatformSettingsService {

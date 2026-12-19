@@ -16,6 +16,7 @@ import it.orbita.platform.service.ActivityService;
 import it.orbita.shared.activity.ActivityRecorded;
 import it.orbita.shared.security.CurrentUser;
 
+/** Registra le modifiche degli amministratori con l'autore preso dal token. */
 @Service
 @Transactional(readOnly = true)
 class ActivityServiceImpl implements ActivityService {

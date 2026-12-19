@@ -11,6 +11,7 @@ import it.orbita.agenda.service.BookingRulesService;
 import it.orbita.platform.dto.PlatformSettingsResponse;
 import it.orbita.platform.service.PlatformSettingsService;
 
+/** Regole di prenotazione del salone; se mancano usa i parametri globali della piattaforma. */
 @Service
 @Transactional(readOnly = true)
 class BookingRulesServiceImpl implements BookingRulesService {

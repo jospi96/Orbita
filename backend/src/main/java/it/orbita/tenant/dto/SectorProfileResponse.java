@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import it.orbita.tenant.model.ModuleCode;
 import it.orbita.tenant.model.Sector;
 
+/** Template di settore con i valori proposti ai nuovi saloni. */
 public record SectorProfileResponse(
         UUID id,
         Sector sector,

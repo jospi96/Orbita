@@ -1,7 +1,9 @@
 import { WorkShiftResponse } from '@core/api/generated/models';
 
+/** Giorno della settimana come lo scrive il backend (java.time.DayOfWeek). */
 export type DayOfWeek = WorkShiftResponse['dayOfWeek'];
 
+/** Giorni da lunedi' a domenica con l'etichetta italiana. */
 export const WEEK_DAYS: readonly { code: DayOfWeek; label: string }[] = [
   { code: 'MONDAY', label: 'Lunedì' },
   { code: 'TUESDAY', label: 'Martedì' },
@@ -12,6 +14,7 @@ export const WEEK_DAYS: readonly { code: DayOfWeek; label: string }[] = [
   { code: 'SUNDAY', label: 'Domenica' },
 ];
 
+/** Etichetta italiana per codice del giorno. */
 export const DAY_LABELS: Record<DayOfWeek, string> = Object.fromEntries(
   WEEK_DAYS.map((d) => [d.code, d.label]),
 ) as Record<DayOfWeek, string>;

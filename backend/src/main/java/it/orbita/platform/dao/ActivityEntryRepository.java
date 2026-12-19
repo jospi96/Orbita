@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import it.orbita.platform.entity.ActivityEntry;
 
+/** Registro attivita': le voci piu' recenti, di tutta la piattaforma o di un salone. */
 public interface ActivityEntryRepository extends JpaRepository<ActivityEntry, UUID> {
 
     List<ActivityEntry> findAllByOrderByOccurredAtDesc(Pageable page);

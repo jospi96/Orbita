@@ -1,5 +1,6 @@
 import { ThemeResponse } from '@core/api/generated/models';
 
+/** Codici dei template grafici, presi dal contratto OpenAPI. */
 export type UiTemplateCode = ThemeResponse['template'];
 
 /** Valori che decidono l'aspetto: quelli salvati o quelli in prova nell'editor. */

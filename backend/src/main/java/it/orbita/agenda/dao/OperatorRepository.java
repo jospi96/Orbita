@@ -13,6 +13,7 @@ import org.springframework.data.repository.query.Param;
 
 import it.orbita.agenda.entity.Operator;
 
+/** Operatori del salone, ordinati per priorita' di proposta e nome. */
 public interface OperatorRepository extends JpaRepository<Operator, UUID> {
 
     List<Operator> findByActiveTrueOrderByPriorityAscDisplayNameAsc();

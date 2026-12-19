@@ -32,6 +32,7 @@ import it.orbita.notification.service.NotificationService;
 import it.orbita.platform.dto.PlatformSettingsResponse;
 import it.orbita.platform.service.PlatformSettingsService;
 
+/** Programma le notifiche dagli eventi delle prenotazioni e le invia sui canali attivi. */
 @Service
 @Transactional
 class NotificationServiceImpl implements NotificationService {

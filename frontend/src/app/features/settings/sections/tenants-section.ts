@@ -175,6 +175,7 @@ export class TenantsSection {
     this.tenants.update((list) => list.map((t) => (t.id === updated.id ? updated : t)));
   }
 
+  /** Esegue una modifica; se fallisce mostra l'errore e ricarica l'elenco per tornare allo stato vero. */
   private run<T>(request: Observable<T>, done: (value: T) => void): void {
     this.busy.set(true);
     this.error.set(null);

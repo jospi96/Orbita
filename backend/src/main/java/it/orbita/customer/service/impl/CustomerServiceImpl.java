@@ -20,6 +20,7 @@ import it.orbita.customer.service.CustomerService;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.util.PhoneNumbers;
 
+/** Clienti finali: riconoscimento per telefono, consensi e contatti per l'agenda. */
 @Service
 @Transactional(readOnly = true)
 class CustomerServiceImpl implements CustomerService {

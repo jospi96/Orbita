@@ -24,6 +24,7 @@ import it.orbita.tenant.mapper.TenantMapper;
 import it.orbita.tenant.model.Sector;
 import it.orbita.tenant.service.TenantService;
 
+/** Saloni: creazione, sospensione, moduli attivi e template di settore. Dice al filtro del tenant se un salone e' attivo. */
 @Service
 @Transactional(readOnly = true)
 class TenantServiceImpl implements TenantService, TenantStatus {

@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+/** Operatore con sedi, competenze, colore in agenda e account collegato. */
 public record OperatorResponse(
         UUID id,
         String displayName,
