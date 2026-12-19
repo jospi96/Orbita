@@ -1,30 +1,22 @@
 import { Routes } from '@angular/router';
-import { authGuard, superAdminGuard } from './core/auth/auth.guards';
+import { DefaultLayout } from '@layout/default-layout/default-layout';
 
-/** Ogni feature e' caricata in lazy: nuovi moduli = nuove rotte, senza toccare le altre. */
+/**
+ * Ogni feature porta le sue rotte e viene caricata solo quando serve: un modulo nuovo e' una riga
+ * in piu' qui, senza toccare gli altri. Le guardie stanno nelle rotte della feature.
+ */
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'prenota' },
   {
-    path: 'prenota',
-    title: 'Prenota',
-    loadComponent: () => import('./features/booking/booking-page').then((m) => m.BookingPage),
-  },
-  {
-    path: 'login',
-    title: 'Accedi',
-    loadComponent: () => import('./features/login/login-page').then((m) => m.LoginPage),
-  },
-  {
-    path: 'agenda',
-    title: 'Agenda',
-    canActivate: [authGuard],
-    loadComponent: () => import('./features/agenda/agenda-page').then((m) => m.AgendaPage),
-  },
-  {
-    path: 'admin',
-    title: 'Amministrazione',
-    canActivate: [superAdminGuard],
-    loadComponent: () => import('./features/admin/admin-page').then((m) => m.AdminPage),
+    path: '',
+    component: DefaultLayout,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'prenota' },
+      { path: 'prenota', loadChildren: () => import('@features/booking/booking.routes') },
+      { path: 'login', loadChildren: () => import('@features/login/login.routes') },
+      { path: 'agenda', loadChildren: () => import('@features/agenda/agenda.routes') },
+      { path: 'admin', loadChildren: () => import('@features/admin/admin.routes') },
+      { path: 'impostazioni', loadChildren: () => import('@features/settings/settings.routes') },
+    ],
   },
   { path: '**', redirectTo: 'prenota' },
 ];

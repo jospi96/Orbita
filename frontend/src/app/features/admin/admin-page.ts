@@ -1,9 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { TenantStore } from '../../core/tenant';
-import { TenantSummary } from '../../core/api.models';
-import { API_BASE } from '../../core/api.config';
+import { catchError, of } from 'rxjs';
+import { PiattaformaTenantService } from '@core/api/generated/services';
+import { problemMessage } from '@core/errors/problem-message';
+import { TenantStore } from '@core/tenant/tenant.store';
+import { Alert } from '@shared/ui/alert/alert';
 
 /**
  * Amministrazione della piattaforma (super admin): scelta del salone su cui lavorare.
@@ -11,10 +13,14 @@ import { API_BASE } from '../../core/api.config';
  */
 @Component({
   selector: 'app-admin-page',
-  imports: [FormsModule],
+  imports: [FormsModule, Alert],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="placeholder">
+    <section class="page">
       <h1>Amministrazione</h1>
+      @if (error(); as message) {
+        <app-alert>{{ message }}</app-alert>
+      }
       <label>
         Salone di lavoro
         <select [ngModel]="tenant.tenantId()" (ngModelChange)="tenant.set($event)">
@@ -28,11 +34,16 @@ import { API_BASE } from '../../core/api.config';
 })
 export class AdminPage {
   protected readonly tenant = inject(TenantStore);
-  protected readonly tenants = signal<TenantSummary[]>([]);
-
-  constructor() {
-    inject(HttpClient)
-      .get<TenantSummary[]>(`${API_BASE}/platform/tenants`)
-      .subscribe((t) => this.tenants.set(t));
-  }
+  protected readonly error = signal<string | null>(null);
+  protected readonly tenants = toSignal(
+    inject(PiattaformaTenantService)
+      .platformTenantList()
+      .pipe(
+        catchError((e: unknown) => {
+          this.error.set(problemMessage(e));
+          return of([]);
+        }),
+      ),
+    { initialValue: [] },
+  );
 }

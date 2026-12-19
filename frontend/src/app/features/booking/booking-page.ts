@@ -1,18 +1,19 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { finalize, switchMap } from 'rxjs';
+import { finalize } from 'rxjs';
 import {
-  Appointment,
-  Location,
+  AppointmentResponse,
+  LocationResponse,
   OperatorOption,
-  OperatorProposal,
-  ServiceOffering,
-} from '../../core/api.models';
-import { TenantStore } from '../../core/tenant';
-import { BookingApi, CustomerForm } from './booking-api';
+  OperatorProposalResponse,
+  ServiceResponse,
+} from '@core/api/generated/models';
+import { problemMessage } from '@core/errors/problem-message';
+import { TenantStore } from '@core/tenant/tenant.store';
+import { Alert } from '@shared/ui/alert/alert';
+import { BookingService, CustomerForm } from './booking.service';
 
 /**
  * Prenotazione online del cliente finale:
@@ -20,24 +21,25 @@ import { BookingApi, CustomerForm } from './booking-api';
  */
 @Component({
   selector: 'app-booking-page',
-  imports: [FormsModule, CurrencyPipe, DatePipe],
+  imports: [FormsModule, CurrencyPipe, DatePipe, Alert],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './booking-page.html',
   styleUrl: './booking-page.scss',
 })
 export class BookingPage {
-  private readonly api = inject(BookingApi);
+  private readonly api = inject(BookingService);
 
-  protected readonly locations = signal<Location[]>([]);
-  protected readonly services = signal<ServiceOffering[]>([]);
+  protected readonly locations = signal<LocationResponse[]>([]);
+  protected readonly services = signal<ServiceResponse[]>([]);
   protected readonly locationId = signal<string | null>(null);
   protected readonly selected = signal<Set<string>>(new Set());
-  protected readonly proposal = signal<OperatorProposal | null>(null);
+  protected readonly proposal = signal<OperatorProposalResponse | null>(null);
   protected readonly operator = signal<OperatorOption | null>(null);
   protected readonly otherSearch = signal('');
   protected readonly date = signal(new Date(Date.now() + 86_400_000).toISOString().slice(0, 10));
   protected readonly slots = signal<string[] | null>(null);
   protected readonly slot = signal<string | null>(null);
-  protected readonly booked = signal<Appointment | null>(null);
+  protected readonly booked = signal<AppointmentResponse | null>(null);
   protected readonly error = signal<string | null>(null);
 
   protected customer: CustomerForm = {
@@ -79,14 +81,18 @@ export class BookingPage {
           this.locationId.set(locations[0].id);
         }
       },
-      error: (e) => this.fail(e),
+      error: (e: unknown) => this.fail(e),
     });
-    this.api.services().subscribe({ next: (s) => this.services.set(s), error: (e) => this.fail(e) });
+    this.api
+      .services()
+      .subscribe({ next: (s) => this.services.set(s), error: (e: unknown) => this.fail(e) });
   }
 
   protected toggle(serviceId: string): void {
     const next = new Set(this.selected());
-    next.has(serviceId) ? next.delete(serviceId) : next.add(serviceId);
+    if (!next.delete(serviceId)) {
+      next.add(serviceId);
+    }
     this.selected.set(next);
     this.proposal.set(null);
     this.operator.set(null);
@@ -100,7 +106,7 @@ export class BookingPage {
     }
     this.api.operators(locationId, [...this.selected()]).subscribe({
       next: (p) => this.proposal.set(p),
-      error: (e) => this.fail(e),
+      error: (e: unknown) => this.fail(e),
     });
   }
 
@@ -126,7 +132,7 @@ export class BookingPage {
     this.slot.set(null);
     this.api.slots(locationId, op.id, this.date(), [...this.selected()]).subscribe({
       next: (s) => this.slots.set(s),
-      error: (e) => this.fail(e),
+      error: (e: unknown) => this.fail(e),
     });
   }
 
@@ -143,17 +149,17 @@ export class BookingPage {
     this.error.set(null);
     this.submitting.set(true);
     this.api
-      .identify(this.customer)
-      .pipe(
-        switchMap((c) =>
-          this.api.book({ customerId: c.id, locationId, operatorId: op.id, startsAt, serviceIds: [...this.selected()] }),
-        ),
-        finalize(() => this.submitting.set(false)),
-      )
-      .subscribe({ next: (a) => this.booked.set(a), error: (e) => this.fail(e) });
+      .book(this.customer, {
+        locationId,
+        operatorId: op.id,
+        startsAt,
+        serviceIds: [...this.selected()],
+      })
+      .pipe(finalize(() => this.submitting.set(false)))
+      .subscribe({ next: (a) => this.booked.set(a), error: (e: unknown) => this.fail(e) });
   }
 
-  private fail(e: HttpErrorResponse): void {
-    this.error.set(e.error?.detail ?? e.message);
+  private fail(error: unknown): void {
+    this.error.set(problemMessage(error));
   }
 }

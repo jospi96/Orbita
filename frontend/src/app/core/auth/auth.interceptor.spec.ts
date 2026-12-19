@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { authInterceptor } from './auth.interceptor';
 import { AuthSession } from './auth-session';
+import { tokenResponse } from '@core/testing/fixtures';
 import { TokenResponse } from './auth.models';
 
 describe('authInterceptor', () => {
@@ -11,22 +12,7 @@ describe('authInterceptor', () => {
   let http: HttpTestingController;
   let session: AuthSession;
 
-  const tokens: TokenResponse = {
-    accessToken: 'vecchio',
-    refreshToken: 'refresh',
-    tokenType: 'Bearer',
-    expiresIn: 900,
-    user: {
-      id: 'u1',
-      email: 'anna@salone.it',
-      displayName: 'Anna',
-      superAdmin: false,
-      tenantId: 't1',
-      roles: ['OPERATOR'],
-      permissions: [],
-      memberships: [{ tenantId: 't1', roles: ['OPERATOR'] }],
-    },
-  };
+  const tokens: TokenResponse = { ...tokenResponse({ permissions: [] }), accessToken: 'vecchio' };
 
   beforeEach(() => {
     localStorage.clear();

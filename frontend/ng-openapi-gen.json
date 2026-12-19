@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/ng-openapi-gen/ng-openapi-gen-schema.json",
+  "input": "openapi/orbita-api.json",
+  "output": "src/app/core/api/generated",
+  "services": true,
+  "promises": false,
+  "apiService": false,
+  "functionIndex": false,
+  "indexFile": true,
+  "removeStaleFiles": true,
+  "skipJsonSuffix": true,
+  "enumArray": false,
+  "excludeParameters": ["X-Tenant-ID"],
+  "endOfLineStyle": "lf",
+  "silent": true
+}

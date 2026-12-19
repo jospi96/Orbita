@@ -19,6 +19,7 @@ import it.orbita.shared.tenancy.TenantFilter;
 class OpenApiConfig {
 
     private static final String BEARER = "bearer";
+    private static final String CONTROLLER = "Controller";
 
     @Bean
     OpenAPI orbitaOpenApi() {
@@ -35,6 +36,30 @@ class OpenApiConfig {
                                         .scheme("bearer")
                                         .bearerFormat("JWT")))
                 .addSecurityItem(new SecurityRequirement().addList(BEARER));
+    }
+
+    /**
+     * Operation id stabili e leggibili (controller + metodo, es. {@code staffList}): diventano i nomi
+     * delle funzioni del client TypeScript generato, che non devono cambiare con l'ordine di scansione.
+     */
+    @Bean
+    OperationCustomizer operationIdCustomizer() {
+        return (operation, handlerMethod) -> operation.operationId(operationId(
+                handlerMethod.getBeanType().getSimpleName(),
+                handlerMethod.getMethod().getName()));
+    }
+
+    static String operationId(String controllerClass, String method) {
+        String controller = controllerClass.endsWith(CONTROLLER)
+                ? controllerClass.substring(0, controllerClass.length() - CONTROLLER.length())
+                : controllerClass;
+        if (controller.isEmpty()) {
+            return method;
+        }
+        return Character.toLowerCase(controller.charAt(0))
+                + controller.substring(1)
+                + Character.toUpperCase(method.charAt(0))
+                + method.substring(1);
     }
 
     /** Documenta l'header del tenant: serve alla prenotazione online e al super admin. */

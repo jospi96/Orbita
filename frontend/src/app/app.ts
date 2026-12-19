@@ -1,19 +1,11 @@
-import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthSession } from './core/auth/auth-session';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
+/** Radice: il layout e' scelto dalle rotte, non da qui. */
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   selector: 'app-root',
-  styleUrl: './app.scss',
-  templateUrl: './app.html',
+  imports: [RouterOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<router-outlet />',
 })
-export class App {
-  protected readonly session = inject(AuthSession);
-  private readonly router = inject(Router);
-
-  protected logout(): void {
-    this.session.logout();
-    void this.router.navigate(['/prenota']);
-  }
-}
+export class App {}
