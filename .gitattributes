@@ -1,0 +1,7 @@
+# Fine riga normalizzati: LF nel repository, CRLF solo per gli script Windows
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ico binary
+*.png binary
+*.jpg binary
