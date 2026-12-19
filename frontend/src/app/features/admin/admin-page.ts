@@ -1,9 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { TenantStore } from '../../core/tenant';
-import { TenantSummary } from '../../core/api.models';
-import { API_BASE } from '../../core/api.config';
+import { PiattaformaTenantService } from '@core/api/generated/services';
+import { TenantStore } from '@core/tenant/tenant.store';
 
 /**
  * Amministrazione della piattaforma (super admin): scelta del salone su cui lavorare.
@@ -12,8 +11,9 @@ import { API_BASE } from '../../core/api.config';
 @Component({
   selector: 'app-admin-page',
   imports: [FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="placeholder">
+    <section class="page">
       <h1>Amministrazione</h1>
       <label>
         Salone di lavoro
@@ -28,11 +28,7 @@ import { API_BASE } from '../../core/api.config';
 })
 export class AdminPage {
   protected readonly tenant = inject(TenantStore);
-  protected readonly tenants = signal<TenantSummary[]>([]);
-
-  constructor() {
-    inject(HttpClient)
-      .get<TenantSummary[]>(`${API_BASE}/platform/tenants`)
-      .subscribe((t) => this.tenants.set(t));
-  }
+  protected readonly tenants = toSignal(inject(PiattaformaTenantService).platformTenantList(), {
+    initialValue: [],
+  });
 }

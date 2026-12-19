@@ -1,8 +1,10 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { TenantStore } from './tenant';
-import { API_BASE } from './api.config';
-import { AuthSession } from './auth/auth-session';
+import { API_BASE } from '@core/api/api.config';
+import { AuthSession } from '@core/auth/auth-session';
+import { TenantStore } from './tenant.store';
+
+export const TENANT_HEADER = 'X-Tenant-ID';
 
 /**
  * Aggiunge X-Tenant-ID alle chiamate /api. Per lo staff il salone e' gia' nel token e l'header non
@@ -21,5 +23,5 @@ export const tenantInterceptor: HttpInterceptorFn = (req, next) => {
   ) {
     return next(req);
   }
-  return next(req.clone({ setHeaders: { 'X-Tenant-ID': tenantId } }));
+  return next(req.clone({ setHeaders: { [TENANT_HEADER]: tenantId } }));
 };

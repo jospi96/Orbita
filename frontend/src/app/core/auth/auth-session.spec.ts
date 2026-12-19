@@ -2,33 +2,21 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AuthSession } from './auth-session';
+import { tokenResponse } from '@core/testing/fixtures';
 import { TokenResponse } from './auth.models';
-import { TenantStore } from '../tenant';
+import { TenantStore } from '@core/tenant/tenant.store';
 
 describe('AuthSession', () => {
   let session: AuthSession;
   let http: HttpTestingController;
 
-  const tokens: TokenResponse = {
-    accessToken: 'access',
-    refreshToken: 'refresh',
-    tokenType: 'Bearer',
-    expiresIn: 900,
-    user: {
-      id: 'u1',
-      email: 'anna@salone.it',
-      displayName: 'Anna',
-      superAdmin: false,
-      tenantId: 't1',
-      roles: ['OPERATOR'],
-      permissions: ['AGENDA_EDIT_OWN'],
-      memberships: [{ tenantId: 't1', roles: ['OPERATOR'] }],
-    },
-  };
+  const tokens: TokenResponse = tokenResponse();
 
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     session = TestBed.inject(AuthSession);
     http = TestBed.inject(HttpTestingController);
   });

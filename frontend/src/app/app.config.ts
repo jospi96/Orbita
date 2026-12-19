@@ -4,8 +4,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import localeIt from '@angular/common/locales/it';
 import { routes } from './app.routes';
-import { authInterceptor } from './core/auth/auth.interceptor';
-import { tenantInterceptor } from './core/tenant.interceptor';
+import { authInterceptor } from '@core/auth/auth.interceptor';
+import { tenantInterceptor } from '@core/tenant/tenant.interceptor';
 
 registerLocaleData(localeIt);
 

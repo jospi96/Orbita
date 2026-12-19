@@ -1,14 +1,18 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
-import { AuthSession } from '../../core/auth/auth-session';
+import { AuthSession } from '@core/auth/auth-session';
+import { problemCode, problemMessage } from '@core/errors/problem-message';
+import { Alert } from '@shared/ui/alert/alert';
+
+const INVALID_CREDENTIALS = 'IDENTITY_INVALID_CREDENTIALS';
 
 /** Accesso dello staff con email e password. */
 @Component({
   selector: 'app-login-page',
-  imports: [FormsModule],
+  imports: [FormsModule, Alert],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="login">
       <h1>Accedi</h1>
@@ -19,10 +23,16 @@ import { AuthSession } from '../../core/auth/auth-session';
         </label>
         <label>
           Password
-          <input type="password" name="password" [(ngModel)]="password" required autocomplete="current-password" />
+          <input
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+            required
+            autocomplete="current-password"
+          />
         </label>
-        @if (error()) {
-          <p class="error" role="alert">{{ error() }}</p>
+        @if (error(); as message) {
+          <app-alert>{{ message }}</app-alert>
         }
         <button type="submit" [disabled]="f.invalid || submitting()">Accedi</button>
       </form>
@@ -40,9 +50,6 @@ import { AuthSession } from '../../core/auth/auth-session';
     label {
       display: grid;
       gap: 0.25rem;
-    }
-    .error {
-      color: #b00020;
     }
   `,
 })
@@ -69,8 +76,12 @@ export class LoginPage {
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
         next: () => void this.router.navigateByUrl(this.redirect() || '/agenda'),
-        error: (e: HttpErrorResponse) =>
-          this.error.set(e.status === 401 ? 'Email o password non corretti' : (e.error?.detail ?? e.message)),
+        error: (e: unknown) =>
+          this.error.set(
+            problemCode(e) === INVALID_CREDENTIALS
+              ? 'Email o password non corretti'
+              : problemMessage(e),
+          ),
       });
   }
 }

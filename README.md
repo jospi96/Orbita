@@ -80,11 +80,33 @@ Gli errori di validazione aggiungono `errors: [{ field, message }]`.
 
 ```
 frontend/src/app/
-  core/          sessione e guard (auth/), tenant, interceptor HTTP, modelli API, API_BASE
-  features/      booking (prenotazione cliente), login, agenda (staff), admin (super admin)
+  core/          servizi unici dell'app
+    api/         API_BASE e client generato dall'OpenAPI (generated/, da non modificare a mano)
+    auth/        sessione, interceptor del token, guard
+    tenant/      salone corrente e header X-Tenant-ID
+    errors/      messaggi dai Problem Details del backend
+  shared/ui/     componenti riusabili senza stato (es. app-alert)
+  layout/        guscio dell'app; un template diverso della fase 4 sarà una cartella accanto
+  features/      una cartella per area, caricata in lazy con il suo <feature>.routes.ts:
+                 booking, login, agenda, admin, settings
 ```
 
-La ristrutturazione del frontend è la fase 3.
+Le pagine importano con gli alias `@core/`, `@shared/`, `@layout/`, `@features/`. Una feature non
+importa da un'altra: quello che serve a più feature va in `core` o `shared`.
+
+#### Client API generato
+
+Il contratto delle API sta in `frontend/openapi/orbita-api.json`. Il test backend
+`OpenApiContractTest` fallisce se il file non corrisponde più ai controller, e la CI del frontend
+fallisce se il client generato non corrisponde al file. Dopo una modifica alle API:
+
+```powershell
+cd backend; .\mvnw.cmd test -Dtest=OpenApiContractTest "-Dorbita.openapi.write=true"
+cd ..\frontend; npm run api:generate
+```
+
+Nei record di risposta ogni campo è obbligatorio, salvo quelli marcati `@Nullable` (JSpecify), che
+nel client diventano `tipo | null`.
 
 ## Avvio in locale
 
@@ -151,8 +173,10 @@ cd backend; .\mvnw.cmd spotless:apply
 ```
 
 ```powershell
-cd frontend; npx ng test --watch=false
+cd frontend; npm run lint; npm run format:check; npm test
 ```
+
+`npm run format` sistema la formattazione (Prettier).
 
 ## Prossimi passi
 

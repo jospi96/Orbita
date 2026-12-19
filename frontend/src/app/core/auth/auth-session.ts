@@ -1,15 +1,18 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, finalize, map, shareReplay, tap, throwError } from 'rxjs';
-import { API_BASE } from '../api.config';
-import { TenantStore } from '../tenant';
-import { Session, TokenResponse } from './auth.models';
+import { AccessoService } from '@core/api/generated/services';
+import { TenantStore } from '@core/tenant/tenant.store';
+import { Permission, Session, TokenResponse } from './auth.models';
 
 const STORAGE_KEY = 'orbita.session';
 
-/** Indirizzi di accesso: non portano il token, altrimenti un token scaduto bloccherebbe il rinnovo. */
-export const AUTH_URL = `${API_BASE}/auth`;
-export const PUBLIC_AUTH_URLS = ['login', 'refresh', 'logout', 'switch-tenant'].map((p) => `${AUTH_URL}/${p}`);
+/** Chiamate di accesso: non portano il token, altrimenti un token scaduto bloccherebbe il rinnovo. */
+export const PUBLIC_AUTH_PATHS: readonly string[] = [
+  AccessoService.AuthLoginPath,
+  AccessoService.AuthRefreshPath,
+  AccessoService.AuthLogoutPath,
+  AccessoService.AuthSwitchTenantPath,
+];
 
 /**
  * Sessione dello staff: token, utente e permessi. Il refresh token resta nel localStorage per
@@ -17,7 +20,7 @@ export const PUBLIC_AUTH_URLS = ['login', 'refresh', 'logout', 'switch-tenant'].
  */
 @Injectable({ providedIn: 'root' })
 export class AuthSession {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(AccessoService);
   private readonly tenants = inject(TenantStore);
   private readonly session = signal<Session | null>(readStored());
   private refreshing: Observable<string> | null = null;
@@ -30,17 +33,17 @@ export class AuthSession {
     return this.session()?.accessToken ?? null;
   }
 
-  can(permission: string): boolean {
+  can(permission: Permission): boolean {
     return this.user()?.permissions.includes(permission) ?? false;
   }
 
-  canAny(permissions: string[]): boolean {
+  canAny(permissions: readonly Permission[]): boolean {
     return permissions.some((p) => this.can(p));
   }
 
   login(email: string, password: string): Observable<void> {
-    return this.http
-      .post<TokenResponse>(`${AUTH_URL}/login`, { email, password })
+    return this.api
+      .authLogin({ body: { email, password } })
       .pipe(map((tokens) => this.store(tokens)));
   }
 
@@ -50,7 +53,7 @@ export class AuthSession {
     if (!refreshToken) {
       return throwError(() => new Error('Nessuna sessione da rinnovare'));
     }
-    this.refreshing ??= this.http.post<TokenResponse>(`${AUTH_URL}/refresh`, { refreshToken }).pipe(
+    this.refreshing ??= this.api.authRefresh({ body: { refreshToken } }).pipe(
       // Se nel frattempo l'utente e' uscito, i token nuovi non vanno salvati.
       tap((tokens) => {
         if (this.session()?.refreshToken === refreshToken) {
@@ -65,16 +68,16 @@ export class AuthSession {
   }
 
   switchTenant(tenantId: string): Observable<void> {
-    const refreshToken = this.session()?.refreshToken;
-    return this.http
-      .post<TokenResponse>(`${AUTH_URL}/switch-tenant`, { refreshToken, tenantId })
+    const refreshToken = this.session()?.refreshToken ?? '';
+    return this.api
+      .authSwitchTenant({ body: { refreshToken, tenantId } })
       .pipe(map((tokens) => this.store(tokens)));
   }
 
   logout(): void {
     const refreshToken = this.session()?.refreshToken;
     if (refreshToken) {
-      this.http.post(`${AUTH_URL}/logout`, { refreshToken }).subscribe({ error: () => undefined });
+      this.api.authLogout({ body: { refreshToken } }).subscribe({ error: () => undefined });
     }
     this.clear();
   }
@@ -86,7 +89,11 @@ export class AuthSession {
   }
 
   private store(tokens: TokenResponse): void {
-    const session: Session = { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, user: tokens.user };
+    const session: Session = {
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      user: tokens.user,
+    };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
     this.session.set(session);
     if (tokens.user.tenantId) {
