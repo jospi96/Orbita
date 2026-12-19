@@ -3,7 +3,9 @@ package it.orbita.customer.service.impl;
 import java.time.Clock;
 import java.util.UUID;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.customer.dao.CustomerRepository;
@@ -32,20 +34,17 @@ class CustomerServiceImpl implements CustomerService {
         this.clock = clock;
     }
 
+    /**
+     * Trova il cliente o lo crea. Non apre una transazione unica: se due richieste parallele creano
+     * lo stesso cliente, il vincolo unico blocca la seconda, che rilegge la riga appena salvata.
+     */
     @Override
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public CustomerResponse identify(IdentifyCustomerRequest request) {
         String phone = PhoneNumbers.normalize(request.phone());
-        Customer customer = customers
-                .findByPhoneAndFirstNameIgnoreCaseAndLastNameIgnoreCase(
-                        phone, request.firstName().strip(), request.lastName().strip())
-                .orElseGet(() -> customers.save(new Customer(
-                        request.firstName(),
-                        request.lastName(),
-                        phone,
-                        request.email(),
-                        request.marketingConsent(),
-                        clock.instant())));
+        String matchKey = Customer.matchKey(request.firstName(), request.lastName());
+        Customer customer =
+                customers.findByPhoneAndMatchKey(phone, matchKey).orElseGet(() -> create(request, phone, matchKey));
         return mapper.toResponse(customer);
     }
 
@@ -63,6 +62,21 @@ class CustomerServiceImpl implements CustomerService {
     @Transactional
     public void recordNoShow(UUID customerId, int blockThreshold) {
         find(customerId).recordNoShow(blockThreshold);
+    }
+
+    private Customer create(IdentifyCustomerRequest request, String phone, String matchKey) {
+        Customer customer = new Customer(
+                request.firstName(),
+                request.lastName(),
+                phone,
+                request.email(),
+                request.marketingConsent(),
+                clock.instant());
+        try {
+            return customers.saveAndFlush(customer);
+        } catch (DataIntegrityViolationException concurrentInsert) {
+            return customers.findByPhoneAndMatchKey(phone, matchKey).orElseThrow(() -> concurrentInsert);
+        }
     }
 
     private Customer find(UUID id) {
