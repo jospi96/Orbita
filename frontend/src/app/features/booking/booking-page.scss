@@ -1,0 +1,70 @@
+.booking {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.service {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.meta,
+.note {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #888;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+
+  &.active {
+    background: #1f4fd1;
+    border-color: #1f4fd1;
+    color: white;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+input:not([type='checkbox']),
+select {
+  padding: 0.5rem;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+}
+
+.error {
+  color: #b00020;
+}
+
+.done {
+  border: 2px solid #2e7d32;
+  border-radius: 8px;
+  padding: 1rem;
+}
