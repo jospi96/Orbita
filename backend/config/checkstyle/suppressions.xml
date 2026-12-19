@@ -6,4 +6,6 @@
     <suppress checks="HideUtilityClassConstructor" files="[/\\\\]OrbitaApplication\.java$"/>
     <!-- Le regole ArchUnit sono campi static final con nomi descrittivi in camelCase. -->
     <suppress checks="ConstantName|HideUtilityClassConstructor" files="[/\\\\]architecture[/\\\\].*Test\.java$"/>
+    <!-- Le migrazioni Java di Flyway prendono versione e descrizione dal nome della classe. -->
+    <suppress checks="TypeName|PackageName" files="[/\\\\]db[/\\\\]migration[/\\\\]V\d+__\w+\.java$"/>
 </suppressions>

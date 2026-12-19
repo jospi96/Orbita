@@ -83,6 +83,11 @@
 			<groupId>org.springframework.modulith</groupId>
 			<artifactId>spring-modulith-starter-jdbc</artifactId>
 		</dependency>
+		<dependency>
+			<!-- @Externalized: eventi pronti per un broker (ADR 0001). -->
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-events-api</artifactId>
+		</dependency>
 
 		<dependency>
 			<groupId>com.h2database</groupId>
