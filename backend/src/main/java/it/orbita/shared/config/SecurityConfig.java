@@ -56,6 +56,7 @@ public class SecurityConfig {
                                 HttpMethod.POST,
                                 ApiPaths.AUTH + "/login",
                                 ApiPaths.AUTH + "/refresh",
+                                ApiPaths.AUTH + "/switch-tenant",
                                 ApiPaths.AUTH + "/logout")
                         .permitAll()
                         // Prenotazione online: il cliente non ha un account (l'OTP arrivera' piu' avanti).

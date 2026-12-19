@@ -109,10 +109,10 @@ class AuthServiceImpl implements AuthService {
 
     @Override
     public void logout(String refreshToken) {
+        // Il token si cancella invece di revocarlo: un token revocato che torna indietro conta come
+        // riuso e chiuderebbe le sessioni dell'utente anche sugli altri dispositivi.
         transactions.acrossTenants(() -> {
-            refreshTokens
-                    .findByTokenHash(TokenIssuer.hash(refreshToken))
-                    .ifPresent(token -> token.revoke(clock.instant()));
+            refreshTokens.findByTokenHash(TokenIssuer.hash(refreshToken)).ifPresent(refreshTokens::delete);
             return null;
         });
     }

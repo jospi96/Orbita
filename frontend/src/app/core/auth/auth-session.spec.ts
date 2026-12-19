@@ -56,6 +56,25 @@ describe('AuthSession', () => {
     http.verify();
   });
 
+  it('does not bring the session back when a refresh ends after logout', () => {
+    session.login('anna@salone.it', 'segreta-123').subscribe();
+    http.expectOne('/api/v1/auth/login').flush(tokens);
+
+    session.refresh().subscribe();
+    session.logout();
+    http.expectOne('/api/v1/auth/logout').flush(null);
+    http.expectOne('/api/v1/auth/refresh').flush({ ...tokens, accessToken: 'nuovo' });
+
+    expect(session.loggedIn()).toBe(false);
+    expect(localStorage.getItem('orbita.session')).toBeNull();
+  });
+
+  it('reports a missing session as an observable error', () => {
+    let failed = false;
+    session.refresh().subscribe({ error: () => (failed = true) });
+    expect(failed).toBe(true);
+  });
+
   it('forgets everything on logout', () => {
     session.login('anna@salone.it', 'segreta-123').subscribe();
     http.expectOne('/api/v1/auth/login').flush(tokens);

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, finalize, map, shareReplay, tap } from 'rxjs';
+import { Observable, finalize, map, shareReplay, tap, throwError } from 'rxjs';
 import { API_BASE } from '../api.config';
 import { TenantStore } from '../tenant';
 import { Session, TokenResponse } from './auth.models';
@@ -48,10 +48,15 @@ export class AuthSession {
   refresh(): Observable<string> {
     const refreshToken = this.session()?.refreshToken;
     if (!refreshToken) {
-      throw new Error('Nessuna sessione da rinnovare');
+      return throwError(() => new Error('Nessuna sessione da rinnovare'));
     }
     this.refreshing ??= this.http.post<TokenResponse>(`${AUTH_URL}/refresh`, { refreshToken }).pipe(
-      tap((tokens) => this.store(tokens)),
+      // Se nel frattempo l'utente e' uscito, i token nuovi non vanno salvati.
+      tap((tokens) => {
+        if (this.session()?.refreshToken === refreshToken) {
+          this.store(tokens);
+        }
+      }),
       map((tokens) => tokens.accessToken),
       finalize(() => (this.refreshing = null)),
       shareReplay(1),

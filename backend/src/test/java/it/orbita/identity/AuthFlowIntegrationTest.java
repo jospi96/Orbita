@@ -142,6 +142,37 @@ class AuthFlowIntegrationTest {
     }
 
     @Test
+    void refreshAfterLogoutDoesNotCloseTheOtherDevices() throws Exception {
+        String laptop = login(adminEmail, PASSWORD).get("refreshToken").asString();
+        String phone = login(adminEmail, PASSWORD).get("refreshToken").asString();
+
+        mvc.perform(post("/api/v1/auth/logout")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\": \"" + laptop + "\"}"))
+                .andExpect(status().isNoContent());
+        refresh(laptop, 401);
+
+        refresh(phone, 200);
+    }
+
+    @Test
+    void switchTenantNeedsOnlyTheRefreshToken() throws Exception {
+        UUID otherSalon = tenants.create(new CreateTenantRequest(
+                        "Salone " + UUID.randomUUID(), Sector.HAIRDRESSER, Set.of(ModuleCode.AGENDA)))
+                .id();
+        users.addMemberToTenant(
+                otherSalon, new CreateUserRequest(adminEmail, "Admin", PASSWORD, Set.of(SystemRole.OPERATOR)));
+        String refreshToken = login(adminEmail, PASSWORD).get("refreshToken").asString();
+
+        mvc.perform(post("/api/v1/auth/switch-tenant")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\": \"" + refreshToken + "\", \"tenantId\": \"" + otherSalon + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.tenantId").value(otherSalon.toString()))
+                .andExpect(jsonPath("$.user.roles[0]").value("OPERATOR"));
+    }
+
+    @Test
     void platformApisAreForTheSuperAdminOnly() throws Exception {
         JsonNode tokens = login(adminEmail, PASSWORD);
 

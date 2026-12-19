@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -19,6 +20,9 @@ public class TenantTransactions {
 
     public TenantTransactions(PlatformTransactionManager transactionManager) {
         this.transactions = new TransactionTemplate(transactionManager);
+        // Una transazione gia' aperta ha la sessione legata al tenant di partenza: unirsi a quella
+        // ignorerebbe il cambio di tenant, quindi se ne apre sempre una nuova.
+        this.transactions.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     /** Senza filtro sul tenant: vede i dati di tutti i saloni. */

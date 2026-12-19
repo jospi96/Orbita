@@ -21,13 +21,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
         return throwError(() => error);
       }
+      // Solo un rinnovo fallito chiude la sessione: un errore della richiesta ripetuta arriva al chiamante.
       return session.refresh().pipe(
-        switchMap((fresh) => next(withToken(req, fresh))),
         catchError((refreshError: unknown) => {
           session.clear();
           void router.navigate(['/login'], { queryParams: { redirect: router.url } });
           return throwError(() => refreshError);
         }),
+        switchMap((fresh) => next(withToken(req, fresh))),
       );
     }),
   );
