@@ -54,6 +54,17 @@ Tra moduli si usano solo i package esposti come `@NamedInterface` (`service`, `d
 Le regole sono verificate dai test: `ModularityTests` (confini tra moduli) e
 `LayeredArchitectureTest` (ArchUnit, livelli dentro i moduli).
 
+### Pronto per i microservizi
+
+Orbita resta un monolite modulare, ma ogni modulo si può estrarre in un servizio
+([ADR 0001](docs/adr/0001-monolite-modulare.md)):
+
+- **dati:** nessuna foreign key tra tabelle di moduli diversi, solo colonne UUID (`ModuleDataBoundariesTest`);
+- **eventi:** record con `tenantId`, solo tipi di valore e canale broker dichiarato con
+  `@Externalized` (`IntegrationEventContractTest`). Oggi viaggiano in memoria e sono salvati nel
+  registro JDBC di Spring Modulith; per pubblicarli su Kafka o RabbitMQ basta aggiungere
+  `spring-modulith-events-kafka` o `-amqp`.
+
 ### Errori API
 
 Tutti gli errori seguono RFC 9457 (Problem Details) con un `code` stabile, per esempio:
