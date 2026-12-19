@@ -7,41 +7,73 @@ Analisi funzionale: [Analisi funzionale CRM modulare – Modulo Agenda](https://
 
 | Parte | Tecnologia |
 | --- | --- |
-| Backend | Java 21, Spring Boot 4.2, Spring Modulith 2.2, JPA/Hibernate 7, Flyway |
+| Backend | Java 21, Spring Boot 4.2, Spring Modulith 2.2, JPA/Hibernate 7, Flyway, MapStruct, springdoc-openapi |
 | Database | PostgreSQL 17 (H2 solo nei test) |
 | Frontend | Angular 22, web app responsive |
 
 ## Struttura
 
+### Backend: moduli e livelli
+
+Ogni package diretto sotto `it.orbita` è un **modulo** Spring Modulith; dentro ogni modulo il codice
+è diviso per **livello**:
+
 ```
-backend/src/main/java/it/crm/
-  shared/        kernel condiviso: multi-tenancy (tenant_id + Hibernate @TenantId), errori API
+backend/src/main/java/it/orbita/
+  shared/        kernel condiviso (modulo "open")
+    config/        Clock, auditing JPA, OpenAPI, filtri web, scheduling
+    entity/        BaseEntity (id, audit, versione), TenantScopedEntity
+    exception/     ErrorCode, OrbitaException e sottoclassi
+    tenancy/       TenantContext, filtro X-Tenant-ID, resolver Hibernate
+    util/          PhoneNumbers, TimeUtils, Strings
+    web/           GlobalExceptionHandler (RFC 9457), ApiPaths
   tenant/        CORE  tenant, settore, moduli attivi, sedi e orari
-  identity/      CORE  account, appartenenza ai tenant, ruoli multipli, permessi
-  customer/      CORE  clienti finali, consensi, no-show e blocco prenotazioni online
-  notification/  CORE  notifiche programmate (email, Telegram, WhatsApp) dagli eventi dei moduli
-  agenda/        MODULO catalogo (categorie, competenze, servizi a fasi), staff, prenotazioni
+  identity/      CORE  account, appartenenza ai tenant, ruoli e permessi (service in fase 2)
+  customer/      CORE  clienti finali, consensi, no-show
+  notification/  CORE  notifiche programmate dagli eventi dei moduli
+  agenda/        MODULO catalogo, staff, prenotazioni
   demo/          dati di esempio (solo profilo "demo")
+```
+
+Livelli di ogni modulo:
+
+| Package | Contenuto | Regole |
+| --- | --- | --- |
+| `entity` | entità JPA e invarianti di dominio | non dipende da dto, service, controller |
+| `dao` | repository Spring Data | usato solo da `service.impl` |
+| `service` | interfacce dei servizi (API del modulo) | solo interfacce |
+| `service.impl` | implementazioni `@Service`, transazioni | package-private, `*ServiceImpl` |
+| `controller` | endpoint REST sotto `/api/v1` | usa solo service e DTO |
+| `dto` | `record` di richiesta/risposta con Bean Validation | non espone entità |
+| `mapper` | conversioni entità → DTO con MapStruct | interno al modulo |
+| `model` | enum e tipi condivisi da entità e DTO | |
+| `event` | eventi pubblicati agli altri moduli | |
+| `listener`, `scheduler`, `config` | reazioni a eventi, job, configurazione | delegano ai service |
+
+Tra moduli si usano solo i package esposti come `@NamedInterface` (`service`, `dto`, `model`, `event`).
+Le regole sono verificate dai test: `ModularityTests` (confini tra moduli) e
+`LayeredArchitectureTest` (ArchUnit, livelli dentro i moduli).
+
+### Errori API
+
+Tutti gli errori seguono RFC 9457 (Problem Details) con un `code` stabile, per esempio:
+
+```json
+{ "type": "urn:orbita:problem:agenda-slot-not-available", "status": 409,
+  "code": "AGENDA_SLOT_NOT_AVAILABLE", "detail": "Orario non disponibile", "timestamp": "..." }
+```
+
+Gli errori di validazione aggiungono `errors: [{ field, message }]`.
+
+### Frontend
+
+```
 frontend/src/app/
-  core/          tenant, interceptor HTTP, modelli API
+  core/          tenant, interceptor HTTP, modelli API, API_BASE
   features/      booking (prenotazione cliente), agenda (staff), admin
 ```
 
-Ogni package sotto `it.crm` è un modulo Spring Modulith. `ModularityTests` fallisce se un modulo usa
-classi interne di un altro o se nascono dipendenze circolari. I moduli comunicano con eventi
-(`AppointmentBooked`, `AppointmentCancelled`, ...).
-
-### Glossario codice ↔ analisi
-
-| Codice | Analisi |
-| --- | --- |
-| `Tenant` / `Location` | Tenant / Sede |
-| `StaffCategory` / `Skill` | Categoria operatore / Competenza |
-| `ServiceOffering` / `ServicePhase` | Servizio / Fase |
-| `Operator`, `WorkShift`, `Absence` | Operatore, Turno, Assenza |
-| `Appointment`, `AppointmentLine` | Appuntamento, Riga appuntamento |
-| `BookingRules` | Regole di prenotazione |
-| `WaitingListEntry` | Lista d'attesa |
+La ristrutturazione del frontend è la fase 3.
 
 ## Avvio in locale
 
@@ -61,12 +93,23 @@ cd frontend; npm start
 
 Apri http://localhost:4200, vai su **Admin** e scegli "Salone Demo" come tenant, poi su **Prenota**.
 
-Le API richiedono l'header `X-Tenant-ID` (provvisorio, finché non c'è l'autenticazione).
+Le API sono sotto `/api/v1` e richiedono l'header `X-Tenant-ID` (provvisorio, finché non c'è l'autenticazione).
+Documentazione: http://localhost:8080/swagger-ui.html
 
-## Test
+Senza Docker: `backend\\run-local.cmd` avvia PostgreSQL embedded e i dati demo.
+
+## Test e qualità
 
 ```powershell
-cd backend; .\mvnw.cmd test
+cd backend; .\mvnw.cmd verify
+```
+
+`verify` esegue Checkstyle, test (unitari, controller, repository, integrazione, architettura),
+controllo della formattazione e copertura minima (JaCoCo, 75% delle righe).
+Per formattare il codice prima del commit:
+
+```powershell
+cd backend; .\mvnw.cmd spotless:apply
 ```
 
 ```powershell
