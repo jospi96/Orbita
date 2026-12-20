@@ -173,6 +173,11 @@ Senza Docker: `backend\\run-local.cmd` avvia PostgreSQL embedded e i dati demo.
 - Solo super admin: `/api/v1/platform/**` (saloni, sospensione, moduli attivi) e `/api/v1/admin/**`
   (aspetto, template di settore, parametri globali, registro attività). Un salone sospeso riceve
   403 `TENANT_SUSPENDED` su tutte le chiamate tranne quelle del super admin.
+- Password salvate con bcrypt. Dopo 5 login sbagliati in 15 minuti per la stessa email, o 20 dallo
+  stesso IP, il login risponde 429 `IDENTITY_TOO_MANY_LOGIN_ATTEMPTS` finché i tentativi non escono
+  dalla finestra (`orbita.security.login`). Il conteggio è in memoria: vale per una sola istanza.
+- Le credenziali viaggiano in chiaro nel corpo della richiesta, come in ogni login web: le protegge
+  l'HTTPS. Le richieste di login e di creazione utente non stampano la password nei log.
 
 ## Pagine
 
@@ -191,6 +196,8 @@ In produzione servono queste variabili:
 | --- | --- |
 | `ORBITA_JWT_SECRET` | segreto di firma dei token, almeno 32 caratteri casuali |
 | `ORBITA_SUPERADMIN_EMAIL`, `ORBITA_SUPERADMIN_PASSWORD` | super admin creato al primo avvio, se non ne esiste uno |
+| `ORBITA_REQUIRE_HTTPS` | `true` in produzione: le richieste HTTP vengono rimandate su HTTPS (con HSTS) |
+| `SERVER_FORWARD_HEADERS_STRATEGY` | `native` dietro un proxy che termina TLS, per riconoscere HTTPS e l'IP del client |
 | `ORBITA_MEDIA_DIR` | cartella delle immagini caricate (predefinita `.local-media`); PNG, JPEG, WebP e ICO per la favicon, massimo 2 MB |
 
 ## Test e qualità

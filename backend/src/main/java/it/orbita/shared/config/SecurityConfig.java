@@ -11,6 +11,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -52,7 +53,15 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain apiSecurity(
-            HttpSecurity http, ProblemWriter problems, ObjectProvider<TenantStatus> tenantStatus) throws Exception {
+            HttpSecurity http,
+            ProblemWriter problems,
+            ObjectProvider<TenantStatus> tenantStatus,
+            SecurityProperties properties)
+            throws Exception {
+        if (properties.requireHttps()) {
+            // In produzione: le richieste HTTP vanno su HTTPS; HSTS e' attivo di base sulle risposte HTTPS.
+            http.redirectToHttps(Customizer.withDefaults());
+        }
         http.csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth.requestMatchers(

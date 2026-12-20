@@ -14,4 +14,11 @@ import jakarta.validation.constraints.Size;
 public record LoginRequest(
         @NotBlank @Email @Size(max = 254) String email,
         @NotBlank @Size(max = 200) String password,
-        UUID tenantId) {}
+        UUID tenantId) {
+
+    /** La password non finisce mai nei log. */
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "[email=" + email + ", password=***]";
+    }
+}

@@ -9,7 +9,8 @@ import it.orbita.identity.dto.TokenResponse;
 /** Accesso dello staff: login con password, rinnovo e revoca dei token. */
 public interface AuthService {
 
-    TokenResponse login(LoginRequest request);
+    /** Login con email e password; troppi tentativi sbagliati per email o IP bloccano per un po'. */
+    TokenResponse login(LoginRequest request, String clientIp);
 
     /** Consuma il refresh token e ne emette uno nuovo insieme al token di accesso. */
     TokenResponse refresh(String refreshToken);

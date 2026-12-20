@@ -1,5 +1,6 @@
 package it.orbita.identity.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -39,8 +40,8 @@ class AuthController {
 
     @PostMapping("/login")
     @Operation(summary = "Login con email e password: restituisce token di accesso e refresh token")
-    TokenResponse login(@Valid @RequestBody LoginRequest request) {
-        return auth.login(request);
+    TokenResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        return auth.login(request, http.getRemoteAddr());
     }
 
     @PostMapping("/refresh")

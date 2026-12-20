@@ -10,9 +10,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *
  * @param jwt firma e durata dei token
  * @param bootstrap super admin creato al primo avvio se non ne esiste nessuno
+ * @param login limite ai login sbagliati
+ * @param requireHttps rimanda le richieste HTTP su HTTPS (in produzione, anche dietro un proxy)
  */
 @ConfigurationProperties("orbita.security")
-public record SecurityProperties(Jwt jwt, Bootstrap bootstrap) {
+public record SecurityProperties(Jwt jwt, Bootstrap bootstrap, Login login, boolean requireHttps) {
 
     /** Lunghezza minima del segreto HMAC-SHA256, in byte. */
     static final int MIN_SECRET_BYTES = 32;
@@ -20,6 +22,7 @@ public record SecurityProperties(Jwt jwt, Bootstrap bootstrap) {
     public SecurityProperties {
         jwt = jwt == null ? new Jwt(null, null, null, null) : jwt;
         bootstrap = bootstrap == null ? new Bootstrap(null, null, null) : bootstrap;
+        login = login == null ? new Login(0, 0, null) : login;
     }
 
     /**
@@ -60,6 +63,23 @@ public record SecurityProperties(Jwt jwt, Bootstrap bootstrap) {
 
         public boolean enabled() {
             return email != null && !email.isBlank() && password != null && !password.isBlank();
+        }
+    }
+
+    /**
+     * Limite ai login sbagliati: oltre il massimo nella finestra, l'email o l'indirizzo IP restano
+     * bloccati finche' i tentativi piu' vecchi non escono dalla finestra.
+     *
+     * @param maxFailuresPerEmail login sbagliati ammessi per la stessa email
+     * @param maxFailuresPerIp login sbagliati ammessi dallo stesso indirizzo IP
+     * @param window durata della finestra
+     */
+    public record Login(int maxFailuresPerEmail, int maxFailuresPerIp, Duration window) {
+
+        public Login {
+            maxFailuresPerEmail = maxFailuresPerEmail <= 0 ? 5 : maxFailuresPerEmail;
+            maxFailuresPerIp = maxFailuresPerIp <= 0 ? 20 : maxFailuresPerIp;
+            window = window == null ? Duration.ofMinutes(15) : window;
         }
     }
 }

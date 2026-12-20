@@ -54,6 +54,13 @@ orbita:
       secret: ${ORBITA_JWT_SECRET:}
       access-token-ttl: PT15M
       refresh-token-ttl: P30D
+    # In produzione true: HTTP rimanda su HTTPS. Dietro un proxy che termina TLS serve anche
+    # SERVER_FORWARD_HEADERS_STRATEGY=native (o framework) per riconoscere HTTPS e l'IP del client.
+    require-https: ${ORBITA_REQUIRE_HTTPS:false}
+    login:
+      max-failures-per-email: 5
+      max-failures-per-ip: 20
+      window: PT15M
     bootstrap:
       email: ${ORBITA_SUPERADMIN_EMAIL:}
       password: ${ORBITA_SUPERADMIN_PASSWORD:}
