@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+import it.orbita.inventory.dto.ExportFile;
 import it.orbita.inventory.dto.FromReorderRequest;
 import it.orbita.inventory.dto.PurchaseOrderRequest;
 import it.orbita.inventory.dto.PurchaseOrderResponse;
@@ -32,4 +33,7 @@ public interface PurchaseOrderService {
 
     /** Carica in magazzino la merce arrivata, con costo, lotti e numeri di serie. */
     PurchaseOrderResponse receive(UUID id, ReceiptRequest request);
+
+    /** File CSV dell'ordine nel formato scelto per il fornitore. */
+    ExportFile exportCsv(UUID id);
 }

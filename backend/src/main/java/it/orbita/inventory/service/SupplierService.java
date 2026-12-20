@@ -5,6 +5,8 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+import it.orbita.inventory.dto.OrderFormatRequest;
+import it.orbita.inventory.dto.OrderFormatResponse;
 import it.orbita.inventory.dto.SupplierItemRequest;
 import it.orbita.inventory.dto.SupplierItemResponse;
 import it.orbita.inventory.dto.SupplierRequest;
@@ -26,4 +28,9 @@ public interface SupplierService {
     SupplierItemResponse saveItem(SupplierItemRequest request);
 
     void deleteItem(UUID id);
+
+    /** Formato del file d'ordine del fornitore, o quello predefinito se non e' stato scelto. */
+    OrderFormatResponse orderFormat(UUID supplierId);
+
+    OrderFormatResponse saveOrderFormat(UUID supplierId, OrderFormatRequest request);
 }

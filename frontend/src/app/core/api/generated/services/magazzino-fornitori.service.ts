@@ -10,6 +10,7 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { OrderFormatResponse } from '../models/order-format-response';
 import { supplierCreate } from '../fn/magazzino-fornitori/supplier-create';
 import { SupplierCreate$Params } from '../fn/magazzino-fornitori/supplier-create';
 import { supplierDeleteItem } from '../fn/magazzino-fornitori/supplier-delete-item';
@@ -19,9 +20,13 @@ import { supplierItems } from '../fn/magazzino-fornitori/supplier-items';
 import { SupplierItems$Params } from '../fn/magazzino-fornitori/supplier-items';
 import { supplierList } from '../fn/magazzino-fornitori/supplier-list';
 import { SupplierList$Params } from '../fn/magazzino-fornitori/supplier-list';
+import { supplierOrderFormat } from '../fn/magazzino-fornitori/supplier-order-format';
+import { SupplierOrderFormat$Params } from '../fn/magazzino-fornitori/supplier-order-format';
 import { SupplierResponse } from '../models/supplier-response';
 import { supplierSaveItem } from '../fn/magazzino-fornitori/supplier-save-item';
 import { SupplierSaveItem$Params } from '../fn/magazzino-fornitori/supplier-save-item';
+import { supplierSaveOrderFormat } from '../fn/magazzino-fornitori/supplier-save-order-format';
+import { SupplierSaveOrderFormat$Params } from '../fn/magazzino-fornitori/supplier-save-order-format';
 import { supplierUpdate } from '../fn/magazzino-fornitori/supplier-update';
 import { SupplierUpdate$Params } from '../fn/magazzino-fornitori/supplier-update';
 
@@ -268,5 +273,87 @@ export class MagazzinoFornitoriService extends BaseService {
   ): Observable<SupplierResponse> {
     const resp = this.supplierUpdate$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<SupplierResponse>): SupplierResponse => r.body));
+  }
+
+  /** Path part for operation `supplierOrderFormat()` */
+  static readonly SupplierOrderFormatPath = '/api/v1/inventory/suppliers/{id}/order-format';
+
+  /**
+   * Formato del file d'ordine del fornitore.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `supplierOrderFormat()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  supplierOrderFormat$Response(
+    params: SupplierOrderFormat$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<OrderFormatResponse>> {
+    const obs = supplierOrderFormat(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Formato del file d'ordine del fornitore.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `supplierOrderFormat$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  supplierOrderFormat(
+    params: SupplierOrderFormat$Params,
+    context?: HttpContext,
+  ): Observable<OrderFormatResponse> {
+    const resp = this.supplierOrderFormat$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<OrderFormatResponse>): OrderFormatResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `supplierSaveOrderFormat()` */
+  static readonly SupplierSaveOrderFormatPath = '/api/v1/inventory/suppliers/{id}/order-format';
+
+  /**
+   * Sceglie colonne, separatore e decimali del file d'ordine del fornitore.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `supplierSaveOrderFormat()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  supplierSaveOrderFormat$Response(
+    params: SupplierSaveOrderFormat$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<OrderFormatResponse>> {
+    const obs = supplierSaveOrderFormat(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Sceglie colonne, separatore e decimali del file d'ordine del fornitore.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `supplierSaveOrderFormat$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  supplierSaveOrderFormat(
+    params: SupplierSaveOrderFormat$Params,
+    context?: HttpContext,
+  ): Observable<OrderFormatResponse> {
+    const resp = this.supplierSaveOrderFormat$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<OrderFormatResponse>): OrderFormatResponse => r.body),
+    );
   }
 }

@@ -14,6 +14,8 @@ import { purchaseOrderCancel } from '../fn/magazzino-ordini-ai-fornitori/purchas
 import { PurchaseOrderCancel$Params } from '../fn/magazzino-ordini-ai-fornitori/purchase-order-cancel';
 import { purchaseOrderCreate } from '../fn/magazzino-ordini-ai-fornitori/purchase-order-create';
 import { PurchaseOrderCreate$Params } from '../fn/magazzino-ordini-ai-fornitori/purchase-order-create';
+import { purchaseOrderCsv } from '../fn/magazzino-ordini-ai-fornitori/purchase-order-csv';
+import { PurchaseOrderCsv$Params } from '../fn/magazzino-ordini-ai-fornitori/purchase-order-csv';
 import { purchaseOrderFromReorder } from '../fn/magazzino-ordini-ai-fornitori/purchase-order-from-reorder';
 import { PurchaseOrderFromReorder$Params } from '../fn/magazzino-ordini-ai-fornitori/purchase-order-from-reorder';
 import { purchaseOrderGet } from '../fn/magazzino-ordini-ai-fornitori/purchase-order-get';
@@ -281,6 +283,42 @@ export class MagazzinoOrdiniAiFornitoriService extends BaseService {
     return resp.pipe(
       map((r: StrictHttpResponse<PurchaseOrderResponse>): PurchaseOrderResponse => r.body),
     );
+  }
+
+  /** Path part for operation `purchaseOrderCsv()` */
+  static readonly PurchaseOrderCsvPath = '/api/v1/inventory/purchase-orders/{id}/csv';
+
+  /**
+   * File CSV dell'ordine nel formato del fornitore.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `purchaseOrderCsv()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  purchaseOrderCsv$Response(
+    params: PurchaseOrderCsv$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<string>> {
+    const obs = purchaseOrderCsv(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * File CSV dell'ordine nel formato del fornitore.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `purchaseOrderCsv$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  purchaseOrderCsv(params: PurchaseOrderCsv$Params, context?: HttpContext): Observable<string> {
+    const resp = this.purchaseOrderCsv$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<string>): string => r.body));
   }
 
   /** Path part for operation `purchaseOrderReceive()` */

@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import it.orbita.inventory.dto.OrderFormatRequest;
+import it.orbita.inventory.dto.OrderFormatResponse;
 import it.orbita.inventory.dto.SupplierItemRequest;
 import it.orbita.inventory.dto.SupplierItemResponse;
 import it.orbita.inventory.dto.SupplierRequest;
@@ -80,5 +82,17 @@ class SupplierController {
     @Operation(summary = "Toglie un articolo dal fornitore")
     void deleteItem(@PathVariable UUID id) {
         suppliers.deleteItem(id);
+    }
+
+    @GetMapping("/{id}/order-format")
+    @Operation(summary = "Formato del file d'ordine del fornitore")
+    OrderFormatResponse orderFormat(@PathVariable UUID id) {
+        return suppliers.orderFormat(id);
+    }
+
+    @PutMapping("/{id}/order-format")
+    @Operation(summary = "Sceglie colonne, separatore e decimali del file d'ordine del fornitore")
+    OrderFormatResponse saveOrderFormat(@PathVariable UUID id, @Valid @RequestBody OrderFormatRequest request) {
+        return suppliers.saveOrderFormat(id, request);
     }
 }

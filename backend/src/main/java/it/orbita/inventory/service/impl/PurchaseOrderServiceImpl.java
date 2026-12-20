@@ -18,6 +18,7 @@ import it.orbita.inventory.dao.PurchaseOrderRepository;
 import it.orbita.inventory.dao.SupplierItemRepository;
 import it.orbita.inventory.dao.SupplierRepository;
 import it.orbita.inventory.dao.WarehouseRepository;
+import it.orbita.inventory.dto.ExportFile;
 import it.orbita.inventory.dto.FromReorderRequest;
 import it.orbita.inventory.dto.PurchaseOrderLineRequest;
 import it.orbita.inventory.dto.PurchaseOrderLineResponse;
@@ -37,6 +38,7 @@ import it.orbita.inventory.model.PurchaseOrderStatus;
 import it.orbita.inventory.service.PurchaseOrderService;
 import it.orbita.inventory.service.ReorderService;
 import it.orbita.inventory.service.impl.StockLedgerServiceImpl.Snapshot;
+import it.orbita.inventory.util.PurchaseOrderCsv;
 import it.orbita.product.dto.VariantSummary;
 import it.orbita.product.service.VariantLookupService;
 import it.orbita.shared.exception.BusinessRuleException;
@@ -231,6 +233,27 @@ class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
     private Supplier supplier(UUID id) {
         return suppliers.findById(id).orElseThrow(() -> new ResourceNotFoundException("Fornitore", id));
+    }
+
+    @Override
+    public ExportFile exportCsv(UUID id) {
+        PurchaseOrder order = find(id);
+        Supplier supplier = supplier(order.getSupplierId());
+        PurchaseOrderResponse response = toResponse(order);
+        Map<UUID, VariantSummary> byVariant =
+                variants
+                        .find(response.lines().stream()
+                                .map(PurchaseOrderLineResponse::variantId)
+                                .toList())
+                        .stream()
+                        .collect(Collectors.toMap(VariantSummary::id, Function.identity()));
+        String content = new PurchaseOrderCsv(
+                        supplier.getOrderSeparator(),
+                        supplier.isOrderDecimalComma(),
+                        supplier.isOrderHeader(),
+                        SupplierServiceImpl.columnsOf(supplier))
+                .write(response, byVariant);
+        return new ExportFile("ordine-" + order.getNumber() + ".csv", content);
     }
 
     private Warehouse warehouse(UUID id) {

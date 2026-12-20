@@ -1207,6 +1207,73 @@
         "required" : [ "active", "bookableOnline", "categoryIds", "color", "displayName", "id", "locationIds", "priority", "skillIds", "userId" ],
         "type" : "object"
       },
+      "OrderFormatColumnDto" : {
+        "properties" : {
+          "field" : {
+            "enum" : [ "ORDER_NUMBER", "ORDER_DATE", "EXPECTED_ON", "WAREHOUSE", "SUPPLIER_CODE", "VARIANT_CODE", "BARCODE", "DESCRIPTION", "QUANTITY", "UNIT_COST", "LINE_TOTAL", "NOTE" ],
+            "type" : "string"
+          },
+          "header" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "field", "header" ],
+        "type" : "object"
+      },
+      "OrderFormatRequest" : {
+        "properties" : {
+          "columns" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderFormatColumnDto"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "decimalComma" : {
+            "type" : "boolean"
+          },
+          "includeHeader" : {
+            "type" : "boolean"
+          },
+          "separator" : {
+            "pattern" : "[;,|\\t]",
+            "type" : "string"
+          }
+        },
+        "required" : [ "columns", "separator" ],
+        "type" : "object"
+      },
+      "OrderFormatResponse" : {
+        "properties" : {
+          "columns" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderFormatColumnDto"
+            },
+            "type" : "array"
+          },
+          "custom" : {
+            "type" : "boolean"
+          },
+          "decimalComma" : {
+            "type" : "boolean"
+          },
+          "includeHeader" : {
+            "type" : "boolean"
+          },
+          "separator" : {
+            "type" : "string"
+          },
+          "supplierId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "columns", "custom", "decimalComma", "includeHeader", "separator", "supplierId" ],
+        "type" : "object"
+      },
       "PlatformSettingsRequest" : {
         "properties" : {
           "emailEnabled" : {
@@ -6353,6 +6420,44 @@
         "tags" : [ "Magazzino - Ordini ai fornitori" ]
       }
     },
+    "/api/v1/inventory/purchase-orders/{id}/csv" : {
+      "get" : {
+        "operationId" : "purchaseOrderCsv",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "File CSV dell'ordine nel formato del fornitore",
+        "tags" : [ "Magazzino - Ordini ai fornitori" ]
+      }
+    },
     "/api/v1/inventory/purchase-orders/{id}/receipts" : {
       "post" : {
         "operationId" : "purchaseOrderReceive",
@@ -6921,6 +7026,88 @@
           }
         },
         "summary" : "Modifica un fornitore",
+        "tags" : [ "Magazzino - Fornitori" ]
+      }
+    },
+    "/api/v1/inventory/suppliers/{id}/order-format" : {
+      "get" : {
+        "operationId" : "supplierOrderFormat",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderFormatResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Formato del file d'ordine del fornitore",
+        "tags" : [ "Magazzino - Fornitori" ]
+      },
+      "put" : {
+        "operationId" : "supplierSaveOrderFormat",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrderFormatRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderFormatResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sceglie colonne, separatore e decimali del file d'ordine del fornitore",
         "tags" : [ "Magazzino - Fornitori" ]
       }
     },

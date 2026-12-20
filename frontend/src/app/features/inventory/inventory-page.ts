@@ -46,7 +46,7 @@ type Tab =
             type="button"
             role="tab"
             [attr.aria-selected]="tab() === t.id"
-            (click)="tab.set(t.id)"
+            (click)="selectTab(t.id)"
           >
             {{ t.label }}
           </button>
@@ -63,10 +63,10 @@ type Tab =
           <app-reorder-section (orderCreated)="openOrder($event)" />
         }
         @case ('nuovo-ordine') {
-          <app-new-purchase-order-section (created)="openOrder($event)" />
+          <app-new-purchase-order-section [editId]="orderToEdit()" (created)="openOrder($event)" />
         }
         @case ('ordini') {
-          <app-purchase-orders-section [openId]="orderToOpen()" />
+          <app-purchase-orders-section [openId]="orderToOpen()" (edit)="editOrder($event)" />
         }
         @case ('fornitori') {
           <app-suppliers-section />
@@ -98,10 +98,25 @@ export class InventoryPage {
   ];
   protected readonly tab = signal<Tab>('giacenze');
   protected readonly orderToOpen = signal<string | null>(null);
+  protected readonly orderToEdit = signal<string | null>(null);
 
   /** Dal riordino o dal nuovo ordine: apre la bozza appena creata negli ordini ai fornitori. */
   protected openOrder(id: string): void {
+    this.orderToEdit.set(null);
     this.orderToOpen.set(id);
     this.tab.set('ordini');
+  }
+
+  protected selectTab(id: Tab): void {
+    if (id === 'nuovo-ordine') {
+      this.orderToEdit.set(null);
+    }
+    this.tab.set(id);
+  }
+
+  /** Bozza da modificare: si apre nella scheda del nuovo ordine. */
+  protected editOrder(id: string): void {
+    this.orderToEdit.set(id);
+    this.tab.set('nuovo-ordine');
   }
 }

@@ -13,8 +13,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import it.orbita.inventory.dto.ExportFile;
 import it.orbita.inventory.dto.FromReorderRequest;
 import it.orbita.inventory.dto.MovementRequest;
+import it.orbita.inventory.dto.OrderFormatColumnDto;
+import it.orbita.inventory.dto.OrderFormatRequest;
+import it.orbita.inventory.dto.PurchaseOrderLineRequest;
+import it.orbita.inventory.dto.PurchaseOrderRequest;
 import it.orbita.inventory.dto.PurchaseOrderResponse;
 import it.orbita.inventory.dto.ReceiptLineRequest;
 import it.orbita.inventory.dto.ReceiptRequest;
@@ -26,6 +31,7 @@ import it.orbita.inventory.dto.SupplierItemRequest;
 import it.orbita.inventory.dto.SupplierRequest;
 import it.orbita.inventory.dto.WarehouseRequest;
 import it.orbita.inventory.model.MovementType;
+import it.orbita.inventory.model.OrderExportField;
 import it.orbita.inventory.model.PurchaseOrderStatus;
 import it.orbita.inventory.model.SerialStatus;
 import it.orbita.inventory.service.PurchaseOrderService;
@@ -40,6 +46,7 @@ import it.orbita.product.dto.TranslationDto;
 import it.orbita.product.model.ProductType;
 import it.orbita.product.service.ProductService;
 import it.orbita.shared.exception.BusinessRuleException;
+import it.orbita.shared.exception.InvalidStateException;
 import it.orbita.shared.tenancy.TenantContext;
 import it.orbita.tenant.dto.CreateTenantRequest;
 import it.orbita.tenant.model.ModuleCode;
@@ -126,6 +133,78 @@ class SupplierReorderIntegrationTest {
                     order.id(), new ReceiptRequest(List.of(new ReceiptLineRequest(line, 3, null, null, null))));
             assertThat(done.status()).isEqualTo(PurchaseOrderStatus.RECEIVED);
             assertThat(stock.availability(List.of(mug)).getFirst().available()).isEqualTo(6);
+            return null;
+        });
+    }
+
+    @Test
+    void draftOrdersCanBeEditedAndExportedInTheSupplierFormat() {
+        as(() -> {
+            UUID mug = variantOf(products.create(product("TAZZA", ProductType.PHYSICAL)));
+            UUID plate = variantOf(products.create(product("PIATTO", ProductType.PHYSICAL)));
+            UUID supplier = suppliers
+                    .create(new SupplierRequest("Ceramiche Rossi", null, null, null, null, true))
+                    .id();
+            suppliers.saveItem(new SupplierItemRequest(supplier, mug, "R-100", new BigDecimal("5"), 10, true));
+
+            assertThat(suppliers.orderFormat(supplier).custom()).isFalse();
+            PurchaseOrderResponse order = orders.create(new PurchaseOrderRequest(
+                    supplier, warehouse, null, null, List.of(new PurchaseOrderLineRequest(mug, 3, null))));
+            assertThat(orders.exportCsv(order.id()).content())
+                    .startsWith("\uFEFFcodice_fornitore;codice_articolo;descrizione;quantita;prezzo_unitario\r\n")
+                    .contains("R-100;TAZZA;TAZZA;3;5,00");
+
+            PurchaseOrderResponse edited = orders.update(
+                    order.id(),
+                    new PurchaseOrderRequest(
+                            supplier,
+                            warehouse,
+                            LocalDate.of(2027, 1, 15),
+                            "Consegna al mattino",
+                            List.of(
+                                    new PurchaseOrderLineRequest(mug, 4, null),
+                                    new PurchaseOrderLineRequest(plate, 2, new BigDecimal("2.5")))));
+            assertThat(edited.lines()).hasSize(2);
+
+            suppliers.saveOrderFormat(
+                    supplier,
+                    new OrderFormatRequest(
+                            ",",
+                            false,
+                            true,
+                            List.of(
+                                    new OrderFormatColumnDto(OrderExportField.ORDER_NUMBER, "Ordine"),
+                                    new OrderFormatColumnDto(OrderExportField.VARIANT_CODE, "SKU"),
+                                    new OrderFormatColumnDto(OrderExportField.QUANTITY, "Qty"),
+                                    new OrderFormatColumnDto(OrderExportField.LINE_TOTAL, "Totale"),
+                                    new OrderFormatColumnDto(OrderExportField.EXPECTED_ON, "Consegna"))));
+            ExportFile file = orders.exportCsv(order.id());
+            assertThat(file.fileName()).isEqualTo("ordine-" + order.number() + ".csv");
+            assertThat(file.content())
+                    .isEqualTo("\uFEFFOrdine,SKU,Qty,Totale,Consegna\r\n"
+                            + order.number() + ",TAZZA,4,20.00,2027-01-15\r\n"
+                            + order.number() + ",PIATTO,2,5.00,2027-01-15\r\n");
+            assertThatThrownBy(() -> suppliers.saveOrderFormat(
+                            supplier,
+                            new OrderFormatRequest(
+                                    ";",
+                                    true,
+                                    true,
+                                    List.of(
+                                            new OrderFormatColumnDto(OrderExportField.QUANTITY, "a"),
+                                            new OrderFormatColumnDto(OrderExportField.QUANTITY, "b")))))
+                    .isInstanceOf(BusinessRuleException.class);
+
+            orders.send(order.id());
+            assertThatThrownBy(() -> orders.update(
+                            order.id(),
+                            new PurchaseOrderRequest(
+                                    supplier,
+                                    warehouse,
+                                    null,
+                                    null,
+                                    List.of(new PurchaseOrderLineRequest(mug, 1, null)))))
+                    .isInstanceOf(InvalidStateException.class);
             return null;
         });
     }

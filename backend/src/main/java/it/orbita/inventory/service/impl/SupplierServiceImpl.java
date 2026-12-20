@@ -1,7 +1,10 @@
 package it.orbita.inventory.service.impl;
 
+import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -12,13 +15,18 @@ import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.inventory.dao.SupplierItemRepository;
 import it.orbita.inventory.dao.SupplierRepository;
+import it.orbita.inventory.dto.OrderFormatColumnDto;
+import it.orbita.inventory.dto.OrderFormatRequest;
+import it.orbita.inventory.dto.OrderFormatResponse;
 import it.orbita.inventory.dto.SupplierItemRequest;
 import it.orbita.inventory.dto.SupplierItemResponse;
 import it.orbita.inventory.dto.SupplierRequest;
 import it.orbita.inventory.dto.SupplierResponse;
+import it.orbita.inventory.entity.OrderFormatColumn;
 import it.orbita.inventory.entity.Supplier;
 import it.orbita.inventory.entity.SupplierItem;
 import it.orbita.inventory.exception.InventoryErrorCode;
+import it.orbita.inventory.model.OrderExportField;
 import it.orbita.inventory.service.SupplierService;
 import it.orbita.product.dto.VariantSummary;
 import it.orbita.product.service.VariantLookupService;
@@ -108,6 +116,58 @@ class SupplierServiceImpl implements SupplierService {
         SupplierItem item =
                 items.findById(id).orElseThrow(() -> new ResourceNotFoundException("Articolo fornitore", id));
         items.delete(item);
+    }
+
+    @Override
+    public OrderFormatResponse orderFormat(UUID supplierId) {
+        return toFormat(find(supplierId));
+    }
+
+    @Override
+    @Transactional
+    public OrderFormatResponse saveOrderFormat(UUID supplierId, OrderFormatRequest request) {
+        Supplier supplier = find(supplierId);
+        Set<OrderExportField> seen = EnumSet.noneOf(OrderExportField.class);
+        List<OrderFormatColumn> columns = new ArrayList<>();
+        for (OrderFormatColumnDto c : request.columns()) {
+            if (!seen.add(c.field())) {
+                throw new BusinessRuleException(
+                        InventoryErrorCode.INVALID_ORDER_FORMAT, "Un campo compare in piu' colonne del formato");
+            }
+            columns.add(new OrderFormatColumn(c.field(), c.header().trim()));
+        }
+        supplier.updateOrderFormat(request.separator(), request.decimalComma(), request.includeHeader(), columns);
+        return toFormat(supplier);
+    }
+
+    /** Colonne proposte finche' il fornitore non ne sceglie altre. */
+    static final List<OrderExportField> DEFAULT_COLUMNS = List.of(
+            OrderExportField.SUPPLIER_CODE,
+            OrderExportField.VARIANT_CODE,
+            OrderExportField.DESCRIPTION,
+            OrderExportField.QUANTITY,
+            OrderExportField.UNIT_COST);
+
+    /** Colonne effettive del file d'ordine: quelle scelte o le predefinite. */
+    static List<OrderFormatColumn> columnsOf(Supplier s) {
+        List<OrderFormatColumn> own = s.getOrderColumns();
+        return own.isEmpty()
+                ? DEFAULT_COLUMNS.stream()
+                        .map(f -> new OrderFormatColumn(f, f.defaultHeader()))
+                        .toList()
+                : own;
+    }
+
+    private static OrderFormatResponse toFormat(Supplier s) {
+        return new OrderFormatResponse(
+                s.getId(),
+                s.getOrderSeparator(),
+                s.isOrderDecimalComma(),
+                s.isOrderHeader(),
+                !s.getOrderColumns().isEmpty(),
+                columnsOf(s).stream()
+                        .map(c -> new OrderFormatColumnDto(c.getField(), c.getHeader()))
+                        .toList());
     }
 
     private Supplier find(UUID id) {
