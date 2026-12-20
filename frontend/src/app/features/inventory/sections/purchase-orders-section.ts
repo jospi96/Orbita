@@ -5,15 +5,8 @@ import {
   PurchaseOrderLineResponse,
   PurchaseOrderResponse,
   ReceiptLineRequest,
-  SupplierItemResponse,
-  SupplierResponse,
-  WarehouseResponse,
 } from '@core/api/generated/models';
-import {
-  MagazzinoFornitoriService,
-  MagazzinoMagazziniService,
-  MagazzinoOrdiniAiFornitoriService,
-} from '@core/api/generated/services';
+import { MagazzinoOrdiniAiFornitoriService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { Observable } from 'rxjs';
@@ -73,86 +66,12 @@ interface ArrivalDraft {
             } @empty {
               <tr>
                 <td colspan="7" class="muted">
-                  Nessun ordine. Crealo dal Riordino o con "Nuovo ordine".
+                  Nessun ordine. Crealo dal Riordino o da "Nuovo ordine".
                 </td>
               </tr>
             }
           </tbody>
         </table>
-        <form class="row" (ngSubmit)="startNew()">
-          <label class="field">
-            Nuovo ordine a
-            <select name="supplier" required [(ngModel)]="newSupplierId">
-              @for (s of suppliers(); track s.id) {
-                <option [value]="s.id">{{ s.name }}</option>
-              }
-            </select>
-          </label>
-          <label class="field">
-            Arrivo in
-            <select name="warehouse" required [(ngModel)]="newWarehouseId">
-              @for (w of warehouses(); track w.id) {
-                <option [value]="w.id">{{ w.name }}</option>
-              }
-            </select>
-          </label>
-          <button
-            class="btn btn--ghost"
-            type="submit"
-            [disabled]="!newSupplierId || !newWarehouseId"
-          >
-            Nuovo ordine
-          </button>
-        </form>
-        @if (newItems(); as items) {
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Articolo del fornitore</th>
-                <th class="num">Prezzo</th>
-                <th class="num">Quantità</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (i of items; track i.id) {
-                <tr>
-                  <td>
-                    <strong>{{ i.variantCode }}</strong>
-                    <span class="muted"> {{ i.supplierCode ?? '' }} · {{ i.title }}</span>
-                  </td>
-                  <td class="num">{{ i.purchasePrice === null ? '' : '€ ' + i.purchasePrice }}</td>
-                  <td class="num">
-                    <input
-                      class="narrow"
-                      type="number"
-                      min="0"
-                      [attr.aria-label]="'Quantità di ' + i.variantCode"
-                      [(ngModel)]="newQuantities[i.variantId]"
-                    />
-                  </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="3" class="muted">
-                    Il fornitore non ha articoli: aggiungili nella scheda Fornitori.
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-          @if (items.length) {
-            <div>
-              <button
-                class="btn btn--primary"
-                type="button"
-                [disabled]="busy()"
-                (click)="createNew()"
-              >
-                Crea bozza
-              </button>
-            </div>
-          }
-        }
       </div>
 
       @if (selected(); as o) {
@@ -305,32 +224,19 @@ interface ArrivalDraft {
 })
 export class PurchaseOrdersSection {
   private readonly api = inject(MagazzinoOrdiniAiFornitoriService);
-  private readonly suppliersApi = inject(MagazzinoFornitoriService);
 
   /** Ordine da aprire subito, es. appena creato dal riordino. */
   readonly openId = input<string | null>(null);
 
   protected readonly statusLabels = PURCHASE_ORDER_STATUS_LABELS;
   protected readonly orders = signal<PurchaseOrderResponse[]>([]);
-  protected readonly suppliers = signal<SupplierResponse[]>([]);
-  protected readonly warehouses = signal<WarehouseResponse[]>([]);
   protected readonly selected = signal<PurchaseOrderResponse | null>(null);
-  protected readonly newItems = signal<SupplierItemResponse[] | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
   protected arrivals: Record<string, ArrivalDraft> = {};
-  protected newSupplierId = '';
-  protected newWarehouseId = '';
-  protected newQuantities: Record<string, number | null> = {};
 
   constructor() {
-    this.suppliersApi.supplierList().subscribe({
-      next: (list) => this.suppliers.set(list.filter((s) => s.active)),
-    });
-    inject(MagazzinoMagazziniService)
-      .warehouseList()
-      .subscribe({ next: (list) => this.warehouses.set(list.filter((w) => w.active)) });
     this.load();
   }
 
@@ -343,33 +249,6 @@ export class PurchaseOrdersSection {
       o.lines.map((l) => [l.id, { quantity: missing(l), lotCode: '', expiresOn: '', serials: '' }]),
     );
     this.selected.set(o);
-  }
-
-  protected startNew(): void {
-    this.suppliersApi.supplierItems({ supplierId: this.newSupplierId }).subscribe({
-      next: (items) => {
-        this.newQuantities = {};
-        this.newItems.set(items);
-      },
-      error: (e: unknown) => this.fail(e),
-    });
-  }
-
-  protected createNew(): void {
-    const lines = (this.newItems() ?? [])
-      .filter((i) => (this.newQuantities[i.variantId] ?? 0) > 0)
-      .map((i) => ({ variantId: i.variantId, quantity: this.newQuantities[i.variantId] ?? 0 }));
-    if (!lines.length) {
-      this.error.set('Indica almeno una quantità.');
-      return;
-    }
-    this.run(
-      this.api.purchaseOrderCreate({
-        body: { supplierId: this.newSupplierId, warehouseId: this.newWarehouseId, lines },
-      }),
-      'Bozza creata.',
-    );
-    this.newItems.set(null);
   }
 
   protected send(o: PurchaseOrderResponse): void {

@@ -4,6 +4,7 @@ import { LotsSection } from './sections/lots-section';
 import { PurchaseOrdersSection } from './sections/purchase-orders-section';
 import { ReorderSection } from './sections/reorder-section';
 import { SuppliersSection } from './sections/suppliers-section';
+import { NewPurchaseOrderSection } from './sections/new-purchase-order-section';
 import { MovementsSection } from './sections/movements-section';
 import { StockSection } from './sections/stock-section';
 import { WarehousesSection } from './sections/warehouses-section';
@@ -12,6 +13,7 @@ type Tab =
   | 'giacenze'
   | 'movimenti'
   | 'riordino'
+  | 'nuovo-ordine'
   | 'ordini'
   | 'fornitori'
   | 'lotti'
@@ -25,6 +27,7 @@ type Tab =
     StockSection,
     MovementsSection,
     ReorderSection,
+    NewPurchaseOrderSection,
     PurchaseOrdersSection,
     SuppliersSection,
     LotsSection,
@@ -59,6 +62,9 @@ type Tab =
         @case ('riordino') {
           <app-reorder-section (orderCreated)="openOrder($event)" />
         }
+        @case ('nuovo-ordine') {
+          <app-new-purchase-order-section (created)="openOrder($event)" />
+        }
         @case ('ordini') {
           <app-purchase-orders-section [openId]="orderToOpen()" />
         }
@@ -83,6 +89,7 @@ export class InventoryPage {
     { id: 'giacenze', label: 'Giacenze' },
     { id: 'movimenti', label: 'Movimenti' },
     { id: 'riordino', label: 'Riordino' },
+    { id: 'nuovo-ordine', label: 'Nuovo ordine fornitore' },
     { id: 'ordini', label: 'Ordini fornitori' },
     { id: 'fornitori', label: 'Fornitori' },
     { id: 'lotti', label: 'Lotti' },
@@ -92,7 +99,7 @@ export class InventoryPage {
   protected readonly tab = signal<Tab>('giacenze');
   protected readonly orderToOpen = signal<string | null>(null);
 
-  /** Dal riordino: apre la bozza appena creata negli ordini ai fornitori. */
+  /** Dal riordino o dal nuovo ordine: apre la bozza appena creata negli ordini ai fornitori. */
   protected openOrder(id: string): void {
     this.orderToOpen.set(id);
     this.tab.set('ordini');

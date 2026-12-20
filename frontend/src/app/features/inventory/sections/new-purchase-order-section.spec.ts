@@ -1,0 +1,111 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SupplierItemResponse } from '@core/api/generated/models';
+import { NewPurchaseOrderSection } from './new-purchase-order-section';
+
+const BOTTLE: SupplierItemResponse = {
+  id: 'i1',
+  supplierId: 's1',
+  supplierName: 'Lumen Srl',
+  variantId: 'v1',
+  variantCode: 'BORRACCIA-500',
+  supplierCode: 'LU-BORRACCIA-500',
+  title: 'Borraccia termica 500 ml',
+  label: '',
+  purchasePrice: 5,
+  leadTimeDays: 14,
+  preferred: true,
+};
+
+function stockRow(variantId: string, code: string) {
+  return { variantId, variantCode: code, title: 'Lampada', label: '' };
+}
+
+describe('NewPurchaseOrderSection', () => {
+  let http: HttpTestingController;
+  let fixture: ComponentFixture<NewPurchaseOrderSection>;
+  let root: HTMLElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [NewPurchaseOrderSection],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(NewPurchaseOrderSection);
+    http
+      .expectOne((r) => r.url.endsWith('/inventory/suppliers'))
+      .flush([{ id: 's1', name: 'Lumen Srl', active: true }]);
+    http
+      .expectOne((r) => r.url.endsWith('/inventory/warehouses'))
+      .flush([{ id: 'w1', name: 'Negozio', active: true }]);
+    await fixture.whenStable();
+    root = fixture.nativeElement as HTMLElement;
+    const supplier = root.querySelector<HTMLSelectElement>('select[name="supplier"]')!;
+    supplier.value = 's1';
+    supplier.dispatchEvent(new Event('change'));
+    http.expectOne((r) => r.url.includes('/inventory/suppliers/items')).flush([BOTTLE]);
+    await fixture.whenStable();
+  });
+
+  afterEach(() => http.verify());
+
+  async function search(text: string, rows: unknown[]): Promise<void> {
+    const input = root.querySelector<HTMLInputElement>('input[name="q"]')!;
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    root.querySelector('form')!.dispatchEvent(new Event('submit'));
+    http
+      .expectOne((r) => r.url.endsWith('/inventory/stock'))
+      .flush({ items: rows, page: 0, size: 20, total: rows.length });
+    await fixture.whenStable();
+  }
+
+  function button(label: string): HTMLButtonElement {
+    return Array.from(root.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === label,
+    )!;
+  }
+
+  it('adds an article straight away when the supplier code matches exactly', async () => {
+    await search('lu-borraccia-500', []);
+    const lines = root.querySelectorAll('tbody tr');
+    expect(lines[lines.length - 1].textContent).toContain('BORRACCIA-500');
+    expect(root.querySelector<HTMLInputElement>('input[name="q"]')!.value).toBe('');
+  });
+
+  it('saves a new supplier code for a catalog article and creates the draft', async () => {
+    let created: string | undefined;
+    fixture.componentInstance.created.subscribe((id) => (created = id));
+    await search('LAMP', [stockRow('v2', 'LAMP-01'), stockRow('v3', 'LAMP-02')]);
+    expect(root.textContent).toContain('Nuovo per il fornitore');
+    button('Aggiungi').click();
+    await fixture.whenStable();
+    const code = root.querySelector<HTMLInputElement>(
+      'input[aria-label="Codice fornitore di LAMP-01"]',
+    )!;
+    code.value = 'LU-LAMP';
+    code.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    button('Crea bozza').click();
+    const save = http.expectOne((r) => r.url.endsWith('/inventory/suppliers/items'));
+    expect(save.request.body).toMatchObject({
+      supplierId: 's1',
+      variantId: 'v2',
+      supplierCode: 'LU-LAMP',
+      leadTimeDays: 7,
+    });
+    save.flush({});
+    const order = http.expectOne((r) => r.url.endsWith('/inventory/purchase-orders'));
+    expect(order.request.body).toEqual({
+      supplierId: 's1',
+      warehouseId: 'w1',
+      lines: [{ variantId: 'v2', quantity: 1 }],
+    });
+    order.flush({ id: 'po1' });
+    expect(created).toBe('po1');
+  });
+});
