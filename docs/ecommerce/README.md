@@ -65,6 +65,12 @@ Le regole fiscali (corrispettivi, numerazioni) vanno confermate con un commercia
   libera e merce già ordinata. Un CSV per ogni fornitore.
 - Ordini ai fornitori (numerati OF-00001...): bozza, anche dal riordino, invio, carico della merce
   arrivata anche parziale. Il carico registra il costo e aggiorna il costo medio ponderato.
+- Nuovo ordine fornitore: ricerca per codice articolo, codice del fornitore o nome; articoli fuori
+  listino con codice e prezzo che si salvano nel listino; prodotto nuovo creato in bozza dal
+  modulo. Le bozze si modificano finché non sono inviate.
+- Formato ordine per fornitore: campi da esportare, ordine e nome delle colonne, separatore,
+  virgola decimale e intestazione. Ogni ordine si scarica in CSV in quel formato. È il punto dove si
+  aggiungerà l'invio tramite le API del fornitore.
 - Lotti, scadenze e numeri di serie attivabili per prodotto. Le vendite prelevano dal lotto che
   scade prima; i numeri di serie si registrano al carico e la vendita scarica il pezzo entrato per
   primo (la scelta del pezzo al momento della spedizione arriverà con gli ordini, E6).

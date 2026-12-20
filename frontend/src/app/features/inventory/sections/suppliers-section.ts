@@ -9,6 +9,7 @@ import {
 import { MagazzinoFornitoriService, MagazzinoGiacenzeService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { OrderFormatEditor } from './order-format-editor';
 
 function emptySupplier(): SupplierRequest {
   return { name: '', email: undefined, phone: undefined, vatNumber: undefined, active: true };
@@ -24,7 +25,7 @@ interface ItemDraft {
 /** Fornitori e articoli che vendono: codice del fornitore, prezzo d'acquisto, giorni di consegna. */
 @Component({
   selector: 'app-suppliers-section',
-  imports: [FormsModule, Alert],
+  imports: [FormsModule, Alert, OrderFormatEditor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
@@ -227,6 +228,7 @@ interface ItemDraft {
             </table>
           }
         </div>
+        <app-order-format-editor [supplierId]="supplier.id" />
       }
     </div>
   `,

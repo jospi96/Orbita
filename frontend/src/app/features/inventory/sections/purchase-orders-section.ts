@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   PurchaseOrderLineResponse,
@@ -79,7 +79,13 @@ interface ArrivalDraft {
           <div class="row between">
             <h2>{{ o.number }} · {{ o.supplierName }}</h2>
             <div class="row">
+              <button class="btn btn--ghost" type="button" (click)="exportCsv(o)">
+                Esporta CSV
+              </button>
               @if (o.status === 'DRAFT') {
+                <button class="btn btn--ghost" type="button" (click)="edit.emit(o.id)">
+                  Modifica
+                </button>
                 <button
                   class="btn btn--primary"
                   type="button"
@@ -227,6 +233,8 @@ export class PurchaseOrdersSection {
 
   /** Ordine da aprire subito, es. appena creato dal riordino. */
   readonly openId = input<string | null>(null);
+  /** Bozza da modificare nella scheda del nuovo ordine. */
+  readonly edit = output<string>();
 
   protected readonly statusLabels = PURCHASE_ORDER_STATUS_LABELS;
   protected readonly orders = signal<PurchaseOrderResponse[]>([]);
@@ -249,6 +257,22 @@ export class PurchaseOrdersSection {
       o.lines.map((l) => [l.id, { quantity: missing(l), lotCode: '', expiresOn: '', serials: '' }]),
     );
     this.selected.set(o);
+  }
+
+  /** Scarica il CSV nel formato scelto per il fornitore (con BOM, per Excel). */
+  protected exportCsv(o: PurchaseOrderResponse): void {
+    this.api.purchaseOrderCsv({ id: o.id }).subscribe({
+      next: (csv) => {
+        const text = csv.startsWith('\uFEFF') ? csv : '\uFEFF' + csv;
+        const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `ordine-${o.number}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+      },
+      error: (e: unknown) => this.fail(e),
+    });
   }
 
   protected send(o: PurchaseOrderResponse): void {

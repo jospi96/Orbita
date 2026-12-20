@@ -1,6 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
+  PurchaseOrderResponse,
   SupplierItemResponse,
   SupplierResponse,
   WarehouseResponse,
@@ -63,12 +73,22 @@ export interface DraftLine {
         <app-alert>{{ message }}</app-alert>
       }
       <div class="card stack">
-        <h2>Nuovo ordine fornitore</h2>
+        @if (editing(); as o) {
+          <div class="row between">
+            <h2>Modifica {{ o.number }} · {{ o.supplierName }}</h2>
+            <button class="btn btn--ghost" type="button" (click)="created.emit(o.id)">
+              Chiudi senza salvare
+            </button>
+          </div>
+        } @else {
+          <h2>Nuovo ordine fornitore</h2>
+        }
         <div class="row">
           <label class="field">
             Fornitore
             <select
               name="supplier"
+              [disabled]="!!editing()"
               [ngModel]="supplierId()"
               (ngModelChange)="selectSupplier($event)"
             >
@@ -289,7 +309,7 @@ export interface DraftLine {
               [disabled]="busy() || !lines().length || !warehouseId"
               (click)="create()"
             >
-              Crea bozza
+              {{ editing() ? 'Salva modifiche' : 'Crea bozza' }}
             </button>
           </div>
         </div>
@@ -297,6 +317,10 @@ export interface DraftLine {
     </div>
   `,
   styles: `
+    .between {
+      justify-content: space-between;
+      align-items: center;
+    }
     .grow {
       flex: 1 1 18rem;
     }
@@ -335,7 +359,9 @@ export class NewPurchaseOrderSection {
   private readonly languagesApi = inject(CatalogoLingueService);
   private readonly session = inject(AuthSession);
 
-  /** Bozza creata: la pagina la apre negli ordini ai fornitori. */
+  /** Bozza da modificare; senza, si prepara un ordine nuovo. */
+  readonly editId = input<string | null>(null);
+  /** Bozza creata o salvata: la pagina la apre negli ordini ai fornitori. */
   readonly created = output<string>();
 
   protected readonly suppliers = signal<SupplierResponse[]>([]);
@@ -344,6 +370,7 @@ export class NewPurchaseOrderSection {
   protected readonly priceList = signal<SupplierItemResponse[]>([]);
   protected readonly candidates = signal<OrderCandidate[] | null>(null);
   protected readonly lines = signal<DraftLine[]>([]);
+  protected readonly editing = signal<PurchaseOrderResponse | null>(null);
   protected readonly productDraft = signal<ProductDraft | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -365,6 +392,48 @@ export class NewPurchaseOrderSection {
           const active = list.filter((w) => w.active);
           this.warehouses.set(active);
           this.warehouseId ||= active[0]?.id ?? '';
+        },
+        error: (e: unknown) => this.fail(e),
+      });
+    effect(() => {
+      const id = this.editId();
+      untracked(() => (id ? this.loadDraft(id) : this.editing.set(null)));
+    });
+  }
+
+  /** Carica la bozza con il listino del fornitore, per riconoscere codici e prezzi cambiati. */
+  private loadDraft(id: string): void {
+    this.api
+      .purchaseOrderGet({ id })
+      .pipe(
+        switchMap((order) =>
+          this.suppliersApi
+            .supplierItems({ supplierId: order.supplierId })
+            .pipe(map((items) => ({ order, items }))),
+        ),
+      )
+      .subscribe({
+        next: ({ order, items }) => {
+          const byVariant = new Map(items.map((i) => [i.variantId, i]));
+          this.editing.set(order);
+          this.supplierId.set(order.supplierId);
+          this.priceList.set(items);
+          this.candidates.set(null);
+          this.warehouseId = order.warehouseId;
+          this.expectedOn = order.expectedOn ?? '';
+          this.note = order.note ?? '';
+          this.lines.set(
+            order.lines.map((l) => ({
+              variantId: l.variantId,
+              variantCode: l.variantCode,
+              title: l.title,
+              label: l.label,
+              item: byVariant.get(l.variantId) ?? null,
+              supplierCode: l.supplierCode ?? '',
+              unitCost: l.unitCost,
+              quantity: l.quantity,
+            })),
+          );
         },
         error: (e: unknown) => this.fail(e),
       });
@@ -537,21 +606,23 @@ export class NewPurchaseOrderSection {
     this.error.set(null);
     (saves.length ? forkJoin(saves) : of([]))
       .pipe(
-        switchMap(() =>
-          this.api.purchaseOrderCreate({
-            body: {
-              supplierId,
-              warehouseId: this.warehouseId,
-              expectedOn: this.expectedOn || undefined,
-              note: this.note.trim() || undefined,
-              lines: lines.map((l) => ({
-                variantId: l.variantId,
-                quantity: l.quantity ?? 1,
-                unitCost: l.unitCost ?? undefined,
-              })),
-            },
-          }),
-        ),
+        switchMap(() => {
+          const body = {
+            supplierId,
+            warehouseId: this.warehouseId,
+            expectedOn: this.expectedOn || undefined,
+            note: this.note.trim() || undefined,
+            lines: lines.map((l) => ({
+              variantId: l.variantId,
+              quantity: l.quantity ?? 1,
+              unitCost: l.unitCost ?? undefined,
+            })),
+          };
+          const editing = this.editing();
+          return editing
+            ? this.api.purchaseOrderUpdate({ id: editing.id, body })
+            : this.api.purchaseOrderCreate({ body });
+        }),
         map((order) => order.id),
       )
       .subscribe({
@@ -561,6 +632,7 @@ export class NewPurchaseOrderSection {
           this.candidates.set(null);
           this.note = '';
           this.expectedOn = '';
+          this.editing.set(null);
           this.created.emit(id);
         },
         error: (e: unknown) => this.fail(e),

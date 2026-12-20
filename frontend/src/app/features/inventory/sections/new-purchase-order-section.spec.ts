@@ -158,4 +158,49 @@ describe('NewPurchaseOrderSection', () => {
     await fixture.whenStable();
     expect(root.querySelector('input[aria-label="Quantità di ZAINO-01"]')).toBeTruthy();
   });
+
+  it('loads a draft and saves it with an update', async () => {
+    let saved: string | undefined;
+    fixture.componentInstance.created.subscribe((id) => (saved = id));
+    fixture.componentRef.setInput('editId', 'po7');
+    await fixture.whenStable();
+    http
+      .expectOne((r) => r.url.endsWith('/inventory/purchase-orders/po7'))
+      .flush({
+        id: 'po7',
+        number: 'OF-00007',
+        supplierId: 's1',
+        supplierName: 'Lumen Srl',
+        warehouseId: 'w1',
+        expectedOn: null,
+        note: 'Urgente',
+        lines: [
+          {
+            variantId: 'v1',
+            variantCode: 'BORRACCIA-500',
+            title: 'Borraccia termica 500 ml',
+            label: '',
+            supplierCode: 'LU-BORRACCIA-500',
+            unitCost: 5,
+            quantity: 6,
+          },
+        ],
+      });
+    http.expectOne((r) => r.url.includes('/inventory/suppliers/items')).flush([BOTTLE]);
+    await fixture.whenStable();
+    expect(root.querySelector('h2')?.textContent).toContain('Modifica OF-00007');
+
+    button('Salva modifiche').click();
+    const update = http.expectOne(
+      (r) => r.method === 'PUT' && r.url.endsWith('/inventory/purchase-orders/po7'),
+    );
+    expect(update.request.body).toEqual({
+      supplierId: 's1',
+      warehouseId: 'w1',
+      note: 'Urgente',
+      lines: [{ variantId: 'v1', quantity: 6, unitCost: 5 }],
+    });
+    update.flush({ id: 'po7' });
+    expect(saved).toBe('po7');
+  });
 });

@@ -1,12 +1,17 @@
 package it.orbita.inventory.controller;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
 import jakarta.validation.Valid;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import it.orbita.inventory.dto.ExportFile;
 import it.orbita.inventory.dto.FromReorderRequest;
 import it.orbita.inventory.dto.PurchaseOrderRequest;
 import it.orbita.inventory.dto.PurchaseOrderResponse;
@@ -90,5 +96,20 @@ class PurchaseOrderController {
     @Operation(summary = "Carica in magazzino la merce arrivata, anche parziale")
     PurchaseOrderResponse receive(@PathVariable UUID id, @Valid @RequestBody ReceiptRequest request) {
         return orders.receive(id, request);
+    }
+
+    @GetMapping(value = "/{id}/csv", produces = "text/csv")
+    @Operation(summary = "File CSV dell'ordine nel formato del fornitore")
+    ResponseEntity<byte[]> csv(@PathVariable UUID id) {
+        ExportFile file = orders.exportCsv(id);
+        return ResponseEntity.ok()
+                .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment()
+                                .filename(file.fileName())
+                                .build()
+                                .toString())
+                .body(file.content().getBytes(StandardCharsets.UTF_8));
     }
 }
