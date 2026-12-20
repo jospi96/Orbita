@@ -11,7 +11,8 @@ public enum IdentityErrorCode implements ErrorCode {
     TENANT_SELECTION_REQUIRED(HttpStatus.CONFLICT),
     NOT_A_MEMBER(HttpStatus.FORBIDDEN),
     EMAIL_ALREADY_USED(HttpStatus.CONFLICT),
-    WEAK_PASSWORD(HttpStatus.BAD_REQUEST);
+    WEAK_PASSWORD(HttpStatus.BAD_REQUEST),
+    TOO_MANY_LOGIN_ATTEMPTS(HttpStatus.TOO_MANY_REQUESTS);
 
     private final HttpStatus status;
 

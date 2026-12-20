@@ -22,4 +22,10 @@ public record CreateUserRequest(
     public CreateUserRequest {
         roles = roles == null ? null : Set.copyOf(roles);
     }
+
+    /** La password non finisce mai nei log. */
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "[email=" + email + ", password=***]";
+    }
 }

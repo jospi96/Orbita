@@ -102,6 +102,22 @@ class AuthFlowIntegrationTest {
     }
 
     @Test
+    void tooManyWrongLoginsBlockTheEmailForAWhile() throws Exception {
+        String email = "bloccato-" + UUID.randomUUID() + "@test.it";
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/v1/auth/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(credentials(email, "sbagliata-123")))
+                    .andExpect(status().isUnauthorized());
+        }
+        mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(credentials(email, "sbagliata-123")))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("IDENTITY_TOO_MANY_LOGIN_ATTEMPTS"));
+    }
+
+    @Test
     void operatorCannotManageUsers() throws Exception {
         JsonNode tokens = login(operatorEmail, PASSWORD);
 

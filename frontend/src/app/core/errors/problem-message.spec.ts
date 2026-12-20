@@ -17,6 +17,8 @@ describe('problemMessage', () => {
 
   it('explains when the server cannot be reached', () => {
     expect(problemMessage(new HttpErrorResponse({ status: 0 }))).toContain('non raggiungibile');
+    // Backend spento o in riavvio dietro il proxy di sviluppo.
+    expect(problemMessage(new HttpErrorResponse({ status: 502 }))).toContain('non raggiungibile');
   });
 
   it('falls back to a generic message', () => {

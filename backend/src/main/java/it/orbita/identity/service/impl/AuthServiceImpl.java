@@ -49,6 +49,7 @@ class AuthServiceImpl implements AuthService {
     private final TenantService tenants;
     private final TenantTransactions transactions;
     private final Clock clock;
+    private final LoginThrottleServiceImpl throttle;
 
     /** Hash di una password qualsiasi: il login costa uguale anche se l'email non esiste. */
     private final String dummyHash;
@@ -61,7 +62,8 @@ class AuthServiceImpl implements AuthService {
             PasswordEncoder passwords,
             TenantService tenants,
             TenantTransactions transactions,
-            Clock clock) {
+            Clock clock,
+            LoginThrottleServiceImpl throttle) {
         this.users = users;
         this.memberships = memberships;
         this.refreshTokens = refreshTokens;
@@ -70,20 +72,24 @@ class AuthServiceImpl implements AuthService {
         this.tenants = tenants;
         this.transactions = transactions;
         this.clock = clock;
+        this.throttle = throttle;
         this.dummyHash = passwords.encode(UUID.randomUUID().toString());
     }
 
     @Override
-    public TokenResponse login(LoginRequest request) {
+    public TokenResponse login(LoginRequest request, String clientIp) {
+        String email = request.email().strip().toLowerCase(Locale.ROOT);
+        throttle.check(email, clientIp);
         return transactions.acrossTenants(() -> {
-            UserAccount user = users.findByEmail(request.email().strip().toLowerCase(Locale.ROOT))
-                    .filter(UserAccount::isActive)
-                    .orElse(null);
+            UserAccount user =
+                    users.findByEmail(email).filter(UserAccount::isActive).orElse(null);
             String hash = user == null || user.getPasswordHash() == null ? dummyHash : user.getPasswordHash();
             boolean matches = passwords.matches(request.password(), hash);
             if (user == null || user.getPasswordHash() == null || !matches) {
+                throttle.failed(email, clientIp);
                 throw new OrbitaException(IdentityErrorCode.INVALID_CREDENTIALS, "Email o password non corretti");
             }
+            throttle.succeeded(email);
             return issue(user, chooseTenant(user, request.tenantId()));
         });
     }

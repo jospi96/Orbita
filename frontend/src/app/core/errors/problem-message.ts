@@ -15,7 +15,8 @@ const UNKNOWN_ERROR = 'Qualcosa non ha funzionato: riprova tra poco.';
 /** Messaggio da mostrare all'utente per un errore HTTP o di qualsiasi altro tipo. */
 export function problemMessage(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
-    if (error.status === 0) {
+    // 0: rete assente; 502-504: il proxy non raggiunge il backend (spento o in riavvio).
+    if (error.status === 0 || (error.status >= 502 && error.status <= 504)) {
       return NETWORK_ERROR;
     }
     const problem = error.error as Problem | null;
