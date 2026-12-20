@@ -26,6 +26,8 @@ import it.orbita.tenant.model.Sector;
 import it.orbita.tenant.service.TenantService;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -76,7 +78,10 @@ class AuthFlowIntegrationTest {
         mvc.perform(get("/api/v1/auth/me").header("Authorization", bearer(tokens)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value(adminEmail))
-                .andExpect(jsonPath("$.roles[0]").value("ADMIN"));
+                .andExpect(jsonPath("$.roles[0]").value("ADMIN"))
+                // Senza il modulo e-commerce l'admin non vede i permessi del catalogo.
+                .andExpect(jsonPath("$.permissions").value(hasItem("USERS_MANAGE")))
+                .andExpect(jsonPath("$.permissions").value(not(hasItem("PRODUCTS_MANAGE"))));
         mvc.perform(get("/api/v1/users").header("Authorization", bearer(tokens)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2));

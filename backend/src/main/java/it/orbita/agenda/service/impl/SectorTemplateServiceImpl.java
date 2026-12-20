@@ -42,6 +42,8 @@ class SectorTemplateServiceImpl implements SectorTemplateService {
         switch (sector) {
             case HAIRDRESSER -> hairdresser();
             case MECHANIC -> mechanic();
+            // Il commercio non ha un catalogo di servizi predefinito: l'azienda crea i suoi.
+            case RETAIL -> {}
             default -> throw new IllegalArgumentException("Nessun template per il settore " + sector);
         }
     }

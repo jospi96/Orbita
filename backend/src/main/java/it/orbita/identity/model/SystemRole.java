@@ -18,7 +18,9 @@ public enum SystemRole {
             Permission.BOOKING_FORCE,
             Permission.ABSENCES_MANAGE,
             Permission.CUSTOMERS_MANAGE,
-            Permission.CUSTOMERS_READ)),
+            Permission.CUSTOMERS_READ,
+            Permission.PRODUCTS_MANAGE,
+            Permission.EXTENSIONS_MANAGE)),
     OPERATOR(EnumSet.of(Permission.AGENDA_EDIT_OWN, Permission.ABSENCES_REQUEST, Permission.CUSTOMERS_READ));
 
     private final Set<Permission> permissions;

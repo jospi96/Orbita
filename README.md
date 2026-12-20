@@ -2,6 +2,7 @@
 
 CRM SaaS multi-tenant e multi-settore. Il primo modulo è l'**Agenda** per saloni di parrucchieri; altri settori (officine, e-commerce...) arriveranno come moduli.
 Analisi funzionale: [Analisi funzionale CRM modulare – Modulo Agenda](https://claude.ai/artifact/JZ7aZqSuhfqCeULexaM6Es).
+E-commerce: [decisioni funzionali](docs/ecommerce/README.md) e [ADR 0002](docs/adr/0002-moduli-ecommerce.md).
 
 ## Stack
 
@@ -34,6 +35,8 @@ backend/src/main/java/it/orbita/
   appearance/    CORE  tema per piattaforma e salone, template grafico, immagini caricate
   platform/      CORE  parametri globali e registro delle attività degli amministratori
   agenda/        MODULO catalogo, staff, prenotazioni, agenda dello staff
+  extension/     MODULO registro e configurazione delle estensioni (pagamenti, spedizioni...)
+  product/       MODULO catalogo prodotti: marchi, attributi, categorie, varianti, import CSV
   demo/          dati di esempio (solo profilo "demo")
 ```
 
@@ -146,6 +149,7 @@ Apri http://localhost:4200 e accedi con uno degli account demo:
 | `superadmin@orbita.local` | `Orbita-2026!` | super admin della piattaforma |
 | `admin@salone-demo.it` | `Demo-admin-2026` | amministratore del Salone Demo |
 | `anna@salone-demo.it` | `Demo-staff-2026` | operatrice del Salone Demo |
+| `admin@negozio-demo.it` | `Demo-admin-2026` | amministratore del Negozio Demo (e-commerce) |
 
 Dopo il login dello staff la pagina **Prenota** usa il salone dell'account. Un cliente senza
 account apre la prenotazione con il link del salone: `http://localhost:4200/prenota?salone=<id>`.

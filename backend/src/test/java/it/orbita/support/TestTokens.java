@@ -23,8 +23,13 @@ public final class TestTokens {
 
     /** Membro dello staff di {@link #TENANT} con le authority indicate (ruoli o permessi). */
     public static RequestPostProcessor staff(String... authorities) {
+        return staffOf(TENANT, authorities);
+    }
+
+    /** Membro dello staff di un tenant creato dal test, con le authority indicate. */
+    public static RequestPostProcessor staffOf(UUID tenant, String... authorities) {
         return jwt().jwt(token ->
-                        token.subject(UUID.randomUUID().toString()).claim(OrbitaClaims.TENANT, TENANT.toString()))
+                        token.subject(UUID.randomUUID().toString()).claim(OrbitaClaims.TENANT, tenant.toString()))
                 .authorities(Arrays.stream(authorities)
                         .<GrantedAuthority>map(SimpleGrantedAuthority::new)
                         .toList());

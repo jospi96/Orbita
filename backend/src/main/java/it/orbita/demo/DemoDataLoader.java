@@ -19,6 +19,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import it.orbita.agenda.dto.BookAppointmentRequest;
@@ -51,6 +52,7 @@ import it.orbita.tenant.service.TenantService;
  */
 @Component
 @Profile("demo")
+@Order(1)
 class DemoDataLoader implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoDataLoader.class);

@@ -22,6 +22,8 @@ export interface CurrentUserResponse {
     | 'ABSENCES_REQUEST'
     | 'CUSTOMERS_MANAGE'
     | 'CUSTOMERS_READ'
+    | 'PRODUCTS_MANAGE'
+    | 'EXTENSIONS_MANAGE'
   >;
   roles: Array<'ADMIN' | 'MANAGER' | 'OPERATOR'>;
   superAdmin: boolean;
