@@ -49,7 +49,7 @@ describe('ClassicoLayout', () => {
     expect(document.documentElement.style.getPropertyValue('--color-primary')).toBe('#4F46E5');
   });
 
-  it('hides booking and agenda from a shop without the agenda module', async () => {
+  it('hides booking, agenda and salon admin from a shop without the agenda module', async () => {
     localStorage.setItem(
       'orbita.session',
       JSON.stringify({
@@ -62,7 +62,13 @@ describe('ClassicoLayout', () => {
           tenantId: 't2',
           superAdmin: false,
           roles: ['ADMIN'],
-          permissions: ['PRODUCTS_MANAGE', 'EXTENSIONS_MANAGE', 'INVENTORY_MANAGE', 'USERS_MANAGE'],
+          permissions: [
+            'PRODUCTS_MANAGE',
+            'EXTENSIONS_MANAGE',
+            'INVENTORY_MANAGE',
+            'USERS_MANAGE',
+            'LOCATIONS_CONFIGURE',
+          ],
           memberships: [],
         },
       }),
