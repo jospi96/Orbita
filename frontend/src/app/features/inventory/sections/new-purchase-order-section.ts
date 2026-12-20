@@ -6,11 +6,14 @@ import {
   WarehouseResponse,
 } from '@core/api/generated/models';
 import {
+  CatalogoLingueService,
+  CatalogoProdottiService,
   MagazzinoFornitoriService,
   MagazzinoGiacenzeService,
   MagazzinoMagazziniService,
   MagazzinoOrdiniAiFornitoriService,
 } from '@core/api/generated/services';
+import { AuthSession } from '@core/auth/auth-session';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
@@ -23,6 +26,15 @@ export interface OrderCandidate {
   label: string;
   /** Presente se l'articolo e' gia' nel listino del fornitore. */
   item: SupplierItemResponse | null;
+}
+
+/** Prodotto nuovo da mettere nel catalogo direttamente dall'ordine. */
+interface ProductDraft {
+  code: string;
+  title: string;
+  price: number | null;
+  vatRate: number;
+  barcode: string;
 }
 
 /** Riga dell'ordine in preparazione: codice e prezzo del fornitore si possono cambiare qui. */
@@ -101,7 +113,70 @@ export interface DraftLine {
             <button class="btn btn--ghost" type="button" (click)="showPriceList()">
               Mostra listino
             </button>
+            @if (canCreateProducts()) {
+              <button class="btn btn--ghost" type="button" (click)="startProduct()">
+                Nuovo prodotto
+              </button>
+            }
           </form>
+          @if (productDraft(); as p) {
+            <form class="stack new-product" (ngSubmit)="createProduct(p)">
+              <h3>Nuovo prodotto nel catalogo</h3>
+              <div class="row">
+                <label class="field">
+                  Codice
+                  <input name="pCode" required maxlength="64" [(ngModel)]="p.code" />
+                </label>
+                <label class="field grow">
+                  Nome
+                  <input name="pTitle" required maxlength="200" [(ngModel)]="p.title" />
+                </label>
+                <label class="field">
+                  Prezzo di vendita
+                  <input
+                    class="narrow"
+                    name="pPrice"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    [(ngModel)]="p.price"
+                  />
+                </label>
+                <label class="field">
+                  IVA %
+                  <input
+                    class="narrow"
+                    name="pVat"
+                    type="number"
+                    min="0"
+                    max="100"
+                    required
+                    [(ngModel)]="p.vatRate"
+                  />
+                </label>
+                <label class="field">
+                  Codice a barre
+                  <input name="pBarcode" maxlength="64" [(ngModel)]="p.barcode" />
+                </label>
+              </div>
+              <p class="muted">
+                Il prodotto nasce in bozza: lo completi e lo pubblichi dal Catalogo.
+              </p>
+              <div class="row">
+                <button
+                  class="btn btn--primary"
+                  type="submit"
+                  [disabled]="busy() || !p.code.trim() || !p.title.trim() || p.price === null"
+                >
+                  Crea e aggiungi all'ordine
+                </button>
+                <button class="btn btn--ghost" type="button" (click)="productDraft.set(null)">
+                  Annulla
+                </button>
+              </div>
+            </form>
+          }
           @if (candidates(); as found) {
             <table class="table">
               <tbody>
@@ -127,7 +202,12 @@ export interface DraftLine {
                   </tr>
                 } @empty {
                   <tr>
-                    <td class="muted">Nessun articolo con questo codice nel catalogo.</td>
+                    <td class="muted">
+                      Nessun articolo con questo codice nel catalogo.
+                      @if (canCreateProducts()) {
+                        Puoi crearlo con "Nuovo prodotto".
+                      }
+                    </td>
                   </tr>
                 }
               </tbody>
@@ -236,6 +316,10 @@ export interface DraftLine {
     .code {
       width: 10rem;
     }
+    .new-product {
+      border-top: 1px solid var(--color-border, #e5e7eb);
+      padding-top: 0.75rem;
+    }
     .check {
       display: flex;
       gap: 0.5rem;
@@ -247,6 +331,9 @@ export class NewPurchaseOrderSection {
   private readonly api = inject(MagazzinoOrdiniAiFornitoriService);
   private readonly suppliersApi = inject(MagazzinoFornitoriService);
   private readonly stockApi = inject(MagazzinoGiacenzeService);
+  private readonly productsApi = inject(CatalogoProdottiService);
+  private readonly languagesApi = inject(CatalogoLingueService);
+  private readonly session = inject(AuthSession);
 
   /** Bozza creata: la pagina la apre negli ordini ai fornitori. */
   readonly created = output<string>();
@@ -257,6 +344,7 @@ export class NewPurchaseOrderSection {
   protected readonly priceList = signal<SupplierItemResponse[]>([]);
   protected readonly candidates = signal<OrderCandidate[] | null>(null);
   protected readonly lines = signal<DraftLine[]>([]);
+  protected readonly productDraft = signal<ProductDraft | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected warehouseId = '';
@@ -336,6 +424,64 @@ export class NewPurchaseOrderSection {
       },
       error: (e: unknown) => this.fail(e),
     });
+  }
+
+  protected canCreateProducts(): boolean {
+    return this.session.can('PRODUCTS_MANAGE');
+  }
+
+  /** Apre il modulo del prodotto nuovo, con il codice appena cercato. */
+  protected startProduct(): void {
+    this.productDraft.set({
+      code: this.query.trim(),
+      title: '',
+      price: null,
+      vatRate: 22,
+      barcode: '',
+    });
+  }
+
+  /** Crea il prodotto con la sua variante predefinita e la mette nell'ordine. */
+  protected createProduct(p: ProductDraft): void {
+    this.busy.set(true);
+    this.error.set(null);
+    this.languagesApi
+      .catalogSettingsGet()
+      .pipe(
+        switchMap((settings) =>
+          this.productsApi.productCreate({
+            body: {
+              code: p.code.trim(),
+              type: 'PHYSICAL',
+              vatRate: p.vatRate,
+              price: p.price ?? 0,
+              barcode: p.barcode.trim() || undefined,
+              translations: [
+                { language: settings.defaultLanguage, title: p.title.trim(), description: null },
+              ],
+            },
+          }),
+        ),
+      )
+      .subscribe({
+        next: (product) => {
+          this.busy.set(false);
+          const variant = product.variants[0];
+          if (variant) {
+            this.add({
+              variantId: variant.id,
+              variantCode: variant.code,
+              title: p.title.trim(),
+              label: '',
+              item: null,
+            });
+          }
+          this.productDraft.set(null);
+          this.candidates.set(null);
+          this.query = '';
+        },
+        error: (e: unknown) => this.fail(e),
+      });
   }
 
   protected showPriceList(): void {

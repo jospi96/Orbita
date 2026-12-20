@@ -28,6 +28,23 @@ describe('NewPurchaseOrderSection', () => {
   let root: HTMLElement;
 
   beforeEach(async () => {
+    localStorage.setItem(
+      'orbita.session',
+      JSON.stringify({
+        accessToken: 'a',
+        refreshToken: 'r',
+        user: {
+          id: 'u1',
+          email: 'admin@negozio-demo.it',
+          displayName: 'Admin',
+          tenantId: 't1',
+          superAdmin: false,
+          roles: ['ADMIN'],
+          permissions: ['PRODUCTS_MANAGE', 'INVENTORY_MANAGE'],
+          memberships: [],
+        },
+      }),
+    );
     await TestBed.configureTestingModule({
       imports: [NewPurchaseOrderSection],
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -49,7 +66,10 @@ describe('NewPurchaseOrderSection', () => {
     await fixture.whenStable();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    localStorage.clear();
+  });
 
   async function search(text: string, rows: unknown[]): Promise<void> {
     const input = root.querySelector<HTMLInputElement>('input[name="q"]')!;
@@ -107,5 +127,35 @@ describe('NewPurchaseOrderSection', () => {
     });
     order.flush({ id: 'po1' });
     expect(created).toBe('po1');
+  });
+
+  it('creates a new catalog product from the order and adds it as a line', async () => {
+    await search('ZAINO-01', []);
+    button('Nuovo prodotto').click();
+    await fixture.whenStable();
+    const title = root.querySelector<HTMLInputElement>('input[name="pTitle"]')!;
+    title.value = 'Zaino da trekking';
+    title.dispatchEvent(new Event('input'));
+    const price = root.querySelector<HTMLInputElement>('input[name="pPrice"]')!;
+    price.value = '39.9';
+    price.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(root.querySelector<HTMLInputElement>('input[name="pCode"]')!.value).toBe('ZAINO-01');
+
+    button("Crea e aggiungi all'ordine").click();
+    http
+      .expectOne((r) => r.url.endsWith('/catalog/settings'))
+      .flush({ defaultLanguage: 'it', languages: ['it'] });
+    const create = http.expectOne((r) => r.url.endsWith('/catalog/products'));
+    expect(create.request.body).toEqual({
+      code: 'ZAINO-01',
+      type: 'PHYSICAL',
+      vatRate: 22,
+      price: 39.9,
+      translations: [{ language: 'it', title: 'Zaino da trekking', description: null }],
+    });
+    create.flush({ id: 'p9', variants: [{ id: 'v9', code: 'ZAINO-01' }] });
+    await fixture.whenStable();
+    expect(root.querySelector('input[aria-label="Quantità di ZAINO-01"]')).toBeTruthy();
   });
 });
