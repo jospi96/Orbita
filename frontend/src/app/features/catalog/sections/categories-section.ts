@@ -1,7 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ProductCategoryResponse } from '@core/api/generated/models';
-import { CatalogoCategorieService } from '@core/api/generated/services';
+import {
+  CatalogoCategorieService,
+  CatalogoLingueService,
+  CatalogoVetrinaService,
+} from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 
@@ -22,11 +26,36 @@ import { Alert } from '@shared/ui/alert/alert';
             <tr>
               <td>{{ c.path }}</td>
               <td class="actions">
+                <button class="btn btn--small btn--ghost" type="button" (click)="toggleNames(c)">
+                  Nomi per lingua
+                </button>
                 <button class="btn btn--small btn--danger" type="button" (click)="remove(c)">
                   Elimina
                 </button>
               </td>
             </tr>
+            @if (namesOf() === c.id) {
+              <tr>
+                <td colspan="2">
+                  <form class="row" (ngSubmit)="saveNames(c)">
+                    @for (l of languages(); track l) {
+                      <label class="field">
+                        Nome {{ l.toUpperCase() }}
+                        <input
+                          [name]="'name-' + l"
+                          maxlength="100"
+                          [placeholder]="c.name"
+                          [(ngModel)]="names[l]"
+                        />
+                      </label>
+                    }
+                    <button class="btn btn--primary" type="submit" [disabled]="busy()">
+                      Salva
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            }
           } @empty {
             <tr>
               <td class="muted">Nessuna categoria.</td>
@@ -62,15 +91,53 @@ import { Alert } from '@shared/ui/alert/alert';
 })
 export class CategoriesSection {
   private readonly api = inject(CatalogoCategorieService);
+  private readonly shopApi = inject(CatalogoVetrinaService);
+  private readonly settings = inject(CatalogoLingueService);
 
   protected readonly categories = signal<ProductCategoryResponse[]>([]);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly languages = signal<string[]>([]);
+  protected readonly namesOf = signal<string | null>(null);
+  protected names: Record<string, string> = {};
   protected name = '';
   protected parentId: string | null = null;
 
   constructor() {
     this.reload();
+    this.settings.catalogSettingsGet().subscribe({
+      next: (s) => this.languages.set(s.languages),
+      error: (e: unknown) => this.fail(e),
+    });
+  }
+
+  /** Il nome della categoria nelle altre lingue serve a menu e filtri del negozio online. */
+  protected toggleNames(category: ProductCategoryResponse): void {
+    if (this.namesOf() === category.id) {
+      this.namesOf.set(null);
+      return;
+    }
+    this.shopApi.productShopCategoryNames({ categoryId: category.id }).subscribe({
+      next: (names) => {
+        this.names = { ...names };
+        this.namesOf.set(category.id);
+      },
+      error: (e: unknown) => this.fail(e),
+    });
+  }
+
+  protected saveNames(category: ProductCategoryResponse): void {
+    this.start();
+    const body = Object.fromEntries(
+      Object.entries(this.names).filter(([, value]) => value?.trim()),
+    );
+    this.shopApi.productShopReplaceCategoryNames({ categoryId: category.id, body }).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.namesOf.set(null);
+      },
+      error: (e: unknown) => this.fail(e),
+    });
   }
 
   protected create(): void {

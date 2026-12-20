@@ -26,6 +26,7 @@ import {
 } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { ProductExtras } from './product-extras';
 import { PRODUCT_STATUS_LABELS } from './labels';
 
 interface TranslationDraft {
@@ -70,7 +71,7 @@ function emptyDraft(languages: string[]): ProductDraft {
  */
 @Component({
   selector: 'app-product-editor',
-  imports: [FormsModule, Alert],
+  imports: [FormsModule, Alert, ProductExtras],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
@@ -83,14 +84,17 @@ function emptyDraft(languages: string[]): ProductDraft {
             <span class="badge" [class.badge--success]="p.status === 'PUBLISHED'">
               {{ statusLabels[p.status] }}
             </span>
-            <button
-              class="btn btn--ghost"
-              type="button"
+            <select
+              aria-label="Stato del prodotto"
+              [ngModel]="p.status"
+              [ngModelOptions]="{ standalone: true }"
               [disabled]="busy()"
-              (click)="toggleStatus(p)"
+              (ngModelChange)="changeStatus(p, $event)"
             >
-              {{ p.status === 'PUBLISHED' ? 'Rimetti in bozza' : 'Pubblica' }}
-            </button>
+              <option value="DRAFT">Bozza</option>
+              <option value="LOCAL">In vendita localmente</option>
+              <option value="PUBLISHED">Pubblicato online</option>
+            </select>
           </div>
         }
       </div>
@@ -270,6 +274,8 @@ function emptyDraft(languages: string[]): ProductDraft {
             </tbody>
           </table>
 
+          <app-product-extras [product]="p" />
+
           @if (attributes().length) {
             <h3>Genera varianti</h3>
             <p class="muted">
@@ -444,11 +450,10 @@ export class ProductEditor implements OnInit {
     this.run(call, 'Prodotto salvato.', (p) => this.saved.emit(p));
   }
 
-  protected toggleStatus(product: ProductResponse): void {
-    const status = product.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
+  protected changeStatus(product: ProductResponse, status: ProductResponse['status']): void {
     this.run(
       this.products.productChangeStatus({ id: product.id, body: { status } }),
-      status === 'PUBLISHED' ? 'Prodotto pubblicato.' : 'Prodotto rimesso in bozza.',
+      `Stato: ${PRODUCT_STATUS_LABELS[status].toLowerCase()}.`,
       undefined,
       true,
     );

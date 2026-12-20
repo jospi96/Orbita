@@ -1,0 +1,138 @@
+package it.orbita.ecommerce.controller;
+
+import java.math.BigDecimal;
+import java.util.Set;
+import java.util.UUID;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+
+import org.jspecify.annotations.Nullable;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+import it.orbita.ecommerce.dto.CartCreateRequest;
+import it.orbita.ecommerce.dto.CartLineRequest;
+import it.orbita.ecommerce.dto.CartPreferencesRequest;
+import it.orbita.ecommerce.dto.ShopCart;
+import it.orbita.ecommerce.dto.ShopProduct;
+import it.orbita.ecommerce.dto.ShopProductPage;
+import it.orbita.ecommerce.dto.ShopQuery;
+import it.orbita.ecommerce.dto.ShopStorefrontResponse;
+import it.orbita.ecommerce.service.ShopCartService;
+import it.orbita.ecommerce.service.ShopService;
+import it.orbita.product.dto.PublicFilters;
+import it.orbita.product.dto.PublicSearch.PublicSort;
+import it.orbita.shared.tenancy.TenantFilter;
+import it.orbita.shared.web.ApiPaths;
+
+/**
+ * Negozio online aperto a tutti, senza account. L'insegna si riconosce dal dominio della richiesta
+ * (o dall'header {@code X-Shop-Domain} quando il frontend sta dietro un proxy).
+ */
+@RestController
+@RequestMapping(ApiPaths.SHOP)
+@Tag(name = "Negozio online")
+class PublicShopController {
+
+    private final ShopService shop;
+    private final ShopCartService carts;
+
+    PublicShopController(ShopService shop, ShopCartService carts) {
+        this.shop = shop;
+        this.carts = carts;
+    }
+
+    @GetMapping("/storefront")
+    @Operation(summary = "Dati del negozio: menu, categorie, footer, opinioni, lingue e valute")
+    ShopStorefrontResponse storefront(
+            HttpServletRequest request,
+            @RequestParam(required = false) @Nullable String language,
+            @RequestParam(required = false) @Nullable String currency) {
+        return shop.storefront(TenantFilter.shopDomain(request), language, currency);
+    }
+
+    @GetMapping("/filters")
+    @Operation(summary = "Marchi e attributi con cui filtrare i prodotti")
+    PublicFilters filters() {
+        return shop.filters();
+    }
+
+    @GetMapping("/products")
+    @Operation(summary = "Cerca i prodotti pubblicati, con filtri, ordinamento e prezzi nella valuta scelta")
+    ShopProductPage products(
+            HttpServletRequest request,
+            @RequestParam(required = false) @Nullable String q,
+            @RequestParam(required = false) @Nullable UUID category,
+            @RequestParam(required = false) @Nullable UUID brand,
+            @RequestParam(required = false, defaultValue = "") Set<UUID> values,
+            @RequestParam(required = false) @Nullable BigDecimal minPrice,
+            @RequestParam(required = false) @Nullable BigDecimal maxPrice,
+            @RequestParam(defaultValue = "TITLE") PublicSort sort,
+            @RequestParam(required = false) @Nullable String language,
+            @RequestParam(required = false) @Nullable String currency,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "24") int size) {
+        return shop.products(
+                TenantFilter.shopDomain(request),
+                new ShopQuery(q, category, brand, values, minPrice, maxPrice, sort, language, currency, page, size));
+    }
+
+    @GetMapping("/products/{code}")
+    @Operation(summary = "Scheda prodotto con varianti, prezzi e disponibilita'")
+    ShopProduct product(
+            HttpServletRequest request,
+            @PathVariable String code,
+            @RequestParam(required = false) @Nullable String language,
+            @RequestParam(required = false) @Nullable String currency) {
+        return shop.product(TenantFilter.shopDomain(request), code, language, currency);
+    }
+
+    @PostMapping("/carts")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Crea un carrello; il token restituito lo ritrova per 60 giorni")
+    ShopCart createCart(HttpServletRequest request, @Valid @RequestBody CartCreateRequest body) {
+        return carts.create(TenantFilter.shopDomain(request), body);
+    }
+
+    @GetMapping("/carts/{token}")
+    @Operation(summary = "Legge il carrello con i prezzi di oggi")
+    ShopCart cart(HttpServletRequest request, @PathVariable String token) {
+        return carts.get(TenantFilter.shopDomain(request), token);
+    }
+
+    @PutMapping("/carts/{token}")
+    @Operation(summary = "Cambia lingua e valuta del carrello")
+    ShopCart preferences(
+            HttpServletRequest request, @PathVariable String token, @Valid @RequestBody CartPreferencesRequest body) {
+        return carts.setPreferences(TenantFilter.shopDomain(request), token, body);
+    }
+
+    @PutMapping("/carts/{token}/lines/{variantId}")
+    @Operation(summary = "Imposta la quantita' di una variante nel carrello (zero la toglie)")
+    ShopCart setLine(
+            HttpServletRequest request,
+            @PathVariable String token,
+            @PathVariable UUID variantId,
+            @Valid @RequestBody CartLineRequest body) {
+        return carts.setLine(TenantFilter.shopDomain(request), token, variantId, body.quantity());
+    }
+
+    @DeleteMapping("/carts/{token}/lines/{variantId}")
+    @Operation(summary = "Toglie una variante dal carrello")
+    ShopCart removeLine(HttpServletRequest request, @PathVariable String token, @PathVariable UUID variantId) {
+        return carts.setLine(TenantFilter.shopDomain(request), token, variantId, 0);
+    }
+}

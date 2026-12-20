@@ -1,0 +1,182 @@
+package it.orbita.ecommerce.service.impl;
+
+import java.security.SecureRandom;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import it.orbita.ecommerce.dao.CartRepository;
+import it.orbita.ecommerce.dto.CartCreateRequest;
+import it.orbita.ecommerce.dto.CartPreferencesRequest;
+import it.orbita.ecommerce.dto.ShopCart;
+import it.orbita.ecommerce.dto.ShopCartLine;
+import it.orbita.ecommerce.dto.ShopPrice;
+import it.orbita.ecommerce.entity.Cart;
+import it.orbita.ecommerce.entity.Storefront;
+import it.orbita.ecommerce.exception.EcommerceErrorCode;
+import it.orbita.ecommerce.model.AvailabilityStatus;
+import it.orbita.ecommerce.service.ShopCartService;
+import it.orbita.inventory.dto.Availability;
+import it.orbita.inventory.service.StockService;
+import it.orbita.product.dto.PublicImage;
+import it.orbita.product.dto.PublicProduct;
+import it.orbita.product.dto.PublicVariant;
+import it.orbita.product.service.PublicCatalogService;
+import it.orbita.shared.exception.BusinessRuleException;
+import it.orbita.shared.exception.ResourceNotFoundException;
+
+/** Carrello salvato sul server: l'ospite lo ritrova con il token, senza account. */
+@Service
+@Transactional(readOnly = true)
+class ShopCartServiceImpl implements ShopCartService {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    private final CartRepository carts;
+    private final ShopSupportServiceImpl support;
+    private final PublicCatalogService catalog;
+    private final StockService stock;
+    private final Clock clock;
+
+    ShopCartServiceImpl(
+            CartRepository carts,
+            ShopSupportServiceImpl support,
+            PublicCatalogService catalog,
+            StockService stock,
+            Clock clock) {
+        this.carts = carts;
+        this.support = support;
+        this.catalog = catalog;
+        this.stock = stock;
+        this.clock = clock;
+    }
+
+    @Override
+    @Transactional
+    public ShopCart create(String domain, CartCreateRequest request) {
+        Storefront storefront = support.storefront(domain);
+        byte[] bytes = new byte[24];
+        RANDOM.nextBytes(bytes);
+        Cart cart = carts.save(new Cart(
+                storefront.getId(),
+                Base64.getUrlEncoder().withoutPadding().encodeToString(bytes),
+                ShopSupportServiceImpl.currency(storefront, request.currency()),
+                ShopSupportServiceImpl.language(storefront, request.language()),
+                Instant.now(clock)));
+        return view(cart);
+    }
+
+    @Override
+    public ShopCart get(String domain, String token) {
+        return view(find(domain, token));
+    }
+
+    @Override
+    @Transactional
+    public ShopCart setLine(String domain, String token, UUID variantId, int quantity) {
+        Cart cart = find(domain, token);
+        if (quantity > 0) {
+            PublicProduct product = catalog.findByVariant(variantId, cart.getLanguage())
+                    .orElseThrow(() -> new BusinessRuleException(
+                            EcommerceErrorCode.PRODUCT_NOT_AVAILABLE, "L'articolo non e' in vendita nel negozio"));
+            Optional<Availability> availability =
+                    stock.availability(List.of(variantId)).stream().findFirst();
+            if (availability.isEmpty() || !availability.get().canSell(quantity)) {
+                throw new BusinessRuleException(
+                        EcommerceErrorCode.INSUFFICIENT_STOCK, "Disponibilita' insufficiente per " + product.title());
+            }
+        }
+        cart.setQuantity(variantId, quantity, Instant.now(clock));
+        return view(cart);
+    }
+
+    @Override
+    @Transactional
+    public ShopCart setPreferences(String domain, String token, CartPreferencesRequest request) {
+        Cart cart = find(domain, token);
+        Storefront storefront = support.storefront(domain);
+        cart.setPreferences(
+                ShopSupportServiceImpl.currency(storefront, request.currency()),
+                ShopSupportServiceImpl.language(storefront, request.language()),
+                Instant.now(clock));
+        return view(cart);
+    }
+
+    @Override
+    @Transactional
+    public long deleteExpired() {
+        return carts.deleteByExpiresAtBefore(Instant.now(clock));
+    }
+
+    private Cart find(String domain, String token) {
+        Storefront storefront = support.storefront(domain);
+        Cart cart = carts.findByToken(token)
+                .filter(found -> found.getStorefrontId().equals(storefront.getId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Carrello", "***"));
+        if (cart.isExpired(Instant.now(clock))) {
+            throw new BusinessRuleException(EcommerceErrorCode.CART_EXPIRED, "Il carrello e' scaduto");
+        }
+        return cart;
+    }
+
+    /** Righe con i prezzi di oggi; gli articoli non piu' in vendita non compaiono (restano da togliere). */
+    private ShopCart view(Cart cart) {
+        List<ShopCartLine> lines = new ArrayList<>();
+        Map<UUID, AvailabilityStatus> availability =
+                support.availability(cart.getLines().keySet());
+        int items = 0;
+        java.math.BigDecimal subtotal = java.math.BigDecimal.ZERO;
+        for (Map.Entry<UUID, Integer> entry : cart.getLines().entrySet()) {
+            Optional<PublicProduct> found = catalog.findByVariant(entry.getKey(), cart.getLanguage());
+            if (found.isEmpty()) {
+                continue;
+            }
+            PublicProduct product = found.get();
+            PublicVariant variant = product.variants().stream()
+                    .filter(v -> v.id().equals(entry.getKey()))
+                    .findFirst()
+                    .orElseThrow();
+            ShopPrice unit = support.price(variant, cart.getCurrency());
+            ShopPrice total = new ShopPrice(
+                    unit.amount().multiply(java.math.BigDecimal.valueOf(entry.getValue())), cart.getCurrency());
+            String image = product.images().stream()
+                    .filter(i -> variant.id().equals(i.variantId()))
+                    .findFirst()
+                    .or(() -> product.images().stream()
+                            .filter(i -> i.variantId() == null)
+                            .findFirst())
+                    .map(PublicImage::url)
+                    .orElse(null);
+            lines.add(new ShopCartLine(
+                    variant.id(),
+                    product.code(),
+                    product.title(),
+                    product.slug(),
+                    variant.code(),
+                    variant.options(),
+                    image,
+                    entry.getValue(),
+                    unit,
+                    total,
+                    availability.getOrDefault(variant.id(), AvailabilityStatus.OUT_OF_STOCK)));
+            items += entry.getValue();
+            subtotal = subtotal.add(total.amount());
+        }
+        return new ShopCart(
+                cart.getToken(),
+                cart.getCurrency(),
+                cart.getLanguage(),
+                cart.getExpiresAt(),
+                items,
+                lines,
+                new ShopPrice(subtotal, cart.getCurrency()));
+    }
+}

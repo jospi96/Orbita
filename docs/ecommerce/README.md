@@ -74,3 +74,15 @@ Le regole fiscali (corrispettivi, numerazioni) vanno confermate con un commercia
 - Lotti, scadenze e numeri di serie attivabili per prodotto. Le vendite prelevano dal lotto che
   scade prima; i numeri di serie si registrano al carico e la vendita scarica il pezzo entrato per
   primo (la scelta del pezzo al momento della spedizione arriverà con gli ordini, E6).
+
+## Vetrina e carrello (E4)
+
+- La vetrina pubblica vive sotto `/shop` (API `/api/v1/shop`, senza login). Il negozio si riconosce dal dominio (header `X-Shop-Domain` o Host): ogni azienda può avere più insegne (`Storefront`), ciascuna con uno o più domini. Se il dominio è sconosciuto e l'installazione ha una sola insegna attiva, si usa quella.
+- Stato prodotto: bozza, "in vendita localmente" (`LOCAL`), "pubblicato online" (`PUBLISHED`). Solo i pubblicati compaiono in vetrina.
+- Menu configurabile (max 3 livelli) con etichette per lingua; nomi delle categorie traducibili; sezione "Dicono di noi"; footer con i dati aziendali.
+- Più lingue e valute per insegna. Cambi BCE aggiornati ogni giorno; il cliente sceglie la valuta, gli importi convertiti sono arrotondati al centesimo; si possono fissare prezzi per valuta sulla variante.
+- Foto prodotto (collegabili alle varianti); senza foto la vetrina mostra un segnaposto.
+- Carrello anonimo salvato sul server per 60 giorni (pulizia notturna). L'unione con l'account cliente è rinviata a E6.
+- Permesso `STOREFRONT_MANAGE` per il back office "Negozio online".
+
+Limiti noti: il percorso `/shop` è fisso; le insegne condividono tema, catalogo e prodotti pubblicati; filtri e paginazione sono in memoria; checkout e pagamento non ci sono ancora; niente rendering lato server/SEO; i cambi BCE richiedono accesso alla rete in produzione.

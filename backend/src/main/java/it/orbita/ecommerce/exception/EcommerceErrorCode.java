@@ -1,0 +1,34 @@
+package it.orbita.ecommerce.exception;
+
+import org.springframework.http.HttpStatus;
+
+import it.orbita.shared.exception.ErrorCode;
+
+/** Codici di errore del negozio online. */
+public enum EcommerceErrorCode implements ErrorCode {
+    DUPLICATE_NAME(HttpStatus.CONFLICT),
+    DOMAIN_TAKEN(HttpStatus.CONFLICT),
+    INVALID_DOMAIN(HttpStatus.UNPROCESSABLE_CONTENT),
+    LANGUAGE_NOT_ENABLED(HttpStatus.UNPROCESSABLE_CONTENT),
+    CURRENCY_NOT_AVAILABLE(HttpStatus.UNPROCESSABLE_CONTENT),
+    INVALID_MENU(HttpStatus.UNPROCESSABLE_CONTENT),
+    PRODUCT_NOT_AVAILABLE(HttpStatus.UNPROCESSABLE_CONTENT),
+    INSUFFICIENT_STOCK(HttpStatus.CONFLICT),
+    CART_EXPIRED(HttpStatus.GONE);
+
+    private final HttpStatus status;
+
+    EcommerceErrorCode(HttpStatus status) {
+        this.status = status;
+    }
+
+    @Override
+    public String code() {
+        return "SHOP_" + name();
+    }
+
+    @Override
+    public HttpStatus status() {
+        return status;
+    }
+}

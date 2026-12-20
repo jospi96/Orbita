@@ -7,9 +7,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import it.orbita.ecommerce.dto.ShopQuery;
+import it.orbita.ecommerce.service.ShopService;
 import it.orbita.inventory.service.ReorderService;
 import it.orbita.inventory.service.StockService;
 import it.orbita.inventory.service.WarehouseService;
+import it.orbita.product.dto.PublicSearch.PublicSort;
 import it.orbita.shared.tenancy.TenantContext;
 import it.orbita.tenant.dto.TenantResponse;
 import it.orbita.tenant.service.TenantService;
@@ -33,6 +36,9 @@ class DemoDataIntegrationTest {
     @Autowired
     ReorderService reorder;
 
+    @Autowired
+    ShopService shop;
+
     @Test
     void theDemoShopHasStockSuppliersAndSomethingToReorder() {
         UUID shop = tenants.findAll().stream()
@@ -44,6 +50,37 @@ class DemoDataIntegrationTest {
             assertThat(warehouses.list()).hasSize(3);
             assertThat(stock.summary().value()).isPositive();
             assertThat(reorder.report().rows()).isNotEmpty();
+        });
+    }
+
+    @Test
+    void theDemoShopHasAStorefrontWithMenuFooterAndTestimonials() {
+        UUID shopId = tenants.findAll().stream()
+                .filter(t -> t.name().equals(DemoShopDataLoader.DEMO_SHOP))
+                .map(TenantResponse::id)
+                .findFirst()
+                .orElseThrow();
+        TenantContext.runAs(shopId, () -> {
+            var storefront = shop.storefront("localhost", "it", null);
+            assertThat(storefront.menu()).hasSize(3);
+            assertThat(storefront.footer().vatId()).isEqualTo("IT01234567890");
+            assertThat(storefront.testimonials()).hasSize(2);
+            assertThat(shop.products(
+                                    "localhost",
+                                    new ShopQuery(
+                                            null,
+                                            null,
+                                            null,
+                                            java.util.Set.of(),
+                                            null,
+                                            null,
+                                            PublicSort.TITLE,
+                                            "it",
+                                            "USD",
+                                            0,
+                                            24))
+                            .items())
+                    .isNotEmpty();
         });
     }
 }

@@ -181,10 +181,10 @@ class ProductServiceImpl implements ProductService {
     @Transactional
     public ProductResponse changeStatus(UUID id, ProductStatusRequest request) {
         Product product = find(id);
-        if (request.status() == ProductStatus.PUBLISHED
+        if (request.status() != ProductStatus.DRAFT
                 && variants.findByProductIdOrderByCodeAsc(id).stream().noneMatch(ProductVariant::isActive)) {
             throw new BusinessRuleException(
-                    ProductErrorCode.NOT_PUBLISHABLE, "Per pubblicare il prodotto serve almeno una variante attiva");
+                    ProductErrorCode.NOT_PUBLISHABLE, "Per metterlo in vendita serve almeno una variante attiva");
         }
         product.changeStatus(request.status());
         return toResponse(product);

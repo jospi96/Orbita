@@ -13,6 +13,7 @@ export { AccessoService } from './services/accesso.service';
 export { CatalogoAttributiService } from './services/catalogo-attributi.service';
 export { CatalogoMarchiService } from './services/catalogo-marchi.service';
 export { CatalogoCategorieService } from './services/catalogo-categorie.service';
+export { CatalogoVetrinaService } from './services/catalogo-vetrina.service';
 export { CatalogoImportCsvService } from './services/catalogo-import-csv.service';
 export { CatalogoProdottiService } from './services/catalogo-prodotti.service';
 export { CatalogoLingueService } from './services/catalogo-lingue.service';
@@ -26,4 +27,6 @@ export { MagazzinoFornitoriService } from './services/magazzino-fornitori.servic
 export { MagazzinoMagazziniService } from './services/magazzino-magazzini.service';
 export { SediService } from './services/sedi.service';
 export { PiattaformaTenantService } from './services/piattaforma-tenant.service';
+export { NegozioOnlineGestioneService } from './services/negozio-online-gestione.service';
+export { NegozioOnlineService } from './services/negozio-online.service';
 export { UtentiDelSaloneService } from './services/utenti-del-salone.service';

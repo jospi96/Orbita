@@ -1,7 +1,9 @@
 package it.orbita.product.entity;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -12,6 +14,7 @@ import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.Table;
 
 import org.jspecify.annotations.Nullable;
@@ -52,6 +55,13 @@ public class ProductVariant extends TenantScopedEntity {
     @Column(name = "attribute_value_id", nullable = false)
     private Set<UUID> valueIds = new LinkedHashSet<>();
 
+    /** Prezzi fissati a mano per valuta (es. USD): vincono sul cambio del giorno. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "product_variant_price", joinColumns = @JoinColumn(name = "variant_id"))
+    @MapKeyColumn(name = "currency", length = 3)
+    @Column(name = "price", nullable = false, precision = 12, scale = 2)
+    private Map<String, BigDecimal> fixedPrices = new LinkedHashMap<>();
+
     protected ProductVariant() {}
 
     public ProductVariant(UUID productId, @Nullable UUID brandId, String code, BigDecimal price, Set<UUID> valueIds) {
@@ -83,6 +93,21 @@ public class ProductVariant extends TenantScopedEntity {
 
     public boolean isActive() {
         return active;
+    }
+
+    public Map<String, BigDecimal> getFixedPrices() {
+        return Map.copyOf(fixedPrices);
+    }
+
+    /** Sostituisce i prezzi fissi; le valute sono codici ISO a tre lettere maiuscole. */
+    public void replaceFixedPrices(Map<String, BigDecimal> prices) {
+        prices.forEach((currency, price) -> {
+            if (price == null || price.signum() < 0) {
+                throw new DomainValidationException("Il prezzo in " + currency + " non puo' essere negativo");
+            }
+        });
+        fixedPrices.clear();
+        fixedPrices.putAll(prices);
     }
 
     public Set<UUID> getValueIds() {

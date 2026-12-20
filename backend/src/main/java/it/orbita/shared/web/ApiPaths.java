@@ -19,6 +19,11 @@ public final class ApiPaths {
 
     public static final String INVENTORY = API_V1 + "/inventory";
 
+    /** Vetrina pubblica: il tenant si ricava dal dominio della richiesta. */
+    public static final String SHOP = API_V1 + "/shop";
+    /** Gestione del negozio online (insegne, domini, menu, recensioni). */
+    public static final String SHOP_ADMIN = API_V1 + "/shop-admin";
+
     public static final String MEDIA = API_V1 + "/media";
 
     private ApiPaths() {}

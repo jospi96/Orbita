@@ -11,7 +11,7 @@ export interface ProductResponse {
   code: string;
   deliveryExtension: string | null;
   id: string;
-  status: 'DRAFT' | 'PUBLISHED';
+  status: 'DRAFT' | 'LOCAL' | 'PUBLISHED';
   translations: Array<TranslationDto>;
   type: 'PHYSICAL' | 'VIRTUAL';
   variants: Array<VariantResponse>;

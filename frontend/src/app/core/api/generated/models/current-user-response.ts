@@ -25,6 +25,7 @@ export interface CurrentUserResponse {
     | 'PRODUCTS_MANAGE'
     | 'EXTENSIONS_MANAGE'
     | 'INVENTORY_MANAGE'
+    | 'STOREFRONT_MANAGE'
   >;
   roles: Array<'ADMIN' | 'MANAGER' | 'OPERATOR'>;
   superAdmin: boolean;

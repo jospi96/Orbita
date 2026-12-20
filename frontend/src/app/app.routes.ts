@@ -24,6 +24,7 @@ export const routes: Routes = [
       { path: 'login', loadChildren: () => import('@features/login/login.routes') },
       { path: 'agenda', loadChildren: () => import('@features/agenda/agenda.routes') },
       { path: 'catalogo', loadChildren: () => import('@features/catalog/catalog.routes') },
+      { path: 'negozio', loadChildren: () => import('@features/storefront/storefront.routes') },
       {
         path: 'magazzino',
         loadChildren: () => import('@features/inventory/inventory.routes'),
@@ -32,5 +33,7 @@ export const routes: Routes = [
       { path: 'impostazioni', loadChildren: () => import('@features/settings/settings.routes') },
     ],
   },
+  // Negozio online: pubblico, con un layout proprio (non la barra dello staff).
+  { path: 'shop', loadChildren: () => import('@features/shop/shop.routes') },
   { path: '**', redirectTo: '' },
 ];
