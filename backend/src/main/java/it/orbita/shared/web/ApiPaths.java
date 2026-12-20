@@ -17,6 +17,8 @@ public final class ApiPaths {
     /** Catalogo prodotti dell'azienda. */
     public static final String CATALOG = API_V1 + "/catalog";
 
+    public static final String INVENTORY = API_V1 + "/inventory";
+
     public static final String MEDIA = API_V1 + "/media";
 
     private ApiPaths() {}

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthSession } from '@core/auth/auth-session';
+import { homePath } from '@core/auth/home-path';
 import { problemCode, problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 
@@ -78,7 +79,7 @@ export class LoginPage {
       .login(this.email, this.password)
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
-        next: () => void this.router.navigateByUrl(this.redirect() || '/agenda'),
+        next: () => void this.router.navigateByUrl(this.redirect() || homePath(this.session)),
         error: (e: unknown) =>
           this.error.set(
             problemCode(e) === INVALID_CREDENTIALS

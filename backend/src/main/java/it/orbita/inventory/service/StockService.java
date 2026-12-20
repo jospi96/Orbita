@@ -1,0 +1,44 @@
+package it.orbita.inventory.service;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
+
+import org.jspecify.annotations.Nullable;
+
+import it.orbita.inventory.dto.Availability;
+import it.orbita.inventory.dto.InventorySummaryResponse;
+import it.orbita.inventory.dto.MovementPageResponse;
+import it.orbita.inventory.dto.MovementRequest;
+import it.orbita.inventory.dto.MovementResponse;
+import it.orbita.inventory.dto.StockPageResponse;
+import it.orbita.inventory.dto.StockPolicyRequest;
+import it.orbita.inventory.dto.StockPolicyResponse;
+import it.orbita.inventory.dto.StockRowResponse;
+import it.orbita.inventory.dto.ThresholdRequest;
+import it.orbita.inventory.dto.TransferRequest;
+
+/** Giacenze, movimenti e regole di magazzino dell'azienda corrente. */
+public interface StockService {
+
+    /** Situazione per variante, con la ricerca del catalogo; {@code page} parte da 0. */
+    StockPageResponse overview(@Nullable String query, int page, int size);
+
+    InventorySummaryResponse summary();
+
+    MovementPageResponse movements(@Nullable UUID variantId, @Nullable UUID warehouseId, int page, int size);
+
+    /** Carico, reso o rettifica inventariale. */
+    MovementResponse record(MovementRequest request);
+
+    /** Trasferimento tra magazzini: uscita ed entrata collegate. */
+    List<MovementResponse> transfer(TransferRequest request);
+
+    /** Regole valide per tutte le varianti del prodotto (giacenza seguita, vendita sotto zero). */
+    StockPolicyResponse updatePolicy(UUID productId, StockPolicyRequest request);
+
+    StockRowResponse updateThreshold(UUID variantId, ThresholdRequest request);
+
+    /** Disponibilita' online delle varianti richieste (le sconosciute vengono ignorate). */
+    List<Availability> availability(Collection<UUID> variantIds);
+}

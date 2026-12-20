@@ -1,4 +1,7 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
+import { AuthSession } from '@core/auth/auth-session';
+import { homePath } from '@core/auth/home-path';
 import { TemplateHost } from '@layout/template-host';
 
 /**
@@ -11,14 +14,23 @@ export const routes: Routes = [
     path: '',
     component: TemplateHost,
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'prenota' },
+      {
+        path: '',
+        pathMatch: 'full',
+        // Pagina iniziale secondo i moduli dell'azienda (un negozio non ha l'agenda).
+        redirectTo: () => inject(Router).parseUrl(homePath(inject(AuthSession))),
+      },
       { path: 'prenota', loadChildren: () => import('@features/booking/booking.routes') },
       { path: 'login', loadChildren: () => import('@features/login/login.routes') },
       { path: 'agenda', loadChildren: () => import('@features/agenda/agenda.routes') },
       { path: 'catalogo', loadChildren: () => import('@features/catalog/catalog.routes') },
+      {
+        path: 'magazzino',
+        loadChildren: () => import('@features/inventory/inventory.routes'),
+      },
       { path: 'gestione', loadChildren: () => import('@features/salon-admin/salon-admin.routes') },
       { path: 'impostazioni', loadChildren: () => import('@features/settings/settings.routes') },
     ],
   },
-  { path: '**', redirectTo: 'prenota' },
+  { path: '**', redirectTo: '' },
 ];

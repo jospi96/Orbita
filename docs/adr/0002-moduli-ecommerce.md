@@ -18,9 +18,9 @@ L'e-commerce è diviso in moduli Spring Modulith indipendenti, con le regole del
 | --- | --- | --- |
 | `extension` | registro delle estensioni (SPI `ExtensionProvider`) e loro configurazione per azienda | E0 |
 | `product` | catalogo: marchi, attributi, categorie, prodotti, varianti, traduzioni, import CSV | E1 |
-| `inventory` | magazzini, giacenze, movimenti, prenotazioni, lotti e seriali, fornitori e riordino | E2, E10 |
-| `ecommerce` | vetrina, carrello, checkout, ordini, preventivi, resi, sconti | E3–E8 |
-| `billing` | documenti fiscali, numerazioni, corrispettivi, invio SDI tramite estensione | E9 |
+| `inventory` | magazzini, giacenze, movimenti, prenotazioni, lotti e seriali, fornitori e riordino | E2, E3 |
+| `ecommerce` | vetrina, carrello, checkout, ordini, preventivi, resi, sconti | E4–E6, E8 |
+| `billing` | documenti fiscali, numerazioni, corrispettivi, invio SDI tramite estensione | E7 |
 
 Il flusso tra moduli passa per eventi:
 

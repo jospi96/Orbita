@@ -6,12 +6,17 @@
     <span>{{ theme.brandName() }}</span>
   </a>
   <nav aria-label="Navigazione principale">
-    <a routerLink="/prenota" routerLinkActive="active">Prenota</a>
-    @if (session.loggedIn()) {
+    @if (hasAgenda() || !session.loggedIn()) {
+      <a routerLink="/prenota" routerLinkActive="active">Prenota</a>
+    }
+    @if (hasAgenda()) {
       <a routerLink="/agenda" routerLinkActive="active">Agenda</a>
     }
     @if (session.canAny(['PRODUCTS_MANAGE', 'EXTENSIONS_MANAGE'])) {
       <a routerLink="/catalogo" routerLinkActive="active">Catalogo</a>
+    }
+    @if (session.can('INVENTORY_MANAGE')) {
+      <a routerLink="/magazzino" routerLinkActive="active">Magazzino</a>
     }
     @if (canManageSalon()) {
       <a routerLink="/gestione" routerLinkActive="active">Gestione</a>
