@@ -2,6 +2,8 @@ package it.orbita.inventory.service.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -19,15 +21,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.inventory.dao.InventoryItemRepository;
+import it.orbita.inventory.dao.SerialNumberRepository;
 import it.orbita.inventory.dao.StockLevelRepository;
+import it.orbita.inventory.dao.StockLotRepository;
 import it.orbita.inventory.dao.StockMovementRepository;
 import it.orbita.inventory.dao.StockPolicyRepository;
 import it.orbita.inventory.dao.WarehouseRepository;
 import it.orbita.inventory.dto.Availability;
 import it.orbita.inventory.dto.InventorySummaryResponse;
+import it.orbita.inventory.dto.LotResponse;
 import it.orbita.inventory.dto.MovementPageResponse;
 import it.orbita.inventory.dto.MovementRequest;
 import it.orbita.inventory.dto.MovementResponse;
+import it.orbita.inventory.dto.SerialResponse;
 import it.orbita.inventory.dto.StockPageResponse;
 import it.orbita.inventory.dto.StockPolicyRequest;
 import it.orbita.inventory.dto.StockPolicyResponse;
@@ -37,6 +43,7 @@ import it.orbita.inventory.dto.TransferRequest;
 import it.orbita.inventory.dto.WarehouseStock;
 import it.orbita.inventory.entity.InventoryItem;
 import it.orbita.inventory.entity.StockLevel;
+import it.orbita.inventory.entity.StockLot;
 import it.orbita.inventory.entity.StockMovement;
 import it.orbita.inventory.entity.StockPolicy;
 import it.orbita.inventory.entity.Warehouse;
@@ -64,6 +71,10 @@ class StockServiceImpl implements StockService {
     private final StockMovementRepository movements;
     private final InventoryItemRepository items;
     private final StockPolicyRepository policies;
+    private final LotServiceImpl lots;
+    private final StockLotRepository lotRepository;
+    private final SerialNumberRepository serialRepository;
+    private final Clock clock;
 
     StockServiceImpl(
             StockLedgerServiceImpl ledger,
@@ -72,7 +83,11 @@ class StockServiceImpl implements StockService {
             StockLevelRepository levels,
             StockMovementRepository movements,
             InventoryItemRepository items,
-            StockPolicyRepository policies) {
+            StockPolicyRepository policies,
+            LotServiceImpl lots,
+            StockLotRepository lotRepository,
+            SerialNumberRepository serialRepository,
+            Clock clock) {
         this.ledger = ledger;
         this.variants = variants;
         this.warehouses = warehouses;
@@ -80,6 +95,10 @@ class StockServiceImpl implements StockService {
         this.movements = movements;
         this.items = items;
         this.policies = policies;
+        this.lots = lots;
+        this.lotRepository = lotRepository;
+        this.serialRepository = serialRepository;
+        this.clock = clock;
     }
 
     @Override
@@ -141,8 +160,9 @@ class StockServiceImpl implements StockService {
                         InventoryErrorCode.INVALID_MOVEMENT, "Movimento non registrabile a mano: " + request.type());
         };
         BigDecimal cost = request.type() == MovementType.RECEIPT ? request.unitCost() : null;
+        var tracking = new LotServiceImpl.Tracking(request.lotCode(), request.expiresOn(), request.serialsOrEmpty());
         StockMovement movement =
-                ledger.apply(before, warehouse.getId(), request.type(), delta, cost, null, request.note());
+                ledger.apply(before, warehouse.getId(), request.type(), delta, cost, null, request.note(), tracking);
         ledger.warnIfLow(before);
         return toResponses(List.of(movement)).getFirst();
     }
@@ -166,9 +186,24 @@ class StockServiceImpl implements StockService {
         String reference =
                 "TRASF-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
         StockMovement out = ledger.apply(
-                before, from.getId(), MovementType.TRANSFER_OUT, -request.quantity(), null, reference, request.note());
+                before,
+                from.getId(),
+                MovementType.TRANSFER_OUT,
+                -request.quantity(),
+                null,
+                reference,
+                request.note(),
+                LotServiceImpl.Tracking.NONE);
         StockMovement in = ledger.apply(
-                before, to.getId(), MovementType.TRANSFER_IN, request.quantity(), null, reference, request.note());
+                before,
+                to.getId(),
+                MovementType.TRANSFER_IN,
+                request.quantity(),
+                null,
+                reference,
+                request.note(),
+                LotServiceImpl.Tracking.NONE);
+        lots.move(before, from.getId(), to.getId(), request.quantity());
         ledger.warnIfLow(before);
         return toResponses(List.of(out, in));
     }
@@ -177,7 +212,12 @@ class StockServiceImpl implements StockService {
     @Transactional
     public StockPolicyResponse updatePolicy(UUID productId, StockPolicyRequest request) {
         StockPolicy policy = policies.findByProductId(productId).orElseGet(() -> new StockPolicy(productId));
-        policy.update(request.trackStock(), request.allowBackorder());
+        policy.update(
+                request.trackStock(),
+                request.allowBackorder(),
+                request.trackLots(),
+                request.trackExpiry(),
+                request.trackSerials());
         return toResponse(policies.save(policy));
     }
 
@@ -197,6 +237,53 @@ class StockServiceImpl implements StockService {
         return ledger.snapshots(variants.find(variantIds)).values().stream()
                 .map(s -> new Availability(
                         s.variant().id(), s.trackStock(), s.allowBackorder(), s.availableOnline(online)))
+                .toList();
+    }
+
+    @Override
+    public List<LotResponse> lots(@Nullable UUID variantId, @Nullable Integer expiringWithinDays) {
+        LocalDate before =
+                expiringWithinDays == null ? null : LocalDate.now(clock).plusDays(Math.max(expiringWithinDays, 0));
+        List<StockLot> found = lotRepository.search(variantId, before);
+        Map<UUID, String> warehouseNames =
+                warehouses.findAll().stream().collect(Collectors.toMap(Warehouse::getId, Warehouse::getName));
+        Map<UUID, VariantSummary> variantMap =
+                variants
+                        .find(found.stream()
+                                .map(StockLot::getVariantId)
+                                .distinct()
+                                .toList())
+                        .stream()
+                        .collect(Collectors.toMap(VariantSummary::id, Function.identity()));
+        return found.stream()
+                .map(l -> {
+                    VariantSummary v = variantMap.get(l.getVariantId());
+                    return new LotResponse(
+                            l.getId(),
+                            l.getVariantId(),
+                            v == null ? "?" : v.code(),
+                            v == null ? "" : v.title(),
+                            l.getWarehouseId(),
+                            warehouseNames.getOrDefault(l.getWarehouseId(), "?"),
+                            l.getLotCode(),
+                            l.getExpiresOn(),
+                            l.getQuantity());
+                })
+                .toList();
+    }
+
+    @Override
+    public List<SerialResponse> serials(UUID variantId) {
+        Map<UUID, String> warehouseNames =
+                warehouses.findAll().stream().collect(Collectors.toMap(Warehouse::getId, Warehouse::getName));
+        return serialRepository.findByVariantIdOrderBySerialAsc(variantId).stream()
+                .map(s -> new SerialResponse(
+                        s.getId(),
+                        s.getSerial(),
+                        s.getWarehouseId(),
+                        warehouseNames.getOrDefault(s.getWarehouseId(), "?"),
+                        s.getStatus(),
+                        s.getReference()))
                 .toList();
     }
 
@@ -248,6 +335,9 @@ class StockServiceImpl implements StockService {
                 v.label(),
                 s.trackStock(),
                 s.allowBackorder(),
+                s.trackLots(),
+                s.trackExpiry(),
+                s.trackSerials(),
                 onHand,
                 s.heldTotal(),
                 s.availableOnline(online),
@@ -301,6 +391,12 @@ class StockServiceImpl implements StockService {
     }
 
     private static StockPolicyResponse toResponse(StockPolicy p) {
-        return new StockPolicyResponse(p.getProductId(), p.isTrackStock(), p.isAllowBackorder());
+        return new StockPolicyResponse(
+                p.getProductId(),
+                p.isTrackStock(),
+                p.isAllowBackorder(),
+                p.isTrackLots(),
+                p.isTrackExpiry(),
+                p.isTrackSerials());
     }
 }

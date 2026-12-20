@@ -613,6 +613,20 @@
         "required" : [ "configured", "key", "label", "required", "secret", "value" ],
         "type" : "object"
       },
+      "FromReorderRequest" : {
+        "properties" : {
+          "supplierId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "warehouseId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "supplierId", "warehouseId" ],
+        "type" : "object"
+      },
       "GenerateVariantsRequest" : {
         "properties" : {
           "attributes" : {
@@ -735,10 +749,22 @@
           "chargeSplitShipments" : {
             "type" : "boolean"
           },
+          "reorderPeriodDays" : {
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1,
+            "type" : "integer"
+          },
           "reservationMinutes" : {
             "format" : "int32",
             "maximum" : 240,
             "minimum" : 1,
+            "type" : "integer"
+          },
+          "safetyDays" : {
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 0,
             "type" : "integer"
           }
         },
@@ -749,12 +775,20 @@
           "chargeSplitShipments" : {
             "type" : "boolean"
           },
+          "reorderPeriodDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "reservationMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "safetyDays" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
-        "required" : [ "chargeSplitShipments", "reservationMinutes" ],
+        "required" : [ "chargeSplitShipments", "reorderPeriodDays", "reservationMinutes", "safetyDays" ],
         "type" : "object"
       },
       "InventorySummaryResponse" : {
@@ -818,6 +852,44 @@
           }
         },
         "required" : [ "email", "password" ],
+        "type" : "object"
+      },
+      "LotResponse" : {
+        "properties" : {
+          "expiresOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lotCode" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "variantCode" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "warehouseId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "warehouseName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "expiresOn", "id", "lotCode", "quantity", "title", "variantCode", "variantId", "warehouseId", "warehouseName" ],
         "type" : "object"
       },
       "MediaResponse" : {
@@ -901,6 +973,15 @@
       },
       "MovementRequest" : {
         "properties" : {
+          "expiresOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "lotCode" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
           "note" : {
             "maxLength" : 500,
             "minLength" : 0,
@@ -910,6 +991,16 @@
             "format" : "int32",
             "minimum" : 0,
             "type" : "integer"
+          },
+          "serials" : {
+            "items" : {
+              "maxLength" : 100,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 1000,
+            "minItems" : 0,
+            "type" : "array"
           },
           "type" : {
             "enum" : [ "RECEIPT", "SALE", "RETURN", "ADJUSTMENT", "TRANSFER_OUT", "TRANSFER_IN" ],
@@ -1452,6 +1543,204 @@
         "required" : [ "brandName", "code", "id", "maxPrice", "minPrice", "status", "title", "type", "variantCount" ],
         "type" : "object"
       },
+      "PurchaseOrderLineRequest" : {
+        "properties" : {
+          "quantity" : {
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "unitCost" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "variantId" ],
+        "type" : "object"
+      },
+      "PurchaseOrderLineResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "receivedQuantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "supplierCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "trackExpiry" : {
+            "type" : "boolean"
+          },
+          "trackLots" : {
+            "type" : "boolean"
+          },
+          "trackSerials" : {
+            "type" : "boolean"
+          },
+          "unitCost" : {
+            "type" : [ "number", "null" ]
+          },
+          "variantCode" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "label", "quantity", "receivedQuantity", "supplierCode", "title", "trackExpiry", "trackLots", "trackSerials", "unitCost", "variantCode", "variantId" ],
+        "type" : "object"
+      },
+      "PurchaseOrderRequest" : {
+        "properties" : {
+          "expectedOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PurchaseOrderLineRequest"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "supplierId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "warehouseId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "lines", "supplierId", "warehouseId" ],
+        "type" : "object"
+      },
+      "PurchaseOrderResponse" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "expectedOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PurchaseOrderLineResponse"
+            },
+            "type" : "array"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "SENT", "PARTIAL", "RECEIVED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "supplierEmail" : {
+            "type" : [ "string", "null" ]
+          },
+          "supplierId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "supplierName" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "warehouseId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "warehouseName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "expectedOn", "id", "lines", "note", "number", "status", "supplierEmail", "supplierId", "supplierName", "total", "warehouseId", "warehouseName" ],
+        "type" : "object"
+      },
+      "ReceiptLineRequest" : {
+        "properties" : {
+          "expiresOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "lineId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lotCode" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "serials" : {
+            "items" : {
+              "maxLength" : 100,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 1000,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "lineId" ],
+        "type" : "object"
+      },
+      "ReceiptRequest" : {
+        "properties" : {
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReceiptLineRequest"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "lines" ],
+        "type" : "object"
+      },
       "RefreshRequest" : {
         "properties" : {
           "refreshToken" : {
@@ -1470,6 +1759,85 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "ReorderResponse" : {
+        "properties" : {
+          "periodDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rows" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReorderRow"
+            },
+            "type" : "array"
+          },
+          "safetyDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "periodDays", "rows", "safetyDays" ],
+        "type" : "object"
+      },
+      "ReorderRow" : {
+        "properties" : {
+          "available" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "coverageDays" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "dailySales" : {
+            "type" : "number"
+          },
+          "incoming" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "leadTimeDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "purchasePrice" : {
+            "type" : [ "number", "null" ]
+          },
+          "reorderThreshold" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "suggested" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "supplierCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "supplierId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "supplierName" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "variantCode" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "available", "coverageDays", "dailySales", "incoming", "label", "leadTimeDays", "purchasePrice", "reorderThreshold", "suggested", "supplierCode", "supplierId", "supplierName", "title", "variantCode", "variantId" ],
         "type" : "object"
       },
       "RescheduleAppointmentRequest" : {
@@ -1518,6 +1886,33 @@
           }
         },
         "required" : [ "defaultModules", "defaultUiTemplate", "description", "displayName", "id", "sector" ],
+        "type" : "object"
+      },
+      "SerialResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : [ "string", "null" ]
+          },
+          "serial" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "IN_STOCK", "SOLD" ],
+            "type" : "string"
+          },
+          "warehouseId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "warehouseName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "reference", "serial", "status", "warehouseId", "warehouseName" ],
         "type" : "object"
       },
       "ServicePhaseDto" : {
@@ -1644,6 +2039,15 @@
           "allowBackorder" : {
             "type" : "boolean"
           },
+          "trackExpiry" : {
+            "type" : "boolean"
+          },
+          "trackLots" : {
+            "type" : "boolean"
+          },
+          "trackSerials" : {
+            "type" : "boolean"
+          },
           "trackStock" : {
             "type" : "boolean"
           }
@@ -1659,11 +2063,20 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "trackExpiry" : {
+            "type" : "boolean"
+          },
+          "trackLots" : {
+            "type" : "boolean"
+          },
+          "trackSerials" : {
+            "type" : "boolean"
+          },
           "trackStock" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "allowBackorder", "productId", "trackStock" ],
+        "required" : [ "allowBackorder", "productId", "trackExpiry", "trackLots", "trackSerials", "trackStock" ],
         "type" : "object"
       },
       "StockRowResponse" : {
@@ -1710,6 +2123,15 @@
           "title" : {
             "type" : "string"
           },
+          "trackExpiry" : {
+            "type" : "boolean"
+          },
+          "trackLots" : {
+            "type" : "boolean"
+          },
+          "trackSerials" : {
+            "type" : "boolean"
+          },
           "trackStock" : {
             "type" : "boolean"
           },
@@ -1730,7 +2152,145 @@
             "type" : "array"
           }
         },
-        "required" : [ "allowBackorder", "availableOnline", "averageCost", "label", "low", "onHand", "productCode", "productId", "productType", "reorderThreshold", "reserved", "title", "trackStock", "value", "variantCode", "variantId", "warehouses" ],
+        "required" : [ "allowBackorder", "availableOnline", "averageCost", "label", "low", "onHand", "productCode", "productId", "productType", "reorderThreshold", "reserved", "title", "trackExpiry", "trackLots", "trackSerials", "trackStock", "value", "variantCode", "variantId", "warehouses" ],
+        "type" : "object"
+      },
+      "SupplierItemRequest" : {
+        "properties" : {
+          "leadTimeDays" : {
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "preferred" : {
+            "type" : "boolean"
+          },
+          "purchasePrice" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "supplierCode" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "supplierId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "supplierId", "variantId" ],
+        "type" : "object"
+      },
+      "SupplierItemResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "leadTimeDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "preferred" : {
+            "type" : "boolean"
+          },
+          "purchasePrice" : {
+            "type" : [ "number", "null" ]
+          },
+          "supplierCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "supplierId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "supplierName" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "variantCode" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "label", "leadTimeDays", "preferred", "purchasePrice", "supplierCode", "supplierId", "supplierName", "title", "variantCode", "variantId" ],
+        "type" : "object"
+      },
+      "SupplierRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "notes" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "vatNumber" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
+      "SupplierResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "vatNumber" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "active", "email", "id", "name", "notes", "phone", "vatNumber" ],
         "type" : "object"
       },
       "SwitchTenantRequest" : {
@@ -5363,6 +5923,54 @@
         "tags" : [ "Magazzino - Giacenze" ]
       }
     },
+    "/api/v1/inventory/lots" : {
+      "get" : {
+        "operationId" : "stockLots",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "variantId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "expiringWithinDays",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LotResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lotti con merce, anche solo quelli in scadenza entro tanti giorni",
+        "tags" : [ "Magazzino - Giacenze" ]
+      }
+    },
     "/api/v1/inventory/movements" : {
       "get" : {
         "operationId" : "stockMovements",
@@ -5507,6 +6115,432 @@
           }
         },
         "summary" : "Regole di magazzino di un prodotto: giacenza seguita e vendita sotto zero",
+        "tags" : [ "Magazzino - Giacenze" ]
+      }
+    },
+    "/api/v1/inventory/purchase-orders" : {
+      "get" : {
+        "operationId" : "purchaseOrderList",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "DRAFT", "SENT", "PARTIAL", "RECEIVED", "CANCELLED" ],
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PurchaseOrderResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Elenca gli ordini ai fornitori, dal piu' recente",
+        "tags" : [ "Magazzino - Ordini ai fornitori" ]
+      },
+      "post" : {
+        "operationId" : "purchaseOrderCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PurchaseOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PurchaseOrderResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea un ordine in bozza",
+        "tags" : [ "Magazzino - Ordini ai fornitori" ]
+      }
+    },
+    "/api/v1/inventory/purchase-orders/from-reorder" : {
+      "post" : {
+        "operationId" : "purchaseOrderFromReorder",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FromReorderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PurchaseOrderResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea una bozza con le quantita' suggerite dal riordino per un fornitore",
+        "tags" : [ "Magazzino - Ordini ai fornitori" ]
+      }
+    },
+    "/api/v1/inventory/purchase-orders/{id}" : {
+      "get" : {
+        "operationId" : "purchaseOrderGet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PurchaseOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Legge un ordine al fornitore",
+        "tags" : [ "Magazzino - Ordini ai fornitori" ]
+      },
+      "put" : {
+        "operationId" : "purchaseOrderUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PurchaseOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PurchaseOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica un ordine in bozza",
+        "tags" : [ "Magazzino - Ordini ai fornitori" ]
+      }
+    },
+    "/api/v1/inventory/purchase-orders/{id}/cancel" : {
+      "post" : {
+        "operationId" : "purchaseOrderCancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PurchaseOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Annulla l'ordine",
+        "tags" : [ "Magazzino - Ordini ai fornitori" ]
+      }
+    },
+    "/api/v1/inventory/purchase-orders/{id}/receipts" : {
+      "post" : {
+        "operationId" : "purchaseOrderReceive",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReceiptRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PurchaseOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Carica in magazzino la merce arrivata, anche parziale",
+        "tags" : [ "Magazzino - Ordini ai fornitori" ]
+      }
+    },
+    "/api/v1/inventory/purchase-orders/{id}/send" : {
+      "post" : {
+        "operationId" : "purchaseOrderSend",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PurchaseOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Segna l'ordine come inviato al fornitore",
+        "tags" : [ "Magazzino - Ordini ai fornitori" ]
+      }
+    },
+    "/api/v1/inventory/reorder" : {
+      "get" : {
+        "operationId" : "reorderReport",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReorderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Varianti da riordinare, con copertura e quantita' suggerita",
+        "tags" : [ "Magazzino - Riordino" ]
+      }
+    },
+    "/api/v1/inventory/reorder/csv" : {
+      "get" : {
+        "operationId" : "reorderCsv",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "supplierId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "CSV del riordino di un fornitore (senza fornitore: varianti senza fornitore)",
+        "tags" : [ "Magazzino - Riordino" ]
+      }
+    },
+    "/api/v1/inventory/serials" : {
+      "get" : {
+        "operationId" : "stockSerials",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "variantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SerialResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Numeri di serie di una variante",
         "tags" : [ "Magazzino - Giacenze" ]
       }
     },
@@ -5657,6 +6691,237 @@
         },
         "summary" : "Valore del magazzino e varianti sotto scorta",
         "tags" : [ "Magazzino - Giacenze" ]
+      }
+    },
+    "/api/v1/inventory/suppliers" : {
+      "get" : {
+        "operationId" : "supplierList",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SupplierResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Elenca i fornitori",
+        "tags" : [ "Magazzino - Fornitori" ]
+      },
+      "post" : {
+        "operationId" : "supplierCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SupplierRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupplierResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea un fornitore",
+        "tags" : [ "Magazzino - Fornitori" ]
+      }
+    },
+    "/api/v1/inventory/suppliers/items" : {
+      "get" : {
+        "operationId" : "supplierItems",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "supplierId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "variantId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SupplierItemResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Articoli di un fornitore o fornitori di una variante",
+        "tags" : [ "Magazzino - Fornitori" ]
+      },
+      "put" : {
+        "operationId" : "supplierSaveItem",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SupplierItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupplierItemResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Crea o aggiorna l'articolo di un fornitore per una variante",
+        "tags" : [ "Magazzino - Fornitori" ]
+      }
+    },
+    "/api/v1/inventory/suppliers/items/{id}" : {
+      "delete" : {
+        "operationId" : "supplierDeleteItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Toglie un articolo dal fornitore",
+        "tags" : [ "Magazzino - Fornitori" ]
+      }
+    },
+    "/api/v1/inventory/suppliers/{id}" : {
+      "put" : {
+        "operationId" : "supplierUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SupplierRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupplierResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica un fornitore",
+        "tags" : [ "Magazzino - Fornitori" ]
       }
     },
     "/api/v1/inventory/transfers" : {

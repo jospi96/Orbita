@@ -8,9 +8,11 @@ import org.jspecify.annotations.Nullable;
 
 import it.orbita.inventory.dto.Availability;
 import it.orbita.inventory.dto.InventorySummaryResponse;
+import it.orbita.inventory.dto.LotResponse;
 import it.orbita.inventory.dto.MovementPageResponse;
 import it.orbita.inventory.dto.MovementRequest;
 import it.orbita.inventory.dto.MovementResponse;
+import it.orbita.inventory.dto.SerialResponse;
 import it.orbita.inventory.dto.StockPageResponse;
 import it.orbita.inventory.dto.StockPolicyRequest;
 import it.orbita.inventory.dto.StockPolicyResponse;
@@ -38,6 +40,11 @@ public interface StockService {
     StockPolicyResponse updatePolicy(UUID productId, StockPolicyRequest request);
 
     StockRowResponse updateThreshold(UUID variantId, ThresholdRequest request);
+
+    /** Lotti con merce; {@code expiringWithinDays} limita a quelli che scadono entro tanti giorni. */
+    List<LotResponse> lots(@Nullable UUID variantId, @Nullable Integer expiringWithinDays);
+
+    List<SerialResponse> serials(UUID variantId);
 
     /** Disponibilita' online delle varianti richieste (le sconosciute vengono ignorate). */
     List<Availability> availability(Collection<UUID> variantIds);

@@ -39,6 +39,32 @@ import { Alert } from '@shared/ui/alert/alert';
         Addebita al cliente le spedizioni in più quando l'ordine parte da più magazzini
       </label>
       <p class="muted">Se attivo, il cliente vede il costo in più prima di pagare.</p>
+      <h3>Riordino</h3>
+      <label class="field">
+        Giorni di vendite per la media
+        <input
+          name="period"
+          type="number"
+          min="1"
+          max="365"
+          required
+          [(ngModel)]="draft.reorderPeriodDays"
+        />
+      </label>
+      <label class="field">
+        Giorni di scorta di sicurezza
+        <input
+          name="safety"
+          type="number"
+          min="0"
+          max="365"
+          required
+          [(ngModel)]="draft.safetyDays"
+        />
+      </label>
+      <p class="muted">
+        La quantità suggerita copre i giorni di consegna del fornitore più questi giorni di scorta.
+      </p>
       <div>
         <button class="btn btn--primary" type="submit" [disabled]="busy() || !loaded()">
           Salva

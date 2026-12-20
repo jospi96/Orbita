@@ -1,0 +1,174 @@
+package it.orbita.inventory.service.impl;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import org.jspecify.annotations.Nullable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import it.orbita.inventory.dao.SupplierItemRepository;
+import it.orbita.inventory.dao.SupplierRepository;
+import it.orbita.inventory.dto.SupplierItemRequest;
+import it.orbita.inventory.dto.SupplierItemResponse;
+import it.orbita.inventory.dto.SupplierRequest;
+import it.orbita.inventory.dto.SupplierResponse;
+import it.orbita.inventory.entity.Supplier;
+import it.orbita.inventory.entity.SupplierItem;
+import it.orbita.inventory.exception.InventoryErrorCode;
+import it.orbita.inventory.service.SupplierService;
+import it.orbita.product.dto.VariantSummary;
+import it.orbita.product.service.VariantLookupService;
+import it.orbita.shared.exception.BusinessRuleException;
+import it.orbita.shared.exception.DomainValidationException;
+import it.orbita.shared.exception.ResourceNotFoundException;
+
+/** Fornitori con nome univoco; ogni variante ha al massimo un fornitore abituale. */
+@Service
+@Transactional(readOnly = true)
+class SupplierServiceImpl implements SupplierService {
+
+    private final SupplierRepository suppliers;
+    private final SupplierItemRepository items;
+    private final VariantLookupService variants;
+
+    SupplierServiceImpl(SupplierRepository suppliers, SupplierItemRepository items, VariantLookupService variants) {
+        this.suppliers = suppliers;
+        this.items = items;
+        this.variants = variants;
+    }
+
+    @Override
+    public List<SupplierResponse> list() {
+        return suppliers.findAllByOrderByNameAsc().stream()
+                .map(SupplierServiceImpl::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public SupplierResponse create(SupplierRequest request) {
+        requireUniqueName(request.name(), null);
+        Supplier supplier = new Supplier(request.name());
+        apply(supplier, request);
+        return toResponse(suppliers.save(supplier));
+    }
+
+    @Override
+    @Transactional
+    public SupplierResponse update(UUID id, SupplierRequest request) {
+        Supplier supplier = find(id);
+        requireUniqueName(request.name(), id);
+        apply(supplier, request);
+        return toResponse(supplier);
+    }
+
+    @Override
+    public List<SupplierItemResponse> items(@Nullable UUID supplierId, @Nullable UUID variantId) {
+        List<SupplierItem> found;
+        if (supplierId != null) {
+            found = items.findBySupplierId(supplierId).stream()
+                    .filter(i -> variantId == null || i.getVariantId().equals(variantId))
+                    .toList();
+        } else if (variantId != null) {
+            found = items.findByVariantId(variantId);
+        } else {
+            throw new DomainValidationException("Indica il fornitore o la variante");
+        }
+        return toResponses(found);
+    }
+
+    @Override
+    @Transactional
+    public SupplierItemResponse saveItem(SupplierItemRequest request) {
+        find(request.supplierId());
+        if (variants.find(List.of(request.variantId())).isEmpty()) {
+            throw new BusinessRuleException(InventoryErrorCode.UNKNOWN_VARIANT, "Variante inesistente");
+        }
+        SupplierItem item = items.findBySupplierIdAndVariantId(request.supplierId(), request.variantId())
+                .orElseGet(() -> new SupplierItem(request.supplierId(), request.variantId()));
+        boolean preferred = request.preferred()
+                || items.findByVariantId(request.variantId()).stream()
+                        .noneMatch(other -> other.isPreferred() && !other.equals(item));
+        if (preferred) {
+            items.findByVariantId(request.variantId()).stream()
+                    .filter(other -> !other.equals(item))
+                    .forEach(SupplierItem::unsetPreferred);
+        }
+        item.update(request.supplierCode(), request.purchasePrice(), request.leadTimeDays(), preferred);
+        return toResponses(List.of(items.save(item))).getFirst();
+    }
+
+    @Override
+    @Transactional
+    public void deleteItem(UUID id) {
+        SupplierItem item =
+                items.findById(id).orElseThrow(() -> new ResourceNotFoundException("Articolo fornitore", id));
+        items.delete(item);
+    }
+
+    private Supplier find(UUID id) {
+        return suppliers.findById(id).orElseThrow(() -> new ResourceNotFoundException("Fornitore", id));
+    }
+
+    private void requireUniqueName(String name, @Nullable UUID currentId) {
+        suppliers
+                .findByNameIgnoreCase(name.strip())
+                .filter(other -> !other.getId().equals(currentId))
+                .ifPresent(other -> {
+                    throw new BusinessRuleException(
+                            InventoryErrorCode.DUPLICATE_SUPPLIER, "Esiste gia' un fornitore con questo nome");
+                });
+    }
+
+    private static void apply(Supplier supplier, SupplierRequest r) {
+        supplier.update(r.name(), r.email(), r.phone(), r.vatNumber(), r.notes(), r.active());
+    }
+
+    private List<SupplierItemResponse> toResponses(List<SupplierItem> list) {
+        if (list.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, String> names =
+                suppliers
+                        .findAllById(list.stream()
+                                .map(SupplierItem::getSupplierId)
+                                .distinct()
+                                .toList())
+                        .stream()
+                        .collect(Collectors.toMap(Supplier::getId, Supplier::getName));
+        Map<UUID, VariantSummary> variantMap =
+                variants
+                        .find(list.stream()
+                                .map(SupplierItem::getVariantId)
+                                .distinct()
+                                .toList())
+                        .stream()
+                        .collect(Collectors.toMap(VariantSummary::id, Function.identity()));
+        return list.stream()
+                .map(i -> {
+                    VariantSummary v = variantMap.get(i.getVariantId());
+                    return new SupplierItemResponse(
+                            i.getId(),
+                            i.getSupplierId(),
+                            names.getOrDefault(i.getSupplierId(), "?"),
+                            i.getVariantId(),
+                            v == null ? "?" : v.code(),
+                            v == null ? "" : v.title(),
+                            v == null ? "" : v.label(),
+                            i.getSupplierCode(),
+                            i.getPurchasePrice(),
+                            i.getLeadTimeDays(),
+                            i.isPreferred());
+                })
+                .toList();
+    }
+
+    static SupplierResponse toResponse(Supplier s) {
+        return new SupplierResponse(
+                s.getId(), s.getName(), s.getEmail(), s.getPhone(), s.getVatNumber(), s.getNotes(), s.isActive());
+    }
+}

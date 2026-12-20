@@ -1,5 +1,7 @@
 package it.orbita.inventory.dao;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
@@ -23,4 +25,12 @@ public interface StockMovementRepository extends JpaRepository<StockMovement, UU
             @Param("variantId") @Nullable UUID variantId,
             @Param("warehouseId") @Nullable UUID warehouseId,
             Pageable pageable);
+
+    /** Pezzi venduti per variante da {@code since} in poi: righe [variante, pezzi]. */
+    @Query("""
+            select m.variantId, sum(-m.quantity) from StockMovement m
+            where m.type = it.orbita.inventory.model.MovementType.SALE and m.createdAt >= :since
+            group by m.variantId
+            """)
+    List<Object[]> salesSince(@Param("since") Instant since);
 }

@@ -45,6 +45,9 @@ class StockLedgerServiceImpl {
             VariantSummary variant,
             boolean trackStock,
             boolean allowBackorder,
+            boolean trackLots,
+            boolean trackExpiry,
+            boolean trackSerials,
             Map<UUID, Integer> onHand,
             Map<UUID, Integer> held,
             @Nullable InventoryItem item) {
@@ -82,6 +85,7 @@ class StockLedgerServiceImpl {
     private final StockPolicyRepository policies;
     private final StockReservationRepository reservations;
     private final WarehouseRepository warehouses;
+    private final LotServiceImpl lotService;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
@@ -92,6 +96,7 @@ class StockLedgerServiceImpl {
             StockPolicyRepository policies,
             StockReservationRepository reservations,
             WarehouseRepository warehouses,
+            LotServiceImpl lotService,
             ApplicationEventPublisher events,
             Clock clock) {
         this.levels = levels;
@@ -100,6 +105,7 @@ class StockLedgerServiceImpl {
         this.policies = policies;
         this.reservations = reservations;
         this.warehouses = warehouses;
+        this.lotService = lotService;
         this.events = events;
         this.clock = clock;
     }
@@ -142,6 +148,9 @@ class StockLedgerServiceImpl {
                             variant,
                             track,
                             backorder,
+                            policy != null && policy.isTrackLots(),
+                            policy != null && policy.isTrackExpiry(),
+                            policy != null && policy.isTrackSerials(),
                             onHand.getOrDefault(variant.id(), Map.of()),
                             held.getOrDefault(variant.id(), Map.of()),
                             itemMap.get(variant.id())));
@@ -158,8 +167,16 @@ class StockLedgerServiceImpl {
             int delta,
             @Nullable BigDecimal unitCost,
             @Nullable String reference,
-            @Nullable String note) {
+            @Nullable String note,
+            LotServiceImpl.Tracking tracking) {
         UUID variantId = before.variant().id();
+        if (type != MovementType.TRANSFER_IN && type != MovementType.TRANSFER_OUT) {
+            if (delta > 0) {
+                lotService.in(before, warehouseId, type, delta, tracking);
+            } else if (delta < 0) {
+                lotService.out(before, warehouseId, -delta, reference);
+            }
+        }
         if (type == MovementType.RECEIPT && unitCost != null && delta > 0) {
             InventoryItem item = items.findByVariantId(variantId).orElseGet(() -> new InventoryItem(variantId));
             item.receive(levels.totalOnHand(variantId), delta, unitCost);

@@ -28,5 +28,8 @@ public interface StockLevelRepository extends JpaRepository<StockLevel, UUID> {
     @Query("select coalesce(sum(s.onHand), 0) from StockLevel s where s.variantId = :variantId")
     int totalOnHand(@Param("variantId") UUID variantId);
 
+    @Query("select distinct s.variantId from StockLevel s")
+    List<UUID> stockedVariantIds();
+
     boolean existsByWarehouseIdAndOnHandNot(UUID warehouseId, int onHand);
 }

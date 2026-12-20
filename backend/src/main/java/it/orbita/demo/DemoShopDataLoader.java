@@ -17,10 +17,16 @@ import it.orbita.identity.dto.CreateUserRequest;
 import it.orbita.identity.model.SystemRole;
 import it.orbita.identity.service.UserService;
 import it.orbita.inventory.dto.MovementRequest;
+import it.orbita.inventory.dto.ReservationLineRequest;
+import it.orbita.inventory.dto.ReservationRequest;
+import it.orbita.inventory.dto.SupplierItemRequest;
+import it.orbita.inventory.dto.SupplierRequest;
 import it.orbita.inventory.dto.ThresholdRequest;
 import it.orbita.inventory.dto.WarehouseRequest;
 import it.orbita.inventory.model.MovementType;
+import it.orbita.inventory.service.ReservationService;
 import it.orbita.inventory.service.StockService;
+import it.orbita.inventory.service.SupplierService;
 import it.orbita.inventory.service.WarehouseService;
 import it.orbita.product.dto.AttributeSelection;
 import it.orbita.product.dto.AttributeValueRequest;
@@ -70,6 +76,8 @@ class DemoShopDataLoader implements ApplicationRunner {
     private final VariantLookupService variants;
     private final WarehouseService warehouses;
     private final StockService stock;
+    private final SupplierService suppliers;
+    private final ReservationService reservations;
 
     DemoShopDataLoader(
             TenantService tenants,
@@ -81,7 +89,9 @@ class DemoShopDataLoader implements ApplicationRunner {
             ProductService products,
             VariantLookupService variants,
             WarehouseService warehouses,
-            StockService stock) {
+            StockService stock,
+            SupplierService suppliers,
+            ReservationService reservations) {
         this.tenants = tenants;
         this.users = users;
         this.catalogSettings = catalogSettings;
@@ -92,6 +102,8 @@ class DemoShopDataLoader implements ApplicationRunner {
         this.variants = variants;
         this.warehouses = warehouses;
         this.stock = stock;
+        this.suppliers = suppliers;
+        this.reservations = reservations;
     }
 
     @Override
@@ -133,16 +145,58 @@ class DemoShopDataLoader implements ApplicationRunner {
             i++;
             receive(central, variant.id(), 3 + i % 5, "7.50");
             receive(store, variant.id(), i % 3, "7.50");
-            receive(depot, variant.id(), 20, "6.90");
+            if (!variant.productCode().startsWith("TSHIRT")) {
+                receive(depot, variant.id(), 20, "4.90");
+            }
             stock.updateThreshold(variant.id(), new ThresholdRequest(3));
         }
-        log.info("Magazzini demo creati per il negozio demo");
+        populateSuppliers(all);
+        log.info("Magazzini e fornitori demo creati per il negozio demo");
+    }
+
+    /** Fornitori con i loro articoli e qualche vendita, cosi' il riordino ha qualcosa da proporre. */
+    private void populateSuppliers(List<VariantSummary> all) {
+        UUID textiles = suppliers
+                .create(new SupplierRequest(
+                        "Tessuti Lombardi", "ordini@tessuti-lombardi.example", "+39 02 1234567", null, null, true))
+                .id();
+        UUID lumen = suppliers
+                .create(new SupplierRequest("Lumen Srl", "acquisti@lumen.example", null, null, null, true))
+                .id();
+        int sold = 0;
+        for (VariantSummary variant : all) {
+            if (variant.productType() != ProductType.PHYSICAL || !variant.active()) {
+                continue;
+            }
+            boolean tshirt = variant.productCode().startsWith("TSHIRT");
+            suppliers.saveItem(new SupplierItemRequest(
+                    tshirt ? textiles : lumen,
+                    variant.id(),
+                    (tshirt ? "TL-" : "LU-") + variant.code(),
+                    new BigDecimal(tshirt ? "6.50" : "5.00"),
+                    tshirt ? 10 : 14,
+                    true));
+            if (sold < 3) {
+                sold++;
+                var reservation = reservations.reserve(new ReservationRequest(
+                        "demo-" + variant.code(), List.of(new ReservationLineRequest(variant.id(), 3))));
+                reservations.confirm(reservation.id(), "DEMO-" + sold);
+            }
+        }
     }
 
     private void receive(UUID warehouse, UUID variant, int quantity, String cost) {
         if (quantity > 0) {
             stock.record(new MovementRequest(
-                    MovementType.RECEIPT, warehouse, variant, quantity, new BigDecimal(cost), "Carico iniziale demo"));
+                    MovementType.RECEIPT,
+                    warehouse,
+                    variant,
+                    quantity,
+                    new BigDecimal(cost),
+                    "Carico iniziale demo",
+                    null,
+                    null,
+                    null));
         }
     }
 

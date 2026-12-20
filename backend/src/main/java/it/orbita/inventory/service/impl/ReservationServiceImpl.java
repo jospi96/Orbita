@@ -110,7 +110,14 @@ class ReservationServiceImpl implements ReservationService {
             Snapshot snapshot = snapshots.get(line.getVariantId());
             if (line.getWarehouseId() != null && snapshot != null) {
                 ledger.apply(
-                        snapshot, line.getWarehouseId(), MovementType.SALE, -line.getQuantity(), null, reference, null);
+                        snapshot,
+                        line.getWarehouseId(),
+                        MovementType.SALE,
+                        -line.getQuantity(),
+                        null,
+                        reference,
+                        null,
+                        LotServiceImpl.Tracking.NONE);
             }
         }
         return toResponse(reservation);
