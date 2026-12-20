@@ -10,4 +10,5 @@ export interface VariantResponse {
   price: number;
   productId: string;
   values: Array<AttributeValueResponse>;
+  weightGrams: number | null;
 }

@@ -229,7 +229,8 @@ class PublicCatalogServiceImpl implements PublicCatalogService {
                                     variant.getCode(),
                                     variant.getPrice(),
                                     new LinkedHashMap<>(variant.getFixedPrices()),
-                                    options(variant, valueById, attributeById, product)))
+                                    options(variant, valueById, attributeById, product),
+                                    variant.getWeightGrams()))
                             .toList();
                     List<PublicImage> publicImages = imagesByProduct.getOrDefault(product.getId(), List.of()).stream()
                             .map(image -> new PublicImage(

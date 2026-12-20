@@ -14,7 +14,20 @@ public enum EcommerceErrorCode implements ErrorCode {
     INVALID_MENU(HttpStatus.UNPROCESSABLE_CONTENT),
     PRODUCT_NOT_AVAILABLE(HttpStatus.UNPROCESSABLE_CONTENT),
     INSUFFICIENT_STOCK(HttpStatus.CONFLICT),
-    CART_EXPIRED(HttpStatus.GONE);
+    CART_EXPIRED(HttpStatus.GONE),
+    CART_EMPTY(HttpStatus.UNPROCESSABLE_CONTENT),
+    /** Il carrello e' cambiato dopo l'apertura del checkout: va riaperto. */
+    CART_CHANGED(HttpStatus.CONFLICT),
+    /** Sono passati i minuti della prenotazione: la merce va prenotata di nuovo. */
+    CHECKOUT_EXPIRED(HttpStatus.GONE),
+    CHECKOUT_NOT_STARTED(HttpStatus.CONFLICT),
+    SHIPPING_NOT_AVAILABLE(HttpStatus.UNPROCESSABLE_CONTENT),
+    PICKUP_NOT_AVAILABLE(HttpStatus.UNPROCESSABLE_CONTENT),
+    PAYMENT_NOT_AVAILABLE(HttpStatus.UNPROCESSABLE_CONTENT),
+    INVALID_ADDRESS(HttpStatus.UNPROCESSABLE_CONTENT),
+    INVALID_INVOICE_DATA(HttpStatus.UNPROCESSABLE_CONTENT),
+    INVALID_PICKUP_POINT(HttpStatus.UNPROCESSABLE_CONTENT),
+    ORDER_STATE(HttpStatus.CONFLICT);
 
     private final HttpStatus status;
 

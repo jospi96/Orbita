@@ -1,0 +1,335 @@
+package it.orbita.ecommerce.entity;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
+
+import org.jspecify.annotations.Nullable;
+
+import it.orbita.ecommerce.exception.EcommerceErrorCode;
+import it.orbita.ecommerce.model.DeliveryMethod;
+import it.orbita.ecommerce.model.OrderStatus;
+import it.orbita.shared.entity.TenantScopedEntity;
+import it.orbita.shared.exception.InvalidStateException;
+
+/**
+ * Ordine del negozio. Righe, importi, indirizzi e dati di fatturazione sono copiati al momento
+ * dell'acquisto: cambiare il catalogo o le tariffe non tocca gli ordini gia' fatti. Gli importi sono
+ * nella valuta dell'ordine, IVA inclusa; {@code totalEur} serve ai report.
+ */
+@Entity
+@Table(name = "shop_order")
+public class ShopOrder extends TenantScopedEntity {
+
+    @Column(nullable = false, length = 20, updatable = false)
+    private String number;
+
+    /** Segreto del link con cui l'ospite segue il suo ordine. */
+    @Column(nullable = false, length = 64, unique = true, updatable = false)
+    private String token;
+
+    @Column(name = "storefront_id", nullable = false, updatable = false)
+    private UUID storefrontId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private OrderStatus status;
+
+    @Column(nullable = false, length = 3, updatable = false)
+    private String currency;
+
+    @Column(nullable = false, length = 2, updatable = false)
+    private String language;
+
+    @Column(name = "placed_at", nullable = false, updatable = false)
+    private Instant placedAt;
+
+    @Embedded
+    private OrderCustomer customer;
+
+    @Column(name = "customer_note", length = 1000)
+    private @Nullable String customerNote;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "delivery_method", nullable = false, length = 20)
+    private DeliveryMethod deliveryMethod;
+
+    @Embedded
+    @AttributeOverrides({
+        @AttributeOverride(name = "line", column = @Column(name = "ship_line")),
+        @AttributeOverride(name = "postalCode", column = @Column(name = "ship_postal_code")),
+        @AttributeOverride(name = "city", column = @Column(name = "ship_city")),
+        @AttributeOverride(name = "province", column = @Column(name = "ship_province")),
+        @AttributeOverride(name = "country", column = @Column(name = "ship_country"))
+    })
+    private @Nullable OrderAddress shippingAddress;
+
+    @Column(name = "shipping_rate_name", length = 100)
+    private @Nullable String shippingRateName;
+
+    @Column(name = "pickup_point_id")
+    private @Nullable UUID pickupPointId;
+
+    @Column(name = "pickup_point_name", length = 100)
+    private @Nullable String pickupPointName;
+
+    /** Spedizioni in cui parte la merce: piu' di una se l'ordine e' diviso tra magazzini. */
+    @Column(nullable = false)
+    private int shipments;
+
+    @Column(name = "payment_method", nullable = false, length = 60)
+    private String paymentMethod;
+
+    /** Entro quando deve arrivare il pagamento (bonifico); dopo l'ordine si annulla da solo. */
+    @Column(name = "payment_due_at")
+    private @Nullable Instant paymentDueAt;
+
+    @Column(name = "paid_at")
+    private @Nullable Instant paidAt;
+
+    @Column(name = "cancelled_at")
+    private @Nullable Instant cancelledAt;
+
+    @Embedded
+    private OrderTotals totals;
+
+    @Embedded
+    private @Nullable InvoiceDetails invoice;
+
+    @Column(name = "invoice_requested", nullable = false)
+    private boolean invoiceRequested;
+
+    @Column(name = "reservation_id")
+    private @Nullable UUID reservationId;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "shop_order_line", joinColumns = @JoinColumn(name = "order_id"))
+    @OrderColumn(name = "position")
+    private List<OrderLine> lines = new ArrayList<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "shop_order_payment_info", joinColumns = @JoinColumn(name = "order_id"))
+    @MapKeyColumn(name = "info_key", length = 50)
+    @Column(name = "info_value", nullable = false, length = 500)
+    private Map<String, String> paymentInfo = new LinkedHashMap<>();
+
+    protected ShopOrder() {}
+
+    public ShopOrder(
+            OrderHeader header,
+            OrderCustomer customer,
+            @Nullable String customerNote,
+            OrderDelivery delivery,
+            String paymentMethod,
+            OrderTotals totals,
+            @Nullable InvoiceDetails invoice,
+            List<OrderLine> lines) {
+        this.number = header.number();
+        this.token = header.token();
+        this.storefrontId = header.storefrontId();
+        this.currency = header.currency();
+        this.language = header.language();
+        this.placedAt = header.placedAt();
+        this.customer = Objects.requireNonNull(customer, "customer");
+        this.customerNote = customerNote;
+        this.deliveryMethod = delivery.method();
+        this.shippingAddress = delivery.address();
+        this.shippingRateName = delivery.rateName();
+        this.pickupPointId = delivery.pickupPointId();
+        this.pickupPointName = delivery.pickupPointName();
+        this.shipments = delivery.shipments();
+        this.paymentMethod = paymentMethod;
+        this.totals = Objects.requireNonNull(totals, "totals");
+        this.invoice = invoice;
+        this.invoiceRequested = invoice != null;
+        this.lines.addAll(lines);
+        this.status = OrderStatus.PENDING_PAYMENT;
+    }
+
+    /** Numero, link segreto, insegna, valuta e lingua dell'ordine. */
+    public record OrderHeader(
+            String number, String token, UUID storefrontId, String currency, String language, Instant placedAt) {}
+
+    /** Consegna scelta al checkout. */
+    public record OrderDelivery(
+            DeliveryMethod method,
+            @Nullable OrderAddress address,
+            @Nullable String rateName,
+            @Nullable UUID pickupPointId,
+            @Nullable String pickupPointName,
+            int shipments) {}
+
+    // --- transizioni ---------------------------------------------------------------------------
+
+    /** Collega la prenotazione della merce e fissa lo stato iniziale secondo il metodo di pagamento. */
+    public void awaitPayment(UUID reservationId, @Nullable Instant dueAt, Map<String, String> info) {
+        this.reservationId = reservationId;
+        this.paymentDueAt = dueAt;
+        this.paymentInfo.clear();
+        this.paymentInfo.putAll(info);
+    }
+
+    /** Pagamento alla consegna o al ritiro: l'ordine passa subito in preparazione. */
+    public void confirmWithoutPayment(Map<String, String> info) {
+        requireStatus(OrderStatus.PENDING_PAYMENT);
+        this.paymentInfo.clear();
+        this.paymentInfo.putAll(info);
+        this.status = OrderStatus.PROCESSING;
+    }
+
+    public void markPaid(Instant now) {
+        requireStatus(OrderStatus.PENDING_PAYMENT);
+        this.status = OrderStatus.PAID;
+        this.paidAt = now;
+        this.paymentDueAt = null;
+    }
+
+    /** Annulla un ordine in attesa di pagamento. Gli annulli dopo lo scarico della merce arrivano con i resi (E6). */
+    public void cancel(Instant now) {
+        if (status != OrderStatus.PENDING_PAYMENT) {
+            throw new InvalidStateException(
+                    EcommerceErrorCode.ORDER_STATE,
+                    "L'ordine " + number + " si puo' annullare solo finche' e' in attesa di pagamento");
+        }
+        this.status = OrderStatus.CANCELLED;
+        this.cancelledAt = now;
+        this.paymentDueAt = null;
+    }
+
+    public void linkReservation(UUID reservationId) {
+        this.reservationId = reservationId;
+    }
+
+    private void requireStatus(OrderStatus expected) {
+        if (status != expected) {
+            throw new InvalidStateException(
+                    EcommerceErrorCode.ORDER_STATE, "L'ordine " + number + " non e' piu' in attesa di pagamento");
+        }
+    }
+
+    // --- lettura -------------------------------------------------------------------------------
+
+    public String getNumber() {
+        return number;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public UUID getStorefrontId() {
+        return storefrontId;
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+
+    public String getCurrency() {
+        return currency;
+    }
+
+    public String getLanguage() {
+        return language;
+    }
+
+    public Instant getPlacedAt() {
+        return placedAt;
+    }
+
+    public OrderCustomer getCustomer() {
+        return customer;
+    }
+
+    public @Nullable String getCustomerNote() {
+        return customerNote;
+    }
+
+    public DeliveryMethod getDeliveryMethod() {
+        return deliveryMethod;
+    }
+
+    public @Nullable OrderAddress getShippingAddress() {
+        return shippingAddress;
+    }
+
+    public @Nullable String getShippingRateName() {
+        return shippingRateName;
+    }
+
+    public @Nullable UUID getPickupPointId() {
+        return pickupPointId;
+    }
+
+    public @Nullable String getPickupPointName() {
+        return pickupPointName;
+    }
+
+    public int getShipments() {
+        return shipments;
+    }
+
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public @Nullable Instant getPaymentDueAt() {
+        return paymentDueAt;
+    }
+
+    public @Nullable Instant getPaidAt() {
+        return paidAt;
+    }
+
+    public @Nullable Instant getCancelledAt() {
+        return cancelledAt;
+    }
+
+    public OrderTotals getTotals() {
+        return totals;
+    }
+
+    public boolean isInvoiceRequested() {
+        return invoiceRequested;
+    }
+
+    public @Nullable InvoiceDetails getInvoice() {
+        return invoice;
+    }
+
+    public @Nullable UUID getReservationId() {
+        return reservationId;
+    }
+
+    public List<OrderLine> getLines() {
+        return List.copyOf(lines);
+    }
+
+    public Map<String, String> getPaymentInfo() {
+        return Map.copyOf(paymentInfo);
+    }
+
+    public BigDecimal getTotal() {
+        return totals.getTotal();
+    }
+}

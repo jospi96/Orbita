@@ -25,6 +25,9 @@ import it.orbita.ecommerce.exception.EcommerceErrorCode;
 import it.orbita.ecommerce.model.AvailabilityStatus;
 import it.orbita.ecommerce.service.ShopCartService;
 import it.orbita.inventory.dto.Availability;
+import it.orbita.inventory.dto.ReservationResponse;
+import it.orbita.inventory.model.ReservationStatus;
+import it.orbita.inventory.service.ReservationService;
 import it.orbita.inventory.service.StockService;
 import it.orbita.product.dto.PublicImage;
 import it.orbita.product.dto.PublicProduct;
@@ -44,6 +47,7 @@ class ShopCartServiceImpl implements ShopCartService {
     private final ShopSupportServiceImpl support;
     private final PublicCatalogService catalog;
     private final StockService stock;
+    private final ReservationService reservations;
     private final Clock clock;
 
     ShopCartServiceImpl(
@@ -51,7 +55,9 @@ class ShopCartServiceImpl implements ShopCartService {
             ShopSupportServiceImpl support,
             PublicCatalogService catalog,
             StockService stock,
+            ReservationService reservations,
             Clock clock) {
+        this.reservations = reservations;
         this.carts = carts;
         this.support = support;
         this.catalog = catalog;
@@ -95,6 +101,7 @@ class ShopCartServiceImpl implements ShopCartService {
             }
         }
         cart.setQuantity(variantId, quantity, Instant.now(clock));
+        releaseHold(cart);
         return view(cart);
     }
 
@@ -114,6 +121,19 @@ class ShopCartServiceImpl implements ShopCartService {
     @Transactional
     public long deleteExpired() {
         return carts.deleteByExpiresAtBefore(Instant.now(clock));
+    }
+
+    /** Cambiato il carrello, la merce prenotata dal checkout torna libera: il checkout la riprenota. */
+    private void releaseHold(Cart cart) {
+        UUID reservationId = cart.getReservationId();
+        if (reservationId == null) {
+            return;
+        }
+        ReservationResponse reservation = reservations.get(reservationId);
+        if (reservation.status() == ReservationStatus.ACTIVE) {
+            reservations.release(reservationId);
+        }
+        cart.holdWith(null);
     }
 
     private Cart find(String domain, String token) {

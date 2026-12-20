@@ -32,6 +32,37 @@
         "required" : [ "action", "actorId", "actorName", "id", "occurredAt", "summary", "tenantId" ],
         "type" : "object"
       },
+      "AddressDto" : {
+        "properties" : {
+          "city" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "country" : {
+            "minLength" : 1,
+            "pattern" : "[A-Z]{2}",
+            "type" : "string"
+          },
+          "line" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "postalCode" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "province" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "city", "country", "line", "postalCode", "province" ],
+        "type" : "object"
+      },
       "AgendaEntryResponse" : {
         "properties" : {
           "channel" : {
@@ -421,6 +452,121 @@
           }
         },
         "required" : [ "active", "id", "name", "sortOrder" ],
+        "type" : "object"
+      },
+      "CheckoutQuote" : {
+        "properties" : {
+          "extraShipmentsCharge" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          },
+          "paymentFee" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          },
+          "shipments" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "shipping" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          },
+          "shippingOptions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShippingOption"
+            },
+            "type" : "array"
+          },
+          "shippingRateId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "subtotal" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          },
+          "total" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          },
+          "vat" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VatLine"
+            },
+            "type" : "array"
+          },
+          "vatTotal" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          }
+        },
+        "required" : [ "extraShipmentsCharge", "paymentFee", "shipments", "shipping", "shippingOptions", "shippingRateId", "subtotal", "total", "vat", "vatTotal" ],
+        "type" : "object"
+      },
+      "CheckoutQuoteRequest" : {
+        "properties" : {
+          "country" : {
+            "pattern" : "[A-Z]{2}",
+            "type" : "string"
+          },
+          "deliveryMethod" : {
+            "enum" : [ "SHIPPING", "PICKUP", "NONE" ],
+            "type" : "string"
+          },
+          "paymentMethod" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "pickupPointId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "shippingRateId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "deliveryMethod" ],
+        "type" : "object"
+      },
+      "CheckoutResponse" : {
+        "properties" : {
+          "anyCountry" : {
+            "type" : "boolean"
+          },
+          "cart" : {
+            "$ref" : "#/components/schemas/ShopCart"
+          },
+          "chargeSplitShipments" : {
+            "type" : "boolean"
+          },
+          "countries" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "expiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "needsDelivery" : {
+            "type" : "boolean"
+          },
+          "paymentMethods" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PaymentOption"
+            },
+            "type" : "array"
+          },
+          "pickupPoints" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PickupOption"
+            },
+            "type" : "array"
+          },
+          "shipments" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "anyCountry", "cart", "chargeSplitShipments", "countries", "expiresAt", "needsDelivery", "paymentMethods", "pickupPoints", "shipments" ],
         "type" : "object"
       },
       "CreateLocationRequest" : {
@@ -910,6 +1056,64 @@
         "required" : [ "lowStock", "value", "warehouses" ],
         "type" : "object"
       },
+      "InvoiceRequest" : {
+        "properties" : {
+          "address" : {
+            "$ref" : "#/components/schemas/AddressDto"
+          },
+          "name" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "pec" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sdiCode" : {
+            "pattern" : "[A-Za-z0-9]{7}",
+            "type" : "string"
+          },
+          "taxCode" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "vatId" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
+      "InvoiceResponse" : {
+        "properties" : {
+          "address" : {
+            "$ref" : "#/components/schemas/AddressDto"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pec" : {
+            "type" : [ "string", "null" ]
+          },
+          "sdiCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "taxCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "vatId" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "address", "name", "pec", "sdiCode", "taxCode", "vatId" ],
+        "type" : "object"
+      },
       "LocationResponse" : {
         "properties" : {
           "address" : {
@@ -1230,6 +1434,12 @@
             },
             "type" : "array",
             "uniqueItems" : true
+          },
+          "weightGrams" : {
+            "format" : "int32",
+            "maximum" : 1000000,
+            "minimum" : 0,
+            "type" : "integer"
           }
         },
         "required" : [ "code", "price" ],
@@ -1406,6 +1616,395 @@
           }
         },
         "required" : [ "columns", "custom", "decimalComma", "includeHeader", "separator", "supplierId" ],
+        "type" : "object"
+      },
+      "OrderLineResponse" : {
+        "properties" : {
+          "label" : {
+            "type" : [ "string", "null" ]
+          },
+          "lineTotal" : {
+            "type" : "number"
+          },
+          "productCode" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "unitPrice" : {
+            "type" : "number"
+          },
+          "variantCode" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vatRate" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "label", "lineTotal", "productCode", "quantity", "title", "unitPrice", "variantCode", "variantId", "vatRate" ],
+        "type" : "object"
+      },
+      "OrderPageResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderSummaryResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
+      "OrderResponse" : {
+        "properties" : {
+          "cancelledAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "deliveryMethod" : {
+            "enum" : [ "SHIPPING", "PICKUP", "NONE" ],
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "invoice" : {
+            "$ref" : "#/components/schemas/InvoiceResponse"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderLineResponse"
+            },
+            "type" : "array"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "paidAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "paymentDueAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "paymentFee" : {
+            "type" : "number"
+          },
+          "paymentInfo" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : "object"
+          },
+          "paymentMethod" : {
+            "type" : "string"
+          },
+          "paymentMethodName" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "pickupPointAddress" : {
+            "type" : [ "string", "null" ]
+          },
+          "pickupPointName" : {
+            "type" : [ "string", "null" ]
+          },
+          "placedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "shipments" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "shipping" : {
+            "type" : "number"
+          },
+          "shippingAddress" : {
+            "$ref" : "#/components/schemas/AddressDto"
+          },
+          "shippingRateName" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "PENDING_PAYMENT", "PAID", "PROCESSING", "SHIPPED", "READY_FOR_PICKUP", "DELIVERED", "CANCELLED", "REFUNDED" ],
+            "type" : "string"
+          },
+          "subtotal" : {
+            "type" : "number"
+          },
+          "token" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "vatTotal" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "cancelledAt", "currency", "deliveryMethod", "email", "firstName", "id", "lastName", "lines", "note", "number", "paidAt", "paymentDueAt", "paymentFee", "paymentInfo", "paymentMethod", "paymentMethodName", "phone", "pickupPointAddress", "pickupPointName", "placedAt", "shipments", "shipping", "shippingRateName", "status", "subtotal", "token", "total", "vatTotal" ],
+        "type" : "object"
+      },
+      "OrderSummaryResponse" : {
+        "properties" : {
+          "currency" : {
+            "type" : "string"
+          },
+          "customerName" : {
+            "type" : "string"
+          },
+          "deliveryMethod" : {
+            "enum" : [ "SHIPPING", "PICKUP", "NONE" ],
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "invoiceRequested" : {
+            "type" : "boolean"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "paymentMethod" : {
+            "type" : "string"
+          },
+          "placedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING_PAYMENT", "PAID", "PROCESSING", "SHIPPED", "READY_FOR_PICKUP", "DELIVERED", "CANCELLED", "REFUNDED" ],
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "currency", "customerName", "deliveryMethod", "email", "id", "invoiceRequested", "number", "paymentMethod", "placedAt", "status", "total" ],
+        "type" : "object"
+      },
+      "PaymentOption" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "deliveryMethods" : {
+            "items" : {
+              "enum" : [ "SHIPPING", "PICKUP", "NONE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "fee" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "deliveryMethods", "description", "fee", "name" ],
+        "type" : "object"
+      },
+      "PickupOption" : {
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "fee" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "openingHours" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "address", "fee", "id", "name", "openingHours" ],
+        "type" : "object"
+      },
+      "PickupPointRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "address" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "fee" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "openingHours" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "warehouseId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "address", "fee", "name", "warehouseId" ],
+        "type" : "object"
+      },
+      "PickupPointResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "address" : {
+            "type" : "string"
+          },
+          "fee" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "openingHours" : {
+            "type" : [ "string", "null" ]
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "warehouseId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "warehouseName" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "active", "address", "fee", "id", "name", "openingHours", "position", "warehouseId", "warehouseName" ],
+        "type" : "object"
+      },
+      "PlaceOrderRequest" : {
+        "properties" : {
+          "deliveryMethod" : {
+            "enum" : [ "SHIPPING", "PICKUP", "NONE" ],
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "firstName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "invoice" : {
+            "$ref" : "#/components/schemas/InvoiceRequest"
+          },
+          "lastName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "paymentMethod" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "pickupPointId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "shippingAddress" : {
+            "$ref" : "#/components/schemas/AddressDto"
+          },
+          "shippingRateId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "termsAccepted" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "deliveryMethod", "email", "firstName", "lastName", "paymentMethod" ],
         "type" : "object"
       },
       "PlatformSettingsRequest" : {
@@ -2299,6 +2898,138 @@
           }
         },
         "required" : [ "bookableOnline", "categoryId", "durationMinutes", "id", "name", "phases", "price", "requiredSkillIds" ],
+        "type" : "object"
+      },
+      "ShippingOption" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "price" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          },
+          "rateId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "price", "rateId" ],
+        "type" : "object"
+      },
+      "ShippingRateDto" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "basis" : {
+            "enum" : [ "FLAT", "WEIGHT", "AMOUNT" ],
+            "type" : "string"
+          },
+          "freeAbove" : {
+            "minimum" : 0,
+            "type" : [ "number", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "maxValue" : {
+            "minimum" : 0,
+            "type" : [ "number", "null" ]
+          },
+          "minValue" : {
+            "minimum" : 0,
+            "type" : [ "number", "null" ]
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "price" : {
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "active", "basis", "freeAbove", "id", "maxValue", "minValue", "name", "position", "price" ],
+        "type" : "object"
+      },
+      "ShippingZoneRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "allOtherCountries" : {
+            "type" : "boolean"
+          },
+          "countries" : {
+            "items" : {
+              "pattern" : "[A-Z]{2}",
+              "type" : "string"
+            },
+            "maxItems" : 250,
+            "minItems" : 0,
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rates" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShippingRateDto"
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "countries", "name", "rates" ],
+        "type" : "object"
+      },
+      "ShippingZoneResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "allOtherCountries" : {
+            "type" : "boolean"
+          },
+          "countries" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rates" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShippingRateDto"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "active", "allOtherCountries", "countries", "id", "name", "position", "rates" ],
         "type" : "object"
       },
       "ShopCart" : {
@@ -3592,6 +4323,12 @@
           "price" : {
             "minimum" : 0,
             "type" : "number"
+          },
+          "weightGrams" : {
+            "format" : "int32",
+            "maximum" : 1000000,
+            "minimum" : 0,
+            "type" : "integer"
           }
         },
         "required" : [ "code", "price" ],
@@ -3624,9 +4361,25 @@
               "$ref" : "#/components/schemas/AttributeValueResponse"
             },
             "type" : "array"
+          },
+          "weightGrams" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "active", "barcode", "code", "id", "price", "productId", "values" ],
+        "required" : [ "active", "barcode", "code", "id", "price", "productId", "values", "weightGrams" ],
+        "type" : "object"
+      },
+      "VatLine" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "rate" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "amount", "rate" ],
         "type" : "object"
       },
       "WarehouseRequest" : {
@@ -8941,6 +9694,467 @@
         "tags" : [ "Negozio online - Gestione" ]
       }
     },
+    "/api/v1/shop-admin/orders" : {
+      "get" : {
+        "operationId" : "shopOrderAdminOrders",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "PENDING_PAYMENT", "PAID", "PROCESSING", "SHIPPED", "READY_FOR_PICKUP", "DELIVERED", "CANCELLED", "REFUNDED" ],
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ordini dal piu' recente, filtrabili per stato e per numero, email o cognome",
+        "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      }
+    },
+    "/api/v1/shop-admin/orders/{id}" : {
+      "get" : {
+        "operationId" : "shopOrderAdminOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Dettaglio di un ordine",
+        "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      }
+    },
+    "/api/v1/shop-admin/orders/{id}/cancel" : {
+      "post" : {
+        "operationId" : "shopOrderAdminCancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Annulla un ordine in attesa di pagamento e libera la merce",
+        "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      }
+    },
+    "/api/v1/shop-admin/orders/{id}/payment" : {
+      "post" : {
+        "operationId" : "shopOrderAdminMarkPaid",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Segna come arrivato il pagamento (es. bonifico): la merce prenotata si scarica",
+        "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      }
+    },
+    "/api/v1/shop-admin/pickup-points" : {
+      "get" : {
+        "operationId" : "shopOrderAdminPickupPoints",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PickupPointResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Punti di ritiro",
+        "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      },
+      "post" : {
+        "operationId" : "shopOrderAdminCreatePickupPoint",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PickupPointRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PickupPointResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea un punto di ritiro in un magazzino",
+        "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      }
+    },
+    "/api/v1/shop-admin/pickup-points/{id}" : {
+      "delete" : {
+        "operationId" : "shopOrderAdminDeletePickupPoint",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina un punto di ritiro",
+        "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      },
+      "put" : {
+        "operationId" : "shopOrderAdminUpdatePickupPoint",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PickupPointRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PickupPointResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica un punto di ritiro",
+        "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      }
+    },
+    "/api/v1/shop-admin/shipping-zones" : {
+      "get" : {
+        "operationId" : "shopOrderAdminZones",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ShippingZoneResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Zone di spedizione con le loro tariffe",
+        "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      },
+      "post" : {
+        "operationId" : "shopOrderAdminCreateZone",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShippingZoneRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShippingZoneResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea una zona di spedizione con le sue tariffe",
+        "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      }
+    },
+    "/api/v1/shop-admin/shipping-zones/{id}" : {
+      "delete" : {
+        "operationId" : "shopOrderAdminDeleteZone",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina una zona di spedizione",
+        "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      },
+      "put" : {
+        "operationId" : "shopOrderAdminUpdateZone",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShippingZoneRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShippingZoneResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica una zona e le sue tariffe (le tariffe senza id sono nuove, quelle assenti si tolgono)",
+        "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      }
+    },
     "/api/v1/shop-admin/storefronts" : {
       "get" : {
         "operationId" : "shopAdminList",
@@ -9551,6 +10765,88 @@
         "tags" : [ "Negozio online" ]
       }
     },
+    "/api/v1/shop/carts/{token}/checkout" : {
+      "post" : {
+        "operationId" : "publicShopStartCheckout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CheckoutResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Apre il checkout: prenota la merce per i minuti impostati e restituisce scadenza e opzioni",
+        "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/carts/{token}/checkout/quote" : {
+      "post" : {
+        "operationId" : "publicShopQuote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CheckoutQuoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CheckoutQuote"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Calcola spedizione, supplementi, IVA e totale per le scelte fatte finora",
+        "tags" : [ "Negozio online" ]
+      }
+    },
     "/api/v1/shop/carts/{token}/lines/{variantId}" : {
       "delete" : {
         "operationId" : "publicShopRemoveLine",
@@ -9647,6 +10943,52 @@
         "tags" : [ "Negozio online" ]
       }
     },
+    "/api/v1/shop/carts/{token}/orders" : {
+      "post" : {
+        "operationId" : "publicShopPlaceOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlaceOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Conferma l'ordine come ospite e svuota il carrello",
+        "tags" : [ "Negozio online" ]
+      }
+    },
     "/api/v1/shop/filters" : {
       "get" : {
         "operationId" : "publicShopFilters",
@@ -9673,6 +11015,42 @@
           }
         },
         "summary" : "Marchi e attributi con cui filtrare i prodotti",
+        "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/orders/{token}" : {
+      "get" : {
+        "operationId" : "publicShopOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ordine letto con il link segreto dell'ospite",
         "tags" : [ "Negozio online" ]
       }
     },

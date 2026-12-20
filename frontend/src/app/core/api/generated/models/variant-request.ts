@@ -6,4 +6,5 @@ export interface VariantRequest {
   barcode?: string;
   code: string;
   price: number;
+  weightGrams?: number;
 }

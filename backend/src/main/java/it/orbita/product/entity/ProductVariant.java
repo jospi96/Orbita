@@ -31,6 +31,9 @@ import it.orbita.shared.util.Strings;
 @Table(name = "product_variant")
 public class ProductVariant extends TenantScopedEntity {
 
+    /** Una tonnellata: oltre non si spedisce con le tariffe del negozio. */
+    public static final int MAX_WEIGHT_GRAMS = 1_000_000;
+
     @Column(name = "product_id", nullable = false, updatable = false)
     private UUID productId;
 
@@ -49,6 +52,10 @@ public class ProductVariant extends TenantScopedEntity {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    /** Peso in grammi per calcolare le spedizioni; vuoto se non serve (es. prodotti virtuali). */
+    @Column(name = "weight_grams")
+    private @Nullable Integer weightGrams;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "product_variant_value", joinColumns = @JoinColumn(name = "variant_id"))
@@ -93,6 +100,17 @@ public class ProductVariant extends TenantScopedEntity {
 
     public boolean isActive() {
         return active;
+    }
+
+    public @Nullable Integer getWeightGrams() {
+        return weightGrams;
+    }
+
+    public void setWeightGrams(@Nullable Integer weightGrams) {
+        if (weightGrams != null && (weightGrams < 0 || weightGrams > MAX_WEIGHT_GRAMS)) {
+            throw new DomainValidationException("Peso non valido: " + weightGrams);
+        }
+        this.weightGrams = weightGrams;
     }
 
     public Map<String, BigDecimal> getFixedPrices() {
