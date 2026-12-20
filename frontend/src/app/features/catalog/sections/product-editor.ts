@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
-  computed,
   inject,
   input,
   output,
@@ -305,7 +304,11 @@ function emptyDraft(languages: string[]): ProductDraft {
                   [(ngModel)]="generatePrice"
                 />
               </label>
-              <button class="btn btn--primary" type="submit" [disabled]="busy() || !chosen().size">
+              <button
+                class="btn btn--primary"
+                type="submit"
+                [disabled]="busy() || !chosen().size || generatePrice === null"
+              >
                 Genera varianti
               </button>
             </form>
@@ -353,13 +356,10 @@ export class ProductEditor implements OnInit {
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
-  private readonly valueNames = computed(
-    () => new Map(this.attributes().flatMap((a) => a.values.map((v) => [v.id, v.value] as const))),
-  );
 
   protected draft: ProductDraft = emptyDraft(['it']);
   protected variantDrafts: Record<string, VariantDraft> = {};
-  protected generatePrice = 0;
+  protected generatePrice: number | null = null;
 
   ngOnInit(): void {
     forkJoin([
@@ -374,20 +374,28 @@ export class ProductEditor implements OnInit {
         this.brands.set(brands);
         this.categories.set(categories);
         this.attributes.set(attributes);
-        this.draft = emptyDraft(settings.languages);
-        const id = this.productId();
-        if (id) {
-          this.products.productGet({ id }).subscribe({
-            next: (p) => this.load(p),
-            error: (e: unknown) => this.error.set(problemMessage(e)),
-          });
+        if (!this.product()) {
+          this.draft = emptyDraft(settings.languages);
+        } else {
+          this.load(this.product()!);
         }
       },
       error: (e: unknown) => this.error.set(problemMessage(e)),
     });
+    const id = this.productId();
+    if (id) {
+      this.products.productGet({ id }).subscribe({
+        next: (p) => this.load(p),
+        error: (e: unknown) => this.error.set(problemMessage(e)),
+      });
+    }
   }
 
   protected canSave(): boolean {
+    // Un prodotto esistente non ancora caricato non deve diventare un prodotto nuovo.
+    if (this.productId() && !this.product()) {
+      return false;
+    }
     return (
       !!this.draft.code.trim() && !!this.draft.translations[this.defaultLanguage()]?.title.trim()
     );
@@ -441,6 +449,8 @@ export class ProductEditor implements OnInit {
     this.run(
       this.products.productChangeStatus({ id: product.id, body: { status } }),
       status === 'PUBLISHED' ? 'Prodotto pubblicato.' : 'Prodotto rimesso in bozza.',
+      undefined,
+      true,
     );
   }
 
@@ -454,10 +464,11 @@ export class ProductEditor implements OnInit {
     this.run(
       this.products.productGenerateVariants({
         id: product.id,
-        body: { attributes, price: this.generatePrice },
+        body: { attributes, price: this.generatePrice ?? 0 },
       }),
       'Varianti generate.',
       () => this.chosen.set(new Set()),
+      true,
     );
   }
 
@@ -480,10 +491,14 @@ export class ProductEditor implements OnInit {
       next: (updated) => {
         this.busy.set(false);
         this.notice.set('Variante salvata.');
-        this.load({
-          ...product,
-          variants: product.variants.map((v) => (v.id === updated.id ? updated : v)),
-        });
+        this.load(
+          {
+            ...product,
+            variants: product.variants.map((v) => (v.id === updated.id ? updated : v)),
+          },
+          true,
+          updated.id,
+        );
       },
       error: (e: unknown) => this.fail(e),
     });
@@ -493,6 +508,7 @@ export class ProductEditor implements OnInit {
     call: ReturnType<CatalogoProdottiService['productGet']>,
     notice: string,
     after?: (p: ProductResponse) => void,
+    keepEdits = false,
   ): void {
     this.busy.set(true);
     this.error.set(null);
@@ -501,15 +517,29 @@ export class ProductEditor implements OnInit {
       next: (p) => {
         this.busy.set(false);
         this.notice.set(notice);
-        this.load(p);
+        this.load(p, keepEdits);
         after?.(p);
       },
       error: (e: unknown) => this.fail(e),
     });
   }
 
-  private load(product: ProductResponse): void {
+  /**
+   * Mostra il prodotto. Con {@code keepEdits} le modifiche non salvate del modulo e delle righe
+   * variante restano, tranne la riga {@code refreshed} appena salvata.
+   */
+  private load(product: ProductResponse, keepEdits = false, refreshed?: string): void {
     this.product.set(product);
+    if (keepEdits) {
+      const previous = this.variantDrafts;
+      this.variantDrafts = Object.fromEntries(
+        product.variants.map((v) => [
+          v.id,
+          v.id !== refreshed && previous[v.id] ? previous[v.id] : variantDraft(v),
+        ]),
+      );
+      return;
+    }
     const translations = emptyDraft(this.languages()).translations;
     for (const t of product.translations) {
       translations[t.language] = { title: t.title, description: t.description ?? '' };
@@ -524,16 +554,15 @@ export class ProductEditor implements OnInit {
       price: null,
       barcode: '',
     };
-    this.variantDrafts = Object.fromEntries(
-      product.variants.map((v) => [
-        v.id,
-        { code: v.code, barcode: v.barcode ?? '', price: v.price, active: v.active },
-      ]),
-    );
+    this.variantDrafts = Object.fromEntries(product.variants.map((v) => [v.id, variantDraft(v)]));
   }
 
   private fail(error: unknown): void {
     this.busy.set(false);
     this.error.set(problemMessage(error));
   }
+}
+
+function variantDraft(v: VariantResponse): VariantDraft {
+  return { code: v.code, barcode: v.barcode ?? '', price: v.price, active: v.active };
 }

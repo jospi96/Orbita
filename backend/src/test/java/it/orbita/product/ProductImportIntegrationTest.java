@@ -15,6 +15,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
+import com.jayway.jsonpath.JsonPath;
+
 import it.orbita.support.TestTokens;
 import it.orbita.tenant.dto.CreateTenantRequest;
 import it.orbita.tenant.model.ModuleCode;
@@ -103,6 +105,30 @@ class ProductImportIntegrationTest {
                 .andExpect(jsonPath("$.errors[0].row").value(5));
         mvc.perform(get(API + "/products").with(manager))
                 .andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void aReimportWithoutDescriptionKeepsTheSavedOne() throws Exception {
+        upload("/import", CSV).andExpect(jsonPath("$.applied").value(true));
+        upload("/import", CSV.replace("\"Cotone; garzato\"", ""))
+                .andExpect(jsonPath("$.applied").value(true));
+
+        String list = mvc.perform(get(API + "/products").param("q", "FELPA").with(manager))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        String id = JsonPath.read(list, "$.items[0].id");
+        mvc.perform(get(API + "/products/" + id).with(manager))
+                .andExpect(jsonPath("$.translations[0].description").value("Cotone; garzato"));
+    }
+
+    @Test
+    void everyRowWithoutProductCodeGetsItsOwnError() throws Exception {
+        String csv = CSV + ";FISICO;;22;;;Penna;;PENNA-1;1,00;\n;FISICO;;22;;;Matita;;MATITA-1;1,00;\n";
+
+        upload("/import/preview", csv)
+                .andExpect(jsonPath("$.errors", hasSize(2)))
+                .andExpect(jsonPath("$.errors[*].row", containsInAnyOrder(5, 6)));
     }
 
     @Test

@@ -202,9 +202,11 @@ class ProductImportServiceImpl implements ProductImportService {
     private static List<List<Row>> groupByProduct(List<Row> rows) {
         Map<String, List<Row>> groups = new LinkedHashMap<>();
         for (Row row : rows) {
-            String code = Optional.ofNullable(row.get("codice_prodotto")).orElse("");
-            groups.computeIfAbsent(code.toLowerCase(Locale.ROOT), key -> new ArrayList<>())
-                    .add(row);
+            // Una riga senza codice prodotto resta da sola, cosi' ognuna riceve il suo errore.
+            String key = Optional.ofNullable(row.get("codice_prodotto"))
+                    .map(code -> code.toLowerCase(Locale.ROOT))
+                    .orElse("\u0000" + groups.size());
+            groups.computeIfAbsent(key, k -> new ArrayList<>()).add(row);
         }
         return List.copyOf(groups.values());
     }
@@ -276,7 +278,14 @@ class ProductImportServiceImpl implements ProductImportService {
             existing.ifPresent(p -> p.getTranslations()
                     .forEach(t -> translations.put(
                             t.getLanguage(), new TranslationDto(t.getLanguage(), t.getTitle(), t.getDescription()))));
-            translations.putAll(translationsOf(group));
+            // Una descrizione vuota nel file non cancella quella gia' salvata.
+            translationsOf(group)
+                    .forEach((language, t) -> translations.merge(
+                            language,
+                            t,
+                            (old, fresh) -> fresh.description() == null
+                                    ? new TranslationDto(language, fresh.title(), old.description())
+                                    : fresh));
             ProductRequest request = new ProductRequest(
                     code,
                     type,

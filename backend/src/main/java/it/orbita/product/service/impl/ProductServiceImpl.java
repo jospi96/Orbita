@@ -502,8 +502,10 @@ class ProductServiceImpl implements ProductService {
         Map<UUID, List<ProductVariant>> byProduct =
                 variants.findByProductIdIn(page.stream().map(Product::getId).toList()).stream()
                         .collect(Collectors.groupingBy(ProductVariant::getProductId));
+        Set<UUID> brandIds =
+                page.stream().map(Product::getBrandId).filter(Objects::nonNull).collect(Collectors.toSet());
         Map<UUID, String> brandNames =
-                brands.findAll().stream().collect(Collectors.toMap(Brand::getId, Brand::getName));
+                brands.findAllById(brandIds).stream().collect(Collectors.toMap(Brand::getId, Brand::getName));
         String defaultLanguage = settings.get().defaultLanguage();
         return page.stream()
                 .map(product -> {
