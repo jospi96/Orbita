@@ -26,6 +26,18 @@ public class StockPolicy extends TenantScopedEntity {
     @Column(name = "allow_backorder", nullable = false)
     private boolean allowBackorder;
 
+    /** Lotti: ogni carico indica il lotto, le vendite prelevano dal lotto che scade prima. */
+    @Column(name = "track_lots", nullable = false)
+    private boolean trackLots;
+
+    /** Scadenze dei lotti, per avvisare sui lotti in scadenza. Richiede i lotti. */
+    @Column(name = "track_expiry", nullable = false)
+    private boolean trackExpiry;
+
+    /** Numeri di serie: ogni pezzo caricato ha il suo. */
+    @Column(name = "track_serials", nullable = false)
+    private boolean trackSerials;
+
     protected StockPolicy() {}
 
     public StockPolicy(UUID productId) {
@@ -44,8 +56,25 @@ public class StockPolicy extends TenantScopedEntity {
         return allowBackorder;
     }
 
-    public void update(boolean trackStock, boolean allowBackorder) {
+    public boolean isTrackLots() {
+        return trackLots;
+    }
+
+    public boolean isTrackExpiry() {
+        return trackExpiry;
+    }
+
+    public boolean isTrackSerials() {
+        return trackSerials;
+    }
+
+    public void update(
+            boolean trackStock, boolean allowBackorder, boolean trackLots, boolean trackExpiry, boolean trackSerials) {
         this.trackStock = trackStock;
         this.allowBackorder = allowBackorder;
+        // La scadenza vive sul lotto: senza lotti non si segue.
+        this.trackLots = trackLots || trackExpiry;
+        this.trackExpiry = trackExpiry;
+        this.trackSerials = trackSerials;
     }
 }

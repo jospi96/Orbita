@@ -1,4 +1,4 @@
-import { MovementResponse } from '@core/api/generated/models';
+import { MovementResponse, PurchaseOrderResponse } from '@core/api/generated/models';
 
 export const MOVEMENT_TYPE_LABELS: Record<MovementResponse['type'], string> = {
   RECEIPT: 'Carico',
@@ -7,4 +7,12 @@ export const MOVEMENT_TYPE_LABELS: Record<MovementResponse['type'], string> = {
   ADJUSTMENT: 'Rettifica',
   TRANSFER_OUT: 'Trasferimento in uscita',
   TRANSFER_IN: 'Trasferimento in entrata',
+};
+
+export const PURCHASE_ORDER_STATUS_LABELS: Record<PurchaseOrderResponse['status'], string> = {
+  DRAFT: 'Bozza',
+  SENT: 'Inviato',
+  PARTIAL: 'Arrivato in parte',
+  RECEIVED: 'Arrivato',
+  CANCELLED: 'Annullato',
 };

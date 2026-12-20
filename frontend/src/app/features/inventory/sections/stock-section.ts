@@ -12,6 +12,7 @@ import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 
 type Action = 'RECEIPT' | 'RETURN' | 'ADJUSTMENT' | 'TRANSFER';
+type RuleKey = 'trackStock' | 'allowBackorder' | 'trackLots' | 'trackExpiry' | 'trackSerials';
 
 const PAGE_SIZE = 25;
 
@@ -104,22 +105,16 @@ const PAGE_SIZE = 25;
                     />
                   </td>
                   <td class="small">
-                    <label class="check">
-                      <input
-                        type="checkbox"
-                        [checked]="r.trackStock"
-                        (change)="savePolicy(r, !r.trackStock, r.allowBackorder)"
-                      />
-                      Segue la giacenza
-                    </label>
-                    <label class="check">
-                      <input
-                        type="checkbox"
-                        [checked]="r.allowBackorder"
-                        (change)="savePolicy(r, r.trackStock, !r.allowBackorder)"
-                      />
-                      Vendita sotto zero
-                    </label>
+                    @for (rule of rules; track rule.key) {
+                      <label class="check">
+                        <input
+                          type="checkbox"
+                          [checked]="r[rule.key]"
+                          (change)="toggleRule(r, rule.key)"
+                        />
+                        {{ rule.label }}
+                      </label>
+                    }
                   </td>
                   <td class="actions">
                     <button class="btn btn--small btn--ghost" type="button" (click)="open(r)">
@@ -169,6 +164,24 @@ const PAGE_SIZE = 25;
                             [(ngModel)]="quantity"
                           />
                         </label>
+                        @if (action === 'RECEIPT' && r.trackLots) {
+                          <label class="field">
+                            Lotto
+                            <input name="lot" maxlength="64" [(ngModel)]="lotCode" />
+                          </label>
+                        }
+                        @if (action === 'RECEIPT' && r.trackExpiry) {
+                          <label class="field">
+                            Scadenza
+                            <input name="expires" type="date" [(ngModel)]="expiresOn" />
+                          </label>
+                        }
+                        @if (action === 'RECEIPT' && r.trackSerials) {
+                          <label class="field">
+                            Numeri di serie (uno per riga)
+                            <textarea name="serials" rows="2" [(ngModel)]="serials"></textarea>
+                          </label>
+                        }
                         @if (action === 'RECEIPT') {
                           <label class="field">
                             Costo unitario €
@@ -305,6 +318,16 @@ export class StockSection {
   protected quantity: number | null = null;
   protected unitCost: number | null = null;
   protected note = '';
+  protected lotCode = '';
+  protected expiresOn = '';
+  protected serials = '';
+  protected readonly rules: readonly { key: RuleKey; label: string }[] = [
+    { key: 'trackStock', label: 'Segue la giacenza' },
+    { key: 'allowBackorder', label: 'Vendita sotto zero' },
+    { key: 'trackLots', label: 'Lotti' },
+    { key: 'trackExpiry', label: 'Scadenze' },
+    { key: 'trackSerials', label: 'Numeri di serie' },
+  ];
 
   constructor() {
     this.warehousesApi.warehouseList().subscribe({
@@ -341,6 +364,9 @@ export class StockSection {
     this.quantity = null;
     this.unitCost = null;
     this.note = '';
+    this.lotCode = '';
+    this.expiresOn = '';
+    this.serials = '';
     this.notice.set(null);
     this.selected.set(row);
   }
@@ -367,6 +393,12 @@ export class StockSection {
               quantity,
               unitCost: this.action === 'RECEIPT' ? (this.unitCost ?? undefined) : undefined,
               note,
+              lotCode: this.lotCode.trim() || undefined,
+              expiresOn: this.expiresOn || undefined,
+              serials: this.serials
+                .split('\n')
+                .map((x) => x.trim())
+                .filter((x) => x),
             },
           });
     this.busy.set(true);
@@ -396,14 +428,20 @@ export class StockSection {
       });
   }
 
-  protected savePolicy(row: StockRowResponse, trackStock: boolean, allowBackorder: boolean): void {
-    this.api
-      .stockUpdatePolicy({ productId: row.productId, body: { trackStock, allowBackorder } })
-      .subscribe({
-        // Le regole valgono per tutte le varianti del prodotto: si ricarica la pagina.
-        next: () => this.search(this.page()),
-        error: (e: unknown) => this.fail(e),
-      });
+  /** Le regole valgono per tutte le varianti del prodotto: dopo il salvataggio si ricarica. */
+  protected toggleRule(row: StockRowResponse, key: RuleKey): void {
+    const next = {
+      trackStock: row.trackStock,
+      allowBackorder: row.allowBackorder,
+      trackLots: row.trackLots,
+      trackExpiry: row.trackExpiry,
+      trackSerials: row.trackSerials,
+      [key]: !row[key],
+    };
+    this.api.stockUpdatePolicy({ productId: row.productId, body: next }).subscribe({
+      next: () => this.search(this.page()),
+      error: (e: unknown) => this.fail(e),
+    });
   }
 
   private replace(row: StockRowResponse): void {

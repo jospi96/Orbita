@@ -1,15 +1,36 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { InventorySettingsSection } from './sections/inventory-settings-section';
+import { LotsSection } from './sections/lots-section';
+import { PurchaseOrdersSection } from './sections/purchase-orders-section';
+import { ReorderSection } from './sections/reorder-section';
+import { SuppliersSection } from './sections/suppliers-section';
 import { MovementsSection } from './sections/movements-section';
 import { StockSection } from './sections/stock-section';
 import { WarehousesSection } from './sections/warehouses-section';
 
-type Tab = 'giacenze' | 'movimenti' | 'magazzini' | 'impostazioni';
+type Tab =
+  | 'giacenze'
+  | 'movimenti'
+  | 'riordino'
+  | 'ordini'
+  | 'fornitori'
+  | 'lotti'
+  | 'magazzini'
+  | 'impostazioni';
 
-/** Back office del magazzino: giacenze, storico dei movimenti, magazzini e impostazioni. */
+/** Back office del magazzino: giacenze, movimenti, riordino, fornitori, lotti, magazzini e impostazioni. */
 @Component({
   selector: 'app-inventory-page',
-  imports: [StockSection, MovementsSection, WarehousesSection, InventorySettingsSection],
+  imports: [
+    StockSection,
+    MovementsSection,
+    ReorderSection,
+    PurchaseOrdersSection,
+    SuppliersSection,
+    LotsSection,
+    WarehousesSection,
+    InventorySettingsSection,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page page--wide">
@@ -35,6 +56,18 @@ type Tab = 'giacenze' | 'movimenti' | 'magazzini' | 'impostazioni';
         @case ('movimenti') {
           <app-movements-section />
         }
+        @case ('riordino') {
+          <app-reorder-section (orderCreated)="openOrder($event)" />
+        }
+        @case ('ordini') {
+          <app-purchase-orders-section [openId]="orderToOpen()" />
+        }
+        @case ('fornitori') {
+          <app-suppliers-section />
+        }
+        @case ('lotti') {
+          <app-lots-section />
+        }
         @case ('magazzini') {
           <app-warehouses-section />
         }
@@ -49,8 +82,19 @@ export class InventoryPage {
   protected readonly tabs: readonly { id: Tab; label: string }[] = [
     { id: 'giacenze', label: 'Giacenze' },
     { id: 'movimenti', label: 'Movimenti' },
+    { id: 'riordino', label: 'Riordino' },
+    { id: 'ordini', label: 'Ordini fornitori' },
+    { id: 'fornitori', label: 'Fornitori' },
+    { id: 'lotti', label: 'Lotti' },
     { id: 'magazzini', label: 'Magazzini' },
     { id: 'impostazioni', label: 'Impostazioni' },
   ];
   protected readonly tab = signal<Tab>('giacenze');
+  protected readonly orderToOpen = signal<string | null>(null);
+
+  /** Dal riordino: apre la bozza appena creata negli ordini ai fornitori. */
+  protected openOrder(id: string): void {
+    this.orderToOpen.set(id);
+    this.tab.set('ordini');
+  }
 }

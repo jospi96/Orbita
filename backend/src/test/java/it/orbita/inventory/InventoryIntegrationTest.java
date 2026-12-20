@@ -202,7 +202,7 @@ class InventoryIntegrationTest {
     @Test
     void confirmingSellsTheGoodsAndReleasingFreesThem() {
         as(() -> {
-            settings.update(new InventorySettingsRequest(30, true));
+            settings.update(new InventorySettingsRequest(30, true, 30, 7));
             ReservationResponse sold = reserve("cart-1", tshirt, 3);
             assertThat(sold.chargeSplitShipments()).isTrue();
             assertThat(reservations.confirm(sold.id(), "ORD-1").status()).isEqualTo(ReservationStatus.CONFIRMED);
@@ -226,7 +226,7 @@ class InventoryIntegrationTest {
     @Test
     void backorderAndUntrackedVirtualProductsCanAlwaysBeSold() {
         as(() -> {
-            stock.updatePolicy(tshirtProduct, new StockPolicyRequest(true, true));
+            stock.updatePolicy(tshirtProduct, new StockPolicyRequest(true, true, false, false, false));
             ReservationResponse preorder = reserve("cart-1", tshirt, 10);
             assertThat(preorder.allocations())
                     .containsExactly(
@@ -271,7 +271,8 @@ class InventoryIntegrationTest {
                     .isInstanceOf(BusinessRuleException.class);
 
             clock.advance(Duration.ofSeconds(1));
-            stock.record(new MovementRequest(MovementType.ADJUSTMENT, second, tshirt, 1, null, "Inventario"));
+            stock.record(new MovementRequest(
+                    MovementType.ADJUSTMENT, second, tshirt, 1, null, "Inventario", null, null, null));
             assertThat(available(tshirt)).isEqualTo(7);
             assertThat(stock.movements(tshirt, second, 0, 1).items().getFirst().quantity())
                     .isEqualTo(-4);
@@ -297,7 +298,15 @@ class InventoryIntegrationTest {
 
     private void receive(UUID warehouse, UUID variant, int quantity, String cost) {
         stock.record(new MovementRequest(
-                MovementType.RECEIPT, warehouse, variant, quantity, cost == null ? null : new BigDecimal(cost), null));
+                MovementType.RECEIPT,
+                warehouse,
+                variant,
+                quantity,
+                cost == null ? null : new BigDecimal(cost),
+                null,
+                null,
+                null,
+                null));
     }
 
     private ReservationResponse reserve(String reference, UUID variant, int quantity) {

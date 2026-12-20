@@ -22,9 +22,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import it.orbita.inventory.dto.InventorySummaryResponse;
+import it.orbita.inventory.dto.LotResponse;
 import it.orbita.inventory.dto.MovementPageResponse;
 import it.orbita.inventory.dto.MovementRequest;
 import it.orbita.inventory.dto.MovementResponse;
+import it.orbita.inventory.dto.SerialResponse;
 import it.orbita.inventory.dto.StockPageResponse;
 import it.orbita.inventory.dto.StockPolicyRequest;
 import it.orbita.inventory.dto.StockPolicyResponse;
@@ -96,5 +98,19 @@ class StockController {
     @Operation(summary = "Soglia di riordino di una variante")
     StockRowResponse updateThreshold(@PathVariable UUID variantId, @Valid @RequestBody ThresholdRequest request) {
         return stock.updateThreshold(variantId, request);
+    }
+
+    @GetMapping("/lots")
+    @Operation(summary = "Lotti con merce, anche solo quelli in scadenza entro tanti giorni")
+    List<LotResponse> lots(
+            @RequestParam(required = false) @Nullable UUID variantId,
+            @RequestParam(required = false) @Nullable Integer expiringWithinDays) {
+        return stock.lots(variantId, expiringWithinDays);
+    }
+
+    @GetMapping("/serials")
+    @Operation(summary = "Numeri di serie di una variante")
+    List<SerialResponse> serials(@RequestParam UUID variantId) {
+        return stock.serials(variantId);
     }
 }

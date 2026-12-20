@@ -11,8 +11,12 @@ import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
 import { InventorySummaryResponse } from '../models/inventory-summary-response';
+import { LotResponse } from '../models/lot-response';
 import { MovementPageResponse } from '../models/movement-page-response';
 import { MovementResponse } from '../models/movement-response';
+import { SerialResponse } from '../models/serial-response';
+import { stockLots } from '../fn/magazzino-giacenze/stock-lots';
+import { StockLots$Params } from '../fn/magazzino-giacenze/stock-lots';
 import { stockMovements } from '../fn/magazzino-giacenze/stock-movements';
 import { StockMovements$Params } from '../fn/magazzino-giacenze/stock-movements';
 import { stockOverview } from '../fn/magazzino-giacenze/stock-overview';
@@ -22,6 +26,8 @@ import { StockPolicyResponse } from '../models/stock-policy-response';
 import { stockRecord } from '../fn/magazzino-giacenze/stock-record';
 import { StockRecord$Params } from '../fn/magazzino-giacenze/stock-record';
 import { StockRowResponse } from '../models/stock-row-response';
+import { stockSerials } from '../fn/magazzino-giacenze/stock-serials';
+import { StockSerials$Params } from '../fn/magazzino-giacenze/stock-serials';
 import { stockSummary } from '../fn/magazzino-giacenze/stock-summary';
 import { StockSummary$Params } from '../fn/magazzino-giacenze/stock-summary';
 import { stockTransfer } from '../fn/magazzino-giacenze/stock-transfer';
@@ -74,6 +80,44 @@ export class MagazzinoGiacenzeService extends BaseService {
   ): Observable<StockRowResponse> {
     const resp = this.stockUpdateThreshold$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<StockRowResponse>): StockRowResponse => r.body));
+  }
+
+  /** Path part for operation `stockLots()` */
+  static readonly StockLotsPath = '/api/v1/inventory/lots';
+
+  /**
+   * Lotti con merce, anche solo quelli in scadenza entro tanti giorni.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `stockLots()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  stockLots$Response(
+    params?: StockLots$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Array<LotResponse>>> {
+    const obs = stockLots(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Lotti con merce, anche solo quelli in scadenza entro tanti giorni.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `stockLots$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  stockLots(params?: StockLots$Params, context?: HttpContext): Observable<Array<LotResponse>> {
+    const resp = this.stockLots$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<Array<LotResponse>>): Array<LotResponse> => r.body),
+    );
   }
 
   /** Path part for operation `stockMovements()` */
@@ -191,6 +235,47 @@ export class MagazzinoGiacenzeService extends BaseService {
     const resp = this.stockUpdatePolicy$Response(params, context);
     return resp.pipe(
       map((r: StrictHttpResponse<StockPolicyResponse>): StockPolicyResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `stockSerials()` */
+  static readonly StockSerialsPath = '/api/v1/inventory/serials';
+
+  /**
+   * Numeri di serie di una variante.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `stockSerials()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  stockSerials$Response(
+    params: StockSerials$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Array<SerialResponse>>> {
+    const obs = stockSerials(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Numeri di serie di una variante.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `stockSerials$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  stockSerials(
+    params: StockSerials$Params,
+    context?: HttpContext,
+  ): Observable<Array<SerialResponse>> {
+    const resp = this.stockSerials$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<Array<SerialResponse>>): Array<SerialResponse> => r.body),
     );
   }
 

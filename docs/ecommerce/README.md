@@ -54,3 +54,17 @@ Le regole fiscali (corrispettivi, numerazioni) vanno confermate con un commercia
 - Per prodotto: giacenza seguita o illimitata (default: fisici seguiti, virtuali illimitati) e
   vendita sotto zero.
 - Soglia di riordino per variante: quando la disponibilità online la raggiunge parte l'evento `StockLow`.
+
+## Fornitori e riordino (E3)
+
+- Anagrafica fornitori; per ogni variante uno o più fornitori con codice, prezzo d'acquisto e
+  giorni di consegna. Uno è il fornitore abituale.
+- Report di riordino: media delle vendite nel periodo impostato (30 giorni di base), giorni di
+  copertura della giacenza libera, quantità suggerita = vendite attese nei giorni di consegna più
+  la scorta di sicurezza (7 giorni di base, e almeno la soglia di riordino + 1), meno giacenza
+  libera e merce già ordinata. Un CSV per ogni fornitore.
+- Ordini ai fornitori (numerati OF-00001...): bozza, anche dal riordino, invio, carico della merce
+  arrivata anche parziale. Il carico registra il costo e aggiorna il costo medio ponderato.
+- Lotti, scadenze e numeri di serie attivabili per prodotto. Le vendite prelevano dal lotto che
+  scade prima; i numeri di serie si registrano al carico e la vendita scarica il pezzo entrato per
+  primo (la scelta del pezzo al momento della spedizione arriverà con gli ordini, E6).

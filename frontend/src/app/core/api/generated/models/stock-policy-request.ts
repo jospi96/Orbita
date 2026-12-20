@@ -3,5 +3,8 @@
 
 export interface StockPolicyRequest {
   allowBackorder?: boolean;
+  trackExpiry?: boolean;
+  trackLots?: boolean;
+  trackSerials?: boolean;
   trackStock?: boolean;
 }

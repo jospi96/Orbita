@@ -30,6 +30,7 @@ class InventorySettingsServiceImpl implements InventorySettingsService {
     public InventorySettingsResponse update(InventorySettingsRequest request) {
         InventorySettings current = current();
         current.update(request.reservationMinutes(), request.chargeSplitShipments());
+        current.updateReorder(request.reorderPeriodDays(), request.safetyDays());
         return toResponse(settings.save(current));
     }
 
@@ -38,6 +39,7 @@ class InventorySettingsServiceImpl implements InventorySettingsService {
     }
 
     private static InventorySettingsResponse toResponse(InventorySettings s) {
-        return new InventorySettingsResponse(s.getReservationMinutes(), s.isChargeSplitShipments());
+        return new InventorySettingsResponse(
+                s.getReservationMinutes(), s.isChargeSplitShipments(), s.getReorderPeriodDays(), s.getSafetyDays());
     }
 }

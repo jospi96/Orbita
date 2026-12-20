@@ -15,6 +15,9 @@ export interface StockRowResponse {
   reorderThreshold: number | null;
   reserved: number;
   title: string;
+  trackExpiry: boolean;
+  trackLots: boolean;
+  trackSerials: boolean;
   trackStock: boolean;
   value: number | null;
   variantCode: string;

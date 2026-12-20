@@ -4,5 +4,8 @@
 export interface StockPolicyResponse {
   allowBackorder: boolean;
   productId: string;
+  trackExpiry: boolean;
+  trackLots: boolean;
+  trackSerials: boolean;
   trackStock: boolean;
 }

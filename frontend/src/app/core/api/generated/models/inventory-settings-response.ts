@@ -3,5 +3,7 @@
 
 export interface InventorySettingsResponse {
   chargeSplitShipments: boolean;
+  reorderPeriodDays: number;
   reservationMinutes: number;
+  safetyDays: number;
 }
