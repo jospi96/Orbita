@@ -15,6 +15,7 @@ export const routes: Routes = [
       { path: 'prenota', loadChildren: () => import('@features/booking/booking.routes') },
       { path: 'login', loadChildren: () => import('@features/login/login.routes') },
       { path: 'agenda', loadChildren: () => import('@features/agenda/agenda.routes') },
+      { path: 'catalogo', loadChildren: () => import('@features/catalog/catalog.routes') },
       { path: 'gestione', loadChildren: () => import('@features/salon-admin/salon-admin.routes') },
       { path: 'impostazioni', loadChildren: () => import('@features/settings/settings.routes') },
     ],

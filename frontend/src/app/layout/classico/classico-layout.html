@@ -10,6 +10,9 @@
     @if (session.loggedIn()) {
       <a routerLink="/agenda" routerLinkActive="active">Agenda</a>
     }
+    @if (session.canAny(['PRODUCTS_MANAGE', 'EXTENSIONS_MANAGE'])) {
+      <a routerLink="/catalogo" routerLinkActive="active">Catalogo</a>
+    }
     @if (canManageSalon()) {
       <a routerLink="/gestione" routerLinkActive="active">Gestione</a>
     }

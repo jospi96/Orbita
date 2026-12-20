@@ -7,5 +7,5 @@ export interface SectorProfileResponse {
   description: string | null;
   displayName: string;
   id: string;
-  sector: 'HAIRDRESSER' | 'MECHANIC';
+  sector: 'HAIRDRESSER' | 'MECHANIC' | 'RETAIL';
 }

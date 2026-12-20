@@ -4,5 +4,5 @@
 export interface CreateTenantRequest {
   modules?: Array<'AGENDA' | 'CASSA' | 'MARKETING' | 'ECOMMERCE'>;
   name: string;
-  sector: 'HAIRDRESSER' | 'MECHANIC';
+  sector: 'HAIRDRESSER' | 'MECHANIC' | 'RETAIL';
 }

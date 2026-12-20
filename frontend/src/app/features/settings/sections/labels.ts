@@ -15,4 +15,5 @@ export const MODULES: readonly { code: ModuleCode; label: string }[] = [
 export const SECTOR_LABELS: Record<TenantResponse['sector'], string> = {
   HAIRDRESSER: 'Parrucchiere',
   MECHANIC: 'Officina',
+  RETAIL: 'Commercio',
 };

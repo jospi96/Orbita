@@ -29,6 +29,7 @@ import it.orbita.identity.security.TokenIssuer;
 import it.orbita.identity.service.AuthService;
 import it.orbita.shared.exception.OrbitaException;
 import it.orbita.shared.tenancy.TenantTransactions;
+import it.orbita.tenant.model.ModuleCode;
 import it.orbita.tenant.service.TenantService;
 
 /**
@@ -199,6 +200,9 @@ class AuthServiceImpl implements AuthService {
                 .ifPresent(membership -> {
                     roles.addAll(membership.getRoles());
                     permissions.addAll(membership.permissions());
+                    // Lo staff riceve solo i permessi dei moduli attivi nella sua azienda.
+                    Set<ModuleCode> modules = tenants.get(tenantId).modules();
+                    permissions.removeIf(permission -> !permission.availableWith(modules));
                 });
         List<TenantMembershipResponse> tenantsOfUser = all.stream()
                 .sorted(Comparator.comparing(Membership::getCreatedAt))

@@ -12,6 +12,11 @@ public final class ApiPaths {
     /** Tema e immagini: pubblici, il salone e' facoltativo. */
     public static final String APPEARANCE = API_V1 + "/appearance";
 
+    /** Estensioni attivabili per azienda. */
+    public static final String EXTENSIONS = API_V1 + "/extensions";
+    /** Catalogo prodotti dell'azienda. */
+    public static final String CATALOG = API_V1 + "/catalog";
+
     public static final String MEDIA = API_V1 + "/media";
 
     private ApiPaths() {}
