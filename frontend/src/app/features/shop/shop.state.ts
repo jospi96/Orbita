@@ -1,0 +1,135 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { ShopCart, ShopPrice, ShopStorefrontResponse } from '@core/api/generated/models';
+import { NegozioOnlineService } from '@core/api/generated/services';
+import { problemMessage } from '@core/errors/problem-message';
+import { TenantStore } from '@core/tenant/tenant.store';
+import { Observable, of, switchMap, tap } from 'rxjs';
+
+const LANGUAGE_KEY = 'orbita.shop.language';
+const CURRENCY_KEY = 'orbita.shop.currency';
+const CART_KEY = 'orbita.shop.cart';
+
+/**
+ * Stato del negozio online: insegna del dominio, lingua e valuta scelte dal cliente e carrello.
+ * Il carrello dell'ospite si ritrova con il token salvato nel browser (valido 60 giorni).
+ */
+@Injectable({ providedIn: 'root' })
+export class ShopState {
+  private readonly api = inject(NegozioOnlineService);
+  private readonly tenants = inject(TenantStore);
+
+  readonly storefront = signal<ShopStorefrontResponse | null>(null);
+  readonly cart = signal<ShopCart | null>(null);
+  readonly error = signal<string | null>(null);
+  readonly language = signal<string | null>(localStorage.getItem(LANGUAGE_KEY));
+  readonly currency = signal<string | null>(localStorage.getItem(CURRENCY_KEY));
+  readonly cartCount = computed(() => this.cart()?.itemCount ?? 0);
+  /** Percorso del negozio nell'applicazione, senza barra finale. */
+  readonly base = '/shop';
+
+  /** Carica l'insegna (menu e testi nella lingua scelta) e poi il carrello salvato. */
+  load(): void {
+    this.api
+      .publicShopStorefront({
+        language: this.language() ?? undefined,
+        currency: this.currency() ?? undefined,
+      })
+      .subscribe({
+        next: (storefront) => {
+          this.error.set(null);
+          this.storefront.set(storefront);
+          this.remember(storefront.language, storefront.currency);
+          // Tema e immagini dell'azienda: come per la prenotazione, si leggono con il suo tenant.
+          this.tenants.set(storefront.tenantId);
+          this.loadCart();
+        },
+        error: (e: unknown) => this.error.set(problemMessage(e)),
+      });
+  }
+
+  setLanguage(language: string): void {
+    this.remember(language, this.currency());
+    this.load();
+  }
+
+  setCurrency(currency: string): void {
+    this.remember(this.language(), currency);
+    this.load();
+  }
+
+  /** Aggiunge (o toglie, con quantita' 0) una variante; crea il carrello alla prima aggiunta. */
+  setLine(variantId: string, quantity: number): Observable<ShopCart> {
+    return this.ensureCart().pipe(
+      switchMap((cart) =>
+        this.api.publicShopSetLine({ token: cart.token, variantId, body: { quantity } }),
+      ),
+      tap((cart) => this.cart.set(cart)),
+    );
+  }
+
+  /** "12,90 €" nella lingua del negozio. */
+  format(price: ShopPrice): string {
+    return new Intl.NumberFormat(this.language() ?? 'it', {
+      style: 'currency',
+      currency: price.currency,
+    }).format(price.amount);
+  }
+
+  private remember(language: string | null, currency: string | null): void {
+    this.language.set(language);
+    this.currency.set(currency);
+    if (language) {
+      localStorage.setItem(LANGUAGE_KEY, language);
+    }
+    if (currency) {
+      localStorage.setItem(CURRENCY_KEY, currency);
+    }
+  }
+
+  private ensureCart(): Observable<ShopCart> {
+    const current = this.cart();
+    if (current) {
+      return of(current);
+    }
+    return this.api
+      .publicShopCreateCart({
+        body: { currency: this.currency() ?? undefined, language: this.language() ?? undefined },
+      })
+      .pipe(
+        tap((cart) => {
+          localStorage.setItem(CART_KEY, cart.token);
+          this.cart.set(cart);
+        }),
+      );
+  }
+
+  private loadCart(): void {
+    const token = localStorage.getItem(CART_KEY);
+    if (!token) {
+      return;
+    }
+    this.api.publicShopCart({ token }).subscribe({
+      next: (cart) => {
+        // Il carrello segue lingua e valuta scelte adesso.
+        if (cart.currency !== this.currency() || cart.language !== this.language()) {
+          this.api
+            .publicShopPreferences({
+              token,
+              body: {
+                currency: this.currency() ?? cart.currency,
+                language: this.language() ?? cart.language,
+              },
+            })
+            .subscribe({ next: (updated) => this.cart.set(updated) });
+        } else {
+          this.cart.set(cart);
+        }
+      },
+      // Scaduto o sconosciuto: si riparte con un carrello nuovo alla prossima aggiunta.
+      error: () => {
+        localStorage.removeItem(CART_KEY);
+        this.cart.set(null);
+      },
+    });
+  }
+}

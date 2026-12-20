@@ -44,4 +44,15 @@ public final class ProductSpecifications {
             return cb.or(cb.like(cb.lower(root.get("code")), pattern, '\\'), cb.exists(sub));
         };
     }
+
+    /** Prodotti in almeno una delle categorie indicate. */
+    public static Specification<Product> inAnyCategory(java.util.Collection<UUID> categoryIds) {
+        return (root, query, cb) -> {
+            Subquery<UUID> sub = query.subquery(UUID.class);
+            Root<Product> inner = sub.from(Product.class);
+            Join<Product, UUID> category = inner.join("categoryIds");
+            sub.select(inner.get("id")).where(cb.equal(inner, root), category.in(categoryIds));
+            return cb.exists(sub);
+        };
+    }
 }

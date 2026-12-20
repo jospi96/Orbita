@@ -40,7 +40,8 @@ const PAGE_SIZE = 25;
             <select name="status" [(ngModel)]="status" (ngModelChange)="search(0)">
               <option value="">Tutti</option>
               <option value="DRAFT">Bozza</option>
-              <option value="PUBLISHED">Pubblicato</option>
+              <option value="LOCAL">In vendita localmente</option>
+              <option value="PUBLISHED">Pubblicato online</option>
             </select>
           </label>
           <button class="btn btn--ghost" type="submit">Cerca</button>

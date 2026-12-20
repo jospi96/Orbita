@@ -6,3 +6,6 @@ spring:
 orbita:
   scheduling:
     enabled: false
+  shop:
+    exchange-rates:
+      enabled: false

@@ -11,7 +11,7 @@ import { ProductPageResponse } from '../../models/product-page-response';
 
 export interface ProductSearch$Params {
   q?: string | null;
-  status?: 'DRAFT' | 'PUBLISHED' | null;
+  status?: 'DRAFT' | 'LOCAL' | 'PUBLISHED' | null;
   categoryId?: string | null;
   page?: number;
   size?: number;

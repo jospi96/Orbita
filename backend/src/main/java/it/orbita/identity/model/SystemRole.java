@@ -21,7 +21,8 @@ public enum SystemRole {
             Permission.CUSTOMERS_READ,
             Permission.PRODUCTS_MANAGE,
             Permission.EXTENSIONS_MANAGE,
-            Permission.INVENTORY_MANAGE)),
+            Permission.INVENTORY_MANAGE,
+            Permission.STOREFRONT_MANAGE)),
     OPERATOR(EnumSet.of(Permission.AGENDA_EDIT_OWN, Permission.ABSENCES_REQUEST, Permission.CUSTOMERS_READ));
 
     private final Set<Permission> permissions;

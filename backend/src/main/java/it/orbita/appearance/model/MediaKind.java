@@ -4,5 +4,7 @@ package it.orbita.appearance.model;
 public enum MediaKind {
     LOGO,
     FAVICON,
-    COVER
+    COVER,
+    /** Foto di un prodotto del catalogo. */
+    PRODUCT
 }

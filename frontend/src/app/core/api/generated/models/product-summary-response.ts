@@ -7,7 +7,7 @@ export interface ProductSummaryResponse {
   id: string;
   maxPrice: number | null;
   minPrice: number | null;
-  status: 'DRAFT' | 'PUBLISHED';
+  status: 'DRAFT' | 'LOCAL' | 'PUBLISHED';
   title: string;
   type: 'PHYSICAL' | 'VIRTUAL';
   variantCount: number;

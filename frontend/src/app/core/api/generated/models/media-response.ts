@@ -4,7 +4,7 @@
 export interface MediaResponse {
   contentType: string;
   id: string;
-  kind: 'LOGO' | 'FAVICON' | 'COVER';
+  kind: 'LOGO' | 'FAVICON' | 'COVER' | 'PRODUCT';
   sizeBytes: number;
   tenantId: string | null;
   url: string;

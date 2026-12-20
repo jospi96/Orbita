@@ -1,0 +1,253 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { PublicFilters, ShopProduct } from '@core/api/generated/models';
+import { NegozioOnlineService } from '@core/api/generated/services';
+import { problemMessage } from '@core/errors/problem-message';
+import { Alert } from '@shared/ui/alert/alert';
+import { ShopCard } from './shop-card';
+import { ShopState } from './shop.state';
+
+type Sort = 'TITLE' | 'PRICE_ASC' | 'PRICE_DESC';
+const PAGE_SIZE = 12;
+
+/** Prodotti di una categoria o risultati di una ricerca, con filtri e ordinamento. */
+@Component({
+  selector: 'app-shop-list',
+  imports: [FormsModule, ShopCard, Alert],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <h1>{{ heading() }}</h1>
+    @if (error(); as message) {
+      <app-alert>{{ message }}</app-alert>
+    }
+    <div class="layout">
+      <aside class="filters" aria-label="Filtri">
+        <label class="field">
+          Ordina per
+          <select name="sort" [ngModel]="sort()" (ngModelChange)="sort.set($event); page.set(0)">
+            <option value="TITLE">Nome</option>
+            <option value="PRICE_ASC">Prezzo crescente</option>
+            <option value="PRICE_DESC">Prezzo decrescente</option>
+          </select>
+        </label>
+        @if (filters(); as f) {
+          @if (f.brands.length) {
+            <label class="field">
+              Marchio
+              <select
+                name="brand"
+                [ngModel]="brand()"
+                (ngModelChange)="brand.set($event); page.set(0)"
+              >
+                <option [ngValue]="null">Tutti</option>
+                @for (b of f.brands; track b.id) {
+                  <option [ngValue]="b.id">{{ b.name }}</option>
+                }
+              </select>
+            </label>
+          }
+          @for (a of f.attributes; track a.id) {
+            <fieldset>
+              <legend>{{ a.name }}</legend>
+              @for (v of a.values; track v.id) {
+                <label class="check">
+                  <input type="checkbox" [checked]="values().has(v.id)" (change)="toggle(v.id)" />
+                  {{ v.value }}
+                </label>
+              }
+            </fieldset>
+          }
+        }
+        <div class="price">
+          <label class="field">
+            Prezzo da
+            <input
+              type="number"
+              min="0"
+              name="min"
+              [ngModel]="min()"
+              (ngModelChange)="min.set($event); page.set(0)"
+            />
+          </label>
+          <label class="field">
+            a
+            <input
+              type="number"
+              min="0"
+              name="max"
+              [ngModel]="max()"
+              (ngModelChange)="max.set($event); page.set(0)"
+            />
+          </label>
+        </div>
+      </aside>
+      <section>
+        <p class="muted">{{ total() }} prodotti</p>
+        <div class="grid">
+          @for (p of products(); track p.id) {
+            <app-shop-card [product]="p" />
+          } @empty {
+            <p class="muted">Nessun prodotto trovato.</p>
+          }
+        </div>
+        @if (pages() > 1) {
+          <nav class="pager" aria-label="Pagine">
+            <button
+              type="button"
+              class="btn"
+              [disabled]="page() === 0"
+              (click)="page.set(page() - 1)"
+            >
+              ← Precedente
+            </button>
+            <span>{{ page() + 1 }} / {{ pages() }}</span>
+            <button
+              type="button"
+              class="btn"
+              [disabled]="page() + 1 >= pages()"
+              (click)="page.set(page() + 1)"
+            >
+              Successiva →
+            </button>
+          </nav>
+        }
+      </section>
+    </div>
+  `,
+  styles: `
+    .layout {
+      display: grid;
+      grid-template-columns: 14rem 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 760px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .filters {
+      display: grid;
+      gap: 0.9rem;
+      align-content: start;
+    }
+    .field {
+      display: grid;
+      gap: 0.2rem;
+    }
+    fieldset {
+      border: 1px solid color-mix(in srgb, var(--color-text) 15%, transparent);
+      border-radius: var(--radius);
+    }
+    .check {
+      display: block;
+    }
+    .price {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+      gap: 1rem;
+    }
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .muted {
+      opacity: 0.7;
+    }
+  `,
+})
+export class ShopList {
+  protected readonly shop = inject(ShopState);
+  private readonly api = inject(NegozioOnlineService);
+  private readonly route = inject(ActivatedRoute);
+
+  /** Categoria della rotta {@code c/:category/:slug}; assente nella ricerca. */
+  readonly category = input<string | undefined>();
+  private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
+
+  protected readonly sort = signal<Sort>('TITLE');
+  protected readonly brand = signal<string | null>(null);
+  protected readonly values = signal<ReadonlySet<string>>(new Set());
+  protected readonly min = signal<number | null>(null);
+  protected readonly max = signal<number | null>(null);
+  protected readonly page = signal(0);
+  protected readonly products = signal<ShopProduct[]>([]);
+  protected readonly total = signal(0);
+  protected readonly filters = signal<PublicFilters | null>(null);
+  protected readonly error = signal<string | null>(null);
+
+  protected readonly pages = computed(() => Math.ceil(this.total() / PAGE_SIZE));
+  protected readonly heading = computed(() => {
+    const q = this.query().get('q');
+    if (q) {
+      return `Risultati per "${q}"`;
+    }
+    const id = this.category();
+    return this.shop.storefront()?.categories.find((c) => c.id === id)?.name ?? 'Prodotti';
+  });
+
+  constructor() {
+    this.api.publicShopFilters().subscribe({ next: (f) => this.filters.set(f) });
+    // Cambia categoria o ricerca: si riparte dalla prima pagina.
+    effect(() => {
+      this.category();
+      this.query();
+      untracked(() => this.page.set(0));
+    });
+    effect(() => {
+      const sf = this.shop.storefront();
+      if (!sf) {
+        return;
+      }
+      this.api
+        .publicShopProducts({
+          q: this.query().get('q'),
+          category: this.category() ?? null,
+          brand: this.brand(),
+          values: [...this.values()],
+          minPrice: this.min(),
+          maxPrice: this.max(),
+          sort: this.sort(),
+          language: sf.language,
+          currency: sf.currency,
+          page: this.page(),
+          size: PAGE_SIZE,
+        })
+        .subscribe({
+          next: (result) => {
+            this.error.set(null);
+            this.products.set(result.items);
+            this.total.set(result.total);
+          },
+          error: (e: unknown) => this.error.set(problemMessage(e)),
+        });
+    });
+  }
+
+  protected toggle(valueId: string): void {
+    const next = new Set(this.values());
+    if (!next.delete(valueId)) {
+      next.add(valueId);
+    }
+    this.values.set(next);
+    this.page.set(0);
+  }
+}

@@ -7,7 +7,8 @@ export const PRODUCT_TYPE_LABELS: Record<ProductResponse['type'], string> = {
 
 export const PRODUCT_STATUS_LABELS: Record<ProductResponse['status'], string> = {
   DRAFT: 'Bozza',
-  PUBLISHED: 'Pubblicato',
+  LOCAL: 'In vendita localmente',
+  PUBLISHED: 'Pubblicato online',
 };
 
 export const EXTENSION_TYPE_LABELS: Record<ExtensionResponse['type'], string> = {

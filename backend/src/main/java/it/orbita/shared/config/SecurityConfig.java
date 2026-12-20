@@ -36,6 +36,7 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import it.orbita.shared.exception.CommonErrorCode;
 import it.orbita.shared.security.OrbitaClaims;
 import it.orbita.shared.security.SecurityProperties;
+import it.orbita.shared.tenancy.DomainTenantResolver;
 import it.orbita.shared.tenancy.TenantFilter;
 import it.orbita.shared.tenancy.TenantStatus;
 import it.orbita.shared.web.ApiPaths;
@@ -56,6 +57,7 @@ public class SecurityConfig {
             HttpSecurity http,
             ProblemWriter problems,
             ObjectProvider<TenantStatus> tenantStatus,
+            ObjectProvider<DomainTenantResolver> domains,
             SecurityProperties properties)
             throws Exception {
         if (properties.requireHttps()) {
@@ -85,6 +87,9 @@ public class SecurityConfig {
                         // Tema e immagini servono anche alla pagina di login e alla prenotazione.
                         .requestMatchers(HttpMethod.GET, ApiPaths.APPEARANCE, ApiPaths.MEDIA + "/*")
                         .permitAll()
+                        // Vetrina: catalogo e carrello si usano senza account (il carrello e' protetto dal suo token).
+                        .requestMatchers(ApiPaths.SHOP + "/**")
+                        .permitAll()
                         .requestMatchers(ApiPaths.PLATFORM + "/**", ApiPaths.ADMIN + "/**")
                         .hasAuthority(OrbitaClaims.ROLE_SUPER_ADMIN)
                         .requestMatchers(ApiPaths.API_V1 + "/**")
@@ -101,7 +106,8 @@ public class SecurityConfig {
                                 problems.write(response, CommonErrorCode.AUTHENTICATION_REQUIRED, "Accesso richiesto"))
                         .accessDeniedHandler((request, response, ex) -> problems.write(
                                 response, CommonErrorCode.ACCESS_DENIED, "Permesso mancante per questa operazione")))
-                .addFilterAfter(new TenantFilter(problems, tenantStatus), BearerTokenAuthenticationFilter.class);
+                .addFilterAfter(
+                        new TenantFilter(problems, tenantStatus, domains), BearerTokenAuthenticationFilter.class);
         return http.build();
     }
 

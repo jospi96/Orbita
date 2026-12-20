@@ -10,7 +10,7 @@ import { RequestBuilder } from '../../request-builder';
 import { MediaResponse } from '../../models/media-response';
 
 export interface AdminAppearanceUpload$Params {
-  kind: 'LOGO' | 'FAVICON' | 'COVER';
+  kind: 'LOGO' | 'FAVICON' | 'COVER' | 'PRODUCT';
   tenantId?: string | null;
   body?: {
     file: Blob;

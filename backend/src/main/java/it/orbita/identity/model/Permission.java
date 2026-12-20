@@ -26,7 +26,9 @@ public enum Permission {
     /** Attivazione e configurazione delle estensioni (pagamenti, SDI, marketplace...). */
     EXTENSIONS_MANAGE(ModuleCode.ECOMMERCE),
     /** Magazzino: magazzini, giacenze, movimenti, fornitori e riordino (serve anche alla cassa). */
-    INVENTORY_MANAGE(ModuleCode.ECOMMERCE, ModuleCode.CASSA);
+    INVENTORY_MANAGE(ModuleCode.ECOMMERCE, ModuleCode.CASSA),
+    /** Negozio online: insegne, domini, menu, recensioni e footer. */
+    STOREFRONT_MANAGE(ModuleCode.ECOMMERCE);
 
     /** Moduli che rendono disponibile il permesso; vuoto = sempre disponibile. */
     private final Set<ModuleCode> modules;

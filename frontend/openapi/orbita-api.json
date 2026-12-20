@@ -163,6 +163,25 @@
         "required" : [ "channel", "customerId", "endsAt", "forced", "id", "lines", "locationId", "operatorId", "rejectableUntil", "rejectionReason", "startsAt", "status" ],
         "type" : "object"
       },
+      "Attribute" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "values" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Value"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "id", "name", "values" ],
+        "type" : "object"
+      },
       "AttributeSelection" : {
         "properties" : {
           "attributeId" : {
@@ -255,6 +274,19 @@
         "required" : [ "channel", "customerId", "locationId", "operatorId", "serviceIds", "startsAt" ],
         "type" : "object"
       },
+      "Brand" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ],
+        "type" : "object"
+      },
       "BrandRequest" : {
         "properties" : {
           "name" : {
@@ -277,6 +309,46 @@
           }
         },
         "required" : [ "id", "name" ],
+        "type" : "object"
+      },
+      "CartCreateRequest" : {
+        "properties" : {
+          "currency" : {
+            "pattern" : "[A-Z]{3}",
+            "type" : "string"
+          },
+          "language" : {
+            "pattern" : "[a-z]{2}",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CartLineRequest" : {
+        "properties" : {
+          "quantity" : {
+            "format" : "int32",
+            "maximum" : 99,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "CartPreferencesRequest" : {
+        "properties" : {
+          "currency" : {
+            "minLength" : 1,
+            "pattern" : "[A-Z]{3}",
+            "type" : "string"
+          },
+          "language" : {
+            "minLength" : 1,
+            "pattern" : "[a-z]{2}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "currency", "language" ],
         "type" : "object"
       },
       "CatalogSettingsRequest" : {
@@ -514,7 +586,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
@@ -559,6 +631,36 @@
           }
         },
         "required" : [ "firstName", "id", "lastName", "onlineBookingBlocked", "registered" ],
+        "type" : "object"
+      },
+      "DomainRequest" : {
+        "properties" : {
+          "domain" : {
+            "maxLength" : 253,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "domain" ],
+        "type" : "object"
+      },
+      "ExchangeRateResponse" : {
+        "properties" : {
+          "currency" : {
+            "type" : "string"
+          },
+          "rate" : {
+            "type" : "number"
+          },
+          "rateDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "currency", "rate", "rateDate", "source" ],
         "type" : "object"
       },
       "ExtensionResponse" : {
@@ -902,7 +1004,7 @@
             "type" : "string"
           },
           "kind" : {
-            "enum" : [ "LOGO", "FAVICON", "COVER" ],
+            "enum" : [ "LOGO", "FAVICON", "COVER", "PRODUCT" ],
             "type" : "string"
           },
           "sizeBytes" : {
@@ -945,6 +1047,38 @@
           }
         },
         "required" : [ "active", "displayName", "email", "roles", "userId" ],
+        "type" : "object"
+      },
+      "MenuNode" : {
+        "properties" : {
+          "children" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MenuNode"
+            },
+            "type" : "array"
+          },
+          "labels" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "minProperties" : 1,
+            "type" : "object"
+          },
+          "targetId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "type" : {
+            "enum" : [ "HOME", "CATEGORY", "PRODUCT", "LINK" ],
+            "type" : "string"
+          },
+          "url" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "children", "labels", "targetId", "type", "url" ],
         "type" : "object"
       },
       "MovementPageResponse" : {
@@ -1426,6 +1560,53 @@
         "required" : [ "id", "name", "parentId", "path", "sortOrder" ],
         "type" : "object"
       },
+      "ProductImageRequest" : {
+        "properties" : {
+          "alt" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ProductImageResponse" : {
+        "properties" : {
+          "alt" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "productId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "alt", "id", "position", "productId", "url", "variantId" ],
+        "type" : "object"
+      },
       "ProductPageResponse" : {
         "properties" : {
           "items" : {
@@ -1537,7 +1718,7 @@
             "type" : "string"
           },
           "status" : {
-            "enum" : [ "DRAFT", "PUBLISHED" ],
+            "enum" : [ "DRAFT", "LOCAL", "PUBLISHED" ],
             "type" : "string"
           },
           "translations" : {
@@ -1566,7 +1747,7 @@
       "ProductStatusRequest" : {
         "properties" : {
           "status" : {
-            "enum" : [ "DRAFT", "PUBLISHED" ],
+            "enum" : [ "DRAFT", "LOCAL", "PUBLISHED" ],
             "type" : "string"
           }
         },
@@ -1592,7 +1773,7 @@
             "type" : [ "number", "null" ]
           },
           "status" : {
-            "enum" : [ "DRAFT", "PUBLISHED" ],
+            "enum" : [ "DRAFT", "LOCAL", "PUBLISHED" ],
             "type" : "string"
           },
           "title" : {
@@ -1608,6 +1789,84 @@
           }
         },
         "required" : [ "brandName", "code", "id", "maxPrice", "minPrice", "status", "title", "type", "variantCount" ],
+        "type" : "object"
+      },
+      "PublicCategory" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "parentId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "id", "name", "parentId", "slug", "sortOrder" ],
+        "type" : "object"
+      },
+      "PublicFilters" : {
+        "properties" : {
+          "attributes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Attribute"
+            },
+            "type" : "array"
+          },
+          "brands" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Brand"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "attributes", "brands" ],
+        "type" : "object"
+      },
+      "PublicImage" : {
+        "properties" : {
+          "alt" : {
+            "type" : [ "string", "null" ]
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "alt", "url", "variantId" ],
+        "type" : "object"
+      },
+      "PublicOption" : {
+        "properties" : {
+          "attribute" : {
+            "type" : "string"
+          },
+          "attributeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          },
+          "valueId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "attribute", "attributeId", "value", "valueId" ],
         "type" : "object"
       },
       "PurchaseOrderLineRequest" : {
@@ -2042,6 +2301,322 @@
         "required" : [ "bookableOnline", "categoryId", "durationMinutes", "id", "name", "phases", "price", "requiredSkillIds" ],
         "type" : "object"
       },
+      "ShopCart" : {
+        "properties" : {
+          "currency" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "itemCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShopCartLine"
+            },
+            "type" : "array"
+          },
+          "subtotal" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "currency", "expiresAt", "itemCount", "language", "lines", "subtotal", "token" ],
+        "type" : "object"
+      },
+      "ShopCartLine" : {
+        "properties" : {
+          "availability" : {
+            "enum" : [ "IN_STOCK", "LOW_STOCK", "BACKORDER", "OUT_OF_STOCK" ],
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "lineTotal" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          },
+          "options" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PublicOption"
+            },
+            "type" : "array"
+          },
+          "productCode" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "unitPrice" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          },
+          "variantCode" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "availability", "imageUrl", "lineTotal", "options", "productCode", "quantity", "slug", "title", "unitPrice", "variantCode", "variantId" ],
+        "type" : "object"
+      },
+      "ShopFooter" : {
+        "properties" : {
+          "address" : {
+            "type" : [ "string", "null" ]
+          },
+          "companyName" : {
+            "type" : [ "string", "null" ]
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          },
+          "vatId" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "address", "companyName", "email", "phone", "text", "vatId" ],
+        "type" : "object"
+      },
+      "ShopMenuNode" : {
+        "properties" : {
+          "children" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShopMenuNode"
+            },
+            "type" : "array"
+          },
+          "external" : {
+            "type" : "boolean"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "children", "external", "label", "path" ],
+        "type" : "object"
+      },
+      "ShopPrice" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "currency" ],
+        "type" : "object"
+      },
+      "ShopProduct" : {
+        "properties" : {
+          "brand" : {
+            "type" : [ "string", "null" ]
+          },
+          "categoryIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "images" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PublicImage"
+            },
+            "type" : "array"
+          },
+          "priceFrom" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "PHYSICAL", "VIRTUAL" ],
+            "type" : "string"
+          },
+          "variants" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShopVariant"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "brand", "categoryIds", "code", "description", "id", "images", "priceFrom", "slug", "title", "type", "variants" ],
+        "type" : "object"
+      },
+      "ShopProductPage" : {
+        "properties" : {
+          "currency" : {
+            "type" : "string"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShopProduct"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "currency", "items", "page", "size", "total" ],
+        "type" : "object"
+      },
+      "ShopStorefrontResponse" : {
+        "properties" : {
+          "basePath" : {
+            "type" : "string"
+          },
+          "categories" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PublicCategory"
+            },
+            "type" : "array"
+          },
+          "currencies" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "footer" : {
+            "$ref" : "#/components/schemas/ShopFooter"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "languages" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "menu" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShopMenuNode"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "storefrontId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "tenantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "testimonials" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShopTestimonial"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "basePath", "categories", "currencies", "currency", "footer", "language", "languages", "menu", "name", "storefrontId", "tenantId", "testimonials" ],
+        "type" : "object"
+      },
+      "ShopTestimonial" : {
+        "properties" : {
+          "author" : {
+            "type" : "string"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "rating" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "role" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "author", "body", "rating", "role" ],
+        "type" : "object"
+      },
+      "ShopVariant" : {
+        "properties" : {
+          "availability" : {
+            "enum" : [ "IN_STOCK", "LOW_STOCK", "BACKORDER", "OUT_OF_STOCK" ],
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "options" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PublicOption"
+            },
+            "type" : "array"
+          },
+          "price" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          }
+        },
+        "required" : [ "availability", "code", "id", "options", "price" ],
+        "type" : "object"
+      },
       "SkillRequest" : {
         "properties" : {
           "categoryId" : {
@@ -2220,6 +2795,145 @@
           }
         },
         "required" : [ "allowBackorder", "availableOnline", "averageCost", "label", "low", "onHand", "productCode", "productId", "productType", "reorderThreshold", "reserved", "title", "trackExpiry", "trackLots", "trackSerials", "trackStock", "value", "variantCode", "variantId", "warehouses" ],
+        "type" : "object"
+      },
+      "StorefrontRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "address" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "basePath" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "companyName" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "currencies" : {
+            "items" : {
+              "pattern" : "[A-Z]{3}",
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "defaultCurrency" : {
+            "minLength" : 1,
+            "pattern" : "[A-Z]{3}",
+            "type" : "string"
+          },
+          "defaultLanguage" : {
+            "minLength" : 1,
+            "pattern" : "[a-z]{2}",
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "footerText" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "languages" : {
+            "items" : {
+              "pattern" : "[a-z]{2}",
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "vatId" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "basePath", "currencies", "defaultCurrency", "defaultLanguage", "languages", "name" ],
+        "type" : "object"
+      },
+      "StorefrontResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "address" : {
+            "type" : [ "string", "null" ]
+          },
+          "basePath" : {
+            "type" : "string"
+          },
+          "companyName" : {
+            "type" : [ "string", "null" ]
+          },
+          "currencies" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "defaultCurrency" : {
+            "type" : "string"
+          },
+          "defaultLanguage" : {
+            "type" : "string"
+          },
+          "domains" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "footerText" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "languages" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "vatId" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "active", "address", "basePath", "companyName", "currencies", "defaultCurrency", "defaultLanguage", "domains", "email", "footerText", "id", "languages", "name", "phone", "vatId" ],
         "type" : "object"
       },
       "SupplierItemRequest" : {
@@ -2438,6 +3152,82 @@
           }
         },
         "required" : [ "active", "createdAt", "id", "modules", "name", "sector" ],
+        "type" : "object"
+      },
+      "TestimonialRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "author" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "body" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "language" : {
+            "pattern" : "[a-z]{2}",
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "rating" : {
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "role" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "author", "body" ],
+        "type" : "object"
+      },
+      "TestimonialResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "author" : {
+            "type" : "string"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "language" : {
+            "type" : [ "string", "null" ]
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rating" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "role" : {
+            "type" : [ "string", "null" ]
+          },
+          "storefrontId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "author", "body", "id", "language", "position", "rating", "role", "storefrontId" ],
         "type" : "object"
       },
       "ThemeRequest" : {
@@ -2771,6 +3561,19 @@
         "required" : [ "defaultModules", "defaultUiTemplate", "displayName" ],
         "type" : "object"
       },
+      "Value" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "value" ],
+        "type" : "object"
+      },
       "VariantRequest" : {
         "properties" : {
           "active" : {
@@ -3026,7 +3829,7 @@
           "name" : "kind",
           "required" : true,
           "schema" : {
-            "enum" : [ "LOGO", "FAVICON", "COVER" ],
+            "enum" : [ "LOGO", "FAVICON", "COVER", "PRODUCT" ],
             "type" : "string"
           }
         }, {
@@ -5202,6 +6005,97 @@
         "tags" : [ "Catalogo - Categorie" ]
       }
     },
+    "/api/v1/catalog/categories/{categoryId}/names" : {
+      "get" : {
+        "operationId" : "productShopCategoryNames",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Nomi della categoria per lingua",
+        "tags" : [ "Catalogo - Vetrina" ]
+      },
+      "put" : {
+        "operationId" : "productShopReplaceCategoryNames",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "additionalProperties" : {
+                  "type" : "string"
+                },
+                "type" : "object"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sostituisce i nomi della categoria per lingua",
+        "tags" : [ "Catalogo - Vetrina" ]
+      }
+    },
     "/api/v1/catalog/categories/{id}" : {
       "delete" : {
         "operationId" : "productCategoryDelete",
@@ -5382,7 +6276,7 @@
           "name" : "status",
           "required" : false,
           "schema" : {
-            "enum" : [ "DRAFT", "PUBLISHED" ],
+            "enum" : [ "DRAFT", "LOCAL", "PUBLISHED" ],
             "type" : [ "string", "null" ]
           }
         }, {
@@ -5752,6 +6646,196 @@
         "tags" : [ "Catalogo - Prodotti" ]
       }
     },
+    "/api/v1/catalog/products/{productId}/images" : {
+      "get" : {
+        "operationId" : "productShopImages",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "productId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProductImageResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Foto del prodotto",
+        "tags" : [ "Catalogo - Vetrina" ]
+      },
+      "post" : {
+        "operationId" : "productShopAddImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "productId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "variantId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductImageResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Carica una foto (PNG, JPEG, WebP), anche per una sola variante",
+        "tags" : [ "Catalogo - Vetrina" ]
+      }
+    },
+    "/api/v1/catalog/products/{productId}/images/{imageId}" : {
+      "delete" : {
+        "operationId" : "productShopDeleteImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "productId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "imageId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Toglie una foto dal prodotto",
+        "tags" : [ "Catalogo - Vetrina" ]
+      },
+      "put" : {
+        "operationId" : "productShopUpdateImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "productId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "imageId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProductImageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductImageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia posizione, variante e testo alternativo di una foto",
+        "tags" : [ "Catalogo - Vetrina" ]
+      }
+    },
     "/api/v1/catalog/settings" : {
       "get" : {
         "operationId" : "catalogSettingsGet",
@@ -5816,6 +6900,97 @@
         },
         "summary" : "Imposta la lingua predefinita e le lingue attive",
         "tags" : [ "Catalogo - Lingue" ]
+      }
+    },
+    "/api/v1/catalog/variants/{variantId}/prices" : {
+      "get" : {
+        "operationId" : "productShopPrices",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "variantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "number"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Prezzi fissati a mano per valuta",
+        "tags" : [ "Catalogo - Vetrina" ]
+      },
+      "put" : {
+        "operationId" : "productShopReplacePrices",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "variantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "additionalProperties" : {
+                  "type" : "number"
+                },
+                "type" : "object"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "number"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sostituisce i prezzi fissi per valuta (es. {\"USD\": 29.90})",
+        "tags" : [ "Catalogo - Vetrina" ]
       }
     },
     "/api/v1/customers/identify" : {
@@ -7732,6 +8907,986 @@
         },
         "summary" : "Aggiunge un membro al salone indicato",
         "tags" : [ "Piattaforma - Tenant" ]
+      }
+    },
+    "/api/v1/shop-admin/exchange-rates" : {
+      "get" : {
+        "operationId" : "shopAdminExchangeRates",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExchangeRateResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambi dall'euro in uso per le valute del negozio",
+        "tags" : [ "Negozio online - Gestione" ]
+      }
+    },
+    "/api/v1/shop-admin/storefronts" : {
+      "get" : {
+        "operationId" : "shopAdminList",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/StorefrontResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Elenca le insegne",
+        "tags" : [ "Negozio online - Gestione" ]
+      },
+      "post" : {
+        "operationId" : "shopAdminCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StorefrontRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StorefrontResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea un'insegna",
+        "tags" : [ "Negozio online - Gestione" ]
+      }
+    },
+    "/api/v1/shop-admin/storefronts/{id}" : {
+      "get" : {
+        "operationId" : "shopAdminGet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StorefrontResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Dettaglio di un'insegna",
+        "tags" : [ "Negozio online - Gestione" ]
+      },
+      "put" : {
+        "operationId" : "shopAdminUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StorefrontRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StorefrontResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica impostazioni, lingue, valute e footer di un'insegna",
+        "tags" : [ "Negozio online - Gestione" ]
+      }
+    },
+    "/api/v1/shop-admin/storefronts/{id}/domains" : {
+      "delete" : {
+        "operationId" : "shopAdminRemoveDomain",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "domain",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StorefrontResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Scollega un dominio dall'insegna",
+        "tags" : [ "Negozio online - Gestione" ]
+      },
+      "post" : {
+        "operationId" : "shopAdminAddDomain",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DomainRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StorefrontResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Collega un dominio all'insegna",
+        "tags" : [ "Negozio online - Gestione" ]
+      }
+    },
+    "/api/v1/shop-admin/storefronts/{id}/menu" : {
+      "get" : {
+        "operationId" : "shopAdminMenu",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MenuNode"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Menu dell'insegna",
+        "tags" : [ "Negozio online - Gestione" ]
+      },
+      "put" : {
+        "operationId" : "shopAdminReplaceMenu",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "items" : {
+                  "$ref" : "#/components/schemas/MenuNode"
+                },
+                "type" : "array"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MenuNode"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sostituisce il menu dell'insegna",
+        "tags" : [ "Negozio online - Gestione" ]
+      }
+    },
+    "/api/v1/shop-admin/storefronts/{id}/testimonials" : {
+      "get" : {
+        "operationId" : "shopAdminTestimonials",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TestimonialResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Opinioni dei clienti (\"Dicono di noi\")",
+        "tags" : [ "Negozio online - Gestione" ]
+      },
+      "post" : {
+        "operationId" : "shopAdminCreateTestimonial",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TestimonialRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TestimonialResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Aggiunge un'opinione",
+        "tags" : [ "Negozio online - Gestione" ]
+      }
+    },
+    "/api/v1/shop-admin/testimonials/{id}" : {
+      "delete" : {
+        "operationId" : "shopAdminDeleteTestimonial",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Toglie un'opinione",
+        "tags" : [ "Negozio online - Gestione" ]
+      },
+      "put" : {
+        "operationId" : "shopAdminUpdateTestimonial",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TestimonialRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TestimonialResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica un'opinione",
+        "tags" : [ "Negozio online - Gestione" ]
+      }
+    },
+    "/api/v1/shop/carts" : {
+      "post" : {
+        "operationId" : "publicShopCreateCart",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CartCreateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopCart"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea un carrello; il token restituito lo ritrova per 60 giorni",
+        "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/carts/{token}" : {
+      "get" : {
+        "operationId" : "publicShopCart",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopCart"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Legge il carrello con i prezzi di oggi",
+        "tags" : [ "Negozio online" ]
+      },
+      "put" : {
+        "operationId" : "publicShopPreferences",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CartPreferencesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopCart"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia lingua e valuta del carrello",
+        "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/carts/{token}/lines/{variantId}" : {
+      "delete" : {
+        "operationId" : "publicShopRemoveLine",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "variantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopCart"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Toglie una variante dal carrello",
+        "tags" : [ "Negozio online" ]
+      },
+      "put" : {
+        "operationId" : "publicShopSetLine",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "variantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CartLineRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopCart"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Imposta la quantita' di una variante nel carrello (zero la toglie)",
+        "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/filters" : {
+      "get" : {
+        "operationId" : "publicShopFilters",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicFilters"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Marchi e attributi con cui filtrare i prodotti",
+        "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/products" : {
+      "get" : {
+        "operationId" : "publicShopProducts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "category",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "brand",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "values",
+          "required" : false,
+          "schema" : {
+            "default" : [ ],
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "minPrice",
+          "required" : false,
+          "schema" : {
+            "type" : [ "number", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "maxPrice",
+          "required" : false,
+          "schema" : {
+            "type" : [ "number", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "default" : "TITLE",
+            "enum" : [ "NEWEST", "TITLE", "PRICE_ASC", "PRICE_DESC" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "currency",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 24,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopProductPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cerca i prodotti pubblicati, con filtri, ordinamento e prezzi nella valuta scelta",
+        "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/products/{code}" : {
+      "get" : {
+        "operationId" : "publicShopProduct",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "currency",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopProduct"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Scheda prodotto con varianti, prezzi e disponibilita'",
+        "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/storefront" : {
+      "get" : {
+        "operationId" : "publicShopStorefront",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "currency",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopStorefrontResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Dati del negozio: menu, categorie, footer, opinioni, lingue e valute",
+        "tags" : [ "Negozio online" ]
       }
     },
     "/api/v1/users" : {
