@@ -25,5 +25,17 @@ export function homePath(session: AuthSession): string {
   if (session.can('INVENTORY_MANAGE')) {
     return '/magazzino';
   }
-  return '/gestione';
+  return canManageSalon(session) ? '/gestione' : '/prenota';
+}
+
+/**
+ * Gestione salone (servizi, staff, orari): serve l'agenda. LOCATIONS_CONFIGURE da solo non basta,
+ * perche' lo ha anche l'amministratore di un negozio.
+ */
+export function canManageSalon(session: AuthSession): boolean {
+  return (
+    session.superAdmin() ||
+    (session.canAny(AGENDA_PERMISSIONS) &&
+      session.canAny(['CATALOG_CONFIGURE', 'STAFF_MANAGE', 'LOCATIONS_CONFIGURE']))
+  );
 }
