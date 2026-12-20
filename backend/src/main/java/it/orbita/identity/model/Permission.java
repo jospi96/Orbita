@@ -2,43 +2,41 @@ package it.orbita.identity.model;
 
 import java.util.Set;
 
-import org.jspecify.annotations.Nullable;
-
 import it.orbita.tenant.model.ModuleCode;
 
 /** Permessi granulari. I ruoli sono insiemi di permessi (vedi analisi funzionale, sezione Ruoli). */
 public enum Permission {
+    // Senza modulo: valgono in ogni azienda.
     LOCATIONS_CONFIGURE,
-    CATALOG_CONFIGURE,
-    STAFF_MANAGE,
+    CATALOG_CONFIGURE(ModuleCode.AGENDA),
+    STAFF_MANAGE(ModuleCode.AGENDA),
     USERS_MANAGE,
-    BOOKING_RULES_CONFIGURE,
-    AGENDA_VIEW_ALL,
-    AGENDA_EDIT_ALL,
-    AGENDA_EDIT_OWN,
-    BOOKING_REJECT,
-    BOOKING_FORCE,
-    ABSENCES_MANAGE,
-    ABSENCES_REQUEST,
+    BOOKING_RULES_CONFIGURE(ModuleCode.AGENDA),
+    AGENDA_VIEW_ALL(ModuleCode.AGENDA),
+    AGENDA_EDIT_ALL(ModuleCode.AGENDA),
+    AGENDA_EDIT_OWN(ModuleCode.AGENDA),
+    BOOKING_REJECT(ModuleCode.AGENDA),
+    BOOKING_FORCE(ModuleCode.AGENDA),
+    ABSENCES_MANAGE(ModuleCode.AGENDA),
+    ABSENCES_REQUEST(ModuleCode.AGENDA),
     CUSTOMERS_MANAGE,
     CUSTOMERS_READ,
     /** Catalogo prodotti: marchi, attributi, categorie, prodotti, varianti, import. */
     PRODUCTS_MANAGE(ModuleCode.ECOMMERCE),
     /** Attivazione e configurazione delle estensioni (pagamenti, SDI, marketplace...). */
-    EXTENSIONS_MANAGE(ModuleCode.ECOMMERCE);
+    EXTENSIONS_MANAGE(ModuleCode.ECOMMERCE),
+    /** Magazzino: magazzini, giacenze, movimenti, fornitori e riordino (serve anche alla cassa). */
+    INVENTORY_MANAGE(ModuleCode.ECOMMERCE, ModuleCode.CASSA);
 
-    private final @Nullable ModuleCode module;
+    /** Moduli che rendono disponibile il permesso; vuoto = sempre disponibile. */
+    private final Set<ModuleCode> modules;
 
-    Permission() {
-        this(null);
+    Permission(ModuleCode... modules) {
+        this.modules = Set.of(modules);
     }
 
-    Permission(@Nullable ModuleCode module) {
-        this.module = module;
-    }
-
-    /** Vero se il permesso vale in un'azienda con questi moduli attivi (alcuni servono solo a un modulo). */
-    public boolean availableWith(Set<ModuleCode> modules) {
-        return module == null || modules.contains(module);
+    /** Vero se il permesso vale in un'azienda con questi moduli attivi (alcuni servono solo a certi moduli). */
+    public boolean availableWith(Set<ModuleCode> active) {
+        return modules.isEmpty() || modules.stream().anyMatch(active::contains);
     }
 }

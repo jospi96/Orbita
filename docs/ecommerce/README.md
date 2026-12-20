@@ -29,16 +29,28 @@ Qui sotto il riassunto delle decisioni che guidano il codice. Ogni fase ha la su
 
 | Fase | Contenuto |
 | --- | --- |
-| E2 | Magazzino: più magazzini, flag "vendita online", priorità, giacenze, lotti, seriali, scadenze |
-| E3 | Vetrina `/shop` (percorso configurabile), tema esistente, menu configurabili, lingue e valute |
-| E4 | Carrello e checkout: anche come ospite, prenotazione della merce per 15 minuti con timer |
-| E5 | Pagamenti come estensioni (Stripe, PayPal, bonifico, contrassegno), account per azienda |
-| E6 | Spedizioni: tabelle tariffe, ritiro in sede, spedizioni divise con avviso al cliente |
-| E7 | Ordini: stati base più stati personalizzati, resi approvati dall'azienda (14 giorni, configurabile) |
+| E2 | Magazzino: più magazzini con "vendita online" e priorità, movimenti, prenotazioni a tempo, vendita sotto zero, soglie di riordino |
+| E3 | Fornitori e riordino: report dalle uscite con giorni di copertura, un CSV per fornitore, ordini fornitore con carico, lotti, seriali e scadenze |
+| E4 | Vetrina `/shop` (percorso configurabile) e carrello: tema esistente, menu configurabili, lingue e valute, acquisto come ospite |
+| E5 | Checkout e pagamenti come estensioni (Stripe, PayPal, bonifico, contrassegno), spedizioni, ritiro, sconti |
+| E6 | Ordini e back office: stati base più stati personalizzati, resi approvati dall'azienda (14 giorni, configurabile) |
+| E7 | Fatturazione: fattura su richiesta e sempre con partita IVA, corrispettivi, SDI come estensione |
 | E8 | Preventivi con link d'acquisto, scadenza con richiesta di proroga, righe libere |
-| E9 | Fatturazione: fattura su richiesta e sempre con partita IVA, corrispettivi, SDI come estensione |
-| E10 | Fornitori e riordino: report dalle uscite con giorni di copertura, un CSV per fornitore, carico merce |
-| E11 | Report e statistiche, API pubblica e webhook (disattivabili), marketplace, marketing interno |
+| E9 | Report e statistiche |
+| E10 | Marketing interno: newsletter e carrelli abbandonati |
+| E11 | Integrazioni: API pubblica e webhook (disattivabili), marketplace |
 
 Sconti, codici promozionali, paesi e regole IVA sono configurabili da admin o manager.
 Le regole fiscali (corrispettivi, numerazioni) vanno confermate con un commercialista.
+
+## Magazzino (E2)
+
+- Solo i magazzini attivi con "vendita online" contano per il negozio. Si preleva in ordine di
+  priorità; se un magazzino non basta l'ordine si divide (spedizioni divise). L'azienda sceglie se
+  addebitare le spedizioni in più: il cliente lo vede prima di pagare.
+- Movimenti: carico (con costo, aggiorna il costo medio ponderato), vendita, reso, rettifica
+  inventariale (giacenza contata), trasferimento tra magazzini.
+- Prenotazione al checkout: 15 minuti di base, modificabili. Scaduta, la merce torna disponibile.
+- Per prodotto: giacenza seguita o illimitata (default: fisici seguiti, virtuali illimitati) e
+  vendita sotto zero.
+- Soglia di riordino per variante: quando la disponibilità online la raggiunge parte l'evento `StockLow`.

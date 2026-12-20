@@ -16,6 +16,12 @@ import org.springframework.stereotype.Component;
 import it.orbita.identity.dto.CreateUserRequest;
 import it.orbita.identity.model.SystemRole;
 import it.orbita.identity.service.UserService;
+import it.orbita.inventory.dto.MovementRequest;
+import it.orbita.inventory.dto.ThresholdRequest;
+import it.orbita.inventory.dto.WarehouseRequest;
+import it.orbita.inventory.model.MovementType;
+import it.orbita.inventory.service.StockService;
+import it.orbita.inventory.service.WarehouseService;
 import it.orbita.product.dto.AttributeSelection;
 import it.orbita.product.dto.AttributeValueRequest;
 import it.orbita.product.dto.BrandRequest;
@@ -26,6 +32,7 @@ import it.orbita.product.dto.ProductCategoryRequest;
 import it.orbita.product.dto.ProductRequest;
 import it.orbita.product.dto.ProductStatusRequest;
 import it.orbita.product.dto.TranslationDto;
+import it.orbita.product.dto.VariantSummary;
 import it.orbita.product.model.ProductStatus;
 import it.orbita.product.model.ProductType;
 import it.orbita.product.service.BrandService;
@@ -33,8 +40,10 @@ import it.orbita.product.service.CatalogSettingsService;
 import it.orbita.product.service.ProductAttributeService;
 import it.orbita.product.service.ProductCategoryService;
 import it.orbita.product.service.ProductService;
+import it.orbita.product.service.VariantLookupService;
 import it.orbita.shared.tenancy.TenantContext;
 import it.orbita.tenant.dto.CreateTenantRequest;
+import it.orbita.tenant.dto.TenantResponse;
 import it.orbita.tenant.model.ModuleCode;
 import it.orbita.tenant.model.Sector;
 import it.orbita.tenant.service.TenantService;
@@ -58,6 +67,9 @@ class DemoShopDataLoader implements ApplicationRunner {
     private final ProductAttributeService attributes;
     private final ProductCategoryService categories;
     private final ProductService products;
+    private final VariantLookupService variants;
+    private final WarehouseService warehouses;
+    private final StockService stock;
 
     DemoShopDataLoader(
             TenantService tenants,
@@ -66,7 +78,10 @@ class DemoShopDataLoader implements ApplicationRunner {
             BrandService brands,
             ProductAttributeService attributes,
             ProductCategoryService categories,
-            ProductService products) {
+            ProductService products,
+            VariantLookupService variants,
+            WarehouseService warehouses,
+            StockService stock) {
         this.tenants = tenants;
         this.users = users;
         this.catalogSettings = catalogSettings;
@@ -74,18 +89,61 @@ class DemoShopDataLoader implements ApplicationRunner {
         this.attributes = attributes;
         this.categories = categories;
         this.products = products;
+        this.variants = variants;
+        this.warehouses = warehouses;
+        this.stock = stock;
     }
 
     @Override
     public void run(ApplicationArguments args) {
-        boolean present =
-                tenants.findAll().stream().anyMatch(tenant -> tenant.name().equals(DEMO_SHOP));
-        if (present) {
+        UUID shopId = tenants.findAll().stream()
+                .filter(tenant -> tenant.name().equals(DEMO_SHOP))
+                .map(TenantResponse::id)
+                .findFirst()
+                .orElse(null);
+        if (shopId == null) {
+            shopId = tenants.create(new CreateTenantRequest(DEMO_SHOP, Sector.RETAIL, Set.of(ModuleCode.ECOMMERCE)))
+                    .id();
+            TenantContext.runAs(shopId, this::populate);
+            log.info("Azienda demo e-commerce creata: {}. Account: admin@negozio-demo.it / Demo-admin-2026", shopId);
+        }
+        // Il magazzino si aggiunge anche a un negozio demo creato prima che esistesse.
+        TenantContext.runAs(shopId, this::populateInventory);
+    }
+
+    private void populateInventory() {
+        if (!warehouses.list().isEmpty()) {
             return;
         }
-        var shop = tenants.create(new CreateTenantRequest(DEMO_SHOP, Sector.RETAIL, Set.of(ModuleCode.ECOMMERCE)));
-        TenantContext.runAs(shop.id(), this::populate);
-        log.info("Azienda demo e-commerce creata: {}. Account: admin@negozio-demo.it / Demo-admin-2026", shop.id());
+        UUID central = warehouses
+                .create(new WarehouseRequest("Magazzino centrale", "Via Roma 1, Milano", true, 1, true))
+                .id();
+        UUID store = warehouses
+                .create(new WarehouseRequest("Negozio", "Corso Italia 10, Milano", true, 2, true))
+                .id();
+        UUID depot = warehouses
+                .create(new WarehouseRequest("Deposito esterno", null, false, 3, true))
+                .id();
+        List<VariantSummary> all = variants.search(null, 0, 100).items();
+        int i = 0;
+        for (VariantSummary variant : all) {
+            if (variant.productType() != ProductType.PHYSICAL || !variant.active()) {
+                continue;
+            }
+            i++;
+            receive(central, variant.id(), 3 + i % 5, "7.50");
+            receive(store, variant.id(), i % 3, "7.50");
+            receive(depot, variant.id(), 20, "6.90");
+            stock.updateThreshold(variant.id(), new ThresholdRequest(3));
+        }
+        log.info("Magazzini demo creati per il negozio demo");
+    }
+
+    private void receive(UUID warehouse, UUID variant, int quantity, String cost) {
+        if (quantity > 0) {
+            stock.record(new MovementRequest(
+                    MovementType.RECEIPT, warehouse, variant, quantity, new BigDecimal(cost), "Carico iniziale demo"));
+        }
     }
 
     private void populate() {

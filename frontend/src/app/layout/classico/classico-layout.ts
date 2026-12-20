@@ -10,6 +10,7 @@ import {
 } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { AuthSession } from '@core/auth/auth-session';
+import { AGENDA_PERMISSIONS } from '@core/auth/home-path';
 import { ThemeService } from '@core/theme/theme.service';
 import { TenantSwitcher } from '@shared/components/tenant-switcher/tenant-switcher';
 
@@ -36,6 +37,9 @@ export class ClassicoLayout {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  /** Agenda e prenotazione servono solo alle aziende con il modulo Agenda (non a un negozio). */
+  protected readonly hasAgenda = () =>
+    this.session.superAdmin() || this.session.canAny(AGENDA_PERMISSIONS);
   protected readonly canManageSalon = () =>
     this.session.canAny(['CATALOG_CONFIGURE', 'STAFF_MANAGE', 'LOCATIONS_CONFIGURE']);
 

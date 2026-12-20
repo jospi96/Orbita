@@ -1,0 +1,418 @@
+import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Observable } from 'rxjs';
+import {
+  InventorySummaryResponse,
+  StockRowResponse,
+  WarehouseResponse,
+} from '@core/api/generated/models';
+import { MagazzinoGiacenzeService, MagazzinoMagazziniService } from '@core/api/generated/services';
+import { problemMessage } from '@core/errors/problem-message';
+import { Alert } from '@shared/ui/alert/alert';
+
+type Action = 'RECEIPT' | 'RETURN' | 'ADJUSTMENT' | 'TRANSFER';
+
+const PAGE_SIZE = 25;
+
+/** Situazione per variante: giacenza per magazzino, disponibilita' online, soglia e movimenti. */
+@Component({
+  selector: 'app-stock-section',
+  imports: [FormsModule, Alert, DecimalPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="stack">
+      @if (summary(); as s) {
+        <div class="tiles">
+          <div class="card tile">
+            <span class="muted">Valore del magazzino</span>
+            <strong>€ {{ s.value | number: '1.2-2' }}</strong>
+          </div>
+          <div class="card tile">
+            <span class="muted">Varianti sotto scorta</span>
+            <strong>{{ s.lowStock }}</strong>
+          </div>
+          <div class="card tile">
+            <span class="muted">Magazzini</span>
+            <strong>{{ s.warehouses }}</strong>
+          </div>
+        </div>
+      }
+      <div class="card stack">
+        @if (error(); as message) {
+          <app-alert>{{ message }}</app-alert>
+        }
+        @if (notice(); as message) {
+          <app-alert tone="success">{{ message }}</app-alert>
+        }
+        <form class="row" (ngSubmit)="search(0)">
+          <label class="field grow">
+            Cerca per codice o titolo
+            <input name="q" [(ngModel)]="query" />
+          </label>
+          <button class="btn btn--ghost" type="submit">Cerca</button>
+        </form>
+        <div class="scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Variante</th>
+                @for (w of warehouses(); track w.id) {
+                  <th
+                    class="num"
+                    [title]="w.sellOnline ? 'Vendita online' : 'Non in vendita online'"
+                  >
+                    {{ w.name }}{{ w.sellOnline ? '' : ' *' }}
+                  </th>
+                }
+                <th class="num">Prenotati</th>
+                <th class="num">Disponibili online</th>
+                <th class="num">Soglia</th>
+                <th>Regole del prodotto</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of rows(); track r.variantId) {
+                <tr [class.low]="r.low">
+                  <td>
+                    <strong>{{ r.variantCode }}</strong>
+                    <div class="muted small">{{ r.title }}{{ r.label ? ' · ' + r.label : '' }}</div>
+                  </td>
+                  @for (w of warehouses(); track w.id) {
+                    <td class="num">{{ onHand(r, w.id) }}</td>
+                  }
+                  <td class="num">{{ r.reserved }}</td>
+                  <td class="num">
+                    @if (r.availableOnline === null) {
+                      <span class="muted">Illimitata</span>
+                    } @else {
+                      {{ r.availableOnline }}
+                      @if (r.low) {
+                        <span class="badge badge--warning">Sotto scorta</span>
+                      }
+                    }
+                  </td>
+                  <td class="num">
+                    <input
+                      class="narrow"
+                      type="number"
+                      min="0"
+                      [attr.aria-label]="'Soglia di ' + r.variantCode"
+                      [ngModel]="r.reorderThreshold"
+                      (change)="saveThreshold(r, $event)"
+                    />
+                  </td>
+                  <td class="small">
+                    <label class="check">
+                      <input
+                        type="checkbox"
+                        [checked]="r.trackStock"
+                        (change)="savePolicy(r, !r.trackStock, r.allowBackorder)"
+                      />
+                      Segue la giacenza
+                    </label>
+                    <label class="check">
+                      <input
+                        type="checkbox"
+                        [checked]="r.allowBackorder"
+                        (change)="savePolicy(r, r.trackStock, !r.allowBackorder)"
+                      />
+                      Vendita sotto zero
+                    </label>
+                  </td>
+                  <td class="actions">
+                    <button class="btn btn--small btn--ghost" type="button" (click)="open(r)">
+                      Movimento
+                    </button>
+                  </td>
+                </tr>
+                @if (selected()?.variantId === r.variantId) {
+                  <tr>
+                    <td [attr.colspan]="warehouses().length + 6">
+                      <form class="row movement" (ngSubmit)="submit(r)">
+                        <label class="field">
+                          Tipo
+                          <select name="action" [(ngModel)]="action">
+                            <option value="RECEIPT">Carico</option>
+                            <option value="RETURN">Reso</option>
+                            <option value="ADJUSTMENT">Rettifica (giacenza contata)</option>
+                            <option value="TRANSFER">Trasferimento</option>
+                          </select>
+                        </label>
+                        <label class="field">
+                          {{ action === 'TRANSFER' ? 'Da' : 'Magazzino' }}
+                          <select name="warehouse" required [(ngModel)]="warehouseId">
+                            @for (w of warehouses(); track w.id) {
+                              <option [value]="w.id">{{ w.name }}</option>
+                            }
+                          </select>
+                        </label>
+                        @if (action === 'TRANSFER') {
+                          <label class="field">
+                            A
+                            <select name="target" required [(ngModel)]="targetId">
+                              @for (w of warehouses(); track w.id) {
+                                <option [value]="w.id">{{ w.name }}</option>
+                              }
+                            </select>
+                          </label>
+                        }
+                        <label class="field">
+                          {{ action === 'ADJUSTMENT' ? 'Giacenza contata' : 'Quantità' }}
+                          <input
+                            class="narrow"
+                            name="quantity"
+                            type="number"
+                            min="0"
+                            required
+                            [(ngModel)]="quantity"
+                          />
+                        </label>
+                        @if (action === 'RECEIPT') {
+                          <label class="field">
+                            Costo unitario €
+                            <input
+                              class="narrow"
+                              name="cost"
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              [(ngModel)]="unitCost"
+                            />
+                          </label>
+                        }
+                        <label class="field grow">
+                          Nota
+                          <input name="note" maxlength="500" [(ngModel)]="note" />
+                        </label>
+                        <button
+                          class="btn btn--primary"
+                          type="submit"
+                          [disabled]="busy() || !warehouseId || quantity === null"
+                        >
+                          Registra
+                        </button>
+                        <button class="btn btn--ghost" type="button" (click)="selected.set(null)">
+                          Annulla
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                }
+              } @empty {
+                <tr>
+                  <td [attr.colspan]="warehouses().length + 6" class="muted">
+                    Nessuna variante: crea i prodotti nel Catalogo.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (warehouses().length) {
+          <p class="muted small">* magazzino non in vendita online: non conta per il negozio.</p>
+        }
+        <div class="row">
+          <button
+            class="btn btn--ghost"
+            type="button"
+            [disabled]="page() === 0"
+            (click)="search(page() - 1)"
+          >
+            Precedenti
+          </button>
+          <span class="muted">{{ total() }} varianti</span>
+          <button
+            class="btn btn--ghost"
+            type="button"
+            [disabled]="(page() + 1) * pageSize >= total()"
+            (click)="search(page() + 1)"
+          >
+            Successive
+          </button>
+        </div>
+      </div>
+    </div>
+  `,
+  styles: `
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: 1rem;
+    }
+    .tile {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .tile strong {
+      font-size: 1.4rem;
+    }
+    .scroll {
+      overflow-x: auto;
+    }
+    .num {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .narrow {
+      width: 5.5rem;
+    }
+    .grow {
+      flex: 1;
+    }
+    .small {
+      font-size: 0.85rem;
+    }
+    .check {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .actions {
+      text-align: right;
+    }
+    .low td:first-child {
+      border-left: 3px solid var(--color-warning, #d97706);
+    }
+    .movement {
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+  `,
+})
+export class StockSection {
+  private readonly api = inject(MagazzinoGiacenzeService);
+  private readonly warehousesApi = inject(MagazzinoMagazziniService);
+
+  protected readonly pageSize = PAGE_SIZE;
+  protected readonly rows = signal<StockRowResponse[]>([]);
+  protected readonly warehouses = signal<WarehouseResponse[]>([]);
+  protected readonly summary = signal<InventorySummaryResponse | null>(null);
+  protected readonly total = signal(0);
+  protected readonly page = signal(0);
+  protected readonly selected = signal<StockRowResponse | null>(null);
+  protected readonly busy = signal(false);
+  protected readonly error = signal<string | null>(null);
+  protected readonly notice = signal<string | null>(null);
+
+  protected query = '';
+  protected action: Action = 'RECEIPT';
+  protected warehouseId = '';
+  protected targetId = '';
+  protected quantity: number | null = null;
+  protected unitCost: number | null = null;
+  protected note = '';
+
+  constructor() {
+    this.warehousesApi.warehouseList().subscribe({
+      next: (list) => this.warehouses.set(list),
+      error: (e: unknown) => this.error.set(problemMessage(e)),
+    });
+    this.search(0);
+  }
+
+  protected onHand(row: StockRowResponse, warehouseId: string): number {
+    return row.warehouses.find((w) => w.warehouseId === warehouseId)?.onHand ?? 0;
+  }
+
+  protected search(page: number): void {
+    this.api.stockOverview({ q: this.query.trim() || null, page, size: PAGE_SIZE }).subscribe({
+      next: (result) => {
+        this.rows.set(result.items);
+        this.total.set(result.total);
+        this.page.set(result.page);
+      },
+      error: (e: unknown) => this.error.set(problemMessage(e)),
+    });
+    this.api.stockSummary().subscribe({
+      next: (s) => this.summary.set(s),
+      error: (e: unknown) => this.error.set(problemMessage(e)),
+    });
+  }
+
+  protected open(row: StockRowResponse): void {
+    const first = this.warehouses()[0]?.id ?? '';
+    this.action = 'RECEIPT';
+    this.warehouseId = first;
+    this.targetId = this.warehouses()[1]?.id ?? first;
+    this.quantity = null;
+    this.unitCost = null;
+    this.note = '';
+    this.notice.set(null);
+    this.selected.set(row);
+  }
+
+  protected submit(row: StockRowResponse): void {
+    const quantity = this.quantity ?? 0;
+    const note = this.note.trim() || undefined;
+    const call: Observable<unknown> =
+      this.action === 'TRANSFER'
+        ? this.api.stockTransfer({
+            body: {
+              fromWarehouseId: this.warehouseId,
+              toWarehouseId: this.targetId,
+              variantId: row.variantId,
+              quantity,
+              note,
+            },
+          })
+        : this.api.stockRecord({
+            body: {
+              type: this.action,
+              warehouseId: this.warehouseId,
+              variantId: row.variantId,
+              quantity,
+              unitCost: this.action === 'RECEIPT' ? (this.unitCost ?? undefined) : undefined,
+              note,
+            },
+          });
+    this.busy.set(true);
+    this.error.set(null);
+    call.subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.selected.set(null);
+        this.notice.set('Movimento registrato.');
+        this.search(this.page());
+      },
+      error: (e: unknown) => this.fail(e),
+    });
+  }
+
+  protected saveThreshold(row: StockRowResponse, event: Event): void {
+    const raw = (event.target as HTMLInputElement).value;
+    const reorderThreshold = raw === '' ? null : Number(raw);
+    this.api
+      .stockUpdateThreshold({
+        variantId: row.variantId,
+        body: { reorderThreshold: reorderThreshold ?? undefined },
+      })
+      .subscribe({
+        next: (updated) => this.replace(updated),
+        error: (e: unknown) => this.fail(e),
+      });
+  }
+
+  protected savePolicy(row: StockRowResponse, trackStock: boolean, allowBackorder: boolean): void {
+    this.api
+      .stockUpdatePolicy({ productId: row.productId, body: { trackStock, allowBackorder } })
+      .subscribe({
+        // Le regole valgono per tutte le varianti del prodotto: si ricarica la pagina.
+        next: () => this.search(this.page()),
+        error: (e: unknown) => this.fail(e),
+      });
+  }
+
+  private replace(row: StockRowResponse): void {
+    this.rows.update((list) => list.map((r) => (r.variantId === row.variantId ? row : r)));
+    this.api.stockSummary().subscribe({ next: (s) => this.summary.set(s) });
+  }
+
+  private fail(error: unknown): void {
+    this.busy.set(false);
+    this.error.set(problemMessage(error));
+  }
+}

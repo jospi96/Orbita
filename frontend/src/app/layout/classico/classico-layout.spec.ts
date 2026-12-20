@@ -48,4 +48,35 @@ describe('ClassicoLayout', () => {
     expect(header.querySelector('.brand')?.textContent?.trim()).toBe('Salone Demo');
     expect(document.documentElement.style.getPropertyValue('--color-primary')).toBe('#4F46E5');
   });
+
+  it('hides booking and agenda from a shop without the agenda module', async () => {
+    localStorage.setItem(
+      'orbita.session',
+      JSON.stringify({
+        accessToken: 'a',
+        refreshToken: 'r',
+        user: {
+          id: 'u1',
+          email: 'admin@negozio-demo.it',
+          displayName: 'Admin negozio',
+          tenantId: 't2',
+          superAdmin: false,
+          roles: ['ADMIN'],
+          permissions: ['PRODUCTS_MANAGE', 'EXTENSIONS_MANAGE', 'INVENTORY_MANAGE', 'USERS_MANAGE'],
+          memberships: [],
+        },
+      }),
+    );
+    const fixture = TestBed.createComponent(ClassicoLayout);
+    TestBed.tick();
+    TestBed.inject(HttpTestingController)
+      .match((r) => r.url.endsWith('/appearance'))
+      .forEach((r) => r.flush({ ...THEME, tenantName: 'Negozio Demo' }));
+    await fixture.whenStable();
+    const nav = (fixture.nativeElement as HTMLElement).querySelector('nav')!;
+    expect(Array.from(nav.querySelectorAll('a')).map((a) => a.textContent?.trim())).toEqual([
+      'Catalogo',
+      'Magazzino',
+    ]);
+  });
 });

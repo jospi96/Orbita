@@ -1,0 +1,199 @@
+package it.orbita.inventory.service.impl;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import it.orbita.inventory.dao.InventoryItemRepository;
+import it.orbita.inventory.dao.StockLevelRepository;
+import it.orbita.inventory.dao.StockMovementRepository;
+import it.orbita.inventory.dao.StockPolicyRepository;
+import it.orbita.inventory.dao.StockReservationRepository;
+import it.orbita.inventory.dao.WarehouseRepository;
+import it.orbita.inventory.entity.InventoryItem;
+import it.orbita.inventory.entity.StockLevel;
+import it.orbita.inventory.entity.StockMovement;
+import it.orbita.inventory.entity.StockPolicy;
+import it.orbita.inventory.entity.Warehouse;
+import it.orbita.inventory.event.StockLow;
+import it.orbita.inventory.model.MovementType;
+import it.orbita.product.dto.VariantSummary;
+import it.orbita.product.model.ProductType;
+import it.orbita.shared.tenancy.TenantContext;
+
+/**
+ * Registro di magazzino usato dagli altri servizi del modulo: fotografa la giacenza delle varianti
+ * e registra i movimenti, aggiornando giacenza, costo medio e avviso di sotto scorta.
+ */
+@Service
+@Transactional(readOnly = true)
+class StockLedgerServiceImpl {
+
+    /** Giacenza di una variante in un istante, magazzino per magazzino. */
+    record Snapshot(
+            VariantSummary variant,
+            boolean trackStock,
+            boolean allowBackorder,
+            Map<UUID, Integer> onHand,
+            Map<UUID, Integer> held,
+            @Nullable InventoryItem item) {
+
+        int onHandTotal() {
+            return onHand.values().stream().mapToInt(Integer::intValue).sum();
+        }
+
+        int heldTotal() {
+            return held.values().stream().mapToInt(Integer::intValue).sum();
+        }
+
+        int free(UUID warehouseId) {
+            return onHand.getOrDefault(warehouseId, 0) - held.getOrDefault(warehouseId, 0);
+        }
+
+        /** Pezzi vendibili nei magazzini online; nullo se la giacenza non e' seguita. */
+        @Nullable
+        Integer availableOnline(Collection<Warehouse> online) {
+            if (!trackStock) {
+                return null;
+            }
+            return online.stream().mapToInt(w -> free(w.getId())).sum();
+        }
+
+        @Nullable
+        Integer threshold() {
+            return item == null ? null : item.getReorderThreshold();
+        }
+    }
+
+    private final StockLevelRepository levels;
+    private final StockMovementRepository movements;
+    private final InventoryItemRepository items;
+    private final StockPolicyRepository policies;
+    private final StockReservationRepository reservations;
+    private final WarehouseRepository warehouses;
+    private final ApplicationEventPublisher events;
+    private final Clock clock;
+
+    StockLedgerServiceImpl(
+            StockLevelRepository levels,
+            StockMovementRepository movements,
+            InventoryItemRepository items,
+            StockPolicyRepository policies,
+            StockReservationRepository reservations,
+            WarehouseRepository warehouses,
+            ApplicationEventPublisher events,
+            Clock clock) {
+        this.levels = levels;
+        this.movements = movements;
+        this.items = items;
+        this.policies = policies;
+        this.reservations = reservations;
+        this.warehouses = warehouses;
+        this.events = events;
+        this.clock = clock;
+    }
+
+    /** Magazzini attivi con vendita online, in ordine di priorita'. */
+    List<Warehouse> onlineWarehouses() {
+        return warehouses.findAllByOrderByPriorityAscNameAsc().stream()
+                .filter(Warehouse::isOnline)
+                .toList();
+    }
+
+    Map<UUID, Snapshot> snapshots(List<VariantSummary> variants) {
+        if (variants.isEmpty()) {
+            return Map.of();
+        }
+        List<UUID> ids = variants.stream().map(VariantSummary::id).toList();
+        Map<UUID, Map<UUID, Integer>> onHand = new HashMap<>();
+        levels.findByVariantIdIn(ids)
+                .forEach(level -> onHand.computeIfAbsent(level.getVariantId(), k -> new HashMap<>())
+                        .put(level.getWarehouseId(), level.getOnHand()));
+        Map<UUID, Map<UUID, Integer>> held = new HashMap<>();
+        for (Object[] row : reservations.heldQuantities(ids, clock.instant())) {
+            held.computeIfAbsent((UUID) row[1], k -> new HashMap<>()).put((UUID) row[0], ((Number) row[2]).intValue());
+        }
+        Map<UUID, InventoryItem> itemMap = items.findByVariantIdIn(ids).stream()
+                .collect(Collectors.toMap(InventoryItem::getVariantId, Function.identity()));
+        Map<UUID, StockPolicy> policyMap = policies
+                .findByProductIdIn(
+                        variants.stream().map(VariantSummary::productId).collect(Collectors.toSet()))
+                .stream()
+                .collect(Collectors.toMap(StockPolicy::getProductId, Function.identity()));
+        Map<UUID, Snapshot> result = new HashMap<>();
+        for (VariantSummary variant : variants) {
+            StockPolicy policy = policyMap.get(variant.productId());
+            boolean track = policy == null ? variant.productType() == ProductType.PHYSICAL : policy.isTrackStock();
+            boolean backorder = policy != null && policy.isAllowBackorder();
+            result.put(
+                    variant.id(),
+                    new Snapshot(
+                            variant,
+                            track,
+                            backorder,
+                            onHand.getOrDefault(variant.id(), Map.of()),
+                            held.getOrDefault(variant.id(), Map.of()),
+                            itemMap.get(variant.id())));
+        }
+        return result;
+    }
+
+    /** Registra un movimento e aggiorna giacenza e costo medio. Poi va chiamato {@link #warnIfLow}. */
+    @Transactional
+    StockMovement apply(
+            Snapshot before,
+            UUID warehouseId,
+            MovementType type,
+            int delta,
+            @Nullable BigDecimal unitCost,
+            @Nullable String reference,
+            @Nullable String note) {
+        UUID variantId = before.variant().id();
+        if (type == MovementType.RECEIPT && unitCost != null && delta > 0) {
+            InventoryItem item = items.findByVariantId(variantId).orElseGet(() -> new InventoryItem(variantId));
+            item.receive(levels.totalOnHand(variantId), delta, unitCost);
+            items.save(item);
+        }
+        StockLevel level = levels.findByWarehouseIdAndVariantId(warehouseId, variantId)
+                .orElseGet(() -> new StockLevel(warehouseId, variantId));
+        level.add(delta);
+        levels.save(level);
+        StockMovement movement =
+                movements.save(new StockMovement(warehouseId, variantId, type, delta, unitCost, reference, note));
+        return movement;
+    }
+
+    /**
+     * Confronta la disponibilita' online di prima con quella attuale e pubblica {@link StockLow}
+     * quando scende alla soglia di riordino. Da chiamare dopo ogni cambiamento (movimento o prenotazione).
+     */
+    @Transactional
+    void warnIfLow(Snapshot before) {
+        Integer threshold = before.threshold();
+        if (threshold == null || !before.trackStock()) {
+            return;
+        }
+        List<Warehouse> online = onlineWarehouses();
+        Integer availableBefore = before.availableOnline(online);
+        Integer availableAfter =
+                snapshots(List.of(before.variant())).get(before.variant().id()).availableOnline(online);
+        if (availableBefore != null
+                && availableAfter != null
+                && availableBefore > threshold
+                && availableAfter <= threshold) {
+            events.publishEvent(
+                    new StockLow(TenantContext.require(), before.variant().id(), availableAfter, threshold));
+        }
+    }
+}

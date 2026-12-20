@@ -6,6 +6,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,6 +19,17 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
     List<ProductVariant> findByProductIdOrderByCodeAsc(UUID productId);
 
     List<ProductVariant> findByProductIdIn(Collection<UUID> productIds);
+
+    /** Ricerca per codice variante o per prodotto; {@code all} ignora i filtri. */
+    @Query("""
+            select v from ProductVariant v
+            where :all = true or lower(v.code) like :pattern escape '\\' or v.productId in :productIds
+            """)
+    Page<ProductVariant> search(
+            @Param("all") boolean all,
+            @Param("pattern") String pattern,
+            @Param("productIds") Collection<UUID> productIds,
+            Pageable pageable);
 
     @Query("select count(v) > 0 from ProductVariant v where :valueId member of v.valueIds")
     boolean usesValue(@Param("valueId") UUID valueId);

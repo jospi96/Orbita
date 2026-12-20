@@ -37,6 +37,7 @@ backend/src/main/java/it/orbita/
   agenda/        MODULO catalogo, staff, prenotazioni, agenda dello staff
   extension/     MODULO registro e configurazione delle estensioni (pagamenti, spedizioni...)
   product/       MODULO catalogo prodotti: marchi, attributi, categorie, varianti, import CSV
+  inventory/     MODULO magazzino: magazzini, giacenze, movimenti, prenotazioni, fornitori e riordino
   demo/          dati di esempio (solo profilo "demo")
 ```
 
