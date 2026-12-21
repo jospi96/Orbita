@@ -1,0 +1,128 @@
+package it.orbita.ecommerce.service.impl;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import org.jspecify.annotations.Nullable;
+import org.springframework.stereotype.Service;
+
+import it.orbita.ecommerce.dao.PickupPointRepository;
+import it.orbita.ecommerce.dto.AddressDto;
+import it.orbita.ecommerce.dto.InvoiceResponse;
+import it.orbita.ecommerce.dto.OrderLineResponse;
+import it.orbita.ecommerce.dto.OrderResponse;
+import it.orbita.ecommerce.dto.OrderSummaryResponse;
+import it.orbita.ecommerce.entity.InvoiceDetails;
+import it.orbita.ecommerce.entity.OrderAddress;
+import it.orbita.ecommerce.entity.OrderTotals;
+import it.orbita.ecommerce.entity.PickupPoint;
+import it.orbita.ecommerce.entity.ShopOrder;
+import it.orbita.ecommerce.payment.PaymentMethod;
+
+/** Trasforma gli ordini nelle risposte delle API, per il cliente e per il back office. */
+@Service
+class OrderViewServiceImpl {
+
+    private final PickupPointRepository pickupPoints;
+    private final Map<String, PaymentMethod> paymentMethods;
+
+    OrderViewServiceImpl(PickupPointRepository pickupPoints, List<PaymentMethod> paymentMethods) {
+        this.pickupPoints = pickupPoints;
+        this.paymentMethods =
+                paymentMethods.stream().collect(Collectors.toMap(PaymentMethod::code, Function.identity()));
+    }
+
+    OrderResponse toResponse(ShopOrder order) {
+        OrderTotals totals = order.getTotals();
+        String pickupAddress = order.getPickupPointId() == null
+                ? null
+                : pickupPoints
+                        .findById(order.getPickupPointId())
+                        .map(PickupPoint::getAddress)
+                        .orElse(null);
+        PaymentMethod method = paymentMethods.get(order.getPaymentMethod());
+        return new OrderResponse(
+                order.getId(),
+                order.getNumber(),
+                order.getToken(),
+                order.getStatus(),
+                order.getPlacedAt(),
+                order.getCurrency(),
+                order.getCustomer().getEmail(),
+                order.getCustomer().getFirstName(),
+                order.getCustomer().getLastName(),
+                order.getCustomer().getPhone(),
+                order.getCustomerNote(),
+                order.getDeliveryMethod(),
+                address(order.getShippingAddress()),
+                order.getShippingRateName(),
+                order.getPickupPointName(),
+                pickupAddress,
+                order.getShipments(),
+                order.getPaymentMethod(),
+                method == null ? order.getPaymentMethod() : method.displayName(),
+                order.getPaymentDueAt(),
+                order.getPaidAt(),
+                order.getCancelledAt(),
+                order.getPaymentInfo(),
+                order.getLines().stream()
+                        .map(line -> new OrderLineResponse(
+                                line.getVariantId(),
+                                line.getProductCode(),
+                                line.getVariantCode(),
+                                line.getTitle(),
+                                line.getLabel(),
+                                line.getQuantity(),
+                                line.getUnitPrice(),
+                                line.getLineTotal(),
+                                line.getVatRate()))
+                        .toList(),
+                totals.getSubtotal(),
+                totals.getShipping(),
+                totals.getPaymentFee(),
+                totals.getTotal(),
+                totals.getVatTotal(),
+                invoice(order.getInvoice()));
+    }
+
+    OrderSummaryResponse toSummary(ShopOrder order) {
+        PaymentMethod method = paymentMethods.get(order.getPaymentMethod());
+        return new OrderSummaryResponse(
+                order.getId(),
+                order.getNumber(),
+                order.getStatus(),
+                order.getPlacedAt(),
+                order.getCustomer().getFirstName() + " " + order.getCustomer().getLastName(),
+                order.getCustomer().getEmail(),
+                order.getTotal(),
+                order.getCurrency(),
+                method == null ? order.getPaymentMethod() : method.displayName(),
+                order.getDeliveryMethod(),
+                order.isInvoiceRequested());
+    }
+
+    private static @Nullable AddressDto address(@Nullable OrderAddress address) {
+        return address == null
+                ? null
+                : new AddressDto(
+                        address.getLine(),
+                        address.getPostalCode(),
+                        address.getCity(),
+                        address.getProvince(),
+                        address.getCountry());
+    }
+
+    private static @Nullable InvoiceResponse invoice(@Nullable InvoiceDetails invoice) {
+        return invoice == null
+                ? null
+                : new InvoiceResponse(
+                        invoice.getName(),
+                        invoice.getTaxCode(),
+                        invoice.getVatId(),
+                        invoice.getSdiCode(),
+                        invoice.getPec(),
+                        address(invoice.getAddress()));
+    }
+}

@@ -8,7 +8,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import it.orbita.ecommerce.dto.ShopQuery;
+import it.orbita.ecommerce.service.ShippingAdminService;
 import it.orbita.ecommerce.service.ShopService;
+import it.orbita.extension.service.ExtensionService;
 import it.orbita.inventory.service.ReorderService;
 import it.orbita.inventory.service.StockService;
 import it.orbita.inventory.service.WarehouseService;
@@ -38,6 +40,27 @@ class DemoDataIntegrationTest {
 
     @Autowired
     ShopService shop;
+
+    @Autowired
+    ShippingAdminService shipping;
+
+    @Autowired
+    ExtensionService extensions;
+
+    @Test
+    void theDemoShopIsReadyForCheckout() {
+        UUID shopId = tenants.findAll().stream()
+                .filter(t -> t.name().equals(DemoShopDataLoader.DEMO_SHOP))
+                .map(TenantResponse::id)
+                .findFirst()
+                .orElseThrow();
+        TenantContext.runAs(shopId, () -> {
+            assertThat(shipping.zones()).hasSize(2);
+            assertThat(shipping.pickupPoints()).hasSize(1);
+            assertThat(extensions.isEnabled("PAYMENT_BANK_TRANSFER")).isTrue();
+            assertThat(extensions.isEnabled("PAYMENT_CASH_ON_DELIVERY")).isTrue();
+        });
+    }
 
     @Test
     void theDemoShopHasStockSuppliersAndSomethingToReorder() {

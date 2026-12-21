@@ -323,11 +323,16 @@ class ProductImportServiceImpl implements ProductImportService {
                 productService.updateVariant(
                         product.id(),
                         existing.get().getId(),
-                        new VariantRequest(code, row.get("barcode"), price, true));
+                        new VariantRequest(
+                                code,
+                                row.get("barcode"),
+                                price,
+                                true,
+                                existing.get().getWeightGrams()));
                 variantsUpdated++;
             } else {
                 productService.addVariant(
-                        product.id(), new NewVariantRequest(code, row.get("barcode"), price, valueIds));
+                        product.id(), new NewVariantRequest(code, row.get("barcode"), price, valueIds, null));
                 variantsCreated++;
             }
         }

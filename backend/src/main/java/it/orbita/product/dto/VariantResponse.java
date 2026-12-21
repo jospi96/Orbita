@@ -14,4 +14,5 @@ public record VariantResponse(
         @Nullable String barcode,
         BigDecimal price,
         boolean active,
+        @Nullable Integer weightGrams,
         List<AttributeValueResponse> values) {}

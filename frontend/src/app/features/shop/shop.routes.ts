@@ -32,6 +32,16 @@ export default [
         title: 'Carrello',
         loadComponent: () => import('./shop-cart').then((m) => m.ShopCartPage),
       },
+      {
+        path: 'checkout',
+        title: 'Pagamento',
+        loadComponent: () => import('./shop-checkout').then((m) => m.ShopCheckoutPage),
+      },
+      {
+        path: 'order/:token',
+        title: 'Il tuo ordine',
+        loadComponent: () => import('./shop-order').then((m) => m.ShopOrderPage),
+      },
     ],
   },
 ] satisfies Routes;

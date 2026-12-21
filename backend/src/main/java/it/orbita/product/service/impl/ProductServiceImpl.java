@@ -268,6 +268,7 @@ class ProductServiceImpl implements ProductService {
         ProductVariant variant = new ProductVariant(
                 product.getId(), product.getBrandId(), request.code().trim(), request.price(), valueIds);
         variant.update(request.code().trim(), request.barcode(), request.price(), true);
+        variant.setWeightGrams(request.weightGrams());
         variants.save(variant);
         return toVariantResponse(variant, valuesById(variant.getValueIds()), attributeOrder(product));
     }
@@ -281,6 +282,7 @@ class ProductServiceImpl implements ProductService {
                 .orElseThrow(() -> new ResourceNotFoundException("Variante", variantId));
         requireUniqueVariantCode(variant.getBrandId(), request.code().trim(), variantId);
         variant.update(request.code().trim(), request.barcode(), request.price(), request.active());
+        variant.setWeightGrams(request.weightGrams());
         return toVariantResponse(variant, valuesById(variant.getValueIds()), attributeOrder(product));
     }
 
@@ -477,6 +479,7 @@ class ProductServiceImpl implements ProductService {
                 variant.getBarcode(),
                 variant.getPrice(),
                 variant.isActive(),
+                variant.getWeightGrams(),
                 variantValues);
     }
 

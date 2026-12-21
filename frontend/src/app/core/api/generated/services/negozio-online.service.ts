@@ -10,6 +10,9 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { CheckoutQuote } from '../models/checkout-quote';
+import { CheckoutResponse } from '../models/checkout-response';
+import { OrderResponse } from '../models/order-response';
 import { PublicFilters } from '../models/public-filters';
 import { publicShopCart } from '../fn/negozio-online/public-shop-cart';
 import { PublicShopCart$Params } from '../fn/negozio-online/public-shop-cart';
@@ -17,16 +20,24 @@ import { publicShopCreateCart } from '../fn/negozio-online/public-shop-create-ca
 import { PublicShopCreateCart$Params } from '../fn/negozio-online/public-shop-create-cart';
 import { publicShopFilters } from '../fn/negozio-online/public-shop-filters';
 import { PublicShopFilters$Params } from '../fn/negozio-online/public-shop-filters';
+import { publicShopOrder } from '../fn/negozio-online/public-shop-order';
+import { PublicShopOrder$Params } from '../fn/negozio-online/public-shop-order';
+import { publicShopPlaceOrder } from '../fn/negozio-online/public-shop-place-order';
+import { PublicShopPlaceOrder$Params } from '../fn/negozio-online/public-shop-place-order';
 import { publicShopPreferences } from '../fn/negozio-online/public-shop-preferences';
 import { PublicShopPreferences$Params } from '../fn/negozio-online/public-shop-preferences';
 import { publicShopProduct } from '../fn/negozio-online/public-shop-product';
 import { PublicShopProduct$Params } from '../fn/negozio-online/public-shop-product';
 import { publicShopProducts } from '../fn/negozio-online/public-shop-products';
 import { PublicShopProducts$Params } from '../fn/negozio-online/public-shop-products';
+import { publicShopQuote } from '../fn/negozio-online/public-shop-quote';
+import { PublicShopQuote$Params } from '../fn/negozio-online/public-shop-quote';
 import { publicShopRemoveLine } from '../fn/negozio-online/public-shop-remove-line';
 import { PublicShopRemoveLine$Params } from '../fn/negozio-online/public-shop-remove-line';
 import { publicShopSetLine } from '../fn/negozio-online/public-shop-set-line';
 import { PublicShopSetLine$Params } from '../fn/negozio-online/public-shop-set-line';
+import { publicShopStartCheckout } from '../fn/negozio-online/public-shop-start-checkout';
+import { PublicShopStartCheckout$Params } from '../fn/negozio-online/public-shop-start-checkout';
 import { publicShopStorefront } from '../fn/negozio-online/public-shop-storefront';
 import { PublicShopStorefront$Params } from '../fn/negozio-online/public-shop-storefront';
 import { ShopCart } from '../models/shop-cart';
@@ -154,6 +165,84 @@ export class NegozioOnlineService extends BaseService {
     return resp.pipe(map((r: StrictHttpResponse<ShopCart>): ShopCart => r.body));
   }
 
+  /** Path part for operation `publicShopStartCheckout()` */
+  static readonly PublicShopStartCheckoutPath = '/api/v1/shop/carts/{token}/checkout';
+
+  /**
+   * Apre il checkout: prenota la merce per i minuti impostati e restituisce scadenza e opzioni.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `publicShopStartCheckout()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  publicShopStartCheckout$Response(
+    params: PublicShopStartCheckout$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<CheckoutResponse>> {
+    const obs = publicShopStartCheckout(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Apre il checkout: prenota la merce per i minuti impostati e restituisce scadenza e opzioni.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `publicShopStartCheckout$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  publicShopStartCheckout(
+    params: PublicShopStartCheckout$Params,
+    context?: HttpContext,
+  ): Observable<CheckoutResponse> {
+    const resp = this.publicShopStartCheckout$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<CheckoutResponse>): CheckoutResponse => r.body));
+  }
+
+  /** Path part for operation `publicShopQuote()` */
+  static readonly PublicShopQuotePath = '/api/v1/shop/carts/{token}/checkout/quote';
+
+  /**
+   * Calcola spedizione, supplementi, IVA e totale per le scelte fatte finora.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `publicShopQuote()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  publicShopQuote$Response(
+    params: PublicShopQuote$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<CheckoutQuote>> {
+    const obs = publicShopQuote(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Calcola spedizione, supplementi, IVA e totale per le scelte fatte finora.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `publicShopQuote$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  publicShopQuote(
+    params: PublicShopQuote$Params,
+    context?: HttpContext,
+  ): Observable<CheckoutQuote> {
+    const resp = this.publicShopQuote$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<CheckoutQuote>): CheckoutQuote => r.body));
+  }
+
   /** Path part for operation `publicShopSetLine()` */
   static readonly PublicShopSetLinePath = '/api/v1/shop/carts/{token}/lines/{variantId}';
 
@@ -229,6 +318,45 @@ export class NegozioOnlineService extends BaseService {
     return resp.pipe(map((r: StrictHttpResponse<ShopCart>): ShopCart => r.body));
   }
 
+  /** Path part for operation `publicShopPlaceOrder()` */
+  static readonly PublicShopPlaceOrderPath = '/api/v1/shop/carts/{token}/orders';
+
+  /**
+   * Conferma l'ordine come ospite e svuota il carrello.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `publicShopPlaceOrder()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  publicShopPlaceOrder$Response(
+    params: PublicShopPlaceOrder$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<OrderResponse>> {
+    const obs = publicShopPlaceOrder(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Conferma l'ordine come ospite e svuota il carrello.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `publicShopPlaceOrder$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  publicShopPlaceOrder(
+    params: PublicShopPlaceOrder$Params,
+    context?: HttpContext,
+  ): Observable<OrderResponse> {
+    const resp = this.publicShopPlaceOrder$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<OrderResponse>): OrderResponse => r.body));
+  }
+
   /** Path part for operation `publicShopFilters()` */
   static readonly PublicShopFiltersPath = '/api/v1/shop/filters';
 
@@ -266,6 +394,45 @@ export class NegozioOnlineService extends BaseService {
   ): Observable<PublicFilters> {
     const resp = this.publicShopFilters$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<PublicFilters>): PublicFilters => r.body));
+  }
+
+  /** Path part for operation `publicShopOrder()` */
+  static readonly PublicShopOrderPath = '/api/v1/shop/orders/{token}';
+
+  /**
+   * Ordine letto con il link segreto dell'ospite.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `publicShopOrder()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  publicShopOrder$Response(
+    params: PublicShopOrder$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<OrderResponse>> {
+    const obs = publicShopOrder(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Ordine letto con il link segreto dell'ospite.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `publicShopOrder$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  publicShopOrder(
+    params: PublicShopOrder$Params,
+    context?: HttpContext,
+  ): Observable<OrderResponse> {
+    const resp = this.publicShopOrder$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<OrderResponse>): OrderResponse => r.body));
   }
 
   /** Path part for operation `publicShopProducts()` */

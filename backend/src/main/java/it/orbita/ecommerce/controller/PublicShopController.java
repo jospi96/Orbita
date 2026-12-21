@@ -26,11 +26,17 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import it.orbita.ecommerce.dto.CartCreateRequest;
 import it.orbita.ecommerce.dto.CartLineRequest;
 import it.orbita.ecommerce.dto.CartPreferencesRequest;
+import it.orbita.ecommerce.dto.CheckoutQuote;
+import it.orbita.ecommerce.dto.CheckoutQuoteRequest;
+import it.orbita.ecommerce.dto.CheckoutResponse;
+import it.orbita.ecommerce.dto.OrderResponse;
+import it.orbita.ecommerce.dto.PlaceOrderRequest;
 import it.orbita.ecommerce.dto.ShopCart;
 import it.orbita.ecommerce.dto.ShopProduct;
 import it.orbita.ecommerce.dto.ShopProductPage;
 import it.orbita.ecommerce.dto.ShopQuery;
 import it.orbita.ecommerce.dto.ShopStorefrontResponse;
+import it.orbita.ecommerce.service.CheckoutService;
 import it.orbita.ecommerce.service.ShopCartService;
 import it.orbita.ecommerce.service.ShopService;
 import it.orbita.product.dto.PublicFilters;
@@ -49,10 +55,12 @@ class PublicShopController {
 
     private final ShopService shop;
     private final ShopCartService carts;
+    private final CheckoutService checkout;
 
-    PublicShopController(ShopService shop, ShopCartService carts) {
+    PublicShopController(ShopService shop, ShopCartService carts, CheckoutService checkout) {
         this.shop = shop;
         this.carts = carts;
+        this.checkout = checkout;
     }
 
     @GetMapping("/storefront")
@@ -134,5 +142,32 @@ class PublicShopController {
     @Operation(summary = "Toglie una variante dal carrello")
     ShopCart removeLine(HttpServletRequest request, @PathVariable String token, @PathVariable UUID variantId) {
         return carts.setLine(TenantFilter.shopDomain(request), token, variantId, 0);
+    }
+
+    @PostMapping("/carts/{token}/checkout")
+    @Operation(summary = "Apre il checkout: prenota la merce per i minuti impostati e restituisce scadenza e opzioni")
+    CheckoutResponse startCheckout(HttpServletRequest request, @PathVariable String token) {
+        return checkout.start(TenantFilter.shopDomain(request), token);
+    }
+
+    @PostMapping("/carts/{token}/checkout/quote")
+    @Operation(summary = "Calcola spedizione, supplementi, IVA e totale per le scelte fatte finora")
+    CheckoutQuote quote(
+            HttpServletRequest request, @PathVariable String token, @Valid @RequestBody CheckoutQuoteRequest body) {
+        return checkout.quote(TenantFilter.shopDomain(request), token, body);
+    }
+
+    @PostMapping("/carts/{token}/orders")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Conferma l'ordine come ospite e svuota il carrello")
+    OrderResponse placeOrder(
+            HttpServletRequest request, @PathVariable String token, @Valid @RequestBody PlaceOrderRequest body) {
+        return checkout.place(TenantFilter.shopDomain(request), token, body);
+    }
+
+    @GetMapping("/orders/{token}")
+    @Operation(summary = "Ordine letto con il link segreto dell'ospite")
+    OrderResponse order(HttpServletRequest request, @PathVariable String token) {
+        return checkout.order(TenantFilter.shopDomain(request), token);
     }
 }

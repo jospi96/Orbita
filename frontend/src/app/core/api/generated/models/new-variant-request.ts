@@ -6,4 +6,5 @@ export interface NewVariantRequest {
   code: string;
   price: number;
   valueIds?: Array<string>;
+  weightGrams?: number;
 }

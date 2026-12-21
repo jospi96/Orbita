@@ -29,6 +29,7 @@ import it.orbita.tenant.model.Sector;
 import it.orbita.tenant.service.TenantService;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -97,8 +98,8 @@ class ExtensionServiceIntegrationTest {
 
         mvc.perform(get("/api/v1/extensions").param("type", "PAYMENT").with(admin))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].code").value("TEST_PAYMENT"))
-                .andExpect(jsonPath("$[0].enabled").value(false));
+                // Accanto ai metodi di pagamento veri (bonifico, contrassegno...).
+                .andExpect(jsonPath("$[?(@.code == 'TEST_PAYMENT')].enabled").value(contains(false)));
 
         mvc.perform(put(URL).with(admin)
                         .contentType(MediaType.APPLICATION_JSON)

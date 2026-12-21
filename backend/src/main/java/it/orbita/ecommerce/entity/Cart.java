@@ -15,6 +15,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.Table;
 
+import org.jspecify.annotations.Nullable;
+
 import it.orbita.shared.entity.TenantScopedEntity;
 import it.orbita.shared.exception.DomainValidationException;
 
@@ -49,6 +51,10 @@ public class Cart extends TenantScopedEntity {
     @MapKeyColumn(name = "variant_id")
     @Column(name = "quantity", nullable = false)
     private Map<UUID, Integer> lines = new LinkedHashMap<>();
+
+    /** Prenotazione della merce aperta dal checkout, finche' l'ordine non e' fatto. */
+    @Column(name = "reservation_id")
+    private @Nullable UUID reservationId;
 
     protected Cart() {}
 
@@ -104,6 +110,21 @@ public class Cart extends TenantScopedEntity {
         } else {
             lines.put(variantId, quantity);
         }
+        touch(now);
+    }
+
+    public @Nullable UUID getReservationId() {
+        return reservationId;
+    }
+
+    public void holdWith(@Nullable UUID reservationId) {
+        this.reservationId = reservationId;
+    }
+
+    /** Svuota il carrello dopo l'ordine. */
+    public void empty(Instant now) {
+        lines.clear();
+        reservationId = null;
         touch(now);
     }
 

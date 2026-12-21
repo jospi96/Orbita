@@ -73,6 +73,10 @@ public class StockReservation extends TenantScopedEntity {
         status = ReservationStatus.CONFIRMED;
     }
 
+    public void extendTo(Instant until) {
+        this.expiresAt = until;
+    }
+
     public void release() {
         status = ReservationStatus.RELEASED;
     }

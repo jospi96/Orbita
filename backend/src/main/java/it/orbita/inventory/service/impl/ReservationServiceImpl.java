@@ -4,12 +4,14 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,20 +73,34 @@ class ReservationServiceImpl implements ReservationService {
         for (ReservationLineRequest line : request.lines()) {
             wanted.merge(line.variantId(), line.quantity(), Integer::sum);
         }
+        Instant expiresAt =
+                clock.instant().plus(Duration.ofMinutes(settings.get().reservationMinutes()));
+        return toResponse(allocateAndSave(request.reference(), wanted, request.preferredWarehouseId(), expiresAt));
+    }
+
+    private StockReservation allocateAndSave(
+            String reference, Map<UUID, Integer> wanted, @Nullable UUID preferredWarehouseId, Instant expiresAt) {
         levels.lockByVariantIdIn(wanted.keySet());
         List<VariantSummary> found = variants.find(wanted.keySet());
         if (found.size() != wanted.size()) {
             throw new BusinessRuleException(InventoryErrorCode.UNKNOWN_VARIANT, "Una variante del carrello non esiste");
         }
         Map<UUID, Snapshot> snapshots = ledger.snapshots(found);
-        List<Warehouse> online = ledger.onlineWarehouses();
+        List<Warehouse> online = preferFirst(ledger.onlineWarehouses(), preferredWarehouseId);
         List<ReservationLine> lines = new ArrayList<>();
         wanted.forEach((variantId, quantity) -> lines.addAll(allocate(snapshots.get(variantId), quantity, online)));
-        Instant expiresAt =
-                clock.instant().plus(Duration.ofMinutes(settings.get().reservationMinutes()));
-        StockReservation saved = reservations.save(new StockReservation(request.reference(), expiresAt, lines));
+        StockReservation saved = reservations.save(new StockReservation(reference, expiresAt, lines));
         snapshots.values().forEach(ledger::warnIfLow);
-        return toResponse(saved);
+        return saved;
+    }
+
+    private static List<Warehouse> preferFirst(List<Warehouse> online, @Nullable UUID preferredWarehouseId) {
+        if (preferredWarehouseId == null) {
+            return online;
+        }
+        List<Warehouse> ordered = new ArrayList<>(online);
+        ordered.sort(Comparator.comparing(w -> !w.getId().equals(preferredWarehouseId)));
+        return ordered;
     }
 
     @Override
@@ -130,6 +146,32 @@ class ReservationServiceImpl implements ReservationService {
         requireActive(reservation);
         reservation.release();
         return toResponse(reservation);
+    }
+
+    @Override
+    @Transactional
+    public ReservationResponse extend(UUID id, Instant until) {
+        StockReservation reservation = find(id);
+        requireActive(reservation);
+        reservation.extendTo(until);
+        return toResponse(reservation);
+    }
+
+    @Override
+    @Transactional
+    public ReservationResponse reallocate(UUID id, @Nullable UUID preferredWarehouseId) {
+        StockReservation old = find(id);
+        requireActive(old);
+        if (!old.isHolding(clock.instant())) {
+            throw new BusinessRuleException(
+                    InventoryErrorCode.RESERVATION_EXPIRED,
+                    "La prenotazione e' scaduta: la merce va prenotata di nuovo");
+        }
+        old.release();
+        reservations.saveAndFlush(old);
+        Map<UUID, Integer> wanted = new LinkedHashMap<>();
+        old.getLines().forEach(line -> wanted.merge(line.getVariantId(), line.getQuantity(), Integer::sum));
+        return toResponse(allocateAndSave(old.getReference(), wanted, preferredWarehouseId, old.getExpiresAt()));
     }
 
     private List<ReservationLine> allocate(Snapshot snapshot, int quantity, List<Warehouse> online) {

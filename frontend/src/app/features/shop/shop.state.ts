@@ -67,6 +67,11 @@ export class ShopState {
     );
   }
 
+  /** Rilegge il carrello dal server, es. dopo un ordine che lo ha svuotato. */
+  reloadCart(): void {
+    this.loadCart();
+  }
+
   /** "12,90 €" nella lingua del negozio. */
   format(price: ShopPrice): string {
     return new Intl.NumberFormat(this.language() ?? 'it', {
