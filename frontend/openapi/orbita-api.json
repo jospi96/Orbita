@@ -3452,6 +3452,9 @@
           "footer" : {
             "$ref" : "#/components/schemas/ShopFooter"
           },
+          "heroImageUrl" : {
+            "type" : [ "string", "null" ]
+          },
           "language" : {
             "type" : "string"
           },
@@ -3485,7 +3488,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "basePath", "categories", "currencies", "currency", "footer", "language", "languages", "menu", "name", "storefrontId", "tenantId", "testimonials" ],
+        "required" : [ "basePath", "categories", "currencies", "currency", "footer", "heroImageUrl", "language", "languages", "menu", "name", "storefrontId", "tenantId", "testimonials" ],
         "type" : "object"
       },
       "ShopTestimonial" : {
@@ -3666,6 +3669,10 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "productStatus" : {
+            "enum" : [ "DRAFT", "LOCAL", "PUBLISHED" ],
+            "type" : "string"
+          },
           "productType" : {
             "enum" : [ "PHYSICAL", "VIRTUAL" ],
             "type" : "string"
@@ -3710,7 +3717,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "allowBackorder", "availableOnline", "averageCost", "label", "low", "onHand", "productCode", "productId", "productType", "reorderThreshold", "reserved", "title", "trackExpiry", "trackLots", "trackSerials", "trackStock", "value", "variantCode", "variantId", "warehouses" ],
+        "required" : [ "allowBackorder", "availableOnline", "averageCost", "label", "low", "onHand", "productCode", "productId", "productStatus", "productType", "reorderThreshold", "reserved", "title", "trackExpiry", "trackLots", "trackSerials", "trackStock", "value", "variantCode", "variantId", "warehouses" ],
         "type" : "object"
       },
       "StorefrontRequest" : {
@@ -3829,6 +3836,9 @@
           "footerText" : {
             "type" : [ "string", "null" ]
           },
+          "heroImageUrl" : {
+            "type" : [ "string", "null" ]
+          },
           "id" : {
             "format" : "uuid",
             "type" : "string"
@@ -3849,7 +3859,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "active", "address", "basePath", "companyName", "currencies", "defaultCurrency", "defaultLanguage", "domains", "email", "footerText", "id", "languages", "name", "phone", "vatId" ],
+        "required" : [ "active", "address", "basePath", "companyName", "currencies", "defaultCurrency", "defaultLanguage", "domains", "email", "footerText", "heroImageUrl", "id", "languages", "name", "phone", "vatId" ],
         "type" : "object"
       },
       "SupplierItemRequest" : {
@@ -10865,6 +10875,94 @@
           }
         },
         "summary" : "Collega un dominio all'insegna",
+        "tags" : [ "Negozio online - Gestione" ]
+      }
+    },
+    "/api/v1/shop-admin/storefronts/{id}/hero-image" : {
+      "delete" : {
+        "operationId" : "shopAdminRemoveHeroImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StorefrontResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Toglie l'immagine della home: torna il nome dell'insegna",
+        "tags" : [ "Negozio online - Gestione" ]
+      },
+      "post" : {
+        "operationId" : "shopAdminUploadHeroImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StorefrontResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Carica l'immagine della home, mostrata al posto del nome dell'insegna",
         "tags" : [ "Negozio online - Gestione" ]
       }
     },

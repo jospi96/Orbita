@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -31,6 +32,7 @@ import it.orbita.tenant.service.TenantService;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -114,6 +116,37 @@ class StorefrontIntegrationTest {
                 .andExpect(jsonPath("$.menu[1].label").value("Books"))
                 // Le opinioni senza lingua valgono per tutte le lingue.
                 .andExpect(jsonPath("$.testimonials", hasSize(1)));
+    }
+
+    @Test
+    void heroImageReplacesTheNameOnTheHomeUntilRemoved() throws Exception {
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0};
+        mvc.perform(get(SHOP + "/storefront").header("X-Shop-Domain", domain))
+                .andExpect(jsonPath("$.heroImageUrl").doesNotExist());
+
+        String url = json.readTree(mvc.perform(multipart(ADMIN + "/storefronts/" + storefront + "/hero-image")
+                                .file(new MockMultipartFile("file", "insegna.png", "image/png", png))
+                                .with(manager))
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString())
+                .get("heroImageUrl")
+                .asString();
+        mvc.perform(get(SHOP + "/storefront").header("X-Shop-Domain", domain))
+                .andExpect(jsonPath("$.heroImageUrl").value(url));
+        mvc.perform(get(url)).andExpect(status().isOk());
+
+        mvc.perform(multipart(ADMIN + "/storefronts/" + storefront + "/hero-image")
+                        .file(new MockMultipartFile("file", "finta.png", "image/png", "<svg/>".getBytes()))
+                        .with(manager))
+                .andExpect(status().isUnsupportedMediaType());
+
+        mvc.perform(delete(ADMIN + "/storefronts/" + storefront + "/hero-image").with(manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.heroImageUrl").doesNotExist());
+        mvc.perform(get(SHOP + "/storefront").header("X-Shop-Domain", domain))
+                .andExpect(jsonPath("$.heroImageUrl").doesNotExist());
     }
 
     @Test

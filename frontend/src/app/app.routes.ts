@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 import { AuthSession } from '@core/auth/auth-session';
-import { homePath } from '@core/auth/home-path';
+import { ecommerceHome, homePath } from '@core/auth/home-path';
 import { TemplateHost } from '@layout/template-host';
 
 /**
@@ -23,8 +23,25 @@ export const routes: Routes = [
       { path: 'prenota', loadChildren: () => import('@features/booking/booking.routes') },
       { path: 'login', loadChildren: () => import('@features/login/login.routes') },
       { path: 'agenda', loadChildren: () => import('@features/agenda/agenda.routes') },
-      { path: 'catalogo', loadChildren: () => import('@features/catalog/catalog.routes') },
-      { path: 'negozio', loadChildren: () => import('@features/storefront/storefront.routes') },
+      {
+        // E-commerce: negozio online (ordini, spedizioni, sconti, insegne...) e catalogo prodotti.
+        path: 'ecommerce',
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            redirectTo: () => inject(Router).parseUrl(ecommerceHome(inject(AuthSession))),
+          },
+          {
+            path: 'negozio',
+            loadChildren: () => import('@features/storefront/storefront.routes'),
+          },
+          { path: 'catalogo', loadChildren: () => import('@features/catalog/catalog.routes') },
+        ],
+      },
+      // Indirizzi di prima della sezione E-commerce.
+      { path: 'catalogo', redirectTo: 'ecommerce/catalogo' },
+      { path: 'negozio', redirectTo: 'ecommerce/negozio' },
       {
         path: 'magazzino',
         loadChildren: () => import('@features/inventory/inventory.routes'),

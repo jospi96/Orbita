@@ -81,7 +81,7 @@ describe('ClassicoLayout', () => {
     await fixture.whenStable();
     const nav = (fixture.nativeElement as HTMLElement).querySelector('nav')!;
     expect(Array.from(nav.querySelectorAll('a')).map((a) => a.textContent?.trim())).toEqual([
-      'Catalogo',
+      'E-commerce',
       'Magazzino',
     ]);
   });

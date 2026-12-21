@@ -205,6 +205,40 @@ function emptyDraft(language: string): Draft {
 
         @if (current !== 'new') {
           <div class="card stack">
+            <h2>Immagine della home</h2>
+            <p class="muted">
+              Compare nella home del negozio al posto del nome dell'insegna, ad esempio il logo
+              grande o un'insegna disegnata. PNG, JPEG o WebP.
+            </p>
+            @if (heroImageUrl(); as url) {
+              <img class="hero-preview" [src]="url" alt="Immagine della home" />
+            } @else {
+              <p class="muted">Nessuna immagine: la home mostra il nome "{{ draft.name }}".</p>
+            }
+            <div class="row">
+              <label class="btn btn--ghost upload">
+                {{ heroImageUrl() ? 'Sostituisci immagine' : 'Carica immagine' }}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  [disabled]="busy()"
+                  (change)="uploadHero($event)"
+                />
+              </label>
+              @if (heroImageUrl()) {
+                <button
+                  class="btn btn--danger"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="removeHero()"
+                >
+                  Togli immagine
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="card stack">
             <h2>Domini</h2>
             <p class="muted">
               Chi apre uno di questi indirizzi vede questa insegna. Con una sola azienda installata
@@ -251,6 +285,15 @@ function emptyDraft(language: string): Draft {
     .actions {
       text-align: right;
     }
+    .hero-preview {
+      max-width: 20rem;
+      max-height: 8rem;
+      object-fit: contain;
+      align-self: flex-start;
+    }
+    .upload input {
+      display: none;
+    }
   `,
 })
 export class StorefrontsSection {
@@ -260,6 +303,7 @@ export class StorefrontsSection {
   protected readonly storefronts = signal<StorefrontResponse[]>([]);
   protected readonly editing = signal<string | 'new' | null>(null);
   protected readonly domains = signal<string[]>([]);
+  protected readonly heroImageUrl = signal<string | null>(null);
   protected readonly languageChoices = signal<string[]>(['it']);
   protected readonly currencyChoices = signal<string[]>(['EUR']);
   protected readonly busy = signal(false);
@@ -283,6 +327,7 @@ export class StorefrontsSection {
   protected create(): void {
     this.draft = emptyDraft(this.languageChoices()[0] ?? 'it');
     this.domains.set([]);
+    this.heroImageUrl.set(null);
     this.editing.set('new');
     this.notice.set(null);
   }
@@ -304,6 +349,7 @@ export class StorefrontsSection {
       footerText: s.footerText ?? '',
     };
     this.domains.set(s.domains);
+    this.heroImageUrl.set(s.heroImageUrl ?? null);
     this.editing.set(s.id);
     this.notice.set(null);
   }
@@ -360,6 +406,30 @@ export class StorefrontsSection {
       return;
     }
     this.run(this.api.shopAdminRemoveDomain({ id, domain }), (s) => this.domains.set(s.domains));
+  }
+
+  protected uploadHero(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    const id = this.editing();
+    if (!file || !id || id === 'new') {
+      return;
+    }
+    this.run(this.api.shopAdminUploadHeroImage({ id, body: { file } }), (s) => {
+      input.value = '';
+      this.heroImageUrl.set(s.heroImageUrl ?? null);
+      this.notice.set('Immagine della home salvata.');
+    });
+  }
+
+  protected removeHero(): void {
+    const id = this.editing();
+    if (!id || id === 'new') {
+      return;
+    }
+    this.run(this.api.shopAdminRemoveHeroImage({ id }), (s) =>
+      this.heroImageUrl.set(s.heroImageUrl ?? null),
+    );
   }
 
   private run(

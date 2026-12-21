@@ -1,3 +1,4 @@
+import { EcommerceNav } from '@shared/components/ecommerce-nav/ecommerce-nav';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { DiscountCodesSection } from './sections/discount-codes-section';
 import { DiscountRulesSection } from './sections/discount-rules-section';
@@ -14,6 +15,7 @@ type Tab = 'ordini' | 'sconti' | 'insegne' | 'menu' | 'opinioni' | 'spedizioni' 
 @Component({
   selector: 'app-storefront-page',
   imports: [
+    EcommerceNav,
     OrdersSection,
     StorefrontsSection,
     MenuSection,
@@ -26,6 +28,7 @@ type Tab = 'ordini' | 'sconti' | 'insegne' | 'menu' | 'opinioni' | 'spedizioni' 
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page page--wide">
+      <app-ecommerce-nav />
       <div class="page-header">
         <h1>Negozio online</h1>
         <a class="btn btn--ghost" href="/shop" target="_blank" rel="noopener">Apri il negozio</a>

@@ -20,4 +20,5 @@ public record StorefrontResponse(
         @Nullable String email,
         @Nullable String phone,
         @Nullable String footerText,
+        @Nullable String heroImageUrl,
         List<String> domains) {}

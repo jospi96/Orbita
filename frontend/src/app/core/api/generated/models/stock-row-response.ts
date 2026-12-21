@@ -11,6 +11,7 @@ export interface StockRowResponse {
   onHand: number;
   productCode: string;
   productId: string;
+  productStatus: 'DRAFT' | 'LOCAL' | 'PUBLISHED';
   productType: 'PHYSICAL' | 'VIRTUAL';
   reorderThreshold: number | null;
   reserved: number;

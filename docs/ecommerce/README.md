@@ -115,3 +115,11 @@ Gli ordini si annullano dal back office solo finché sono in attesa di pagamento
 - Sull'ordine restano codice usato e totale degli sconti.
 
 Da provare con le chiavi di test sul proprio PC: Stripe e PayPal non sono raggiungibili dall'ambiente di sviluppo remoto, quindi i test automatici usano un finto Stripe e risposte simulate di PayPal.
+
+## Ritocchi alla vetrina e al back office (E5.1)
+
+- "Dicono di noi" è uno slider: quattro opinioni alla volta (due su tablet, una su telefono), frecce e scorrimento col dito, passaggio automatico ogni 6 secondi che si ferma col mouse o la tastiera.
+- Immagine della home: ogni insegna può avere un'immagine (scheda "Insegne e footer") che nella home sostituisce il nome del negozio. Senza immagine si vede il nome. Usa il tipo di immagine `COVER` e il campo `hero_media_id`.
+- Testata del negozio: selettori di lingua e valuta più piccoli, carrello con icona più grande e contatore sull'angolo.
+- Magazzino: nella scheda Giacenze una spunta "Pubblica" porta il prodotto in vendita online (`PUBLISHED`); toglierla lo lascia in vendita in sede (`LOCAL`). La spunta c'è solo se l'azienda ha l'e-commerce e l'utente gestisce i prodotti. Vale per tutto il prodotto, non per la singola variante.
+- Menu: "Catalogo" e "Negozio online" stanno sotto un'unica voce **E-commerce** (`/ecommerce/negozio`, `/ecommerce/catalogo`); i vecchi indirizzi `/catalogo` e `/negozio` rimandano alle nuove pagine.

@@ -11,6 +11,7 @@ export interface ShopStorefrontResponse {
   currencies: Array<string>;
   currency: string;
   footer: ShopFooter;
+  heroImageUrl: string | null;
   language: string;
   languages: Array<string>;
   menu: Array<ShopMenuNode>;

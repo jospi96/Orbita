@@ -58,7 +58,19 @@ import { ShopState } from './shop.state';
             }
           }
           <a class="cart" [routerLink]="[shop.base, 'cart']" aria-label="Carrello">
-            🛒 <span class="count">{{ shop.cartCount() }}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h8.4a1.5 1.5 0 0 0 1.4-1l2.3-6.3H6.2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="9.5" cy="19.5" r="1.5" fill="currentColor" />
+              <circle cx="17" cy="19.5" r="1.5" fill="currentColor" />
+            </svg>
+            <span class="count">{{ shop.cartCount() }}</span>
           </a>
         </div>
       </header>
@@ -168,8 +180,37 @@ import { ShopState } from './shop.state';
       gap: 0.6rem;
       margin-left: auto;
     }
+    /* Lingua e valuta discrete, il carrello ben visibile. */
+    .tools select {
+      padding: 0.1rem 0.25rem;
+      font-size: 0.75rem;
+      min-width: 0;
+      width: auto;
+    }
+    .cart {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem;
+    }
+    .cart svg {
+      width: 2.1rem;
+      height: 2.1rem;
+    }
     .count {
+      position: absolute;
+      top: -0.3rem;
+      right: -0.45rem;
+      min-width: 1.15rem;
+      padding: 0 0.25rem;
+      box-sizing: border-box;
+      border-radius: 999px;
+      background: var(--color-surface);
+      color: var(--color-primary);
+      font-size: 0.75rem;
       font-weight: 700;
+      line-height: 1.15rem;
+      text-align: center;
     }
     .menu {
       display: flex;

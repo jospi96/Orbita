@@ -330,6 +330,7 @@ class StockServiceImpl implements StockService {
                 v.productId(),
                 v.productCode(),
                 v.productType(),
+                v.productStatus(),
                 v.code(),
                 v.title(),
                 v.label(),
