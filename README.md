@@ -200,6 +200,13 @@ In produzione servono queste variabili:
 | `SERVER_FORWARD_HEADERS_STRATEGY` | `native` dietro un proxy che termina TLS, per riconoscere HTTPS e l'IP del client |
 | `ORBITA_MEDIA_DIR` | cartella delle immagini caricate (predefinita `.local-media`); PNG, JPEG, WebP e ICO per la favicon, massimo 2 MB |
 
+## Docker e deploy
+
+Il `Dockerfile` nella radice crea un'immagine unica: il backend serve anche il frontend compilato,
+sullo stesso indirizzo delle API. `docker compose --profile app up --build` la prova in locale
+(http://localhost:8080, dati demo). Il deploy su Render usa il Blueprint `render.yaml`: guida in
+[deploy/render.md](deploy/render.md).
+
 ## Test e qualità
 
 ```powershell

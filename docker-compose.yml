@@ -10,5 +10,24 @@ services:
     volumes:
       - crm-db:/var/lib/postgresql/data
 
+  # App completa (backend + frontend) dall'immagine Docker, con i dati demo:
+  #   docker compose --profile app up --build   ->   http://localhost:8080
+  app:
+    profiles: ["app"]
+    build: .
+    depends_on:
+      - postgres
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/crm
+      DB_USER: crm
+      DB_PASSWORD: crm
+      # Profilo demo: segreto JWT di sviluppo e dati di esempio. Mai in produzione.
+      SPRING_PROFILES_ACTIVE: demo
+    ports:
+      - "8080:8080"
+    volumes:
+      - app-media:/data/media
+
 volumes:
   crm-db:
+  app-media:
