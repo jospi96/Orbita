@@ -1,5 +1,7 @@
 package it.orbita.ecommerce.service.impl;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
@@ -25,6 +27,7 @@ import it.orbita.ecommerce.dto.AddressDto;
 import it.orbita.ecommerce.dto.CheckoutQuote;
 import it.orbita.ecommerce.dto.CheckoutQuoteRequest;
 import it.orbita.ecommerce.dto.CheckoutResponse;
+import it.orbita.ecommerce.dto.DiscountLine;
 import it.orbita.ecommerce.dto.InvoiceRequest;
 import it.orbita.ecommerce.dto.OrderResponse;
 import it.orbita.ecommerce.dto.PaymentOption;
@@ -52,6 +55,7 @@ import it.orbita.ecommerce.service.impl.CheckoutPricingServiceImpl.Choice;
 import it.orbita.ecommerce.service.impl.CheckoutPricingServiceImpl.Delivery;
 import it.orbita.ecommerce.service.impl.CheckoutPricingServiceImpl.Item;
 import it.orbita.ecommerce.service.impl.CheckoutPricingServiceImpl.Pricing;
+import it.orbita.ecommerce.service.impl.DiscountEngineServiceImpl.Discounts;
 import it.orbita.extension.service.ExtensionService;
 import it.orbita.inventory.dto.ReservationAllocation;
 import it.orbita.inventory.dto.ReservationLineRequest;
@@ -71,6 +75,7 @@ import it.orbita.shared.exception.ResourceNotFoundException;
 class CheckoutServiceImpl implements CheckoutService {
 
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final String TOKEN_PLACEHOLDER = "{token}";
 
     private final CartRepository carts;
     private final ShopCartService cartViews;
@@ -166,16 +171,26 @@ class CheckoutServiceImpl implements CheckoutService {
                         request.country(),
                         request.shippingRateId(),
                         request.pickupPointId(),
-                        request.paymentMethod()),
+                        request.paymentMethod(),
+                        request.discountCode(),
+                        null),
                 false);
         String currency = cart.getCurrency();
         Delivery delivery = result.delivery();
+        Discounts discounts = result.discounts();
         return new CheckoutQuote(
                 delivery.options(),
                 delivery.rate() == null ? null : delivery.rate().getId(),
                 delivery.shipments(),
                 new ShopPrice(result.extraShipments(), currency),
                 new ShopPrice(result.subtotal(), currency),
+                discounts.lines().stream()
+                        .map(line -> new DiscountLine(
+                                line.label(), new ShopPrice(line.amount().amount(), currency)))
+                        .toList(),
+                new ShopPrice(result.discount(), currency),
+                discounts.code(),
+                discounts.codeError(),
                 new ShopPrice(result.shipping(), currency),
                 new ShopPrice(result.paymentFee(), currency),
                 new ShopPrice(result.total(), currency),
@@ -192,6 +207,7 @@ class CheckoutServiceImpl implements CheckoutService {
         List<Item> items = pricing.items(cart);
         DeliveryMethod method = deliveryMethod(items, request);
         AddressDto shippingAddress = request.shippingAddress();
+        String returnUrl = returnUrl(request.returnUrl(), domain);
         Pricing result = pricing.price(
                 cart,
                 items,
@@ -201,7 +217,9 @@ class CheckoutServiceImpl implements CheckoutService {
                         shippingAddress == null ? null : shippingAddress.country(),
                         request.shippingRateId(),
                         request.pickupPointId(),
-                        request.paymentMethod()),
+                        request.paymentMethod(),
+                        request.discountCode(),
+                        request.email()),
                 true);
         InvoiceDetails invoice = invoice(request.invoice(), shippingAddress);
         Delivery delivery = result.delivery();
@@ -224,6 +242,7 @@ class CheckoutServiceImpl implements CheckoutService {
                 result.payment().code(),
                 new OrderTotals(
                         result.subtotal(),
+                        result.discount(),
                         result.shipping(),
                         result.paymentFee(),
                         result.total(),
@@ -231,11 +250,13 @@ class CheckoutServiceImpl implements CheckoutService {
                         result.totalEur()),
                 invoice,
                 items.stream().map(Item::toLine).toList()));
-        startPayment(order, result.payment(), reservation.id(), storefront, now);
+        order.useDiscountCode(result.discounts().code());
+        Map<String, String> action =
+                startPayment(order, result.payment(), reservation.id(), storefront, returnUrl, now);
         cart.empty(now);
         events.publishEvent(new OrderPlaced(
                 order.getTenantId(), order.getId(), order.getNumber(), order.getStatus(), order.getPaymentMethod()));
-        return views.toResponse(order);
+        return views.toResponse(order, action);
     }
 
     @Override
@@ -293,24 +314,71 @@ class CheckoutServiceImpl implements CheckoutService {
                 shipping ? delivery.shipments() : 0);
     }
 
-    /** Fa proseguire l'ordine: pagamento differito (merce tenuta fino alla scadenza) o alla consegna (merce scaricata). */
-    private void startPayment(
-            ShopOrder order, PaymentMethod method, UUID reservationId, Storefront storefront, Instant now) {
+    /**
+     * Fa proseguire l'ordine: pagamento differito (merce tenuta fino alla scadenza), alla consegna
+     * (merce scaricata) oppure online (merce tenuta mentre il cliente paga). Restituisce i dati per
+     * pagare nel browser, vuoti se il pagamento non e' online.
+     */
+    private Map<String, String> startPayment(
+            ShopOrder order,
+            PaymentMethod method,
+            UUID reservationId,
+            Storefront storefront,
+            @Nullable String returnUrl,
+            Instant now) {
         Map<String, String> config = extensions.configuration(method.code()).orElse(Map.of());
         String company = storefront.getCompanyName() != null ? storefront.getCompanyName() : storefront.getName();
         PaymentStart payment = method.start(
-                new PaymentContext(order.getNumber(), order.getTotal(), order.getCurrency(), company), config);
+                new PaymentContext(
+                        order.getNumber(),
+                        order.getTotal(),
+                        order.getCurrency(),
+                        company,
+                        order.getToken(),
+                        returnUrl == null ? null : returnUrl.replace(TOKEN_PLACEHOLDER, order.getToken()),
+                        order.getCustomer().getEmail()),
+                config);
         if (payment.flow() == PaymentStart.PaymentFlow.ON_DELIVERY) {
             reservations.confirm(reservationId, order.getNumber());
             order.awaitPayment(reservationId, null, Map.of());
             order.confirmWithoutPayment(payment.instructions());
-            return;
+            return Map.of();
         }
         Instant dueAt = payment.holdFor() == null ? null : now.plus(payment.holdFor());
         if (dueAt != null) {
             reservations.extend(reservationId, dueAt);
         }
         order.awaitPayment(reservationId, dueAt, payment.instructions());
+        if (payment.reference() != null) {
+            order.linkPaymentReference(payment.reference());
+        }
+        return payment.action();
+    }
+
+    /**
+     * La pagina dove torna il cliente dopo aver pagato: deve stare sul dominio del negozio (o su
+     * localhost, in sviluppo) e contenere {@code {token}}, che diventa il segreto dell'ordine.
+     */
+    static @Nullable String returnUrl(@Nullable String url, String domain) {
+        if (url == null || url.isBlank()) {
+            return null;
+        }
+        String trimmed = url.trim();
+        try {
+            URI uri = new URI(trimmed.replace(TOKEN_PLACEHOLDER, "token"));
+            String scheme = uri.getScheme();
+            String host = uri.getHost();
+            boolean web = "https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme);
+            boolean ownHost = host != null
+                    && (host.equalsIgnoreCase(domain) || host.equals("localhost") || host.equals("127.0.0.1"));
+            if (web && ownHost && trimmed.contains(TOKEN_PLACEHOLDER)) {
+                return trimmed;
+            }
+        } catch (URISyntaxException e) {
+            // segue l'errore sotto
+        }
+        throw new BusinessRuleException(
+                EcommerceErrorCode.INVALID_RETURN_URL, "L'indirizzo di ritorno del pagamento non e' valido");
     }
 
     // --- prenotazione --------------------------------------------------------------------------

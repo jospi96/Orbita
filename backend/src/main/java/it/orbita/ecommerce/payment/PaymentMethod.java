@@ -30,4 +30,21 @@ public interface PaymentMethod extends ExtensionProvider {
 
     /** Come prosegue l'ordine appena creato, con le istruzioni da mostrare al cliente. */
     PaymentStart start(PaymentContext context, Map<String, String> configuration);
+
+    /**
+     * Pagamenti online: chiede al provider com'e' andato il pagamento (e lo incassa, se serve,
+     * come la cattura di PayPal). I metodi offline non lo usano.
+     */
+    default PaymentStatus confirm(String reference, Map<String, String> configuration) {
+        throw new UnsupportedOperationException(code() + " non e' un pagamento online");
+    }
+
+    /**
+     * Webhook del provider: se la notifica e' autentica e dice che un pagamento e' riuscito,
+     * restituisce il riferimento del pagamento; altrimenti vuoto.
+     */
+    default java.util.Optional<String> paidByWebhook(
+            Map<String, String> headers, String body, Map<String, String> configuration) {
+        return java.util.Optional.empty();
+    }
 }

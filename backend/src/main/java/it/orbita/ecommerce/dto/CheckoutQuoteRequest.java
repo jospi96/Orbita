@@ -16,4 +16,5 @@ public record CheckoutQuoteRequest(
         @Nullable @Pattern(regexp = "[A-Z]{2}") String country,
         @Nullable UUID shippingRateId,
         @Nullable UUID pickupPointId,
-        @Nullable @Size(max = 60) String paymentMethod) {}
+        @Nullable @Size(max = 60) String paymentMethod,
+        @Nullable @Size(max = 50) String discountCode) {}

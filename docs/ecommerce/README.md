@@ -101,4 +101,17 @@ Limiti noti (E4): il percorso `/shop` è fisso; le insegne condividono tema, cat
 - Ordini numerati `W-00001...`; eventi `OrderPlaced`, `OrderPaid`, `OrderCancelled` per magazzino e fatturazione.
 - Back office "Negozio online": schede Ordini (elenco, dettaglio, "pagamento ricevuto", annullo), Spedizioni e Ritiro in sede.
 
-Restano per la seconda parte di E5: Stripe, PayPal, codici sconto e regole automatiche. Gli ordini si annullano dal back office solo finché sono in attesa di pagamento; il resto (stati personalizzati, spedizione, resi) è in E6.
+Gli ordini si annullano dal back office solo finché sono in attesa di pagamento; il resto (stati personalizzati, spedizione, resi) è in E6.
+
+## Pagamenti online e sconti (E5, seconda parte)
+
+- Stripe (estensione `PAYMENT_STRIPE`): chiave pubblicabile, chiave segreta e, facoltativo, il segreto del webhook. Alla conferma si crea un PaymentIntent e il cliente paga sulla pagina dell'ordine con il Payment Element di Stripe (carte, Apple Pay, Google Pay e gli altri metodi attivi sul conto). Webhook da configurare su Stripe: `https://<dominio del negozio>/api/v1/shop/payments/PAYMENT_STRIPE/webhook`, evento `payment_intent.succeeded`; la firma si verifica con il segreto.
+- PayPal (estensione `PAYMENT_PAYPAL`): Client ID, Secret e ambiente (`live`, altrimenti sandbox). Il cliente approva sul sito di PayPal e torna sulla pagina dell'ordine, dove l'importo si incassa (cattura).
+- Al ritorno sulla pagina dell'ordine si chiede sempre l'esito al provider; ritorno e webhook segnano pagato l'ordine una volta sola. La merce resta prenotata 30 minuti mentre il cliente paga, poi l'ordine si annulla da solo. Un pagamento che arriva su un ordine già annullato finisce nel log: va rimborsato a mano.
+- L'indirizzo di ritorno del pagamento deve stare sul dominio del negozio (o su localhost in sviluppo).
+- Regole automatiche (scheda Sconti): "sopra X euro" con sconto in percentuale, importo fisso o spedizione gratuita, e "compri N paghi M" (gratis i pezzi meno cari di ogni gruppo). Valgono su tutto il catalogo o su prodotti e categorie scelti, con date facoltative, e si sommano tra loro.
+- Codici sconto: percentuale, importo fisso o spedizione gratuita, con date, spesa minima, utilizzi totali e per cliente (per email). Un codice per ordine, applicato dopo le regole; un ordine annullato restituisce l'utilizzo. Soglie e importi sono in euro IVA inclusa; lo sconto non supera il totale dei prodotti.
+- Spedizione: soglie di gratuità e tariffe a importo guardano il totale già scontato. L'IVA dello sconto si ripartisce sulle righe in proporzione.
+- Sull'ordine restano codice usato e totale degli sconti.
+
+Da provare con le chiavi di test sul proprio PC: Stripe e PayPal non sono raggiungibili dall'ambiente di sviluppo remoto, quindi i test automatici usano un finto Stripe e risposte simulate di PayPal.

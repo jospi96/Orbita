@@ -35,6 +35,11 @@ class OrderViewServiceImpl {
     }
 
     OrderResponse toResponse(ShopOrder order) {
+        return toResponse(order, Map.of());
+    }
+
+    /** {@code paymentAction}: i dati per pagare online, restituiti solo quando l'ordine nasce. */
+    OrderResponse toResponse(ShopOrder order, Map<String, String> paymentAction) {
         OrderTotals totals = order.getTotals();
         String pickupAddress = order.getPickupPointId() == null
                 ? null
@@ -84,7 +89,10 @@ class OrderViewServiceImpl {
                 totals.getPaymentFee(),
                 totals.getTotal(),
                 totals.getVatTotal(),
-                invoice(order.getInvoice()));
+                invoice(order.getInvoice()),
+                order.getDiscountCode(),
+                totals.getDiscount(),
+                paymentAction);
     }
 
     OrderSummaryResponse toSummary(ShopOrder order) {

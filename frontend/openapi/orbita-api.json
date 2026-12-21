@@ -456,6 +456,21 @@
       },
       "CheckoutQuote" : {
         "properties" : {
+          "discountCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "discountError" : {
+            "type" : [ "string", "null" ]
+          },
+          "discountTotal" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          },
+          "discounts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DiscountLine"
+            },
+            "type" : "array"
+          },
           "extraShipmentsCharge" : {
             "$ref" : "#/components/schemas/ShopPrice"
           },
@@ -495,7 +510,7 @@
             "$ref" : "#/components/schemas/ShopPrice"
           }
         },
-        "required" : [ "extraShipmentsCharge", "paymentFee", "shipments", "shipping", "shippingOptions", "shippingRateId", "subtotal", "total", "vat", "vatTotal" ],
+        "required" : [ "discountCode", "discountError", "discountTotal", "discounts", "extraShipmentsCharge", "paymentFee", "shipments", "shipping", "shippingOptions", "shippingRateId", "subtotal", "total", "vat", "vatTotal" ],
         "type" : "object"
       },
       "CheckoutQuoteRequest" : {
@@ -506,6 +521,11 @@
           },
           "deliveryMethod" : {
             "enum" : [ "SHIPPING", "PICKUP", "NONE" ],
+            "type" : "string"
+          },
+          "discountCode" : {
+            "maxLength" : 50,
+            "minLength" : 0,
             "type" : "string"
           },
           "paymentMethod" : {
@@ -777,6 +797,149 @@
           }
         },
         "required" : [ "firstName", "id", "lastName", "onlineBookingBlocked", "registered" ],
+        "type" : "object"
+      },
+      "DiscountCodeDto" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "amount" : {
+            "minimum" : 0,
+            "type" : [ "number", "null" ]
+          },
+          "code" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "description" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "maxUses" : {
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : [ "integer", "null" ]
+          },
+          "maxUsesPerCustomer" : {
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : [ "integer", "null" ]
+          },
+          "minSubtotal" : {
+            "minimum" : 0,
+            "type" : [ "number", "null" ]
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "type" : {
+            "enum" : [ "PERCENT", "AMOUNT", "FREE_SHIPPING" ],
+            "type" : "string"
+          },
+          "uses" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "active", "amount", "code", "description", "endsAt", "id", "maxUses", "maxUsesPerCustomer", "minSubtotal", "startsAt", "type", "uses" ],
+        "type" : "object"
+      },
+      "DiscountLine" : {
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/ShopPrice"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "label" ],
+        "type" : "object"
+      },
+      "DiscountRuleDto" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "amount" : {
+            "minimum" : 0,
+            "type" : [ "number", "null" ]
+          },
+          "buyQuantity" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "categoryIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "maxItems" : 200,
+            "minItems" : 0,
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "kind" : {
+            "enum" : [ "SPEND_THRESHOLD", "BUY_X_PAY_Y" ],
+            "type" : "string"
+          },
+          "minSubtotal" : {
+            "minimum" : 0,
+            "type" : [ "number", "null" ]
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "payQuantity" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "productIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "type" : {
+            "enum" : [ "PERCENT", "AMOUNT", "FREE_SHIPPING" ],
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "active", "amount", "buyQuantity", "categoryIds", "endsAt", "id", "kind", "minSubtotal", "name", "payQuantity", "position", "productIds", "startsAt", "type" ],
         "type" : "object"
       },
       "DomainRequest" : {
@@ -1690,6 +1853,12 @@
             "enum" : [ "SHIPPING", "PICKUP", "NONE" ],
             "type" : "string"
           },
+          "discountCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "discountTotal" : {
+            "type" : "number"
+          },
           "email" : {
             "type" : "string"
           },
@@ -1721,6 +1890,12 @@
           "paidAt" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
+          },
+          "paymentAction" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : "object"
           },
           "paymentDueAt" : {
             "format" : "date-time",
@@ -1784,7 +1959,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "cancelledAt", "currency", "deliveryMethod", "email", "firstName", "id", "lastName", "lines", "note", "number", "paidAt", "paymentDueAt", "paymentFee", "paymentInfo", "paymentMethod", "paymentMethodName", "phone", "pickupPointAddress", "pickupPointName", "placedAt", "shipments", "shipping", "shippingRateName", "status", "subtotal", "token", "total", "vatTotal" ],
+        "required" : [ "cancelledAt", "currency", "deliveryMethod", "discountCode", "discountTotal", "email", "firstName", "id", "lastName", "lines", "note", "number", "paidAt", "paymentAction", "paymentDueAt", "paymentFee", "paymentInfo", "paymentMethod", "paymentMethodName", "phone", "pickupPointAddress", "pickupPointName", "placedAt", "shipments", "shipping", "shippingRateName", "status", "subtotal", "token", "total", "vatTotal" ],
         "type" : "object"
       },
       "OrderSummaryResponse" : {
@@ -1955,6 +2130,11 @@
             "enum" : [ "SHIPPING", "PICKUP", "NONE" ],
             "type" : "string"
           },
+          "discountCode" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
           "email" : {
             "format" : "email",
             "maxLength" : 200,
@@ -1991,6 +2171,11 @@
           },
           "pickupPointId" : {
             "format" : "uuid",
+            "type" : "string"
+          },
+          "returnUrl" : {
+            "maxLength" : 500,
+            "minLength" : 0,
             "type" : "string"
           },
           "shippingAddress" : {
@@ -9662,6 +9847,294 @@
         "tags" : [ "Piattaforma - Tenant" ]
       }
     },
+    "/api/v1/shop-admin/discount-codes" : {
+      "get" : {
+        "operationId" : "discountAdminCodes",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DiscountCodeDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Codici sconto, con quante volte sono stati usati",
+        "tags" : [ "Negozio online - Sconti" ]
+      },
+      "post" : {
+        "operationId" : "discountAdminCreateCode",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DiscountCodeDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscountCodeDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea un codice sconto",
+        "tags" : [ "Negozio online - Sconti" ]
+      }
+    },
+    "/api/v1/shop-admin/discount-codes/{id}" : {
+      "delete" : {
+        "operationId" : "discountAdminDeleteCode",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina un codice sconto (gli ordini che l'hanno usato lo conservano)",
+        "tags" : [ "Negozio online - Sconti" ]
+      },
+      "put" : {
+        "operationId" : "discountAdminUpdateCode",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DiscountCodeDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscountCodeDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica un codice sconto",
+        "tags" : [ "Negozio online - Sconti" ]
+      }
+    },
+    "/api/v1/shop-admin/discount-rules" : {
+      "get" : {
+        "operationId" : "discountAdminRules",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DiscountRuleDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Regole di sconto automatiche",
+        "tags" : [ "Negozio online - Sconti" ]
+      },
+      "post" : {
+        "operationId" : "discountAdminCreateRule",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DiscountRuleDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscountRuleDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea una regola di sconto automatica",
+        "tags" : [ "Negozio online - Sconti" ]
+      }
+    },
+    "/api/v1/shop-admin/discount-rules/{id}" : {
+      "delete" : {
+        "operationId" : "discountAdminDeleteRule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina una regola di sconto automatica",
+        "tags" : [ "Negozio online - Sconti" ]
+      },
+      "put" : {
+        "operationId" : "discountAdminUpdateRule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DiscountRuleDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscountRuleDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica una regola di sconto automatica",
+        "tags" : [ "Negozio online - Sconti" ]
+      }
+    },
     "/api/v1/shop-admin/exchange-rates" : {
       "get" : {
         "operationId" : "shopAdminExchangeRates",
@@ -11051,6 +11524,80 @@
           }
         },
         "summary" : "Ordine letto con il link segreto dell'ospite",
+        "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/orders/{token}/payment/confirm" : {
+      "post" : {
+        "operationId" : "publicShopConfirmPayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Al ritorno dal pagamento online chiede l'esito al provider e aggiorna l'ordine",
+        "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/payments/{method}/webhook" : {
+      "post" : {
+        "operationId" : "publicShopPaymentWebhook",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "method",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "string"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Notifica del provider di pagamento (es. Stripe), verificata con la firma",
         "tags" : [ "Negozio online" ]
       }
     },

@@ -5,6 +5,7 @@ import { AddressDto } from '../models/address-dto';
 import { InvoiceRequest } from '../models/invoice-request';
 export interface PlaceOrderRequest {
   deliveryMethod: 'SHIPPING' | 'PICKUP' | 'NONE';
+  discountCode?: string;
   email: string;
   firstName: string;
   invoice?: InvoiceRequest;
@@ -13,6 +14,7 @@ export interface PlaceOrderRequest {
   paymentMethod: string;
   phone?: string;
   pickupPointId?: string;
+  returnUrl?: string;
   shippingAddress?: AddressDto;
   shippingRateId?: string;
   termsAccepted?: boolean;

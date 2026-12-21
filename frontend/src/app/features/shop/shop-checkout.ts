@@ -18,6 +18,7 @@ import {
 import { NegozioOnlineService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { savePaymentAction } from './online-payment';
 import { ShopState } from './shop.state';
 
 type Delivery = PlaceOrderRequest['deliveryMethod'];
@@ -265,10 +266,28 @@ const emptyAddress = (): Address => ({
               <span>{{ shop.format(line.lineTotal) }}</span>
             </div>
           }
+          <div class="code">
+            <label class="field"
+              >Codice sconto
+              <input name="discountCode" [(ngModel)]="discountInput" autocomplete="off"
+            /></label>
+            <button type="button" class="btn btn--small" (click)="applyCode()">Applica</button>
+          </div>
           @if (quote(); as q) {
+            @if (q.discountError) {
+              <p class="warn">{{ q.discountError }}</p>
+            }
             <div class="line">
               <span>Prodotti</span><span>{{ shop.format(q.subtotal) }}</span>
             </div>
+            @for (d of q.discounts; track d.label) {
+              <div class="line discount">
+                <span>{{ d.label }}</span>
+                <span>{{
+                  d.amount.amount > 0 ? '−' + shop.format(d.amount) : 'spedizione gratis'
+                }}</span>
+              </div>
+            }
             @if (c.needsDelivery) {
               <div class="line">
                 <span>{{ delivery() === 'PICKUP' ? 'Ritiro' : 'Spedizione' }}</span>
@@ -359,6 +378,17 @@ const emptyAddress = (): Address => ({
       justify-content: space-between;
       gap: 1rem;
     }
+    .code {
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-end;
+    }
+    .code .field {
+      flex: 1;
+    }
+    .discount {
+      color: var(--color-primary);
+    }
     .total {
       font-size: 1.3rem;
       font-weight: 700;
@@ -388,6 +418,8 @@ export class ShopCheckoutPage implements OnInit {
   protected readonly rateId = signal<string | null>(null);
   protected readonly pickupPointId = signal<string | null>(null);
   protected readonly paymentMethod = signal<string | null>(null);
+  /** Codice sconto applicato al riepilogo (quello scritto diventa attivo con "Applica"). */
+  protected readonly discountCode = signal<string | null>(null);
   private readonly now = signal(Date.now());
 
   protected email = '';
@@ -399,6 +431,7 @@ export class ShopCheckoutPage implements OnInit {
   protected wantsInvoice = false;
   protected invoice = { name: '', taxCode: '', vatId: '', sdiCode: '', pec: '' };
   protected termsAccepted = false;
+  protected discountInput = '';
 
   protected readonly secondsLeft = computed(() => {
     const c = this.checkout();
@@ -485,6 +518,11 @@ export class ShopCheckoutPage implements OnInit {
     this.refreshQuote();
   }
 
+  protected applyCode(): void {
+    this.discountCode.set(this.discountInput.trim() || null);
+    this.refreshQuote();
+  }
+
   protected countryName(code: string): string {
     try {
       return (
@@ -528,6 +566,8 @@ export class ShopCheckoutPage implements OnInit {
           }
         : undefined,
       termsAccepted: this.termsAccepted,
+      discountCode: quote?.discountCode ?? undefined,
+      returnUrl: `${location.origin}${this.shop.base}/order/{token}`,
     };
     this.busy.set(true);
     this.error.set(null);
@@ -535,6 +575,14 @@ export class ShopCheckoutPage implements OnInit {
       next: (order) => {
         this.busy.set(false);
         this.shop.reloadCart();
+        const action = order.paymentAction ?? {};
+        if (action['provider'] === 'paypal' && action['redirectUrl']) {
+          // Il cliente approva su PayPal e torna sulla pagina dell'ordine.
+          savePaymentAction(order.token, action);
+          location.assign(action['redirectUrl']);
+          return;
+        }
+        savePaymentAction(order.token, action);
         void this.router.navigate([this.shop.base, 'order', order.token]);
       },
       error: (e: unknown) => {
@@ -559,6 +607,7 @@ export class ShopCheckoutPage implements OnInit {
           shippingRateId: this.rateId() ?? undefined,
           pickupPointId: delivery === 'PICKUP' ? (this.pickupPointId() ?? undefined) : undefined,
           paymentMethod: this.paymentMethod() ?? undefined,
+          discountCode: this.discountCode() ?? undefined,
         },
       })
       .subscribe({

@@ -1,6 +1,10 @@
 package it.orbita.ecommerce.controller;
 
 import java.math.BigDecimal;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -37,6 +41,7 @@ import it.orbita.ecommerce.dto.ShopProductPage;
 import it.orbita.ecommerce.dto.ShopQuery;
 import it.orbita.ecommerce.dto.ShopStorefrontResponse;
 import it.orbita.ecommerce.service.CheckoutService;
+import it.orbita.ecommerce.service.OnlinePaymentService;
 import it.orbita.ecommerce.service.ShopCartService;
 import it.orbita.ecommerce.service.ShopService;
 import it.orbita.product.dto.PublicFilters;
@@ -56,11 +61,14 @@ class PublicShopController {
     private final ShopService shop;
     private final ShopCartService carts;
     private final CheckoutService checkout;
+    private final OnlinePaymentService payments;
 
-    PublicShopController(ShopService shop, ShopCartService carts, CheckoutService checkout) {
+    PublicShopController(
+            ShopService shop, ShopCartService carts, CheckoutService checkout, OnlinePaymentService payments) {
         this.shop = shop;
         this.carts = carts;
         this.checkout = checkout;
+        this.payments = payments;
     }
 
     @GetMapping("/storefront")
@@ -169,5 +177,22 @@ class PublicShopController {
     @Operation(summary = "Ordine letto con il link segreto dell'ospite")
     OrderResponse order(HttpServletRequest request, @PathVariable String token) {
         return checkout.order(TenantFilter.shopDomain(request), token);
+    }
+
+    @PostMapping("/orders/{token}/payment/confirm")
+    @Operation(summary = "Al ritorno dal pagamento online chiede l'esito al provider e aggiorna l'ordine")
+    OrderResponse confirmPayment(HttpServletRequest request, @PathVariable String token) {
+        return payments.confirm(TenantFilter.shopDomain(request), token);
+    }
+
+    @PostMapping("/payments/{method}/webhook")
+    @Operation(summary = "Notifica del provider di pagamento (es. Stripe), verificata con la firma")
+    void paymentWebhook(
+            HttpServletRequest request, @PathVariable String method, @RequestBody(required = false) String body) {
+        Map<String, String> headers = new HashMap<>();
+        for (String name : Collections.list(request.getHeaderNames())) {
+            headers.put(name.toLowerCase(Locale.ROOT), request.getHeader(name));
+        }
+        payments.webhook(TenantFilter.shopDomain(request), method, headers, body == null ? "" : body);
     }
 }

@@ -45,6 +45,10 @@ const QUOTE: CheckoutQuote = {
   shipments: 1,
   extraShipmentsCharge: eur(0),
   subtotal: eur(40),
+  discounts: [],
+  discountTotal: eur(0),
+  discountCode: null,
+  discountError: null,
   shipping: eur(5.9),
   paymentFee: eur(0),
   total: eur(45.9),
@@ -124,6 +128,44 @@ describe('ShopCheckoutPage', () => {
       .expectOne((r) => r.method === 'PUT' && r.url.endsWith('/shop/carts/cart-1'))
       .flush(emptied);
     expect(navigate).toHaveBeenCalledWith(['/shop', 'order', 'order-1']);
+  });
+
+  it('applies a discount code to the summary and to the order', async () => {
+    const fixture = TestBed.createComponent(ShopCheckoutPage);
+    fixture.detectChanges();
+    const expires = new Date(Date.now() + 10 * 60_000).toISOString();
+    http.expectOne((r) => r.url.endsWith('/checkout')).flush(checkout(expires));
+    http.expectOne((r) => r.url.endsWith('/checkout/quote')).flush(QUOTE);
+    const page = fixture.componentInstance as unknown as {
+      discountInput: string;
+      applyCode(): void;
+      place(): void;
+      email: string;
+      termsAccepted: boolean;
+    };
+    page.discountInput = ' benvenuto ';
+    page.applyCode();
+    const quote = http.expectOne((r) => r.url.endsWith('/checkout/quote'));
+    expect(quote.request.body).toMatchObject({ discountCode: 'benvenuto' });
+    quote.flush({
+      ...QUOTE,
+      discounts: [{ label: 'Codice BENVENUTO', amount: eur(4) }],
+      discountTotal: eur(4),
+      discountCode: 'BENVENUTO',
+      total: eur(41.9),
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.summary .discount')?.textContent).toContain('Codice BENVENUTO');
+    expect(root.querySelector('.summary .total')?.textContent).toContain('41,90');
+
+    page.place();
+    const order = http.expectOne((r) => r.url.endsWith('/orders'));
+    expect(order.request.body).toMatchObject({
+      discountCode: 'BENVENUTO',
+      returnUrl: `${location.origin}/shop/order/{token}`,
+    });
   });
 
   it('offers a retry when the time is over', async () => {

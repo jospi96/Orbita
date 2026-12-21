@@ -1,0 +1,97 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { OrderResponse } from '@core/api/generated/models';
+import { loadPaymentAction, savePaymentAction } from './online-payment';
+import { ShopOrderPage } from './shop-order';
+
+function order(status: OrderResponse['status']): OrderResponse {
+  return {
+    id: 'o1',
+    number: 'W-00001',
+    token: 'tok-1',
+    status,
+    placedAt: '2027-03-01T10:00:00Z',
+    currency: 'EUR',
+    email: 'anna@example.com',
+    firstName: 'Anna',
+    lastName: 'Rossi',
+    phone: null,
+    note: null,
+    deliveryMethod: 'SHIPPING',
+    shippingRateName: 'Standard',
+    pickupPointName: null,
+    pickupPointAddress: null,
+    shipments: 1,
+    paymentMethod: 'PAYMENT_PAYPAL',
+    paymentMethodName: 'PayPal',
+    paymentDueAt: '2027-03-01T10:30:00Z',
+    paidAt: null,
+    cancelledAt: null,
+    paymentInfo: {},
+    lines: [],
+    subtotal: 40,
+    shipping: 5.9,
+    paymentFee: 0,
+    total: 41.9,
+    vatTotal: 7.56,
+    discountCode: 'BENVENUTO',
+    discountTotal: 4,
+    paymentAction: {},
+  };
+}
+
+describe('ShopOrderPage', () => {
+  let http: HttpTestingController;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ShopOrderPage],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    http.verify();
+    sessionStorage.clear();
+  });
+
+  async function open(): Promise<ComponentFixture<ShopOrderPage>> {
+    const fixture = TestBed.createComponent(ShopOrderPage);
+    fixture.componentRef.setInput('token', 'tok-1');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http
+      .expectOne((r) => r.method === 'GET' && r.url.endsWith('/shop/orders/tok-1'))
+      .flush(order('PENDING_PAYMENT'));
+    return fixture;
+  }
+
+  it('asks the provider how the payment went when the customer comes back', async () => {
+    savePaymentAction('tok-1', { provider: 'paypal', redirectUrl: 'https://paypal.test/a' });
+    const fixture = await open();
+    const confirm = http.expectOne((r) => r.url.endsWith('/shop/orders/tok-1/payment/confirm'));
+    expect(confirm.request.method).toBe('POST');
+    confirm.flush(order('PAID'));
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.textContent).toContain('Abbiamo ricevuto il pagamento');
+    expect(root.textContent).toContain('Sconti (codice BENVENUTO)');
+    expect(loadPaymentAction('tok-1')).toBeNull();
+  });
+
+  it('offers PayPal again while the payment is still pending', async () => {
+    savePaymentAction('tok-1', { provider: 'paypal', redirectUrl: 'https://paypal.test/a' });
+    const fixture = await open();
+    http.expectOne((r) => r.url.endsWith('/payment/confirm')).flush(order('PENDING_PAYMENT'));
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    const link = root.querySelector<HTMLAnchorElement>('a.btn--primary');
+    expect(link?.href).toBe('https://paypal.test/a');
+    expect(root.textContent).toContain('non risulta ancora completato');
+  });
+});

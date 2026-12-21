@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { DiscountCodesSection } from './sections/discount-codes-section';
+import { DiscountRulesSection } from './sections/discount-rules-section';
 import { MenuSection } from './sections/menu-section';
 import { OrdersSection } from './sections/orders-section';
 import { PickupSection } from './sections/pickup-section';
@@ -6,9 +8,9 @@ import { ShippingSection } from './sections/shipping-section';
 import { StorefrontsSection } from './sections/storefronts-section';
 import { TestimonialsSection } from './sections/testimonials-section';
 
-type Tab = 'ordini' | 'insegne' | 'menu' | 'opinioni' | 'spedizioni' | 'ritiro';
+type Tab = 'ordini' | 'sconti' | 'insegne' | 'menu' | 'opinioni' | 'spedizioni' | 'ritiro';
 
-/** Back office del negozio online: ordini, spedizioni, ritiro in sede, insegne e domini, menu, "Dicono di noi". */
+/** Back office del negozio online: ordini, spedizioni, ritiro in sede, sconti, insegne e domini, menu, "Dicono di noi". */
 @Component({
   selector: 'app-storefront-page',
   imports: [
@@ -18,6 +20,8 @@ type Tab = 'ordini' | 'insegne' | 'menu' | 'opinioni' | 'spedizioni' | 'ritiro';
     TestimonialsSection,
     ShippingSection,
     PickupSection,
+    DiscountCodesSection,
+    DiscountRulesSection,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -48,6 +52,10 @@ type Tab = 'ordini' | 'insegne' | 'menu' | 'opinioni' | 'spedizioni' | 'ritiro';
         @case ('ritiro') {
           <app-pickup-section />
         }
+        @case ('sconti') {
+          <app-discount-rules-section />
+          <app-discount-codes-section />
+        }
         @case ('insegne') {
           <app-storefronts-section />
         }
@@ -66,6 +74,7 @@ export class StorefrontPage {
     { id: 'ordini', label: 'Ordini' },
     { id: 'spedizioni', label: 'Spedizioni' },
     { id: 'ritiro', label: 'Ritiro in sede' },
+    { id: 'sconti', label: 'Sconti' },
     { id: 'insegne', label: 'Insegne e footer' },
     { id: 'menu', label: 'Menu' },
     { id: 'opinioni', label: 'Dicono di noi' },

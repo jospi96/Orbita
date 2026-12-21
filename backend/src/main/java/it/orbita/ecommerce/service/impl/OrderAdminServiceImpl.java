@@ -1,7 +1,6 @@
 package it.orbita.ecommerce.service.impl;
 
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
@@ -22,11 +21,9 @@ import it.orbita.ecommerce.dto.OrderPageResponse;
 import it.orbita.ecommerce.dto.OrderResponse;
 import it.orbita.ecommerce.entity.ShopOrder;
 import it.orbita.ecommerce.event.OrderCancelled;
-import it.orbita.ecommerce.event.OrderPaid;
 import it.orbita.ecommerce.exception.EcommerceErrorCode;
 import it.orbita.ecommerce.model.OrderStatus;
 import it.orbita.ecommerce.service.OrderAdminService;
-import it.orbita.inventory.dto.ReservationResponse;
 import it.orbita.inventory.model.ReservationStatus;
 import it.orbita.inventory.service.ReservationService;
 import it.orbita.shared.exception.InvalidStateException;
@@ -44,6 +41,7 @@ class OrderAdminServiceImpl implements OrderAdminService {
     private final ShopOrderRepository orders;
     private final ReservationService reservations;
     private final OrderViewServiceImpl views;
+    private final OrderSettlementServiceImpl settlement;
     private final TenantTransactions transactions;
     private final ApplicationEventPublisher events;
     private final Clock clock;
@@ -52,9 +50,11 @@ class OrderAdminServiceImpl implements OrderAdminService {
             ShopOrderRepository orders,
             ReservationService reservations,
             OrderViewServiceImpl views,
+            OrderSettlementServiceImpl settlement,
             TenantTransactions transactions,
             ApplicationEventPublisher events,
             Clock clock) {
+        this.settlement = settlement;
         this.orders = orders;
         this.reservations = reservations;
         this.views = views;
@@ -88,20 +88,7 @@ class OrderAdminServiceImpl implements OrderAdminService {
             throw new InvalidStateException(
                     EcommerceErrorCode.ORDER_STATE, "L'ordine " + order.getNumber() + " non e' in attesa di pagamento");
         }
-        UUID reservationId = order.getReservationId();
-        if (reservationId != null) {
-            ReservationResponse reservation = reservations.get(reservationId);
-            if (reservation.status() == ReservationStatus.ACTIVE) {
-                Instant now = clock.instant();
-                if (!reservation.expiresAt().isAfter(now)) {
-                    // Pagamento arrivato a ridosso della scadenza: la merce e' ancora dell'ordine.
-                    reservations.extend(reservationId, now.plus(Duration.ofMinutes(5)));
-                }
-                reservations.confirm(reservationId, order.getNumber());
-            }
-        }
-        order.markPaid(clock.instant());
-        events.publishEvent(new OrderPaid(order.getTenantId(), order.getId(), order.getNumber()));
+        settlement.settlePaid(order);
         return views.toResponse(order);
     }
 

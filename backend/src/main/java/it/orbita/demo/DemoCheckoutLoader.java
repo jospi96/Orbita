@@ -13,10 +13,13 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import it.orbita.ecommerce.dto.DiscountCodeDto;
 import it.orbita.ecommerce.dto.PickupPointRequest;
 import it.orbita.ecommerce.dto.ShippingRateDto;
 import it.orbita.ecommerce.dto.ShippingZoneRequest;
+import it.orbita.ecommerce.model.DiscountType;
 import it.orbita.ecommerce.model.ShippingRateBasis;
+import it.orbita.ecommerce.service.DiscountAdminService;
 import it.orbita.ecommerce.service.ShippingAdminService;
 import it.orbita.extension.dto.UpdateExtensionRequest;
 import it.orbita.extension.service.ExtensionService;
@@ -41,12 +44,15 @@ class DemoCheckoutLoader implements ApplicationRunner {
     private final ShippingAdminService shipping;
     private final WarehouseService warehouses;
     private final ExtensionService extensions;
+    private final DiscountAdminService discounts;
 
     DemoCheckoutLoader(
             TenantService tenants,
             ShippingAdminService shipping,
             WarehouseService warehouses,
-            ExtensionService extensions) {
+            ExtensionService extensions,
+            DiscountAdminService discounts) {
+        this.discounts = discounts;
         this.tenants = tenants;
         this.shipping = shipping;
         this.warehouses = warehouses;
@@ -59,7 +65,10 @@ class DemoCheckoutLoader implements ApplicationRunner {
                 .filter(tenant -> tenant.name().equals(DemoShopDataLoader.DEMO_SHOP))
                 .map(TenantResponse::id)
                 .findFirst()
-                .ifPresent(shopId -> TenantContext.runAs(shopId, this::populate));
+                .ifPresent(shopId -> TenantContext.runAs(shopId, () -> {
+                    populate();
+                    populateDiscounts();
+                }));
     }
 
     private void populate() {
@@ -104,6 +113,26 @@ class DemoCheckoutLoader implements ApplicationRunner {
                                 "bank", "Banca Demo")));
         extensions.update("PAYMENT_CASH_ON_DELIVERY", new UpdateExtensionRequest(true, Map.of("fee", "3.00")));
         log.info("Spedizioni, ritiro in negozio, bonifico e contrassegno attivi nel negozio demo");
+    }
+
+    private void populateDiscounts() {
+        if (!discounts.codes().isEmpty()) {
+            return;
+        }
+        discounts.createCode(new DiscountCodeDto(
+                null,
+                "BENVENUTO10",
+                "10% sul primo ordine",
+                DiscountType.PERCENT,
+                BigDecimal.TEN,
+                null,
+                null,
+                null,
+                null,
+                1,
+                true,
+                0));
+        log.info("Codice sconto BENVENUTO10 attivo nel negozio demo");
     }
 
     private static ShippingRateDto rate(
