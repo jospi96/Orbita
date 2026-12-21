@@ -1,0 +1,12 @@
+.git
+.github
+**/node_modules
+**/dist
+**/.angular
+**/target
+**/.local-media
+**/*.iml
+.idea
+.vscode
+.env
+docs
