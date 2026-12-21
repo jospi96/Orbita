@@ -1,14 +1,24 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { MenuSection } from './sections/menu-section';
+import { OrdersSection } from './sections/orders-section';
+import { PickupSection } from './sections/pickup-section';
+import { ShippingSection } from './sections/shipping-section';
 import { StorefrontsSection } from './sections/storefronts-section';
 import { TestimonialsSection } from './sections/testimonials-section';
 
-type Tab = 'insegne' | 'menu' | 'opinioni';
+type Tab = 'ordini' | 'insegne' | 'menu' | 'opinioni' | 'spedizioni' | 'ritiro';
 
-/** Back office del negozio online: insegne e domini, menu, "Dicono di noi". */
+/** Back office del negozio online: ordini, spedizioni, ritiro in sede, insegne e domini, menu, "Dicono di noi". */
 @Component({
   selector: 'app-storefront-page',
-  imports: [StorefrontsSection, MenuSection, TestimonialsSection],
+  imports: [
+    OrdersSection,
+    StorefrontsSection,
+    MenuSection,
+    TestimonialsSection,
+    ShippingSection,
+    PickupSection,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page page--wide">
@@ -29,6 +39,15 @@ type Tab = 'insegne' | 'menu' | 'opinioni';
         }
       </div>
       @switch (tab()) {
+        @case ('ordini') {
+          <app-orders-section />
+        }
+        @case ('spedizioni') {
+          <app-shipping-section />
+        }
+        @case ('ritiro') {
+          <app-pickup-section />
+        }
         @case ('insegne') {
           <app-storefronts-section />
         }
@@ -44,9 +63,12 @@ type Tab = 'insegne' | 'menu' | 'opinioni';
 })
 export class StorefrontPage {
   protected readonly tabs: readonly { id: Tab; label: string }[] = [
+    { id: 'ordini', label: 'Ordini' },
+    { id: 'spedizioni', label: 'Spedizioni' },
+    { id: 'ritiro', label: 'Ritiro in sede' },
     { id: 'insegne', label: 'Insegne e footer' },
     { id: 'menu', label: 'Menu' },
     { id: 'opinioni', label: 'Dicono di noi' },
   ];
-  protected readonly tab = signal<Tab>('insegne');
+  protected readonly tab = signal<Tab>('ordini');
 }

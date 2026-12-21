@@ -5,7 +5,7 @@ import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { ShopState } from './shop.state';
 
-/** Carrello: quantita', rimozione e totale. Il pagamento arriva con la fase checkout. */
+/** Carrello: quantita', rimozione e totale, poi il checkout. */
 @Component({
   selector: 'app-shop-cart',
   imports: [RouterLink, Alert],
@@ -90,15 +90,10 @@ import { ShopState } from './shop.state';
         </table>
         <div class="summary">
           <div class="total">Totale: {{ shop.format(cart.subtotal) }}</div>
-          <p class="muted">IVA inclusa. Spedizione e sconti si calcolano al pagamento.</p>
-          <button
-            class="btn btn--primary"
-            type="button"
-            disabled
-            title="Il pagamento sarà disponibile a breve"
+          <p class="muted">IVA inclusa. La spedizione si calcola al pagamento.</p>
+          <a class="btn btn--primary" [routerLink]="[shop.base, 'checkout']"
+            >Procedi al pagamento</a
           >
-            Procedi al pagamento (a breve)
-          </button>
         </div>
       } @else {
         <p>Il carrello è vuoto. <a [routerLink]="shop.base">Torna al negozio</a></p>

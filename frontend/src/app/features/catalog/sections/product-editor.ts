@@ -50,6 +50,7 @@ interface VariantDraft {
   barcode: string;
   price: number;
   active: boolean;
+  weightGrams: number | null;
 }
 
 function emptyDraft(languages: string[]): ProductDraft {
@@ -217,6 +218,7 @@ function emptyDraft(languages: string[]): ProductDraft {
                 <th>Codice</th>
                 <th>Codice a barre</th>
                 <th>Prezzo</th>
+                <th>Peso (g)</th>
                 <th>Attiva</th>
                 <th></th>
               </tr>
@@ -244,6 +246,15 @@ function emptyDraft(languages: string[]): ProductDraft {
                       step="0.01"
                       [attr.aria-label]="'Prezzo ' + v.code"
                       [(ngModel)]="variantDrafts[v.id].price"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      [attr.aria-label]="'Peso ' + v.code"
+                      [(ngModel)]="variantDrafts[v.id].weightGrams"
                     />
                   </td>
                   <td>
@@ -491,6 +502,10 @@ export class ProductEditor implements OnInit {
       barcode: draft.barcode.trim() || undefined,
       price: draft.price,
       active: draft.active,
+      weightGrams:
+        draft.weightGrams === null || String(draft.weightGrams) === ''
+          ? undefined
+          : Number(draft.weightGrams),
     };
     this.products.productUpdateVariant({ id: product.id, variantId: variant.id, body }).subscribe({
       next: (updated) => {
@@ -569,5 +584,11 @@ export class ProductEditor implements OnInit {
 }
 
 function variantDraft(v: VariantResponse): VariantDraft {
-  return { code: v.code, barcode: v.barcode ?? '', price: v.price, active: v.active };
+  return {
+    code: v.code,
+    barcode: v.barcode ?? '',
+    price: v.price,
+    active: v.active,
+    weightGrams: v.weightGrams,
+  };
 }

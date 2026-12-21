@@ -85,4 +85,20 @@ Le regole fiscali (corrispettivi, numerazioni) vanno confermate con un commercia
 - Carrello anonimo salvato sul server per 60 giorni (pulizia notturna). L'unione con l'account cliente è rinviata a E6.
 - Permesso `STOREFRONT_MANAGE` per il back office "Negozio online".
 
-Limiti noti: il percorso `/shop` è fisso; le insegne condividono tema, catalogo e prodotti pubblicati; filtri e paginazione sono in memoria; checkout e pagamento non ci sono ancora; niente rendering lato server/SEO; i cambi BCE richiedono accesso alla rete in produzione.
+Limiti noti (E4): il percorso `/shop` è fisso; le insegne condividono tema, catalogo e prodotti pubblicati; filtri e paginazione sono in memoria; checkout e pagamento non ci sono ancora; niente rendering lato server/SEO; i cambi BCE richiedono accesso alla rete in produzione.
+
+## Checkout e pagamenti (E5, prima parte)
+
+- Il checkout si apre dal carrello (`/shop/checkout`): la merce si prenota per i minuti impostati nel magazzino (15 di base) e il cliente vede il timer. Se cambia il carrello la prenotazione si libera; scaduto il tempo si riapre il checkout e il timer riparte.
+- Acquisto da ospite: email, nome, cognome, telefono facoltativo. L'ordine si segue con un link segreto (`/shop/order/{token}`). Account cliente e accesso con Google arrivano con E6.
+- Consegna: spedizione all'indirizzo, ritiro in sede, oppure nessuna se l'ordine ha solo prodotti virtuali.
+- Spedizioni a zone (gruppi di paesi, più una zona facoltativa "tutti gli altri paesi"). Ogni zona ha tariffe a prezzo fisso, per peso (grammi, nuovo campo della variante) o per importo, con soglia di gratuità. Importi in euro IVA inclusa, convertiti nella valuta del carrello.
+- Ordini divisi tra magazzini: se l'azienda addebita le spedizioni in più, ogni pacco costa la tariffa scelta e il cliente lo vede prima di confermare.
+- Punti di ritiro: un magazzino con indirizzo, orari e costo (anche zero). Scelto il ritiro, la merce si preleva prima da quel magazzino.
+- Pagamenti come estensioni (`PaymentMethod`): bonifico (IBAN e causale nell'ordine, merce prenotata finché arriva il pagamento, annullo automatico dopo 7 giorni configurabili) e pagamento alla consegna o al ritiro (ordine subito in preparazione, merce scaricata, supplemento facoltativo).
+- Fattura su richiesta: codice fiscale o partita IVA, codice SDI o PEC, indirizzo (quello di spedizione se manca). I dati restano sull'ordine; la fattura vera la emette E7.
+- IVA: aliquota per prodotto, salvata su ogni riga; spedizione e supplementi prendono l'aliquota più alta dell'ordine (da confermare con il commercialista in E7).
+- Ordini numerati `W-00001...`; eventi `OrderPlaced`, `OrderPaid`, `OrderCancelled` per magazzino e fatturazione.
+- Back office "Negozio online": schede Ordini (elenco, dettaglio, "pagamento ricevuto", annullo), Spedizioni e Ritiro in sede.
+
+Restano per la seconda parte di E5: Stripe, PayPal, codici sconto e regole automatiche. Gli ordini si annullano dal back office solo finché sono in attesa di pagamento; il resto (stati personalizzati, spedizione, resi) è in E6.
