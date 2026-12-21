@@ -8,6 +8,8 @@ export interface OrderResponse {
   cancelledAt: string | null;
   currency: string;
   deliveryMethod: 'SHIPPING' | 'PICKUP' | 'NONE';
+  discountCode: string | null;
+  discountTotal: number;
   email: string;
   firstName: string;
   id: string;
@@ -17,6 +19,9 @@ export interface OrderResponse {
   note: string | null;
   number: string;
   paidAt: string | null;
+  paymentAction: {
+    [key: string]: string;
+  };
   paymentDueAt: string | null;
   paymentFee: number;
   paymentInfo: {

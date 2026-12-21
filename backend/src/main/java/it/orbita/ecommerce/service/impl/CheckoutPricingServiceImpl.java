@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import it.orbita.ecommerce.dao.PickupPointRepository;
 import it.orbita.ecommerce.dao.ShippingZoneRepository;
 import it.orbita.ecommerce.dto.ShippingOption;
+import it.orbita.ecommerce.dto.ShopPrice;
 import it.orbita.ecommerce.dto.VatLine;
 import it.orbita.ecommerce.entity.Cart;
 import it.orbita.ecommerce.entity.OrderLine;
@@ -51,6 +52,7 @@ class CheckoutPricingServiceImpl {
     private final PickupPointRepository pickupPoints;
     private final ExtensionService extensions;
     private final List<PaymentMethod> paymentMethods;
+    private final DiscountEngineServiceImpl discountEngine;
 
     CheckoutPricingServiceImpl(
             ShopSupportServiceImpl support,
@@ -58,7 +60,9 @@ class CheckoutPricingServiceImpl {
             ShippingZoneRepository zones,
             PickupPointRepository pickupPoints,
             ExtensionService extensions,
-            List<PaymentMethod> paymentMethods) {
+            List<PaymentMethod> paymentMethods,
+            DiscountEngineServiceImpl discountEngine) {
+        this.discountEngine = discountEngine;
         this.support = support;
         this.catalog = catalog;
         this.zones = zones;
@@ -110,13 +114,17 @@ class CheckoutPricingServiceImpl {
             @Nullable String country,
             @Nullable UUID rateId,
             @Nullable UUID pickupPointId,
-            @Nullable String paymentMethod) {}
+            @Nullable String paymentMethod,
+            @Nullable String discountCode,
+            @Nullable String email) {}
 
     /** Risultato dei conti, importi nella valuta del carrello salvo {@code totalEur}. */
     record Pricing(
             Delivery delivery,
             @Nullable PaymentMethod payment,
+            DiscountEngineServiceImpl.Discounts discounts,
             BigDecimal subtotal,
+            BigDecimal discount,
             BigDecimal shipping,
             BigDecimal extraShipments,
             BigDecimal paymentFee,
@@ -188,10 +196,19 @@ class CheckoutPricingServiceImpl {
     Pricing price(Cart cart, List<Item> items, ReservationResponse reservation, Choice choice, boolean strict) {
         String currency = cart.getCurrency();
         BigDecimal subtotal = items.stream().map(Item::total).reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal subtotalEur = items.stream().map(Item::totalEur).reduce(BigDecimal.ZERO, BigDecimal::add);
+        DiscountEngineServiceImpl.Discounts discounts = discountEngine.apply(
+                items, choice.discountCode(), choice.email(), euros -> convert(euros, currency), strict);
+        BigDecimal discount = discounts.products().amount();
+        // Soglie di gratuita' e tariffe a importo guardano i prodotti gia' scontati.
+        BigDecimal subtotalEur = items.stream()
+                .map(Item::totalEur)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .subtract(discounts.products().eur());
         DeliveryMethod method = needsDelivery(items) ? choice.delivery() : DeliveryMethod.NONE;
         Delivery delivery = switch (method) {
-            case SHIPPING -> shipping(items, reservation, choice, subtotalEur, currency, strict);
+            case SHIPPING ->
+                freeShipping(
+                        shipping(items, reservation, choice, subtotalEur, currency, strict), discounts.freeShipping());
             case PICKUP -> pickup(choice, strict);
             case NONE -> new Delivery(method, List.of(), null, null, 0, BigDecimal.ZERO, BigDecimal.ZERO);
         };
@@ -215,15 +232,17 @@ class CheckoutPricingServiceImpl {
 
         BigDecimal shipping = convert(delivery.costEur(), currency);
         BigDecimal fee = convert(feeEur, currency);
-        List<VatLine> vat = vat(items, shipping.add(fee));
+        List<VatLine> vat = vat(items, discount, shipping.add(fee));
         return new Pricing(
                 delivery,
                 payment,
+                discounts,
                 subtotal,
+                discount,
                 shipping,
                 convert(delivery.extraEur(), currency),
                 fee,
-                subtotal.add(shipping).add(fee),
+                subtotal.subtract(discount).add(shipping).add(fee),
                 vat.stream().map(VatLine::amount).reduce(BigDecimal.ZERO, BigDecimal::add),
                 vat,
                 subtotalEur.add(delivery.costEur()).add(feeEur).setScale(2, RoundingMode.HALF_UP));
@@ -270,6 +289,26 @@ class CheckoutPricingServiceImpl {
                 single.multiply(BigDecimal.valueOf(multiplier - 1L)));
     }
 
+    /** Con la spedizione gratuita le tariffe restano visibili ma costano zero. */
+    private Delivery freeShipping(Delivery delivery, boolean free) {
+        if (!free) {
+            return delivery;
+        }
+        return new Delivery(
+                delivery.method(),
+                delivery.options().stream()
+                        .map(o -> new ShippingOption(
+                                o.rateId(),
+                                o.name(),
+                                new ShopPrice(BigDecimal.ZERO, o.price().currency())))
+                        .toList(),
+                delivery.rate(),
+                null,
+                delivery.shipments(),
+                BigDecimal.ZERO,
+                BigDecimal.ZERO);
+    }
+
     private Delivery pickup(Choice choice, boolean strict) {
         PickupPoint point = activePickupPoints().stream()
                 .filter(p -> p.getId().equals(choice.pickupPointId()))
@@ -314,11 +353,19 @@ class CheckoutPricingServiceImpl {
         return rates;
     }
 
-    /** IVA scorporata: ogni riga con la sua aliquota, spedizione e supplementi con la piu' alta. */
-    private static List<VatLine> vat(List<Item> items, BigDecimal accessories) {
+    /**
+     * IVA scorporata: ogni riga con la sua aliquota (lo sconto sui prodotti si ripartisce in proporzione),
+     * spedizione e supplementi con la piu' alta.
+     */
+    private static List<VatLine> vat(List<Item> items, BigDecimal discount, BigDecimal accessories) {
+        BigDecimal subtotal = items.stream().map(Item::total).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal factor = subtotal.signum() == 0
+                ? BigDecimal.ONE
+                : BigDecimal.ONE.subtract(discount.divide(subtotal, 10, RoundingMode.HALF_UP));
         Map<BigDecimal, BigDecimal> grossByRate = new TreeMap<>();
         for (Item item : items) {
-            grossByRate.merge(item.product().vatRate().stripTrailingZeros(), item.total(), BigDecimal::add);
+            grossByRate.merge(
+                    item.product().vatRate().stripTrailingZeros(), item.total().multiply(factor), BigDecimal::add);
         }
         if (accessories.signum() > 0) {
             BigDecimal top = items.stream()

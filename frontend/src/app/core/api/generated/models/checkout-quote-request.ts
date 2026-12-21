@@ -4,6 +4,7 @@
 export interface CheckoutQuoteRequest {
   country?: string;
   deliveryMethod: 'SHIPPING' | 'PICKUP' | 'NONE';
+  discountCode?: string;
   paymentMethod?: string;
   pickupPointId?: string;
   shippingRateId?: string;

@@ -104,6 +104,13 @@ public class ShopOrder extends TenantScopedEntity {
     @Column(name = "payment_due_at")
     private @Nullable Instant paymentDueAt;
 
+    /** Identificativo del pagamento presso il provider (es. PaymentIntent di Stripe, ordine PayPal). */
+    @Column(name = "discount_code", length = 50)
+    private @Nullable String discountCode;
+
+    @Column(name = "payment_reference", length = 100)
+    private @Nullable String paymentReference;
+
     @Column(name = "paid_at")
     private @Nullable Instant paidAt;
 
@@ -214,6 +221,22 @@ public class ShopOrder extends TenantScopedEntity {
         this.status = OrderStatus.CANCELLED;
         this.cancelledAt = now;
         this.paymentDueAt = null;
+    }
+
+    public void useDiscountCode(@Nullable String code) {
+        this.discountCode = code;
+    }
+
+    public @Nullable String getDiscountCode() {
+        return discountCode;
+    }
+
+    public void linkPaymentReference(@Nullable String reference) {
+        this.paymentReference = reference;
+    }
+
+    public @Nullable String getPaymentReference() {
+        return paymentReference;
     }
 
     public void linkReservation(UUID reservationId) {

@@ -12,6 +12,10 @@ public class OrderTotals {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal subtotal;
 
+    /** Sconti sui prodotti e sulla spedizione, gia' tolti dal totale. */
+    @Column(name = "discount_total", nullable = false, precision = 12, scale = 2)
+    private BigDecimal discount;
+
     @Column(name = "shipping_total", nullable = false, precision = 12, scale = 2)
     private BigDecimal shipping;
 
@@ -31,12 +35,14 @@ public class OrderTotals {
 
     public OrderTotals(
             BigDecimal subtotal,
+            BigDecimal discount,
             BigDecimal shipping,
             BigDecimal paymentFee,
             BigDecimal total,
             BigDecimal vatTotal,
             BigDecimal totalEur) {
         this.subtotal = subtotal;
+        this.discount = discount;
         this.shipping = shipping;
         this.paymentFee = paymentFee;
         this.total = total;
@@ -46,6 +52,10 @@ public class OrderTotals {
 
     public BigDecimal getSubtotal() {
         return subtotal;
+    }
+
+    public BigDecimal getDiscount() {
+        return discount;
     }
 
     public BigDecimal getShipping() {

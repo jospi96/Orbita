@@ -14,6 +14,8 @@ import it.orbita.ecommerce.model.OrderStatus;
 /**
  * Ordine con importi nella sua valuta, IVA inclusa. {@code token} e' il segreto del link con cui
  * l'ospite segue l'ordine; {@code paymentInfo} contiene le istruzioni di pagamento (es. IBAN e causale).
+ * {@code paymentAction} c'e' solo alla conferma di un pagamento online: i dati per pagare nel browser
+ * (es. {@code provider}, {@code publishableKey} e {@code clientSecret} di Stripe, {@code redirectUrl} di PayPal).
  */
 public record OrderResponse(
         UUID id,
@@ -45,4 +47,7 @@ public record OrderResponse(
         BigDecimal paymentFee,
         BigDecimal total,
         BigDecimal vatTotal,
-        @Nullable InvoiceResponse invoice) {}
+        @Nullable InvoiceResponse invoice,
+        @Nullable String discountCode,
+        BigDecimal discountTotal,
+        Map<String, String> paymentAction) {}

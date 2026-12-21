@@ -1,0 +1,48 @@
+package it.orbita.ecommerce.service.impl;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.UUID;
+
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+
+import it.orbita.ecommerce.entity.ShopOrder;
+import it.orbita.ecommerce.event.OrderPaid;
+import it.orbita.inventory.dto.ReservationResponse;
+import it.orbita.inventory.model.ReservationStatus;
+import it.orbita.inventory.service.ReservationService;
+
+/** Chiude il pagamento di un ordine: scarica la merce prenotata, segna l'ordine pagato e lo annuncia. */
+@Service
+class OrderSettlementServiceImpl {
+
+    private final ReservationService reservations;
+    private final ApplicationEventPublisher events;
+    private final Clock clock;
+
+    OrderSettlementServiceImpl(ReservationService reservations, ApplicationEventPublisher events, Clock clock) {
+        this.reservations = reservations;
+        this.events = events;
+        this.clock = clock;
+    }
+
+    /** L'ordine deve essere in attesa di pagamento; va chiamato dentro una transazione. */
+    void settlePaid(ShopOrder order) {
+        UUID reservationId = order.getReservationId();
+        Instant now = clock.instant();
+        if (reservationId != null) {
+            ReservationResponse reservation = reservations.get(reservationId);
+            if (reservation.status() == ReservationStatus.ACTIVE) {
+                if (!reservation.expiresAt().isAfter(now)) {
+                    // Pagamento arrivato a ridosso della scadenza: la merce e' ancora dell'ordine.
+                    reservations.extend(reservationId, now.plus(Duration.ofMinutes(5)));
+                }
+                reservations.confirm(reservationId, order.getNumber());
+            }
+        }
+        order.markPaid(now);
+        events.publishEvent(new OrderPaid(order.getTenantId(), order.getId(), order.getNumber()));
+    }
+}

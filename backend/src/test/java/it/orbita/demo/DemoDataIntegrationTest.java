@@ -7,7 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import it.orbita.ecommerce.dto.DiscountCodeDto;
 import it.orbita.ecommerce.dto.ShopQuery;
+import it.orbita.ecommerce.service.DiscountAdminService;
 import it.orbita.ecommerce.service.ShippingAdminService;
 import it.orbita.ecommerce.service.ShopService;
 import it.orbita.extension.service.ExtensionService;
@@ -45,6 +47,9 @@ class DemoDataIntegrationTest {
     ShippingAdminService shipping;
 
     @Autowired
+    DiscountAdminService discounts;
+
+    @Autowired
     ExtensionService extensions;
 
     @Test
@@ -59,6 +64,7 @@ class DemoDataIntegrationTest {
             assertThat(shipping.pickupPoints()).hasSize(1);
             assertThat(extensions.isEnabled("PAYMENT_BANK_TRANSFER")).isTrue();
             assertThat(extensions.isEnabled("PAYMENT_CASH_ON_DELIVERY")).isTrue();
+            assertThat(discounts.codes()).extracting(DiscountCodeDto::code).containsExactly("BENVENUTO10");
         });
     }
 

@@ -1,10 +1,31 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { OrderResponse } from '@core/api/generated/models';
 import { NegozioOnlineService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { ORDER_STATUS_LABELS } from '@shared/util/order-status';
+import {
+  ONLINE_PAYMENT_METHODS,
+  PaymentAction,
+  Stripe,
+  StripeElement,
+  StripeElements,
+  forgetPaymentAction,
+  loadPaymentAction,
+  loadStripe,
+} from './online-payment';
 import { ShopState } from './shop.state';
 
 const PAYMENT_INFO_LABELS: Record<string, string> = {
@@ -29,7 +50,28 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
       <p class="status">
         Stato: <strong>{{ statusLabel(o.status) }}</strong>
       </p>
-      @if (o.status === 'PENDING_PAYMENT' && infoKeys(o).length) {
+      @if (o.status === 'PENDING_PAYMENT' && online(o)) {
+        <div class="card stack">
+          <h2>Completa il pagamento: {{ o.paymentMethodName }}</h2>
+          @if (action()?.['provider'] === 'stripe') {
+            <div #stripeHost></div>
+            <button class="btn btn--primary" type="button" [disabled]="busy()" (click)="pay()">
+              Paga {{ shop.format({ amount: o.total, currency: o.currency }) }}
+            </button>
+          } @else if (action()?.['provider'] === 'paypal') {
+            <p>Il pagamento con PayPal non risulta ancora completato.</p>
+            <a class="btn btn--primary" [href]="action()?.['redirectUrl']">Paga con PayPal</a>
+          } @else {
+            <p>Il pagamento non risulta ancora completato.</p>
+          }
+          @if (o.paymentDueAt) {
+            <p class="muted">
+              Gli articoli restano da parte fino alle {{ time(o.paymentDueAt) }}: dopo l'ordine si
+              annulla.
+            </p>
+          }
+        </div>
+      } @else if (o.status === 'PENDING_PAYMENT' && infoKeys(o).length) {
         <div class="card stack">
           <h2>Come pagare: {{ o.paymentMethodName }}</h2>
           <dl>
@@ -47,6 +89,8 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
             </p>
           }
         </div>
+      } @else if (o.status === 'PAID') {
+        <p>Grazie! Abbiamo ricevuto il pagamento e prepariamo il tuo ordine.</p>
       } @else if (o.status === 'PROCESSING') {
         <p>Stiamo preparando il tuo ordine. Pagherai con {{ o.paymentMethodName }}.</p>
       }
@@ -61,6 +105,12 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
               }
             </span>
             <span>{{ shop.format({ amount: line.lineTotal, currency: o.currency }) }}</span>
+          </div>
+        }
+        @if (o.discountTotal > 0) {
+          <div class="line">
+            <span>Sconti{{ o.discountCode ? ' (codice ' + o.discountCode + ')' : '' }}</span>
+            <span>−{{ shop.format({ amount: o.discountTotal, currency: o.currency }) }}</span>
           </div>
         }
         @if (o.deliveryMethod !== 'NONE') {
@@ -135,14 +185,105 @@ export class ShopOrderPage {
   readonly token = input.required<string>();
   protected readonly order = signal<OrderResponse | null>(null);
   protected readonly error = signal<string | null>(null);
+  protected readonly busy = signal(false);
+  /** Dati per pagare online salvati alla conferma dell'ordine. */
+  protected readonly action = signal<PaymentAction | null>(null);
+  private readonly stripeHost = viewChild<ElementRef<HTMLElement>>('stripeHost');
+  private stripe: { client: Stripe; elements: StripeElements; element: StripeElement } | null =
+    null;
 
   constructor() {
     effect(() => {
-      this.api.publicShopOrder({ token: this.token() }).subscribe({
-        next: (order) => this.order.set(order),
-        error: (e: unknown) => this.error.set(problemMessage(e)),
-      });
+      const token = this.token();
+      untracked(() => this.load(token));
     });
+    effect(() => {
+      const host = this.stripeHost();
+      const action = this.action();
+      if (host && action?.['provider'] === 'stripe') {
+        untracked(() => this.mountStripe(host.nativeElement, action));
+      }
+    });
+    inject(DestroyRef).onDestroy(() => this.stripe?.element.destroy());
+  }
+
+  protected online(order: OrderResponse): boolean {
+    return ONLINE_PAYMENT_METHODS.includes(order.paymentMethod);
+  }
+
+  /** Paga con Stripe senza lasciare la pagina; se la banca vuole una verifica, Stripe torna qui. */
+  protected pay(): void {
+    if (!this.stripe) {
+      return;
+    }
+    this.busy.set(true);
+    this.error.set(null);
+    this.stripe.client
+      .confirmPayment({
+        elements: this.stripe.elements,
+        confirmParams: { return_url: location.href },
+        redirect: 'if_required',
+      })
+      .then((result) => {
+        if (result.error) {
+          this.busy.set(false);
+          this.error.set(result.error.message ?? 'Il pagamento non è riuscito');
+          return;
+        }
+        this.confirm(this.token());
+      });
+  }
+
+  private load(token: string): void {
+    this.action.set(loadPaymentAction(token));
+    this.api.publicShopOrder({ token }).subscribe({
+      next: (order) => {
+        this.show(order);
+        if (order.status === 'PENDING_PAYMENT' && this.online(order)) {
+          // Ritorno dal provider (o pagina ricaricata): chiediamo com'e' andata.
+          this.confirm(token);
+        }
+      },
+      error: (e: unknown) => this.error.set(problemMessage(e)),
+    });
+  }
+
+  private confirm(token: string): void {
+    this.api.publicShopConfirmPayment({ token }).subscribe({
+      next: (order) => {
+        this.busy.set(false);
+        this.show(order);
+      },
+      error: (e: unknown) => {
+        this.busy.set(false);
+        this.error.set(problemMessage(e));
+      },
+    });
+  }
+
+  private show(order: OrderResponse): void {
+    if (order.status !== 'PENDING_PAYMENT') {
+      forgetPaymentAction(order.token);
+      this.action.set(null);
+    }
+    this.order.set(order);
+  }
+
+  private mountStripe(host: HTMLElement, action: PaymentAction): void {
+    if (this.stripe) {
+      return;
+    }
+    loadStripe(action['publishableKey'])
+      .then((client) => {
+        const elements = client.elements({
+          clientSecret: action['clientSecret'],
+          locale: this.shop.language() ?? 'it',
+        });
+        const element = elements.create('payment');
+        element.mount(host);
+        this.stripe = { client, elements, element };
+      })
+      .catch((e: unknown) => this.error.set(e instanceof Error ? e.message : String(e)));
   }
 
   protected statusLabel(status: OrderResponse['status']): string {
@@ -155,6 +296,12 @@ export class ShopOrderPage {
 
   protected infoLabel(key: string): string {
     return PAYMENT_INFO_LABELS[key] ?? key;
+  }
+
+  protected time(iso: string): string {
+    return new Intl.DateTimeFormat(this.shop.language() ?? 'it', { timeStyle: 'short' }).format(
+      new Date(iso),
+    );
   }
 
   protected date(iso: string): string {

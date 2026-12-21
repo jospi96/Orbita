@@ -27,6 +27,7 @@ export { MagazzinoFornitoriService } from './services/magazzino-fornitori.servic
 export { MagazzinoMagazziniService } from './services/magazzino-magazzini.service';
 export { SediService } from './services/sedi.service';
 export { PiattaformaTenantService } from './services/piattaforma-tenant.service';
+export { NegozioOnlineScontiService } from './services/negozio-online-sconti.service';
 export { NegozioOnlineGestioneService } from './services/negozio-online-gestione.service';
 export { NegozioOnlineOrdiniESpedizioniService } from './services/negozio-online-ordini-e-spedizioni.service';
 export { NegozioOnlineService } from './services/negozio-online.service';

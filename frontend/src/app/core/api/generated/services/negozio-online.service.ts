@@ -16,12 +16,16 @@ import { OrderResponse } from '../models/order-response';
 import { PublicFilters } from '../models/public-filters';
 import { publicShopCart } from '../fn/negozio-online/public-shop-cart';
 import { PublicShopCart$Params } from '../fn/negozio-online/public-shop-cart';
+import { publicShopConfirmPayment } from '../fn/negozio-online/public-shop-confirm-payment';
+import { PublicShopConfirmPayment$Params } from '../fn/negozio-online/public-shop-confirm-payment';
 import { publicShopCreateCart } from '../fn/negozio-online/public-shop-create-cart';
 import { PublicShopCreateCart$Params } from '../fn/negozio-online/public-shop-create-cart';
 import { publicShopFilters } from '../fn/negozio-online/public-shop-filters';
 import { PublicShopFilters$Params } from '../fn/negozio-online/public-shop-filters';
 import { publicShopOrder } from '../fn/negozio-online/public-shop-order';
 import { PublicShopOrder$Params } from '../fn/negozio-online/public-shop-order';
+import { publicShopPaymentWebhook } from '../fn/negozio-online/public-shop-payment-webhook';
+import { PublicShopPaymentWebhook$Params } from '../fn/negozio-online/public-shop-payment-webhook';
 import { publicShopPlaceOrder } from '../fn/negozio-online/public-shop-place-order';
 import { PublicShopPlaceOrder$Params } from '../fn/negozio-online/public-shop-place-order';
 import { publicShopPreferences } from '../fn/negozio-online/public-shop-preferences';
@@ -433,6 +437,84 @@ export class NegozioOnlineService extends BaseService {
   ): Observable<OrderResponse> {
     const resp = this.publicShopOrder$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<OrderResponse>): OrderResponse => r.body));
+  }
+
+  /** Path part for operation `publicShopConfirmPayment()` */
+  static readonly PublicShopConfirmPaymentPath = '/api/v1/shop/orders/{token}/payment/confirm';
+
+  /**
+   * Al ritorno dal pagamento online chiede l'esito al provider e aggiorna l'ordine.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `publicShopConfirmPayment()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  publicShopConfirmPayment$Response(
+    params: PublicShopConfirmPayment$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<OrderResponse>> {
+    const obs = publicShopConfirmPayment(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Al ritorno dal pagamento online chiede l'esito al provider e aggiorna l'ordine.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `publicShopConfirmPayment$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  publicShopConfirmPayment(
+    params: PublicShopConfirmPayment$Params,
+    context?: HttpContext,
+  ): Observable<OrderResponse> {
+    const resp = this.publicShopConfirmPayment$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<OrderResponse>): OrderResponse => r.body));
+  }
+
+  /** Path part for operation `publicShopPaymentWebhook()` */
+  static readonly PublicShopPaymentWebhookPath = '/api/v1/shop/payments/{method}/webhook';
+
+  /**
+   * Notifica del provider di pagamento (es. Stripe), verificata con la firma.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `publicShopPaymentWebhook()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  publicShopPaymentWebhook$Response(
+    params: PublicShopPaymentWebhook$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<void>> {
+    const obs = publicShopPaymentWebhook(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Notifica del provider di pagamento (es. Stripe), verificata con la firma.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `publicShopPaymentWebhook$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  publicShopPaymentWebhook(
+    params: PublicShopPaymentWebhook$Params,
+    context?: HttpContext,
+  ): Observable<void> {
+    const resp = this.publicShopPaymentWebhook$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
   }
 
   /** Path part for operation `publicShopProducts()` */
