@@ -7,6 +7,9 @@ services:
     runtime: docker
     plan: free
     region: frankfurt
+    # Render pubblica solo il branch "deploy": si porta main su deploy quando si vuole rilasciare.
+    branch: deploy
+    autoDeploy: true
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /actuator/health

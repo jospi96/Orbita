@@ -16,7 +16,7 @@ Il file `render.yaml` (Blueprint) crea:
 
 1. Accedi a [Render](https://dashboard.render.com) e collega il tuo account GitHub, con accesso al
    repository `orbita`.
-2. **New > Blueprint**, scegli il repository e il branch `main`. Render legge `render.yaml`.
+2. **New > Blueprint**, scegli il repository e il branch `deploy`. Render legge `render.yaml`.
 3. Render chiede i valori marcati `sync: false`:
    - `ORBITA_SUPERADMIN_EMAIL`: email del super admin creato al primo avvio;
    - `ORBITA_SUPERADMIN_PASSWORD`: la sua password (lunga e unica).
@@ -24,7 +24,12 @@ Il file `render.yaml` (Blueprint) crea:
    il servizio. Il deploy è pronto quando `/actuator/health` risponde `UP`.
 5. Apri `https://orbita-xxxx.onrender.com` ed entra con il super admin.
 
-Ogni push su `main` rifà il deploy da solo (Auto-Deploy). Per fermarlo: *Settings > Auto-Deploy*.
+## Rilasciare una nuova versione
+
+Render segue solo il branch **`deploy`** (`branch: deploy` in `render.yaml`): il lavoro arriva su
+`main` come sempre e va online solo quando si porta su `deploy`, con una pull request
+`main` → `deploy` (la CI gira anche lì). Ogni push su `deploy` rifà il deploy da solo
+(Auto-Deploy); per fermarlo: *Settings > Auto-Deploy*.
 
 ## Variabili d'ambiente
 
