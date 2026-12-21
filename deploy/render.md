@@ -1,0 +1,80 @@
+# Deploy su Render
+
+Orbita va su Render come **un solo servizio Docker**: il `Dockerfile` nella radice compila il
+frontend Angular, lo mette dentro il jar di Spring Boot (`classpath:/static`) e avvia il backend.
+Frontend e API rispondono dallo stesso indirizzo (`https://<servizio>.onrender.com` e
+`https://<servizio>.onrender.com/api/v1`), quindi niente CORS e niente secondo servizio.
+
+Il file `render.yaml` (Blueprint) crea:
+
+| Risorsa | Tipo | Piano |
+| --- | --- | --- |
+| `orbita` | Web service, runtime Docker, regione Frankfurt | `free` |
+| `orbita-db` | PostgreSQL 17, database `crm`, utente `crm` | `free` |
+
+## Primo deploy
+
+1. Accedi a [Render](https://dashboard.render.com) e collega il tuo account GitHub, con accesso al
+   repository `orbita`.
+2. **New > Blueprint**, scegli il repository e il branch `deploy`. Render legge `render.yaml`.
+3. Render chiede i valori marcati `sync: false`:
+   - `ORBITA_SUPERADMIN_EMAIL`: email del super admin creato al primo avvio;
+   - `ORBITA_SUPERADMIN_PASSWORD`: la sua password (lunga e unica).
+4. **Apply**. Render crea il database, costruisce l'immagine (5-10 minuti la prima volta) e avvia
+   il servizio. Il deploy è pronto quando `/actuator/health` risponde `UP`.
+5. Apri `https://orbita-xxxx.onrender.com` ed entra con il super admin.
+
+## Rilasciare una nuova versione
+
+Render segue solo il branch **`deploy`** (`branch: deploy` in `render.yaml`): il lavoro arriva su
+`main` come sempre e va online solo quando si porta su `deploy`, con una pull request
+`main` → `deploy` (la CI gira anche lì). Ogni push su `deploy` rifà il deploy da solo
+(Auto-Deploy); per fermarlo: *Settings > Auto-Deploy*.
+
+## Variabili d'ambiente
+
+Le imposta il Blueprint; si cambiano da *orbita > Environment*.
+
+| Variabile | Valore | Note |
+| --- | --- | --- |
+| `DATABASE_URL` | dal database `orbita-db` | l'avvio del container la traduce in `DB_URL`, `DB_USER`, `DB_PASSWORD` |
+| `ORBITA_JWT_SECRET` | generato da Render | 256 bit casuali; se lo cambi, tutti devono rifare il login |
+| `ORBITA_SUPERADMIN_EMAIL` / `_PASSWORD` | dalla dashboard | usati solo se non esiste ancora un super admin |
+| `ORBITA_REQUIRE_HTTPS` | `false` | Render fa già il redirect da HTTP a HTTPS |
+| `SERVER_FORWARD_HEADERS_STRATEGY` | `framework` | IP reale del client dietro il proxy di Render |
+| `PORT` | impostata da Render | il container ascolta su quella porta (8080 in locale) |
+
+Nessun segreto sta nel repository. Per una vetrina con i dati di esempio si può aggiungere
+`SPRING_PROFILES_ACTIVE=demo`, ma crea account con password note (vedi README): non usarlo con
+dati veri.
+
+## Limiti del piano gratuito
+
+- Il web service si **spegne dopo 15 minuti** senza richieste; la prima richiesta dopo la pausa
+  aspetta circa un minuto mentre il servizio riparte.
+- 512 MB di RAM: è il minimo per Orbita. La JVM è tarata per starci (`JAVA_OPTS` nel `Dockerfile`:
+  heap al 40%, metaspace e cache del codice limitate); in prova resta intorno ai 480 MB. Se Render
+  riavvia il servizio per memoria esaurita, passa a un piano con più memoria (`standard`, 2 GB).
+- Il database gratuito **scade dopo 30 giorni** e poi viene cancellato: per dati veri passa a un
+  piano a pagamento (per esempio `0.1c-256mb`) prima della scadenza.
+- Il disco del container non è persistente: logo, favicon e copertine caricati
+  (`ORBITA_MEDIA_DIR=/data/media`) si perdono a ogni deploy o riavvio. Con un piano a pagamento si
+  aggiunge un disco persistente al servizio, montato su `/data/media`:
+
+  ```yaml
+      disk:
+        name: media
+        mountPath: /data/media
+        sizeGB: 1
+  ```
+
+  In alternativa, più avanti, uno storage a oggetti dietro `MediaStorage` (vedi README).
+
+## Provare l'immagine in locale
+
+```powershell
+docker compose --profile app up --build
+```
+
+Avvia PostgreSQL e l'app completa con il profilo `demo` su http://localhost:8080 (account demo nel
+README). `docker compose up -d` senza profilo continua ad avviare solo il database, come prima.

@@ -96,6 +96,10 @@ public class SecurityConfig {
                         .authenticated()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/actuator/health/**")
                         .permitAll()
+                        // Frontend Angular servito dallo stesso jar (immagine Docker): pagine e file statici.
+                        .requestMatchers(request -> HttpMethod.GET.matches(request.getMethod())
+                                && FrontendWebConfig.isFrontendPath(request.getRequestURI()))
+                        .permitAll()
                         .anyRequest()
                         .hasAuthority(OrbitaClaims.ROLE_SUPER_ADMIN))
                 .oauth2ResourceServer(oauth -> oauth.jwt(

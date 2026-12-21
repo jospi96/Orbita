@@ -1,0 +1,40 @@
+# Blueprint Render: un web service Docker (backend + frontend) e un database PostgreSQL.
+# Guida: deploy/render.md. Nessun segreto qui: il JWT viene generato da Render, il super admin
+# si inserisce nella dashboard alla prima creazione.
+services:
+  - type: web
+    name: orbita
+    runtime: docker
+    plan: free
+    region: frankfurt
+    # Render pubblica solo il branch "deploy": si porta main su deploy quando si vuole rilasciare.
+    branch: deploy
+    autoDeploy: true
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: orbita-db
+          property: connectionString
+      - key: ORBITA_JWT_SECRET
+        generateValue: true
+      - key: ORBITA_SUPERADMIN_EMAIL
+        sync: false
+      - key: ORBITA_SUPERADMIN_PASSWORD
+        sync: false
+      # Render fa gia' il redirect su HTTPS davanti al servizio.
+      - key: ORBITA_REQUIRE_HTTPS
+        value: "false"
+      # IP reale del client (limite dei login per IP) dagli header X-Forwarded-* del proxy di Render.
+      - key: SERVER_FORWARD_HEADERS_STRATEGY
+        value: framework
+
+databases:
+  - name: orbita-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "17"
+    databaseName: crm
+    user: crm
