@@ -45,7 +45,9 @@ import it.orbita.inventory.service.ReservationService;
 import it.orbita.inventory.service.StockService;
 import it.orbita.inventory.service.WarehouseService;
 import it.orbita.product.dto.ProductRequest;
+import it.orbita.product.dto.ProductStatusRequest;
 import it.orbita.product.dto.TranslationDto;
+import it.orbita.product.model.ProductStatus;
 import it.orbita.product.model.ProductType;
 import it.orbita.product.service.ProductService;
 import it.orbita.shared.exception.BusinessRuleException;
@@ -173,6 +175,18 @@ class InventoryIntegrationTest {
             assertThat(row.availableOnline()).isEqualTo(7);
             // (2 x 10 + 5 x 16) / 7; il carico senza costo non cambia la media.
             assertThat(row.averageCost()).isEqualByComparingTo("14.2857");
+            return null;
+        });
+    }
+
+    @Test
+    void theStockRowTellsWhetherTheProductIsPublishedOnline() {
+        as(() -> {
+            assertThat(stock.overview("TSHIRT", 0, 10).items().getFirst().productStatus())
+                    .isEqualTo(ProductStatus.DRAFT);
+            products.changeStatus(tshirtProduct, new ProductStatusRequest(ProductStatus.PUBLISHED));
+            assertThat(stock.overview("TSHIRT", 0, 10).items().getFirst().productStatus())
+                    .isEqualTo(ProductStatus.PUBLISHED);
             return null;
         });
     }

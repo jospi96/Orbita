@@ -12,6 +12,7 @@ export interface StorefrontResponse {
   domains: Array<string>;
   email: string | null;
   footerText: string | null;
+  heroImageUrl: string | null;
   id: string;
   languages: Array<string>;
   name: string;

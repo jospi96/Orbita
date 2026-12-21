@@ -1,0 +1,61 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthSession } from '@core/auth/auth-session';
+import { CATALOG_PERMISSIONS } from '@core/auth/home-path';
+
+/**
+ * Sotto-sezioni di "E-commerce": negozio online e catalogo prodotti. Compare in cima a entrambe le
+ * pagine e mostra solo le voci che l'utente puo' aprire.
+ */
+@Component({
+  selector: 'app-ecommerce-nav',
+  imports: [RouterLink, RouterLinkActive],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    @if (links().length > 1) {
+      <nav class="ecommerce-nav" aria-label="E-commerce">
+        @for (l of links(); track l.path) {
+          <a [routerLink]="l.path" routerLinkActive="active">{{ l.label }}</a>
+        }
+      </nav>
+    }
+  `,
+  styles: `
+    .ecommerce-nav {
+      display: flex;
+      gap: 0.25rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid color-mix(in srgb, var(--color-text) 15%, transparent);
+    }
+    a {
+      padding: 0.5rem 0.9rem;
+      color: var(--color-text);
+      text-decoration: none;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -1px;
+    }
+    a.active {
+      border-bottom-color: var(--color-primary);
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+  `,
+})
+export class EcommerceNav {
+  private readonly session = inject(AuthSession);
+
+  protected readonly links = computed(() =>
+    [
+      {
+        path: '/ecommerce/negozio',
+        label: 'Negozio online',
+        allowed: this.session.can('STOREFRONT_MANAGE'),
+      },
+      {
+        path: '/ecommerce/catalogo',
+        label: 'Catalogo',
+        allowed: this.session.canAny(CATALOG_PERMISSIONS),
+      },
+    ].filter((l) => l.allowed),
+  );
+}

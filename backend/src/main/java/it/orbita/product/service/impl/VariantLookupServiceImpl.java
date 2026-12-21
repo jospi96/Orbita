@@ -144,6 +144,7 @@ class VariantLookupServiceImpl implements VariantLookupService {
                 title,
                 label,
                 variant.getBarcode(),
-                variant.isActive());
+                variant.isActive(),
+                product.getStatus());
     }
 }

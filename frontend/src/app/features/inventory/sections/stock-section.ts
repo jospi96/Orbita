@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import {
@@ -7,7 +7,12 @@ import {
   StockRowResponse,
   WarehouseResponse,
 } from '@core/api/generated/models';
-import { MagazzinoGiacenzeService, MagazzinoMagazziniService } from '@core/api/generated/services';
+import {
+  CatalogoProdottiService,
+  MagazzinoGiacenzeService,
+  MagazzinoMagazziniService,
+} from '@core/api/generated/services';
+import { AuthSession } from '@core/auth/auth-session';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 
@@ -70,6 +75,9 @@ const PAGE_SIZE = 25;
                 <th class="num">Disponibili online</th>
                 <th class="num">Soglia</th>
                 <th>Regole del prodotto</th>
+                @if (canPublish()) {
+                  <th title="Il prodotto compare nel negozio online">Online</th>
+                }
                 <th></th>
               </tr>
             </thead>
@@ -116,6 +124,20 @@ const PAGE_SIZE = 25;
                       </label>
                     }
                   </td>
+                  @if (canPublish()) {
+                    <td class="small">
+                      <label class="check" [title]="statusHint(r)">
+                        <input
+                          type="checkbox"
+                          [attr.aria-label]="'Pubblica online ' + r.productCode"
+                          [checked]="r.productStatus === 'PUBLISHED'"
+                          [disabled]="busy()"
+                          (change)="togglePublished(r, $event)"
+                        />
+                        {{ r.productStatus === 'PUBLISHED' ? 'Pubblicato' : 'Pubblica' }}
+                      </label>
+                    </td>
+                  }
                   <td class="actions">
                     <button class="btn btn--small btn--ghost" type="button" (click)="open(r)">
                       Movimento
@@ -124,7 +146,7 @@ const PAGE_SIZE = 25;
                 </tr>
                 @if (selected()?.variantId === r.variantId) {
                   <tr>
-                    <td [attr.colspan]="warehouses().length + 6">
+                    <td [attr.colspan]="columns()">
                       <form class="row movement" (ngSubmit)="submit(r)">
                         <label class="field">
                           Tipo
@@ -215,7 +237,7 @@ const PAGE_SIZE = 25;
                 }
               } @empty {
                 <tr>
-                  <td [attr.colspan]="warehouses().length + 6" class="muted">
+                  <td [attr.colspan]="columns()" class="muted">
                     Nessuna variante: crea i prodotti nel Catalogo.
                   </td>
                 </tr>
@@ -299,6 +321,8 @@ const PAGE_SIZE = 25;
 export class StockSection {
   private readonly api = inject(MagazzinoGiacenzeService);
   private readonly warehousesApi = inject(MagazzinoMagazziniService);
+  private readonly products = inject(CatalogoProdottiService);
+  private readonly session = inject(AuthSession);
 
   protected readonly pageSize = PAGE_SIZE;
   protected readonly rows = signal<StockRowResponse[]>([]);
@@ -310,6 +334,16 @@ export class StockSection {
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
+  /**
+   * Pubblicazione online dal magazzino: solo se l'azienda ha l'e-commerce attivo
+   * (STOREFRONT_MANAGE esiste solo con il modulo) e l'utente puo' modificare i prodotti.
+   */
+  protected readonly canPublish = computed(
+    () => this.session.can('STOREFRONT_MANAGE') && this.session.can('PRODUCTS_MANAGE'),
+  );
+  protected readonly columns = computed(
+    () => this.warehouses().length + (this.canPublish() ? 7 : 6),
+  );
 
   protected query = '';
   protected action: Action = 'RECEIPT';
@@ -339,6 +373,44 @@ export class StockSection {
 
   protected onHand(row: StockRowResponse, warehouseId: string): number {
     return row.warehouses.find((w) => w.warehouseId === warehouseId)?.onHand ?? 0;
+  }
+
+  protected statusHint(row: StockRowResponse): string {
+    switch (row.productStatus) {
+      case 'PUBLISHED':
+        return 'In vendita nel negozio online. Togli la spunta per venderlo solo in sede.';
+      case 'LOCAL':
+        return 'In vendita solo in sede. Spunta per pubblicarlo anche online.';
+      default:
+        return 'In bozza. Spunta per pubblicarlo online.';
+    }
+  }
+
+  /** Pubblica o ritira il prodotto (tutte le sue varianti); ritirato resta in vendita in sede. */
+  protected togglePublished(row: StockRowResponse, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const status = input.checked ? 'PUBLISHED' : 'LOCAL';
+    this.busy.set(true);
+    this.error.set(null);
+    this.notice.set(null);
+    this.products.productChangeStatus({ id: row.productId, body: { status } }).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.rows.update((rows) =>
+          rows.map((r) => (r.productId === row.productId ? { ...r, productStatus: status } : r)),
+        );
+        this.notice.set(
+          status === 'PUBLISHED'
+            ? `${row.title} è pubblicato nel negozio online.`
+            : `${row.title} non è più nel negozio online (resta in vendita in sede).`,
+        );
+      },
+      error: (e: unknown) => {
+        this.busy.set(false);
+        input.checked = !input.checked;
+        this.error.set(problemMessage(e));
+      },
+    });
   }
 
   protected search(page: number): void {

@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ShopProduct } from '@core/api/generated/models';
 import { NegozioOnlineService } from '@core/api/generated/services';
@@ -6,7 +15,13 @@ import { ThemeService } from '@core/theme/theme.service';
 import { ShopCard } from './shop-card';
 import { ShopState } from './shop.state';
 
-/** Home del negozio: copertina, categorie, prodotti, "Dicono di noi". */
+/** Ogni quanto lo slider di "Dicono di noi" scorre da solo. */
+const SLIDE_EVERY_MS = 6000;
+
+/**
+ * Home del negozio: copertina con l'immagine dell'insegna (o il suo nome), categorie, prodotti e
+ * "Dicono di noi" in uno slider che mostra quattro opinioni alla volta.
+ */
 @Component({
   selector: 'app-shop-home',
   imports: [RouterLink, ShopCard],
@@ -17,7 +32,11 @@ import { ShopState } from './shop.state';
         class="hero"
         [style.background-image]="theme.coverUrl() ? 'url(' + theme.coverUrl() + ')' : null"
       >
-        <h1>{{ sf.name }}</h1>
+        @if (sf.heroImageUrl) {
+          <h1 class="hero-image"><img [src]="sf.heroImageUrl" [alt]="sf.name" /></h1>
+        } @else {
+          <h1>{{ sf.name }}</h1>
+        }
       </section>
       @if (topCategories().length) {
         <section>
@@ -42,22 +61,53 @@ import { ShopState } from './shop.state';
       @if (sf.testimonials.length) {
         <section>
           <h2>{{ sf.language === 'it' ? 'Dicono di noi' : 'What people say' }}</h2>
-          <div class="quotes">
-            @for (t of sf.testimonials; track t.author + t.body) {
-              <blockquote>
-                @if (t.rating) {
-                  <div class="stars" [attr.aria-label]="t.rating + ' stelle su 5'">
-                    {{ '★'.repeat(t.rating) }}{{ '☆'.repeat(5 - t.rating) }}
-                  </div>
-                }
-                <p>{{ t.body }}</p>
-                <footer>
-                  — <strong>{{ t.author }}</strong>
-                  @if (t.role) {
-                    , {{ t.role }}
+          <div class="slider">
+            @if (sf.testimonials.length > 4) {
+              <button
+                type="button"
+                class="nav prev"
+                [attr.aria-label]="sf.language === 'it' ? 'Opinioni precedenti' : 'Previous'"
+                (click)="slide(-1)"
+              >
+                ‹
+              </button>
+            }
+            <div
+              #track
+              class="quotes"
+              tabindex="0"
+              [attr.aria-label]="sf.language === 'it' ? 'Dicono di noi' : 'What people say'"
+              (mouseenter)="paused = true"
+              (mouseleave)="paused = false"
+              (focusin)="paused = true"
+              (focusout)="paused = false"
+            >
+              @for (t of sf.testimonials; track t.author + t.body) {
+                <blockquote>
+                  @if (t.rating) {
+                    <div class="stars" [attr.aria-label]="t.rating + ' stelle su 5'">
+                      {{ '★'.repeat(t.rating) }}{{ '☆'.repeat(5 - t.rating) }}
+                    </div>
                   }
-                </footer>
-              </blockquote>
+                  <p>{{ t.body }}</p>
+                  <footer>
+                    — <strong>{{ t.author }}</strong>
+                    @if (t.role) {
+                      , {{ t.role }}
+                    }
+                  </footer>
+                </blockquote>
+              }
+            </div>
+            @if (sf.testimonials.length > 4) {
+              <button
+                type="button"
+                class="nav next"
+                [attr.aria-label]="sf.language === 'it' ? 'Opinioni successive' : 'Next'"
+                (click)="slide(1)"
+              >
+                ›
+              </button>
             }
           </div>
         </section>
@@ -99,12 +149,68 @@ import { ShopState } from './shop.state';
       grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
       gap: 1rem;
     }
+    .hero-image {
+      background: none;
+      padding: 0;
+    }
+    .hero-image img {
+      display: block;
+      max-width: min(100%, 32rem);
+      max-height: 12rem;
+      object-fit: contain;
+    }
+    .slider {
+      position: relative;
+    }
+    /* Quattro opinioni alla volta (due su tablet, una su telefono); si scorre anche col dito. */
     .quotes {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-      gap: 1rem;
+      --per-view: 4;
+      --gap: 1rem;
+      display: flex;
+      gap: var(--gap);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+    .quotes::-webkit-scrollbar {
+      display: none;
+    }
+    @media (max-width: 64rem) {
+      .quotes {
+        --per-view: 2;
+      }
+    }
+    @media (max-width: 36rem) {
+      .quotes {
+        --per-view: 1;
+      }
+    }
+    .nav {
+      position: absolute;
+      top: 50%;
+      z-index: 1;
+      width: 2.2rem;
+      height: 2.2rem;
+      border: none;
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      transform: translateY(-50%);
+    }
+    .prev {
+      left: -0.8rem;
+    }
+    .next {
+      right: -0.8rem;
     }
     blockquote {
+      flex: 0 0 calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view));
+      box-sizing: border-box;
+      scroll-snap-align: start;
       margin: 0;
       padding: 1rem 1.2rem;
       background: var(--color-surface);
@@ -128,8 +234,18 @@ export class ShopHome {
   protected readonly theme = inject(ThemeService);
   private readonly api = inject(NegozioOnlineService);
   protected readonly products = signal<ShopProduct[]>([]);
+  private readonly track = viewChild<ElementRef<HTMLElement>>('track');
+  /** Lo slider si ferma mentre il cliente ci passa sopra o lo usa da tastiera. */
+  protected paused = false;
 
   constructor() {
+    const timer = setInterval(() => {
+      if (!this.paused) {
+        this.slide(1);
+      }
+    }, SLIDE_EVERY_MS);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+
     effect(() => {
       const sf = this.shop.storefront();
       if (!sf) {
@@ -144,6 +260,24 @@ export class ShopHome {
         })
         .subscribe({ next: (page) => this.products.set(page.items) });
     });
+  }
+
+  /** Scorre di una pagina (quattro opinioni); in fondo riparte dall'inizio, all'inizio va in fondo. */
+  protected slide(direction: 1 | -1): void {
+    const el = this.track()?.nativeElement;
+    if (!el || el.scrollWidth <= el.clientWidth) {
+      return;
+    }
+    const end = el.scrollWidth - el.clientWidth;
+    const atEnd = el.scrollLeft >= end - 2;
+    const atStart = el.scrollLeft <= 2;
+    if (direction > 0 && atEnd) {
+      el.scrollTo({ left: 0 });
+    } else if (direction < 0 && atStart) {
+      el.scrollTo({ left: end });
+    } else {
+      el.scrollBy({ left: direction * el.clientWidth });
+    }
   }
 
   protected topCategories() {

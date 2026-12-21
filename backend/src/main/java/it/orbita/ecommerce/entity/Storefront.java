@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -73,6 +74,10 @@ public class Storefront extends TenantScopedEntity {
     @Column(name = "footer_text", length = 1000)
     private @Nullable String footerText;
 
+    /** Immagine della home, al posto del nome dell'insegna; nulla se si mostra il nome. */
+    @Column(name = "hero_media_id")
+    private @Nullable UUID heroMediaId;
+
     protected Storefront() {}
 
     public Storefront(
@@ -135,6 +140,14 @@ public class Storefront extends TenantScopedEntity {
 
     public @Nullable String getFooterText() {
         return footerText;
+    }
+
+    public @Nullable UUID getHeroMediaId() {
+        return heroMediaId;
+    }
+
+    public void changeHeroImage(@Nullable UUID mediaId) {
+        this.heroMediaId = mediaId;
     }
 
     public void rename(String name, boolean active, String basePath) {

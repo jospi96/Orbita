@@ -479,6 +479,10 @@ export type { ShopAdminAddDomain$Params as ShopAdminAddDomain$Params } from './f
 export { shopAdminAddDomain as shopAdminAddDomain } from './fn/negozio-online-gestione/shop-admin-add-domain';
 export type { ShopAdminRemoveDomain$Params as ShopAdminRemoveDomain$Params } from './fn/negozio-online-gestione/shop-admin-remove-domain';
 export { shopAdminRemoveDomain as shopAdminRemoveDomain } from './fn/negozio-online-gestione/shop-admin-remove-domain';
+export type { ShopAdminUploadHeroImage$Params as ShopAdminUploadHeroImage$Params } from './fn/negozio-online-gestione/shop-admin-upload-hero-image';
+export { shopAdminUploadHeroImage as shopAdminUploadHeroImage } from './fn/negozio-online-gestione/shop-admin-upload-hero-image';
+export type { ShopAdminRemoveHeroImage$Params as ShopAdminRemoveHeroImage$Params } from './fn/negozio-online-gestione/shop-admin-remove-hero-image';
+export { shopAdminRemoveHeroImage as shopAdminRemoveHeroImage } from './fn/negozio-online-gestione/shop-admin-remove-hero-image';
 export type { ShopAdminMenu$Params as ShopAdminMenu$Params } from './fn/negozio-online-gestione/shop-admin-menu';
 export { shopAdminMenu as shopAdminMenu } from './fn/negozio-online-gestione/shop-admin-menu';
 export type { ShopAdminReplaceMenu$Params as ShopAdminReplaceMenu$Params } from './fn/negozio-online-gestione/shop-admin-replace-menu';

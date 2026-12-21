@@ -3,16 +3,21 @@ package it.orbita.ecommerce.dto;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import it.orbita.product.dto.PublicCategory;
 
 /**
  * Tutto cio' che serve a disegnare il negozio. {@code tenantId} permette al frontend di leggere
  * tema e immagini dell'azienda (come per la prenotazione online).
+ *
+ * @param heroImageUrl immagine della home al posto del nome dell'insegna; nulla se non c'e'
  */
 public record ShopStorefrontResponse(
         UUID tenantId,
         UUID storefrontId,
         String name,
+        @Nullable String heroImageUrl,
         String basePath,
         String language,
         List<String> languages,

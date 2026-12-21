@@ -1,3 +1,4 @@
+import { EcommerceNav } from '@shared/components/ecommerce-nav/ecommerce-nav';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { AuthSession } from '@core/auth/auth-session';
 import { Permission } from '@core/auth/auth.models';
@@ -15,6 +16,7 @@ type Tab = 'prodotti' | 'marchi' | 'attributi' | 'categorie' | 'import' | 'lingu
 @Component({
   selector: 'app-catalog-page',
   imports: [
+    EcommerceNav,
     ProductsSection,
     BrandsSection,
     AttributesSection,
@@ -26,6 +28,7 @@ type Tab = 'prodotti' | 'marchi' | 'attributi' | 'categorie' | 'import' | 'lingu
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page page--wide">
+      <app-ecommerce-nav />
       <div class="page-header">
         <h1>Catalogo</h1>
       </div>

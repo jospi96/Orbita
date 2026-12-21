@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+import it.orbita.product.model.ProductStatus;
 import it.orbita.product.model.ProductType;
 
 /**
@@ -12,6 +13,7 @@ import it.orbita.product.model.ProductType;
  *
  * @param title titolo del prodotto nella lingua predefinita del catalogo
  * @param label valori degli attributi, es. "M / Rosso"; vuoto per la variante predefinita
+ * @param productStatus stato del prodotto (bozza, in vendita localmente, pubblicato online)
  */
 public record VariantSummary(
         UUID id,
@@ -22,4 +24,5 @@ public record VariantSummary(
         String title,
         String label,
         @Nullable String barcode,
-        boolean active) {}
+        boolean active,
+        ProductStatus productStatus) {}

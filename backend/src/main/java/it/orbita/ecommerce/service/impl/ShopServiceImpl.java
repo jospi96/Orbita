@@ -63,6 +63,7 @@ class ShopServiceImpl implements ShopService {
                 TenantContext.require(),
                 storefront.getId(),
                 storefront.getName(),
+                StorefrontAdminServiceImpl.mediaUrl(storefront.getHeroMediaId()),
                 storefront.getBasePath(),
                 lang,
                 storefront.getLanguages(),

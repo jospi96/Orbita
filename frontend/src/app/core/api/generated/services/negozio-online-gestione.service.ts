@@ -30,6 +30,8 @@ import { shopAdminMenu } from '../fn/negozio-online-gestione/shop-admin-menu';
 import { ShopAdminMenu$Params } from '../fn/negozio-online-gestione/shop-admin-menu';
 import { shopAdminRemoveDomain } from '../fn/negozio-online-gestione/shop-admin-remove-domain';
 import { ShopAdminRemoveDomain$Params } from '../fn/negozio-online-gestione/shop-admin-remove-domain';
+import { shopAdminRemoveHeroImage } from '../fn/negozio-online-gestione/shop-admin-remove-hero-image';
+import { ShopAdminRemoveHeroImage$Params } from '../fn/negozio-online-gestione/shop-admin-remove-hero-image';
 import { shopAdminReplaceMenu } from '../fn/negozio-online-gestione/shop-admin-replace-menu';
 import { ShopAdminReplaceMenu$Params } from '../fn/negozio-online-gestione/shop-admin-replace-menu';
 import { shopAdminTestimonials } from '../fn/negozio-online-gestione/shop-admin-testimonials';
@@ -38,6 +40,8 @@ import { shopAdminUpdate } from '../fn/negozio-online-gestione/shop-admin-update
 import { ShopAdminUpdate$Params } from '../fn/negozio-online-gestione/shop-admin-update';
 import { shopAdminUpdateTestimonial } from '../fn/negozio-online-gestione/shop-admin-update-testimonial';
 import { ShopAdminUpdateTestimonial$Params } from '../fn/negozio-online-gestione/shop-admin-update-testimonial';
+import { shopAdminUploadHeroImage } from '../fn/negozio-online-gestione/shop-admin-upload-hero-image';
+import { ShopAdminUploadHeroImage$Params } from '../fn/negozio-online-gestione/shop-admin-upload-hero-image';
 import { StorefrontResponse } from '../models/storefront-response';
 import { TestimonialResponse } from '../models/testimonial-response';
 
@@ -328,6 +332,88 @@ export class NegozioOnlineGestioneService extends BaseService {
     context?: HttpContext,
   ): Observable<StorefrontResponse> {
     const resp = this.shopAdminRemoveDomain$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<StorefrontResponse>): StorefrontResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `shopAdminUploadHeroImage()` */
+  static readonly ShopAdminUploadHeroImagePath = '/api/v1/shop-admin/storefronts/{id}/hero-image';
+
+  /**
+   * Carica l'immagine della home, mostrata al posto del nome dell'insegna.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `shopAdminUploadHeroImage()` instead.
+   *
+   * This method sends `multipart/form-data` and handles request body of type `multipart/form-data`.
+   */
+  shopAdminUploadHeroImage$Response(
+    params: ShopAdminUploadHeroImage$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<StorefrontResponse>> {
+    const obs = shopAdminUploadHeroImage(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Carica l'immagine della home, mostrata al posto del nome dell'insegna.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `shopAdminUploadHeroImage$Response()` instead.
+   *
+   * This method sends `multipart/form-data` and handles request body of type `multipart/form-data`.
+   */
+  shopAdminUploadHeroImage(
+    params: ShopAdminUploadHeroImage$Params,
+    context?: HttpContext,
+  ): Observable<StorefrontResponse> {
+    const resp = this.shopAdminUploadHeroImage$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<StorefrontResponse>): StorefrontResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `shopAdminRemoveHeroImage()` */
+  static readonly ShopAdminRemoveHeroImagePath = '/api/v1/shop-admin/storefronts/{id}/hero-image';
+
+  /**
+   * Toglie l'immagine della home: torna il nome dell'insegna.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `shopAdminRemoveHeroImage()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  shopAdminRemoveHeroImage$Response(
+    params: ShopAdminRemoveHeroImage$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<StorefrontResponse>> {
+    const obs = shopAdminRemoveHeroImage(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Toglie l'immagine della home: torna il nome dell'insegna.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `shopAdminRemoveHeroImage$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  shopAdminRemoveHeroImage(
+    params: ShopAdminRemoveHeroImage$Params,
+    context?: HttpContext,
+  ): Observable<StorefrontResponse> {
+    const resp = this.shopAdminRemoveHeroImage$Response(params, context);
     return resp.pipe(
       map((r: StrictHttpResponse<StorefrontResponse>): StorefrontResponse => r.body),
     );

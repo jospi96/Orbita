@@ -12,11 +12,8 @@
     @if (hasAgenda()) {
       <a routerLink="/agenda" routerLinkActive="active">Agenda</a>
     }
-    @if (session.canAny(['PRODUCTS_MANAGE', 'EXTENSIONS_MANAGE'])) {
-      <a routerLink="/catalogo" routerLinkActive="active">Catalogo</a>
-    }
-    @if (session.can('STOREFRONT_MANAGE')) {
-      <a routerLink="/negozio" routerLinkActive="active">Negozio online</a>
+    @if (session.canAny(ecommercePermissions)) {
+      <a routerLink="/ecommerce" routerLinkActive="active">E-commerce</a>
     }
     @if (session.can('INVENTORY_MANAGE')) {
       <a routerLink="/magazzino" routerLinkActive="active">Magazzino</a>
