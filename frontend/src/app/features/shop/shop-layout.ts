@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { ShopMenuNode } from '@core/api/generated/models';
 import { ThemeService } from '@core/theme/theme.service';
+import { QuestionsLauncher } from '@shared/components/questions-chat/questions-launcher';
 import { Alert } from '@shared/ui/alert/alert';
 import { Icon } from '@shared/ui/icon/icon';
 import { ShopAccountState } from './shop-account.state';
@@ -16,7 +17,16 @@ import { ShopState } from './shop.state';
  */
 @Component({
   selector: 'app-shop-layout',
-  imports: [RouterOutlet, RouterLink, FormsModule, Alert, Icon, ShopNewsletter, ShopSearch],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    FormsModule,
+    Alert,
+    Icon,
+    ShopNewsletter,
+    ShopSearch,
+    QuestionsLauncher,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="shop">
@@ -135,6 +145,15 @@ import { ShopState } from './shop.state';
             }
           </div>
         </footer>
+      }
+      @if (shop.storefront()) {
+        <app-questions-launcher
+          [customer]="writer()"
+          [session]="account.token()"
+          [language]="shop.language() ?? 'it'"
+          [translate]="translate"
+          [problem]="problem"
+        />
       }
     </div>
   `,
@@ -358,6 +377,14 @@ export class ShopLayout {
   protected readonly shop = inject(ShopState);
   protected readonly account = inject(ShopAccountState);
   protected readonly theme = inject(ThemeService);
+
+  protected readonly translate = this.shop.t.bind(this.shop);
+  protected readonly problem = this.shop.problem.bind(this.shop);
+  /** Chi scrive nella chat "Domande", se e' entrato. */
+  protected readonly writer = computed(() => {
+    const account = this.account.account();
+    return account && { name: `${account.firstName} ${account.lastName}`, email: account.email };
+  });
 
   constructor() {
     this.shop.load();

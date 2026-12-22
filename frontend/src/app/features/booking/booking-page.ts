@@ -21,7 +21,7 @@ import { AuthSession } from '@core/auth/auth-session';
 import { problemCode, problemMessage } from '@core/errors/problem-message';
 import { TenantStore } from '@core/tenant/tenant.store';
 import { ThemeService } from '@core/theme/theme.service';
-import { QuestionsChat } from '@shared/components/questions-chat/questions-chat';
+import { QuestionsLauncher } from '@shared/components/questions-chat/questions-launcher';
 import { Alert } from '@shared/ui/alert/alert';
 import { BookingService, CustomerForm } from './booking.service';
 import { CustomerAccountState, useSalonOfLink } from './customer-account.state';
@@ -32,7 +32,7 @@ import { CustomerAccountState, useSalonOfLink } from './customer-account.state';
  */
 @Component({
   selector: 'app-booking-page',
-  imports: [FormsModule, RouterLink, CurrencyPipe, DatePipe, Alert, QuestionsChat],
+  imports: [FormsModule, RouterLink, CurrencyPipe, DatePipe, Alert, QuestionsLauncher],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './booking-page.html',
   styleUrl: './booking-page.scss',

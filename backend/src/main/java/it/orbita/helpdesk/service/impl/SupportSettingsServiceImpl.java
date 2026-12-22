@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import it.orbita.helpdesk.assistant.AssistantClient;
 import it.orbita.helpdesk.dao.SupportSettingsRepository;
 import it.orbita.helpdesk.dto.SupportSettingsRequest;
 import it.orbita.helpdesk.dto.SupportSettingsResponse;
@@ -20,10 +21,12 @@ class SupportSettingsServiceImpl implements SupportSettingsService {
 
     private final SupportSettingsRepository settings;
     private final UserService users;
+    private final AssistantClient assistant;
 
-    SupportSettingsServiceImpl(SupportSettingsRepository settings, UserService users) {
+    SupportSettingsServiceImpl(SupportSettingsRepository settings, UserService users, AssistantClient assistant) {
         this.settings = settings;
         this.users = users;
+        this.assistant = assistant;
     }
 
     @Override
@@ -36,6 +39,7 @@ class SupportSettingsServiceImpl implements SupportSettingsService {
     public SupportSettingsResponse update(SupportSettingsRequest request) {
         SupportSettings current = current();
         current.sendTo(Strings.trimToNull(request.staffEmail()));
+        current.updateAssistant(request.assistantEnabled(), Strings.trimToNull(request.assistantNotes()));
         return toResponse(settings.save(current));
     }
 
@@ -45,6 +49,11 @@ class SupportSettingsServiceImpl implements SupportSettingsService {
 
     private SupportSettingsResponse toResponse(SupportSettings current) {
         String chosen = current.getStaffEmail();
-        return new SupportSettingsResponse(chosen, chosen == null ? users.adminEmails() : List.of(chosen));
+        return new SupportSettingsResponse(
+                chosen,
+                chosen == null ? users.adminEmails() : List.of(chosen),
+                assistant.configured(),
+                current.isAssistantEnabled(),
+                current.getAssistantNotes());
     }
 }

@@ -6,7 +6,7 @@ import { AssistenzaService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 
-/** A chi arrivano per email i messaggi dei clienti: un indirizzo scelto o gli amministratori. */
+/** A chi arrivano per email i messaggi dei clienti e se risponde l'assistente automatico. */
 @Component({
   selector: 'app-support-recipients',
   imports: [FormsModule, Alert],
@@ -17,16 +17,38 @@ import { Alert } from '@shared/ui/alert/alert';
     }
     @if (settings(); as s) {
       @if (editing()) {
-        <form class="row" (ngSubmit)="save()" #f="ngForm">
+        <form class="card stack" (ngSubmit)="save()" #f="ngForm">
           <label class="field"
             >Email a cui arrivano le domande dei clienti
             <input name="email" type="email" email maxlength="200" [(ngModel)]="email" />
             <small>Vuoto: arrivano agli amministratori.</small>
           </label>
-          <button class="btn btn--primary" type="submit" [disabled]="busy() || !f.valid">
-            Salva
-          </button>
-          <button class="btn btn--ghost" type="button" (click)="editing.set(false)">Annulla</button>
+          <label class="check">
+            <input name="assistant" type="checkbox" [(ngModel)]="assistantEnabled" />
+            Un assistente automatico risponde alle domande standard
+          </label>
+          <label class="field notes"
+            >Informazioni per l'assistente
+            <textarea
+              name="notes"
+              rows="4"
+              maxlength="3000"
+              placeholder="Es. parcheggio gratuito nel cortile; accettiamo carte e Satispay"
+              [(ngModel)]="assistantNotes"
+            ></textarea>
+            <small
+              >Conosce già sedi, orari, servizi, spedizioni e resi. Scrivi solo cose che possono
+              leggere tutti.</small
+            >
+          </label>
+          <div class="row">
+            <button class="btn btn--primary" type="submit" [disabled]="busy() || !f.valid">
+              Salva
+            </button>
+            <button class="btn btn--ghost" type="button" (click)="editing.set(false)">
+              Annulla
+            </button>
+          </div>
         </form>
       } @else {
         <p class="muted">
@@ -34,6 +56,13 @@ import { Alert } from '@shared/ui/alert/alert';
             Le domande dei clienti arrivano anche a {{ s.recipients.join(', ') }}.
           } @else {
             Le domande dei clienti non arrivano a nessun indirizzo email.
+          }
+          @if (!s.assistantAvailable) {
+            Le risposte automatiche non sono ancora configurate sul server.
+          } @else if (s.assistantEnabled) {
+            Alle domande standard risponde l'assistente automatico.
+          } @else {
+            Le risposte automatiche sono spente.
           }
           <button class="btn btn--small btn--ghost" type="button" (click)="edit(s)">Cambia</button>
         </p>
@@ -49,7 +78,10 @@ import { Alert } from '@shared/ui/alert/alert';
       margin: 0;
     }
     .field {
-      flex: 0 1 24rem;
+      max-width: 24rem;
+    }
+    .notes {
+      max-width: 40rem;
     }
   `,
 })
@@ -61,6 +93,8 @@ export class SupportRecipients {
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected email = '';
+  protected assistantEnabled = true;
+  protected assistantNotes = '';
 
   constructor() {
     this.run(this.api.supportSettingsGet());
@@ -68,12 +102,16 @@ export class SupportRecipients {
 
   protected edit(settings: SupportSettingsResponse): void {
     this.email = settings.staffEmail ?? '';
+    this.assistantEnabled = settings.assistantEnabled;
+    this.assistantNotes = settings.assistantNotes ?? '';
     this.editing.set(true);
   }
 
   protected save(): void {
     const staffEmail = this.email.trim() || undefined;
-    this.run(this.api.supportSettingsUpdate({ body: { staffEmail } }));
+    const { assistantEnabled, assistantNotes } = this;
+    const body = { staffEmail, assistantEnabled, assistantNotes };
+    this.run(this.api.supportSettingsUpdate({ body }));
   }
 
   private run(request: Observable<SupportSettingsResponse>): void {

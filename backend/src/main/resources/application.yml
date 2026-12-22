@@ -97,6 +97,11 @@ orbita:
     bootstrap:
       email: ${ORBITA_SUPERADMIN_EMAIL:}
       password: ${ORBITA_SUPERADMIN_PASSWORD:}
+  # Risposte automatiche nella chat Domande: qualsiasi API compatibile con OpenAI. Senza chiave sono spente.
+  assistant:
+    base-url: ${ORBITA_ASSISTANT_BASE_URL:https://api.groq.com/openai/v1}
+    api-key: ${ORBITA_ASSISTANT_API_KEY:}
+    model: ${ORBITA_ASSISTANT_MODEL:openai/gpt-oss-20b}
   notifications:
     mail-from: ${ORBITA_MAIL_FROM:}
     dispatch-delay: PT1M

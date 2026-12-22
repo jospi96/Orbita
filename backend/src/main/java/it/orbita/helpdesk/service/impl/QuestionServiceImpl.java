@@ -14,6 +14,7 @@ import it.orbita.helpdesk.dao.SupportRequestRepository;
 import it.orbita.helpdesk.dto.CustomerSupportResponse;
 import it.orbita.helpdesk.dto.QuestionRequest;
 import it.orbita.helpdesk.dto.QuestionResponse;
+import it.orbita.helpdesk.dto.QuestionsInfoResponse;
 import it.orbita.helpdesk.entity.SupportRequest;
 import it.orbita.helpdesk.exception.HelpdeskErrorCode;
 import it.orbita.helpdesk.model.SupportTopic;
@@ -39,6 +40,7 @@ class QuestionServiceImpl implements QuestionService {
     private final SupportRequestRepository requests;
     private final CustomerAccountService accounts;
     private final SupportMailServiceImpl mail;
+    private final AssistantServiceImpl assistant;
     private final AttemptLimiter attempts;
     private final Clock clock;
 
@@ -46,10 +48,12 @@ class QuestionServiceImpl implements QuestionService {
             SupportRequestRepository requests,
             CustomerAccountService accounts,
             SupportMailServiceImpl mail,
+            AssistantServiceImpl assistant,
             Clock clock) {
         this.requests = requests;
         this.accounts = accounts;
         this.mail = mail;
+        this.assistant = assistant;
         this.attempts = new AttemptLimiter(WINDOW, clock);
         this.clock = clock;
     }
@@ -77,6 +81,7 @@ class QuestionServiceImpl implements QuestionService {
         SupportRequest saved = requests.saveAndFlush(created);
         mail.customerWrote(saved, message);
         mail.questionReceived(saved);
+        assistant.answerLater(saved);
         return new QuestionResponse(token, CustomerSupportServiceImpl.toResponse(saved));
     }
 
@@ -95,7 +100,24 @@ class QuestionServiceImpl implements QuestionService {
         attempts.record(key);
         request.customerWrites(message, clock.instant());
         mail.customerWrote(request, message);
+        assistant.answerLater(request);
         return CustomerSupportServiceImpl.toResponse(request);
+    }
+
+    @Override
+    @Transactional
+    public CustomerSupportResponse askForOperator(String token) {
+        SupportRequest request = lock(token);
+        if (!request.isOperatorRequested()) {
+            request.askForOperator();
+            mail.customerWrote(request, "Il cliente ha chiesto di parlare con una persona.");
+        }
+        return CustomerSupportServiceImpl.toResponse(request);
+    }
+
+    @Override
+    public QuestionsInfoResponse info() {
+        return new QuestionsInfoResponse(assistant.active());
     }
 
     private static SupportRequest.Customer customer(

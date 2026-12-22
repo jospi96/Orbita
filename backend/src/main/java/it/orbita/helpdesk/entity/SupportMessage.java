@@ -23,7 +23,17 @@ public class SupportMessage {
     @Column(name = "sent_at", nullable = false)
     private Instant sentAt;
 
+    /** Scritto dall'assistente automatico, non da una persona. */
+    @Column(nullable = false)
+    private boolean automatic;
+
     protected SupportMessage() {}
+
+    static SupportMessage automatic(String authorName, String body, Instant sentAt) {
+        SupportMessage message = new SupportMessage(true, authorName, body, sentAt);
+        message.automatic = true;
+        return message;
+    }
 
     SupportMessage(boolean fromStaff, String authorName, String body, Instant sentAt) {
         this.fromStaff = fromStaff;
@@ -34,6 +44,10 @@ public class SupportMessage {
 
     public boolean isFromStaff() {
         return fromStaff;
+    }
+
+    public boolean isAutomatic() {
+        return automatic;
     }
 
     public String getAuthorName() {
