@@ -2,18 +2,14 @@ package it.orbita.helpdesk.service.impl;
 
 import java.time.Clock;
 import java.util.List;
-import java.util.Locale;
-import java.util.ResourceBundle;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import it.orbita.customer.event.CustomerMessageRequested;
 import it.orbita.helpdesk.dao.SupportRequestRepository;
 import it.orbita.helpdesk.dto.SupportMessageResponse;
 import it.orbita.helpdesk.dto.SupportPageResponse;
@@ -24,8 +20,6 @@ import it.orbita.helpdesk.model.SupportStatus;
 import it.orbita.helpdesk.service.SupportService;
 import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.ResourceNotFoundException;
-import it.orbita.shared.tenancy.TenantContext;
-import it.orbita.tenant.service.TenantService;
 
 /** Assistenza nel gestionale. La risposta arriva al cliente anche via email, nella lingua della richiesta. */
 @Service
@@ -33,23 +27,16 @@ import it.orbita.tenant.service.TenantService;
 class SupportServiceImpl implements SupportService {
 
     private static final int MAX_PAGE_SIZE = 100;
-    private static final String BUNDLE = "support-messages";
 
     private final SupportRequestRepository requests;
-    private final TenantService tenants;
-    private final ApplicationEventPublisher events;
+    private final SupportMailServiceImpl mail;
     private final ActivityLog activities;
     private final Clock clock;
 
     SupportServiceImpl(
-            SupportRequestRepository requests,
-            TenantService tenants,
-            ApplicationEventPublisher events,
-            ActivityLog activities,
-            Clock clock) {
+            SupportRequestRepository requests, SupportMailServiceImpl mail, ActivityLog activities, Clock clock) {
         this.requests = requests;
-        this.tenants = tenants;
-        this.events = events;
+        this.mail = mail;
         this.activities = activities;
         this.clock = clock;
     }
@@ -87,7 +74,7 @@ class SupportServiceImpl implements SupportService {
         SupportRequest request = lock(id);
         request.staffAnswers(author, message, clock.instant());
         activities.record("SUPPORT_ANSWERED", "Risposta alla richiesta di assistenza " + request.getNumber());
-        notifyCustomer(request, message.strip());
+        mail.staffAnswered(request, message);
         return toResponse(request);
     }
 
@@ -116,28 +103,6 @@ class SupportServiceImpl implements SupportService {
                 .toList();
     }
 
-    /** L'email riporta l'inizio della risposta: la conversazione intera sta nell'area cliente. */
-    private void notifyCustomer(SupportRequest request, String message) {
-        ResourceBundle texts = ResourceBundle.getBundle(
-                BUNDLE,
-                Locale.of(request.getLanguage()),
-                ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
-        UUID tenant = TenantContext.require();
-        String excerpt = message.length() > 2000 ? message.substring(0, 2000) + "…" : message;
-        events.publishEvent(new CustomerMessageRequested(
-                tenant,
-                request.getId(),
-                request.getCustomerName(),
-                request.getCustomerEmail(),
-                texts.getString("answer.subject").formatted(request.getNumber(), request.getSubject()),
-                texts.getString("answer.body")
-                        .formatted(
-                                request.getCustomerName(),
-                                request.getNumber(),
-                                excerpt,
-                                tenants.get(tenant).name())));
-    }
-
     private SupportRequest lock(UUID id) {
         return requests.lockById(id).orElseThrow(() -> new ResourceNotFoundException("Richiesta", id));
     }
@@ -151,6 +116,7 @@ class SupportServiceImpl implements SupportService {
                 request.getReferenceLabel(),
                 request.getSubject(),
                 request.getStatus(),
+                request.isGuest(),
                 request.getCustomerName(),
                 request.getCustomerEmail(),
                 request.getCustomerPhone(),

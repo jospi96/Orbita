@@ -24,4 +24,9 @@ export default [
     data: { purpose: 'reset' },
     loadComponent: () => import('./customer-account-link').then((m) => m.CustomerAccountLinkPage),
   },
+  {
+    path: 'domande/:token',
+    title: 'Domande',
+    loadComponent: () => import('./questions-page').then((m) => m.QuestionsPage),
+  },
 ] satisfies Routes;

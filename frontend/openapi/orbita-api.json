@@ -5111,6 +5111,44 @@
         "required" : [ "createdAt", "expectedOn", "id", "lines", "note", "number", "status", "supplierEmail", "supplierId", "supplierName", "total", "warehouseId", "warehouseName" ],
         "type" : "object"
       },
+      "QuestionRequest" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "language" : {
+            "pattern" : "[a-z]{2}",
+            "type" : "string"
+          },
+          "message" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "message", "name" ],
+        "type" : "object"
+      },
+      "QuestionResponse" : {
+        "properties" : {
+          "conversation" : {
+            "$ref" : "#/components/schemas/CustomerSupportResponse"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "conversation", "token" ],
+        "type" : "object"
+      },
       "QuoteAcceptRequest" : {
         "properties" : {
           "revision" : {
@@ -8079,6 +8117,9 @@
           "customerPhone" : {
             "type" : [ "string", "null" ]
           },
+          "guest" : {
+            "type" : "boolean"
+          },
           "id" : {
             "format" : "uuid",
             "type" : "string"
@@ -8119,7 +8160,33 @@
             "type" : "string"
           }
         },
-        "required" : [ "closedAt", "customerEmail", "customerName", "customerPhone", "id", "lastMessageAt", "messages", "number", "openedAt", "referenceId", "referenceLabel", "status", "subject", "topic" ],
+        "required" : [ "closedAt", "customerEmail", "customerName", "customerPhone", "guest", "id", "lastMessageAt", "messages", "number", "openedAt", "referenceId", "referenceLabel", "status", "subject", "topic" ],
+        "type" : "object"
+      },
+      "SupportSettingsRequest" : {
+        "properties" : {
+          "staffEmail" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SupportSettingsResponse" : {
+        "properties" : {
+          "recipients" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "staffEmail" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "recipients", "staffEmail" ],
         "type" : "object"
       },
       "SupportSummaryResponse" : {
@@ -13856,6 +13923,134 @@
         },
         "summary" : "Ordini del negozio online fatti dal cliente, dal piu' recente",
         "tags" : [ "Area cliente - Ordini" ]
+      }
+    },
+    "/api/v1/customer-area/questions" : {
+      "post" : {
+        "operationId" : "questionOpen",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuestionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuestionResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Fa una domanda, anche senza account; la risposta ha il segreto per seguirla",
+        "tags" : [ "Area cliente - Domande" ]
+      }
+    },
+    "/api/v1/customer-area/questions/{token}" : {
+      "get" : {
+        "operationId" : "questionGet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerSupportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Conversazione, per chi ha il link",
+        "tags" : [ "Area cliente - Domande" ]
+      }
+    },
+    "/api/v1/customer-area/questions/{token}/messages" : {
+      "post" : {
+        "operationId" : "questionWrite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SupportMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerSupportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Il cliente scrive ancora: la domanda torna da gestire",
+        "tags" : [ "Area cliente - Domande" ]
       }
     },
     "/api/v1/customer-area/support" : {
@@ -23561,6 +23756,72 @@
           }
         },
         "summary" : "Riapre una richiesta chiusa",
+        "tags" : [ "Assistenza" ]
+      }
+    },
+    "/api/v1/support/settings" : {
+      "get" : {
+        "operationId" : "supportSettingsGet",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A chi arrivano per email le domande dei clienti",
+        "tags" : [ "Assistenza" ]
+      },
+      "put" : {
+        "operationId" : "supportSettingsUpdate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SupportSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sceglie l'indirizzo; vuoto per gli amministratori",
         "tags" : [ "Assistenza" ]
       }
     },

@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  computed,
   effect,
   inject,
   signal,
@@ -12,7 +13,9 @@ import { RouterLink } from '@angular/router';
 import { ShopProduct } from '@core/api/generated/models';
 import { NegozioOnlineService } from '@core/api/generated/services';
 import { ThemeService } from '@core/theme/theme.service';
+import { QuestionsChat } from '@shared/components/questions-chat/questions-chat';
 import { Icon } from '@shared/ui/icon/icon';
+import { ShopAccountState } from './shop-account.state';
 import { ShopCard } from './shop-card';
 import { ShopState } from './shop.state';
 
@@ -21,11 +24,11 @@ const SLIDE_EVERY_MS = 6000;
 
 /**
  * Home del negozio: copertina con l'immagine dell'insegna (o il suo nome), categorie, prodotti e
- * "Dicono di noi" in uno slider che mostra quattro opinioni alla volta.
+ * "Dicono di noi" in uno slider che mostra quattro opinioni alla volta; in fondo la chat "Domande".
  */
 @Component({
   selector: 'app-shop-home',
-  imports: [RouterLink, ShopCard, Icon],
+  imports: [RouterLink, ShopCard, Icon, QuestionsChat],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (shop.storefront(); as sf) {
@@ -119,6 +122,13 @@ const SLIDE_EVERY_MS = 6000;
           </div>
         </section>
       }
+      <app-questions-chat
+        [customer]="customer()"
+        [session]="account.token()"
+        [language]="shop.language() ?? 'it'"
+        [translate]="translate"
+        [problem]="problem"
+      />
     }
   `,
   styles: `
@@ -259,10 +269,22 @@ const SLIDE_EVERY_MS = 6000;
 })
 export class ShopHome {
   protected readonly shop = inject(ShopState);
+  protected readonly account = inject(ShopAccountState);
   protected readonly theme = inject(ThemeService);
   private readonly api = inject(NegozioOnlineService);
   /** Nullo finché il server non risponde: solo dopo si può dire che non c'è niente in vendita. */
   protected readonly products = signal<ShopProduct[] | null>(null);
+  protected readonly translate = this.shop.t.bind(this.shop);
+  protected readonly problem = this.shop.problem.bind(this.shop);
+  protected readonly customer = computed(() => {
+    const account = this.account.account();
+    return (
+      account && {
+        name: `${account.firstName} ${account.lastName}`,
+        email: account.email,
+      }
+    );
+  });
   private readonly track = viewChild<ElementRef<HTMLElement>>('track');
   /** Lo slider si ferma mentre il cliente ci passa sopra o lo usa da tastiera. */
   protected paused = false;

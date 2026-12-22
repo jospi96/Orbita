@@ -9,7 +9,11 @@ import org.jspecify.annotations.Nullable;
 import it.orbita.helpdesk.model.SupportStatus;
 import it.orbita.helpdesk.model.SupportTopic;
 
-/** Richiesta come la vede lo staff, con i recapiti del cliente. */
+/**
+ * Richiesta come la vede lo staff, con i recapiti del cliente.
+ *
+ * @param guest aperta senza account: l'email non e' verificata
+ */
 public record SupportRequestResponse(
         UUID id,
         String number,
@@ -18,6 +22,7 @@ public record SupportRequestResponse(
         @Nullable String referenceLabel,
         String subject,
         SupportStatus status,
+        boolean guest,
         String customerName,
         String customerEmail,
         @Nullable String customerPhone,

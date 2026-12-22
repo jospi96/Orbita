@@ -12,6 +12,7 @@ const REQUEST: SupportRequestResponse = {
   referenceLabel: 'Ordine W-00001',
   subject: 'Pacco rovinato',
   status: 'OPEN',
+  guest: false,
   customerName: 'Giulia Rossi',
   customerEmail: 'giulia@example.com',
   customerPhone: null,

@@ -1,6 +1,5 @@
 package it.orbita.helpdesk.service.impl;
 
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
@@ -29,6 +28,7 @@ import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.OrbitaException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.security.AttemptLimiter;
+import it.orbita.shared.util.RandomCodes;
 
 @Service
 @Transactional(readOnly = true)
@@ -38,15 +38,10 @@ class CustomerSupportServiceImpl implements CustomerSupportService {
     private static final int MAX_MESSAGES_PER_WINDOW = 10;
     private static final Duration WINDOW = Duration.ofMinutes(15);
 
-    /** Senza caratteri che si confondono al telefono (0/O, 1/I). */
-    private static final String ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-
-    private static final int CODE_LENGTH = 8;
-    private static final SecureRandom RANDOM = new SecureRandom();
-
     private final SupportRequestRepository requests;
     private final CustomerAccountService accounts;
     private final Map<SupportTopic, SupportReferenceService> references;
+    private final SupportMailServiceImpl mail;
     private final AttemptLimiter messages;
     private final Clock clock;
 
@@ -54,19 +49,21 @@ class CustomerSupportServiceImpl implements CustomerSupportService {
             SupportRequestRepository requests,
             CustomerAccountService accounts,
             List<SupportReferenceService> references,
+            SupportMailServiceImpl mail,
             Clock clock) {
         this.requests = requests;
         this.accounts = accounts;
         this.references =
                 references.stream().collect(Collectors.toMap(SupportReferenceService::topic, Function.identity()));
         this.messages = new AttemptLimiter(WINDOW, clock);
+        this.mail = mail;
         this.clock = clock;
     }
 
     @Override
     public List<CustomerSupportResponse> mine(@Nullable String session) {
         CustomerIdentity customer = accounts.require(session);
-        return requests.findByAccountIdOrderByLastMessageAtDesc(customer.id(), Limit.of(MAX_REQUESTS)).stream()
+        return requests.ofCustomer(customer.id(), customer.verifiedEmail(), Limit.of(MAX_REQUESTS)).stream()
                 .map(CustomerSupportServiceImpl::toResponse)
                 .toList();
     }
@@ -77,9 +74,10 @@ class CustomerSupportServiceImpl implements CustomerSupportService {
         CustomerIdentity customer = accounts.require(session);
         limit(customer);
         SupportRequest created = new SupportRequest(
-                newNumber(),
+                RandomCodes.readable("AS-", 8),
                 new SupportRequest.Customer(
                         customer.id(),
+                        null,
                         customer.fullName(),
                         customer.email(),
                         customer.phone(),
@@ -92,7 +90,9 @@ class CustomerSupportServiceImpl implements CustomerSupportService {
             SupportReference reference = reference(customer, request);
             created.about(reference.id(), reference.label());
         }
-        return toResponse(requests.save(created));
+        SupportRequest saved = requests.saveAndFlush(created);
+        mail.customerWrote(saved, request.message());
+        return toResponse(saved);
     }
 
     @Override
@@ -102,6 +102,7 @@ class CustomerSupportServiceImpl implements CustomerSupportService {
         SupportRequest request = own(customer, requestId);
         limit(customer);
         request.customerWrites(message, clock.instant());
+        mail.customerWrote(request, message);
         return toResponse(request);
     }
 
@@ -128,7 +129,7 @@ class CustomerSupportServiceImpl implements CustomerSupportService {
 
     private SupportRequest own(CustomerIdentity customer, UUID requestId) {
         return requests.lockById(requestId)
-                .filter(request -> request.getAccountId().equals(customer.id()))
+                .filter(request -> request.belongsTo(customer.id(), customer.verifiedEmail()))
                 .orElseThrow(() -> new ResourceNotFoundException("Richiesta", requestId));
     }
 
@@ -143,16 +144,7 @@ class CustomerSupportServiceImpl implements CustomerSupportService {
         messages.record(key);
     }
 
-    /** Codice casuale: non serve un contatore per azienda e non dice quante richieste riceve. */
-    private static String newNumber() {
-        StringBuilder code = new StringBuilder("AS-");
-        for (int i = 0; i < CODE_LENGTH; i++) {
-            code.append(ALPHABET.charAt(RANDOM.nextInt(ALPHABET.length())));
-        }
-        return code.toString();
-    }
-
-    private static CustomerSupportResponse toResponse(SupportRequest request) {
+    static CustomerSupportResponse toResponse(SupportRequest request) {
         return new CustomerSupportResponse(
                 request.getId(),
                 request.getNumber(),

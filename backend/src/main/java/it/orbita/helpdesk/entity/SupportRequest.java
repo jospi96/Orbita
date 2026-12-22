@@ -38,8 +38,13 @@ public class SupportRequest extends TenantScopedEntity {
     @Column(nullable = false, length = 20, updatable = false)
     private String number;
 
-    @Column(name = "account_id", nullable = false, updatable = false)
-    private UUID accountId;
+    /** Nullo per chi ha scritto senza account. */
+    @Column(name = "account_id", updatable = false)
+    private @Nullable UUID accountId;
+
+    /** Segreto del link con cui si segue una domanda della home; nullo se si e' scritto dall'account. */
+    @Column(name = "link_token", length = 50, updatable = false)
+    private @Nullable String linkToken;
 
     @Column(name = "customer_name", nullable = false, length = 201)
     private String customerName;
@@ -86,9 +91,10 @@ public class SupportRequest extends TenantScopedEntity {
 
     protected SupportRequest() {}
 
-    /** Cliente che apre la richiesta. */
+    /** Cliente che apre la richiesta: con un account, o con il segreto del link per le domande della home. */
     public record Customer(
-            UUID accountId,
+            @Nullable UUID accountId,
+            @Nullable String linkToken,
             String name,
             String email,
             @Nullable String phone,
@@ -98,6 +104,7 @@ public class SupportRequest extends TenantScopedEntity {
             String number, Customer customer, SupportTopic topic, String subject, String message, Instant now) {
         this.number = number;
         this.accountId = customer.accountId();
+        this.linkToken = customer.linkToken();
         this.customerName = customer.name();
         this.customerEmail = customer.email();
         this.customerPhone = customer.phone();
@@ -161,8 +168,18 @@ public class SupportRequest extends TenantScopedEntity {
         return number;
     }
 
-    public UUID getAccountId() {
-        return accountId;
+    /** Vero se la richiesta e' dell'account, o di un ospite con la stessa email verificata. */
+    public boolean belongsTo(UUID account, @Nullable String verifiedEmail) {
+        return accountId == null ? customerEmail.equals(verifiedEmail) : accountId.equals(account);
+    }
+
+    public @Nullable String getLinkToken() {
+        return linkToken;
+    }
+
+    /** Aperta senza account: nessuno ha controllato che l'email sia di chi scrive. */
+    public boolean isGuest() {
+        return accountId == null;
     }
 
     public String getCustomerName() {
