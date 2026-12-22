@@ -57,10 +57,14 @@ qualche appuntamento e fattura aggiunti a mano.
 ### Assistenza ai clienti
 
 - Dall'area cliente, nel salone o nel negozio, si apre una richiesta su un ordine, un appuntamento o altro.
-- Nella home del negozio e nella pagina di prenotazione del salone c'è la chat **Domande**: scrive anche chi
-  non ha un account, con nome ed email, e ritrova la conversazione dal link ricevuto per email.
+- Nelle pagine del negozio e in quella di prenotazione del salone un'icona fissa apre la chat **Domande** e
+  segnala le risposte arrivate: scrive anche chi non ha un account, con nome ed email, e ritrova la
+  conversazione dal link ricevuto per email.
 - Chi ha il permesso `SUPPORT_MANAGE` risponde da **Assistenza**. Il cliente legge la risposta nella sua area
   e la riceve per email; può scrivere ancora o chiudere la richiesta.
+- Un assistente automatico può rispondere alle domande standard con sedi, orari, servizi, spedizioni, resi e le
+  informazioni scritte in **Assistenza**. Quello che non sa resta allo staff, e il cliente può sempre chiedere
+  una persona. Al servizio esterno non arrivano nome ed email. Senza `ORBITA_ASSISTANT_API_KEY` è spento.
 - Ogni messaggio dei clienti arriva per email agli amministratori dell'azienda, o all'indirizzo scelto in
   **Assistenza**.
 
@@ -343,6 +347,8 @@ In produzione servono queste variabili:
 | `ORBITA_SMTP_HOST`, `ORBITA_SMTP_PORT`, `ORBITA_SMTP_USERNAME`, `ORBITA_SMTP_PASSWORD` | server di posta per le email ai clienti del negozio (porta predefinita 587 con STARTTLS); senza host le email si scrivono solo nel log |
 | `ORBITA_MAIL_FROM` | mittente delle email, obbligatorio se c'è il server di posta |
 | `ORBITA_SHOP_BASE_URL` | indirizzo dell'app per i link nelle email dei negozi senza un dominio proprio |
+| `ORBITA_ASSISTANT_API_KEY` | chiave del servizio che dà le risposte automatiche nella chat; senza, risponde solo lo staff |
+| `ORBITA_ASSISTANT_BASE_URL`, `ORBITA_ASSISTANT_MODEL` | altro servizio compatibile con l'API di OpenAI (predefiniti: Groq e `openai/gpt-oss-20b`) |
 | `ORBITA_REQUIRE_HTTPS` | `true` in produzione: le richieste HTTP vengono rimandate su HTTPS (con HSTS) |
 | `SERVER_FORWARD_HEADERS_STRATEGY` | `native` dietro un proxy che termina TLS, per riconoscere HTTPS e l'IP del client |
 | `ORBITA_MEDIA_DIR` | cartella delle immagini caricate (predefinita `.local-media`); PNG, JPEG, WebP e ICO per la favicon, massimo 2 MB |

@@ -24,6 +24,7 @@ const REQUEST: SupportRequestResponse = {
       authorName: 'Giulia Rossi',
       body: 'La scatola è aperta',
       fromStaff: false,
+      automatic: false,
       sentAt: '2027-03-01T10:00:00Z',
     },
   ],

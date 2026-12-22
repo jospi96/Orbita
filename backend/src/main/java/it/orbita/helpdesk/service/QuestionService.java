@@ -5,6 +5,7 @@ import org.jspecify.annotations.Nullable;
 import it.orbita.helpdesk.dto.CustomerSupportResponse;
 import it.orbita.helpdesk.dto.QuestionRequest;
 import it.orbita.helpdesk.dto.QuestionResponse;
+import it.orbita.helpdesk.dto.QuestionsInfoResponse;
 
 /** Domande dalla home, una chat che non chiede un account: chi ha il segreto del link legge e risponde. */
 public interface QuestionService {
@@ -14,4 +15,9 @@ public interface QuestionService {
     CustomerSupportResponse get(String token);
 
     CustomerSupportResponse write(String token, String message);
+
+    /** Il cliente preferisce una persona all'assistente automatico. */
+    CustomerSupportResponse askForOperator(String token);
+
+    QuestionsInfoResponse info();
 }

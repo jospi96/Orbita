@@ -4,6 +4,13 @@
  */
 export const SHOP_TEXTS_EN = {
   // Domande
+  Chiudi: 'Close',
+  'Hai una nuova risposta': 'You have a new reply',
+  'Assistente automatico': 'Automatic assistant',
+  'Parla con una persona': 'Talk to a person',
+  'Una persona ti risponderà appena possibile.': 'A person will reply as soon as possible.',
+  'Un assistente automatico può rispondere subito: non scrivere dati sensibili.':
+    'An automatic assistant may reply right away: do not write sensitive data.',
   Domande: 'Questions',
   'Ciao! Hai una domanda? Scrivici: ti rispondiamo qui e per email.':
     'Hi! Have a question? Write to us: we will reply here and by email.',

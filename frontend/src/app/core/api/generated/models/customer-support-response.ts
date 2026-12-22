@@ -8,6 +8,7 @@ export interface CustomerSupportResponse {
   messages: Array<SupportMessageResponse>;
   number: string;
   openedAt: string;
+  operatorRequested: boolean;
   referenceLabel: string | null;
   status: 'OPEN' | 'ANSWERED' | 'CLOSED';
   subject: string;

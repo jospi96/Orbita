@@ -17,6 +17,7 @@ public record CustomerSupportResponse(
         @Nullable String referenceLabel,
         String subject,
         SupportStatus status,
+        boolean operatorRequested,
         Instant openedAt,
         Instant lastMessageAt,
         List<SupportMessageResponse> messages) {}

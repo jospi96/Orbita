@@ -177,6 +177,6 @@
   }
 
   @if (loaded() && services().length > 0 && theme.tenantActive() && !staff.loggedIn()) {
-    <app-questions-chat [customer]="writer()" [session]="state.token()" [problem]="problem" />
+    <app-questions-launcher [customer]="writer()" [session]="state.token()" [problem]="problem" />
   }
 </section>

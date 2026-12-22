@@ -1723,6 +1723,9 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "operatorRequested" : {
+            "type" : "boolean"
+          },
           "referenceLabel" : {
             "type" : [ "string", "null" ]
           },
@@ -1738,7 +1741,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "id", "lastMessageAt", "messages", "number", "openedAt", "referenceLabel", "status", "subject", "topic" ],
+        "required" : [ "id", "lastMessageAt", "messages", "number", "openedAt", "operatorRequested", "referenceLabel", "status", "subject", "topic" ],
         "type" : "object"
       },
       "DashboardResponse" : {
@@ -5149,6 +5152,15 @@
         "required" : [ "conversation", "token" ],
         "type" : "object"
       },
+      "QuestionsInfoResponse" : {
+        "properties" : {
+          "assistant" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "assistant" ],
+        "type" : "object"
+      },
       "QuoteAcceptRequest" : {
         "properties" : {
           "revision" : {
@@ -8060,6 +8072,9 @@
           "authorName" : {
             "type" : "string"
           },
+          "automatic" : {
+            "type" : "boolean"
+          },
           "body" : {
             "type" : "string"
           },
@@ -8071,7 +8086,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "authorName", "body", "fromStaff", "sentAt" ],
+        "required" : [ "authorName", "automatic", "body", "fromStaff", "sentAt" ],
         "type" : "object"
       },
       "SupportPageResponse" : {
@@ -8165,6 +8180,14 @@
       },
       "SupportSettingsRequest" : {
         "properties" : {
+          "assistantEnabled" : {
+            "type" : "boolean"
+          },
+          "assistantNotes" : {
+            "maxLength" : 3000,
+            "minLength" : 0,
+            "type" : "string"
+          },
           "staffEmail" : {
             "format" : "email",
             "maxLength" : 200,
@@ -8172,10 +8195,20 @@
             "type" : "string"
           }
         },
+        "required" : [ "assistantEnabled" ],
         "type" : "object"
       },
       "SupportSettingsResponse" : {
         "properties" : {
+          "assistantAvailable" : {
+            "type" : "boolean"
+          },
+          "assistantEnabled" : {
+            "type" : "boolean"
+          },
+          "assistantNotes" : {
+            "type" : [ "string", "null" ]
+          },
           "recipients" : {
             "items" : {
               "type" : "string"
@@ -8186,7 +8219,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "recipients", "staffEmail" ],
+        "required" : [ "assistantAvailable", "assistantEnabled", "assistantNotes", "recipients", "staffEmail" ],
         "type" : "object"
       },
       "SupportSummaryResponse" : {
@@ -13926,6 +13959,33 @@
       }
     },
     "/api/v1/customer-area/questions" : {
+      "get" : {
+        "operationId" : "questionInfo",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuestionsInfoResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Se alle domande standard risponde un assistente automatico",
+        "tags" : [ "Area cliente - Domande" ]
+      },
       "post" : {
         "operationId" : "questionOpen",
         "parameters" : [ {
@@ -14050,6 +14110,42 @@
           }
         },
         "summary" : "Il cliente scrive ancora: la domanda torna da gestire",
+        "tags" : [ "Area cliente - Domande" ]
+      }
+    },
+    "/api/v1/customer-area/questions/{token}/operator" : {
+      "post" : {
+        "operationId" : "questionAskForOperator",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerSupportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Il cliente chiede una persona: l'assistente automatico non risponde piu'",
         "tags" : [ "Area cliente - Domande" ]
       }
     },

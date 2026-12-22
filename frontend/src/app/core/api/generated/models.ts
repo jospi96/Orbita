@@ -178,6 +178,7 @@ export type { PurchaseOrderRequest } from './models/purchase-order-request';
 export type { PurchaseOrderResponse } from './models/purchase-order-response';
 export type { QuestionRequest } from './models/question-request';
 export type { QuestionResponse } from './models/question-response';
+export type { QuestionsInfoResponse } from './models/questions-info-response';
 export type { QuoteAcceptRequest } from './models/quote-accept-request';
 export type { QuoteArticle } from './models/quote-article';
 export type { QuoteExtensionRequest } from './models/quote-extension-request';

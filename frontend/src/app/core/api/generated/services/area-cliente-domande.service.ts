@@ -11,11 +11,16 @@ import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
 import { CustomerSupportResponse } from '../models/customer-support-response';
+import { questionAskForOperator } from '../fn/area-cliente-domande/question-ask-for-operator';
+import { QuestionAskForOperator$Params } from '../fn/area-cliente-domande/question-ask-for-operator';
 import { questionGet } from '../fn/area-cliente-domande/question-get';
 import { QuestionGet$Params } from '../fn/area-cliente-domande/question-get';
+import { questionInfo } from '../fn/area-cliente-domande/question-info';
+import { QuestionInfo$Params } from '../fn/area-cliente-domande/question-info';
 import { questionOpen } from '../fn/area-cliente-domande/question-open';
 import { QuestionOpen$Params } from '../fn/area-cliente-domande/question-open';
 import { QuestionResponse } from '../models/question-response';
+import { QuestionsInfoResponse } from '../models/questions-info-response';
 import { questionWrite } from '../fn/area-cliente-domande/question-write';
 import { QuestionWrite$Params } from '../fn/area-cliente-domande/question-write';
 
@@ -23,6 +28,47 @@ import { QuestionWrite$Params } from '../fn/area-cliente-domande/question-write'
 export class AreaClienteDomandeService extends BaseService {
   constructor(config: ApiConfiguration, http: HttpClient) {
     super(config, http);
+  }
+
+  /** Path part for operation `questionInfo()` */
+  static readonly QuestionInfoPath = '/api/v1/customer-area/questions';
+
+  /**
+   * Se alle domande standard risponde un assistente automatico.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `questionInfo()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  questionInfo$Response(
+    params?: QuestionInfo$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<QuestionsInfoResponse>> {
+    const obs = questionInfo(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Se alle domande standard risponde un assistente automatico.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `questionInfo$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  questionInfo(
+    params?: QuestionInfo$Params,
+    context?: HttpContext,
+  ): Observable<QuestionsInfoResponse> {
+    const resp = this.questionInfo$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<QuestionsInfoResponse>): QuestionsInfoResponse => r.body),
+    );
   }
 
   /** Path part for operation `questionOpen()` */
@@ -138,6 +184,47 @@ export class AreaClienteDomandeService extends BaseService {
     context?: HttpContext,
   ): Observable<CustomerSupportResponse> {
     const resp = this.questionWrite$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<CustomerSupportResponse>): CustomerSupportResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `questionAskForOperator()` */
+  static readonly QuestionAskForOperatorPath = '/api/v1/customer-area/questions/{token}/operator';
+
+  /**
+   * Il cliente chiede una persona: l'assistente automatico non risponde piu'.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `questionAskForOperator()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  questionAskForOperator$Response(
+    params: QuestionAskForOperator$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<CustomerSupportResponse>> {
+    const obs = questionAskForOperator(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Il cliente chiede una persona: l'assistente automatico non risponde piu'.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `questionAskForOperator$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  questionAskForOperator(
+    params: QuestionAskForOperator$Params,
+    context?: HttpContext,
+  ): Observable<CustomerSupportResponse> {
+    const resp = this.questionAskForOperator$Response(params, context);
     return resp.pipe(
       map((r: StrictHttpResponse<CustomerSupportResponse>): CustomerSupportResponse => r.body),
     );
