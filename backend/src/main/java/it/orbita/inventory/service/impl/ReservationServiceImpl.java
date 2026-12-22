@@ -174,6 +174,43 @@ class ReservationServiceImpl implements ReservationService {
         return toResponse(allocateAndSave(old.getReference(), wanted, preferredWarehouseId, old.getExpiresAt()));
     }
 
+    @Override
+    @Transactional
+    public void restock(
+            UUID id, String reference, Map<UUID, Integer> quantities, @Nullable UUID warehouseId, String note) {
+        StockReservation reservation = find(id);
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new BusinessRuleException(
+                    InventoryErrorCode.RESERVATION_CLOSED, "La merce di questa prenotazione non e' stata venduta");
+        }
+        levels.lockByVariantIdIn(quantities.keySet());
+        Map<UUID, Snapshot> snapshots = ledger.snapshots(variants.find(quantities.keySet()));
+        quantities.forEach((variantId, quantity) -> {
+            Snapshot snapshot = snapshots.get(variantId);
+            int missing = quantity;
+            for (ReservationLine line : reservation.getLines()) {
+                UUID target = warehouseId == null ? line.getWarehouseId() : warehouseId;
+                if (snapshot == null
+                        || target == null
+                        || missing == 0
+                        || !line.getVariantId().equals(variantId)) {
+                    continue;
+                }
+                int back = Math.min(missing, line.getQuantity());
+                ledger.apply(
+                        snapshot,
+                        target,
+                        MovementType.RETURN,
+                        back,
+                        null,
+                        reference,
+                        note,
+                        ledger.soldPieces(snapshot, reference, back));
+                missing -= back;
+            }
+        });
+    }
+
     private List<ReservationLine> allocate(Snapshot snapshot, int quantity, List<Warehouse> online) {
         UUID variantId = snapshot.variant().id();
         if (!snapshot.trackStock()) {

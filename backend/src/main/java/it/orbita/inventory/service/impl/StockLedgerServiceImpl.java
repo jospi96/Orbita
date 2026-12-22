@@ -158,6 +158,13 @@ class StockLedgerServiceImpl {
         return result;
     }
 
+    /** I numeri di serie con cui i pezzi venduti rientrano; vuoto se il prodotto non li segue. */
+    LotServiceImpl.Tracking soldPieces(Snapshot snapshot, String reference, int quantity) {
+        return snapshot.trackSerials()
+                ? lotService.soldPieces(snapshot.variant().id(), reference, quantity)
+                : LotServiceImpl.Tracking.NONE;
+    }
+
     /** Registra un movimento e aggiorna giacenza e costo medio. Poi va chiamato {@link #warnIfLow}. */
     @Transactional
     StockMovement apply(

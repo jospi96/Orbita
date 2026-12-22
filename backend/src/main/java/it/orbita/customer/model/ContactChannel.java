@@ -4,5 +4,7 @@ package it.orbita.customer.model;
 public enum ContactChannel {
     EMAIL,
     TELEGRAM,
-    WHATSAPP
+    WHATSAPP,
+    /** Per ora usato solo dagli avvisi del negozio online. */
+    SMS
 }

@@ -83,6 +83,27 @@ class PayPalPaymentTest {
     }
 
     @Test
+    void refundsTheCaptureOfTheOrder() {
+        expectToken();
+        server.expect(requestTo(SANDBOX + "/v2/checkout/orders/5O1"))
+                .andRespond(withSuccess("""
+                        {"id":"5O1","status":"COMPLETED",
+                         "purchase_units":[{"payments":{"captures":[{"id":"3C6"}]}}]}
+                        """, MediaType.APPLICATION_JSON));
+        server.expect(requestTo(SANDBOX + "/v2/payments/captures/3C6/refund"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(header("PayPal-Request-Id", "chiave"))
+                .andExpect(jsonPath("$.amount.value").value("12.50"))
+                .andExpect(jsonPath("$.amount.currency_code").value("EUR"))
+                .andRespond(withSuccess("{\"id\":\"1JU\",\"status\":\"COMPLETED\"}", MediaType.APPLICATION_JSON));
+
+        String reference = paypal.refund(new PaymentRefund("5O1", new BigDecimal("12.5"), "EUR", "chiave"), CONFIG);
+
+        assertThat(reference).isEqualTo("1JU");
+        server.verify();
+    }
+
+    @Test
     void theReturnUrlIsRequired() {
         assertThatThrownBy(() -> paypal.start(context(null), CONFIG)).isInstanceOf(PaymentException.class);
     }

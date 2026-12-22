@@ -3,6 +3,7 @@ package it.orbita.architecture;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -47,8 +48,8 @@ class IntegrationEventContractTest {
             3,
             long.class,
             3L,
-            Long.class,
-            3L,
+            BigDecimal.class,
+            new BigDecimal("12.50"),
             boolean.class,
             true,
             Boolean.class,

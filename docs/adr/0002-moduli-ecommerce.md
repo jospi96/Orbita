@@ -33,7 +33,7 @@ Le estensioni sono bean che implementano `ExtensionProvider`: dichiarano codice,
 impostazioni. Ogni azienda le attiva e le configura dalla pagina Catalogo → Estensioni; i valori
 segreti non tornano mai al frontend.
 
-I permessi dell'e-commerce (`PRODUCTS_MANAGE`, `EXTENSIONS_MANAGE`) sono legati al modulo
+I permessi dell'e-commerce (`PRODUCTS_MANAGE`, `EXTENSIONS_MANAGE`, `INVOICES_MANAGE` e gli altri) sono legati al modulo
 `ECOMMERCE`: un'azienda che non lo ha attivo non li riceve nel profilo.
 
 ## Conseguenze

@@ -7,5 +7,7 @@ public enum NotificationTemplate {
     RECONFIRMATION_REQUEST,
     DAY_REMINDER,
     APPOINTMENT_CANCELLED,
-    WAITING_LIST_SLOT_FREED
+    WAITING_LIST_SLOT_FREED,
+    /** Messaggio gia' scritto da un altro modulo (es. avvisi degli ordini del negozio). */
+    DIRECT_MESSAGE
 }

@@ -124,7 +124,7 @@ class ShopOrderAdminController {
     }
 
     @PostMapping("/orders/{id}/cancel")
-    @Operation(summary = "Annulla un ordine in attesa di pagamento e libera la merce")
+    @Operation(summary = "Annulla un ordine non ancora partito: la merce torna disponibile e l'incassato si rimborsa")
     OrderResponse cancel(@PathVariable UUID id) {
         return orders.cancel(id);
     }

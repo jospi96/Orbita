@@ -12,6 +12,7 @@ import { PlaceOrderRequest } from '../../models/place-order-request';
 
 export interface PublicShopPlaceOrder$Params {
   token: string;
+  'X-Shop-Account'?: string | null;
   body: PlaceOrderRequest;
 }
 
@@ -24,6 +25,7 @@ export function publicShopPlaceOrder(
   const rb = new RequestBuilder(rootUrl, publicShopPlaceOrder.PATH, 'post');
   if (params) {
     rb.path('token', params.token, {});
+    rb.header('X-Shop-Account', params['X-Shop-Account'], {});
     rb.body(params.body, 'application/json');
   }
 

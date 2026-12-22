@@ -144,6 +144,33 @@ public class StripePayment implements PaymentMethod {
         return Optional.of(event.path("data").path("object").path("id").asString());
     }
 
+    @Override
+    public boolean supportsRefunds() {
+        return true;
+    }
+
+    @Override
+    public String refund(PaymentRefund refund, Map<String, String> configuration) {
+        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+        form.add("payment_intent", refund.paymentReference());
+        form.add("amount", String.valueOf(PaymentAmounts.minorUnits(refund.amount(), refund.currency())));
+        JsonNode created = call(() -> http.post()
+                .uri("/v1/refunds")
+                .headers(h -> {
+                    h.setBasicAuth(secretKey(configuration), "");
+                    h.set("Idempotency-Key", refund.idempotencyKey());
+                })
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(form)
+                .retrieve()
+                .body(String.class));
+        String status = created.path("status").asString();
+        if (status.equals("failed") || status.equals("canceled")) {
+            throw new PaymentException("Stripe non ha accettato il rimborso");
+        }
+        return created.path("id").asString();
+    }
+
     /** Firma {@code t=...,v1=...}: HMAC-SHA256 di "t.body" con il segreto del webhook, entro 5 minuti. */
     boolean validSignature(String header, String body, String secret) {
         String timestamp = null;
@@ -192,7 +219,7 @@ public class StripePayment implements PaymentMethod {
             return json.readTree(request.get());
         } catch (RestClientException e) {
             LOG.warn("Chiamata a Stripe non riuscita: {}", e.getMessage());
-            throw new PaymentException("Il pagamento con carta non e' disponibile in questo momento");
+            throw new PaymentException("Stripe non risponde o ha rifiutato la richiesta: riprova tra poco");
         }
     }
 }

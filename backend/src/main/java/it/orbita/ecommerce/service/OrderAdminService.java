@@ -8,10 +8,7 @@ import it.orbita.ecommerce.dto.OrderPageResponse;
 import it.orbita.ecommerce.dto.OrderResponse;
 import it.orbita.ecommerce.model.OrderStatus;
 
-/**
- * Ordini per il back office. Per ora l'elenco, l'incasso del bonifico e l'annullo; cambi di stato,
- * spedizioni e resi arrivano con E6.
- */
+/** Ordini per il back office: elenco, incasso e annullo. Il resto e' in {@link OrderFulfillmentService}. */
 public interface OrderAdminService {
 
     OrderPageResponse search(@Nullable OrderStatus status, @Nullable String q, int page, int size);

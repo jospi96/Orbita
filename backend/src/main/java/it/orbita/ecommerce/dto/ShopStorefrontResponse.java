@@ -12,6 +12,8 @@ import it.orbita.product.dto.PublicCategory;
  * tema e immagini dell'azienda (come per la prenotazione online).
  *
  * @param heroImageUrl immagine della home al posto del nome dell'insegna; nulla se non c'e'
+ * @param accountsEnabled se il cliente puo' registrarsi
+ * @param googleClientId client ID per "Accedi con Google"; nullo se non e' configurato
  */
 public record ShopStorefrontResponse(
         UUID tenantId,
@@ -26,4 +28,6 @@ public record ShopStorefrontResponse(
         ShopFooter footer,
         List<ShopMenuNode> menu,
         List<PublicCategory> categories,
-        List<ShopTestimonial> testimonials) {}
+        List<ShopTestimonial> testimonials,
+        boolean accountsEnabled,
+        @Nullable String googleClientId) {}

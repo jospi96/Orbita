@@ -10,7 +10,7 @@ type NumberKey =
   | 'minBookingNoticeMinutes'
   | 'minCancellationNoticeHours'
   | 'reconfirmationDaysBefore';
-type ChannelKey = 'emailEnabled' | 'telegramEnabled' | 'whatsappEnabled';
+type ChannelKey = 'emailEnabled' | 'telegramEnabled' | 'whatsappEnabled' | 'smsEnabled';
 
 /** Parametri globali: canali di notifica e regole di prenotazione predefinite. */
 @Component({
@@ -73,6 +73,7 @@ export class ParametersSection {
     { key: 'emailEnabled', label: 'Email' },
     { key: 'telegramEnabled', label: 'Telegram' },
     { key: 'whatsappEnabled', label: 'WhatsApp' },
+    { key: 'smsEnabled', label: 'SMS' },
   ];
   protected readonly numbers: readonly {
     key: NumberKey;

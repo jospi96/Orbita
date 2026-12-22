@@ -7,6 +7,7 @@ export interface PlatformSettingsResponse {
   minCancellationNoticeHours: number;
   reconfirmationDaysBefore: number;
   rejectionWindowMinutes: number;
+  smsEnabled: boolean;
   telegramEnabled: boolean;
   whatsappEnabled: boolean;
 }

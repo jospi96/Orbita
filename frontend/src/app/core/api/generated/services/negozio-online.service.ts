@@ -38,12 +38,17 @@ import { publicShopQuote } from '../fn/negozio-online/public-shop-quote';
 import { PublicShopQuote$Params } from '../fn/negozio-online/public-shop-quote';
 import { publicShopRemoveLine } from '../fn/negozio-online/public-shop-remove-line';
 import { PublicShopRemoveLine$Params } from '../fn/negozio-online/public-shop-remove-line';
+import { publicShopRequestReturn } from '../fn/negozio-online/public-shop-request-return';
+import { PublicShopRequestReturn$Params } from '../fn/negozio-online/public-shop-request-return';
+import { publicShopReturns } from '../fn/negozio-online/public-shop-returns';
+import { PublicShopReturns$Params } from '../fn/negozio-online/public-shop-returns';
 import { publicShopSetLine } from '../fn/negozio-online/public-shop-set-line';
 import { PublicShopSetLine$Params } from '../fn/negozio-online/public-shop-set-line';
 import { publicShopStartCheckout } from '../fn/negozio-online/public-shop-start-checkout';
 import { PublicShopStartCheckout$Params } from '../fn/negozio-online/public-shop-start-checkout';
 import { publicShopStorefront } from '../fn/negozio-online/public-shop-storefront';
 import { PublicShopStorefront$Params } from '../fn/negozio-online/public-shop-storefront';
+import { ReturnOptionsResponse } from '../models/return-options-response';
 import { ShopCart } from '../models/shop-cart';
 import { ShopProduct } from '../models/shop-product';
 import { ShopProductPage } from '../models/shop-product-page';
@@ -326,7 +331,7 @@ export class NegozioOnlineService extends BaseService {
   static readonly PublicShopPlaceOrderPath = '/api/v1/shop/carts/{token}/orders';
 
   /**
-   * Conferma l'ordine come ospite e svuota il carrello.
+   * Conferma l'ordine, come ospite o con l'account, e svuota il carrello.
    *
    *
    *
@@ -344,7 +349,7 @@ export class NegozioOnlineService extends BaseService {
   }
 
   /**
-   * Conferma l'ordine come ospite e svuota il carrello.
+   * Conferma l'ordine, come ospite o con l'account, e svuota il carrello.
    *
    *
    *
@@ -476,6 +481,88 @@ export class NegozioOnlineService extends BaseService {
   ): Observable<OrderResponse> {
     const resp = this.publicShopConfirmPayment$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<OrderResponse>): OrderResponse => r.body));
+  }
+
+  /** Path part for operation `publicShopReturns()` */
+  static readonly PublicShopReturnsPath = '/api/v1/shop/orders/{token}/returns';
+
+  /**
+   * Resi dell'ordine e articoli che si possono ancora rendere.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `publicShopReturns()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  publicShopReturns$Response(
+    params: PublicShopReturns$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<ReturnOptionsResponse>> {
+    const obs = publicShopReturns(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Resi dell'ordine e articoli che si possono ancora rendere.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `publicShopReturns$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  publicShopReturns(
+    params: PublicShopReturns$Params,
+    context?: HttpContext,
+  ): Observable<ReturnOptionsResponse> {
+    const resp = this.publicShopReturns$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<ReturnOptionsResponse>): ReturnOptionsResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `publicShopRequestReturn()` */
+  static readonly PublicShopRequestReturnPath = '/api/v1/shop/orders/{token}/returns';
+
+  /**
+   * Chiede il reso di una parte o di tutto l'ordine.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `publicShopRequestReturn()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  publicShopRequestReturn$Response(
+    params: PublicShopRequestReturn$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<ReturnOptionsResponse>> {
+    const obs = publicShopRequestReturn(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Chiede il reso di una parte o di tutto l'ordine.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `publicShopRequestReturn$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  publicShopRequestReturn(
+    params: PublicShopRequestReturn$Params,
+    context?: HttpContext,
+  ): Observable<ReturnOptionsResponse> {
+    const resp = this.publicShopRequestReturn$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<ReturnOptionsResponse>): ReturnOptionsResponse => r.body),
+    );
   }
 
   /** Path part for operation `publicShopPaymentWebhook()` */

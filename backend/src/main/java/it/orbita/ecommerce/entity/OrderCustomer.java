@@ -5,7 +5,7 @@ import jakarta.persistence.Embeddable;
 
 import org.jspecify.annotations.Nullable;
 
-/** Chi ha comprato: per ora un ospite, l'account cliente arriva con E6. */
+/** Chi ha comprato, copiato sull'ordine: vale per l'ospite e per chi ha un account. */
 @Embeddable
 public class OrderCustomer {
 

@@ -8,6 +8,7 @@ public record PlatformSettingsRequest(
         boolean emailEnabled,
         boolean telegramEnabled,
         boolean whatsappEnabled,
+        boolean smsEnabled,
         @PositiveOrZero @Max(10_080) int rejectionWindowMinutes,
         @PositiveOrZero @Max(10_080) int minBookingNoticeMinutes,
         @PositiveOrZero @Max(720) int minCancellationNoticeHours,

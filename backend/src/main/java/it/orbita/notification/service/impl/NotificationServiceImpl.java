@@ -21,6 +21,7 @@ import it.orbita.agenda.event.AppointmentRejected;
 import it.orbita.customer.dto.CustomerContact;
 import it.orbita.customer.model.ContactChannel;
 import it.orbita.customer.service.CustomerService;
+import it.orbita.ecommerce.event.ShopMessageRequested;
 import it.orbita.notification.config.NotificationProperties;
 import it.orbita.notification.dao.NotificationRepository;
 import it.orbita.notification.entity.Notification;
@@ -119,6 +120,25 @@ class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
+    public void queueShopMessage(ShopMessageRequested event) {
+        Notification.Recipient recipient =
+                new Notification.Recipient(event.recipientName(), event.email(), event.phone());
+        for (ContactChannel channel : event.channels()) {
+            boolean reachable = channel == ContactChannel.EMAIL ? event.email() != null : event.phone() != null;
+            if (reachable && channelEnabled(channel)) {
+                notifications.save(Notification.direct(
+                        event.tenantId(),
+                        event.referenceId(),
+                        channel,
+                        recipient,
+                        event.subject(),
+                        event.body(),
+                        clock.instant()));
+            }
+        }
+    }
+
+    @Override
     public int dispatchDue() {
         Instant now = clock.instant();
         List<Notification> due = notifications.findTop100ByStatusAndScheduledAtLessThanEqualOrderByScheduledAtAsc(
@@ -143,12 +163,24 @@ class NotificationServiceImpl implements NotificationService {
                     notification.getTenantId(),
                     notification.getTemplate(),
                     notification.getAppointmentId(),
-                    customers.getContact(notification.getCustomerId())));
+                    recipient(notification),
+                    notification.getSubject(),
+                    notification.getBody()));
             notification.markSent(now);
         } catch (RuntimeException ex) {
             log.warn("Invio della notifica {} fallito", notification.getId(), ex);
             notification.markFailed(ex.getMessage());
         }
+    }
+
+    private OutgoingMessage.Recipient recipient(Notification notification) {
+        if (notification.getCustomerId() == null) {
+            Notification.Recipient direct = notification.getRecipient();
+            return new OutgoingMessage.Recipient(direct.name(), direct.email(), direct.phone());
+        }
+        CustomerContact contact = customers.getContact(notification.getCustomerId());
+        return new OutgoingMessage.Recipient(
+                contact.firstName() + " " + contact.lastName(), contact.email(), contact.phone());
     }
 
     private boolean channelEnabled(ContactChannel channel) {
@@ -157,6 +189,7 @@ class NotificationServiceImpl implements NotificationService {
             case EMAIL -> settings.emailEnabled();
             case TELEGRAM -> settings.telegramEnabled();
             case WHATSAPP -> settings.whatsappEnabled();
+            case SMS -> settings.smsEnabled();
         };
     }
 

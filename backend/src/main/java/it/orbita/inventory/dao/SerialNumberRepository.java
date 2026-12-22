@@ -16,5 +16,8 @@ public interface SerialNumberRepository extends JpaRepository<SerialNumber, UUID
     List<SerialNumber> findByVariantIdAndWarehouseIdAndStatusOrderByCreatedAtAsc(
             UUID variantId, UUID warehouseId, SerialStatus status);
 
+    /** Pezzi venduti con un riferimento (numero d'ordine). */
+    List<SerialNumber> findByReferenceAndStatusOrderBySerialAsc(String reference, SerialStatus status);
+
     List<SerialNumber> findByVariantIdOrderBySerialAsc(UUID variantId);
 }

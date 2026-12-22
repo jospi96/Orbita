@@ -47,4 +47,14 @@ public interface PaymentMethod extends ExtensionProvider {
             Map<String, String> headers, String body, Map<String, String> configuration) {
         return java.util.Optional.empty();
     }
+
+    /** Vero se il provider sa restituire i soldi; altrimenti il rimborso lo fa l'azienda a mano. */
+    default boolean supportsRefunds() {
+        return false;
+    }
+
+    /** Restituisce tutto o parte di un pagamento incassato; risponde con il riferimento del rimborso. */
+    default String refund(PaymentRefund refund, Map<String, String> configuration) {
+        throw new UnsupportedOperationException(code() + " non rimborsa da solo");
+    }
 }

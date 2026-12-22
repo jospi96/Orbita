@@ -8,4 +8,5 @@ export interface CheckoutQuoteRequest {
   paymentMethod?: string;
   pickupPointId?: string;
   shippingRateId?: string;
+  vatId?: string;
 }

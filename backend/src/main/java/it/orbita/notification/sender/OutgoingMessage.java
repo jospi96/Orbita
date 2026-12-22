@@ -2,13 +2,24 @@ package it.orbita.notification.sender;
 
 import java.util.UUID;
 
-import it.orbita.customer.dto.CustomerContact;
+import org.jspecify.annotations.Nullable;
+
 import it.orbita.notification.model.NotificationTemplate;
 
-/** Messaggio pronto per l'invio su un canale. */
+/**
+ * Messaggio pronto per l'invio su un canale. {@code subject} e {@code body} ci sono solo nei messaggi
+ * diretti; per gli altri il testo dipende dal modello.
+ */
 public record OutgoingMessage(
         UUID notificationId,
         UUID tenantId,
         NotificationTemplate template,
-        UUID appointmentId,
-        CustomerContact recipient) {}
+        @Nullable UUID appointmentId,
+        Recipient recipient,
+        @Nullable String subject,
+        @Nullable String body) {
+
+    /** A chi va il messaggio: conta il recapito del canale usato. */
+    public record Recipient(
+            String name, @Nullable String email, @Nullable String phone) {}
+}

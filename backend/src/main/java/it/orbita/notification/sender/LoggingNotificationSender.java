@@ -24,11 +24,10 @@ public final class LoggingNotificationSender implements NotificationSender {
     @Override
     public void send(OutgoingMessage message) {
         log.info(
-                "[{}] {} -> {} {} (appuntamento {})",
+                "[{}] {} -> {} ({})",
                 channel,
                 message.template(),
-                message.recipient().firstName(),
-                message.recipient().lastName(),
-                message.appointmentId());
+                message.recipient().name(),
+                message.subject() == null ? "appuntamento " + message.appointmentId() : message.subject());
     }
 }

@@ -1,5 +1,7 @@
 package it.orbita.ecommerce.service;
 
+import org.jspecify.annotations.Nullable;
+
 import it.orbita.ecommerce.dto.CheckoutQuote;
 import it.orbita.ecommerce.dto.CheckoutQuoteRequest;
 import it.orbita.ecommerce.dto.CheckoutResponse;
@@ -21,7 +23,7 @@ public interface CheckoutService {
     CheckoutQuote quote(String domain, String cartToken, CheckoutQuoteRequest request);
 
     /** Crea l'ordine e svuota il carrello. */
-    OrderResponse place(String domain, String cartToken, PlaceOrderRequest request);
+    OrderResponse place(String domain, String cartToken, PlaceOrderRequest request, @Nullable String accountSession);
 
     /** Ordine letto con il link dell'ospite. */
     OrderResponse order(String domain, String orderToken);
