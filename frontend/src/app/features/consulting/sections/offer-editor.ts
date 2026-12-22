@@ -31,6 +31,7 @@ import { WorkLines } from './work-lines';
 
 interface OfferForm {
   clientId: string;
+  managerId?: string;
   contactName: string;
   contactEmail: string;
   title: string;
@@ -190,6 +191,15 @@ interface OfferForm {
               Oggetto
               <input name="title" required maxlength="200" [(ngModel)]="v.title" />
             </label>
+            <label class="field manager">
+              Responsabile, anche della commessa che ne nasce
+              <select name="managerId" [(ngModel)]="v.managerId">
+                <option [ngValue]="undefined">Nessuno</option>
+                @for (c of managers(); track c.id) {
+                  <option [ngValue]="c.id">{{ c.name }}</option>
+                }
+              </select>
+            </label>
             <app-work-lines [(lines)]="lines" [consultants]="consultants()" [disabled]="locked()" />
           </fieldset>
 
@@ -258,6 +268,9 @@ interface OfferForm {
     </div>
   `,
   styles: `
+    .manager {
+      max-width: 24rem;
+    }
     .grid-3 {
       display: grid;
       gap: 1rem;
@@ -290,6 +303,9 @@ export class OfferEditor implements OnInit {
 
   protected readonly clients = computed(() =>
     this.allClients().filter((c) => c.active || c.id === this.offer()?.clientId),
+  );
+  protected readonly managers = computed(() =>
+    this.consultants().filter((c) => c.active || c.id === this.offer()?.managerId),
   );
   protected readonly locked = computed(() => {
     const status = this.offer()?.status;
@@ -358,6 +374,7 @@ export class OfferEditor implements OnInit {
     }
     const body: OfferRequest = {
       clientId: form.clientId,
+      managerId: form.managerId,
       contactName: form.contactName.trim(),
       contactEmail: form.contactEmail.trim(),
       title: form.title.trim(),
@@ -437,6 +454,7 @@ export class OfferEditor implements OnInit {
     this.offer.set(offer);
     this.form.set({
       clientId: offer.clientId,
+      managerId: offer.managerId ?? undefined,
       contactName: offer.contactName,
       contactEmail: offer.contactEmail,
       title: offer.title,

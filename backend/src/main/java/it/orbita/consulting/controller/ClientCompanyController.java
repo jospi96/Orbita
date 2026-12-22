@@ -28,7 +28,7 @@ import it.orbita.shared.web.ApiPaths;
 @RestController
 @RequestMapping(ApiPaths.CONSULTING + "/clients")
 @Tag(name = "Consulenza - Clienti")
-@PreAuthorize("hasAuthority('CONSULTING_MANAGE')")
+@PreAuthorize("hasAnyAuthority('CONSULTING_MANAGE', 'CONSULTING_LEAD')")
 class ClientCompanyController {
 
     private final ClientCompanyService service;

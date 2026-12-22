@@ -8,7 +8,12 @@ import org.jspecify.annotations.Nullable;
 
 import it.orbita.consulting.model.WorkUnit;
 
-/** Riga di una commessa con il suo totale a budget. */
+/**
+ * Riga di una commessa con il suo totale a budget.
+ *
+ * @param usedHours ore mandate o approvate
+ * @param used le stesse ore nell'unita' della riga; nullo se il budget non e' in ore o giornate
+ */
 public record ProjectLineResponse(
         UUID id,
         @Nullable UUID employeeId,
@@ -19,4 +24,6 @@ public record ProjectLineResponse(
         BigDecimal budget,
         @Nullable LocalDate startsOn,
         @Nullable LocalDate endsOn,
-        BigDecimal total) {}
+        BigDecimal total,
+        BigDecimal usedHours,
+        @Nullable BigDecimal used) {}

@@ -12,7 +12,10 @@ import { filter, map, startWith } from 'rxjs';
 import { AuthSession } from '@core/auth/auth-session';
 import {
   AGENDA_PERMISSIONS,
+  APPROVAL_PERMISSIONS,
+  AREA_PERMISSIONS,
   CATALOG_PERMISSIONS,
+  CONSULTING_PERMISSIONS,
   SHOP_PERMISSIONS,
   canManageSalon,
 } from '@core/auth/home-path';
@@ -115,13 +118,25 @@ export class ProfessionaleLayout {
             path: '/consulenza',
             label: 'Offerte e commesse',
             icon: 'briefcase',
-            allowed: session.can('CONSULTING_MANAGE'),
+            allowed: session.canAny(CONSULTING_PERMISSIONS),
           },
         ],
       },
       {
         label: 'Personale',
         links: [
+          {
+            path: '/area',
+            label: 'Area personale',
+            icon: 'user',
+            allowed: session.canAny(AREA_PERMISSIONS),
+          },
+          {
+            path: '/approvazioni',
+            label: 'Approvazioni',
+            icon: 'check',
+            allowed: session.canAny(APPROVAL_PERMISSIONS),
+          },
           {
             path: '/personale',
             label: 'Gestione personale',

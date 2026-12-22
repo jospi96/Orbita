@@ -10,6 +10,9 @@ export interface WorkLine {
   quantity: number | null;
   startsOn: string;
   endsOn: string;
+  /** Ore mandate o approvate, e le stesse nell'unità del budget. */
+  usedHours?: number;
+  used?: number | null;
 }
 
 export function emptyLine(): WorkLine {
@@ -23,4 +26,14 @@ export function lineTotal(line: WorkLine): number {
 
 export function linesTotal(lines: readonly WorkLine[]): number {
   return lines.reduce((sum, line) => sum + lineTotal(line), 0);
+}
+
+/** "8 di 10 (80%)", oppure le sole ore se il budget non è in ore o giornate. */
+export function usedLabel(line: WorkLine): string {
+  const number = new Intl.NumberFormat('it', { maximumFractionDigits: 2 });
+  if (line.used === null || line.used === undefined) {
+    return line.usedHours ? `${number.format(line.usedHours)} ore` : '';
+  }
+  const percent = line.quantity ? ` (${Math.round((line.used / line.quantity) * 100)}%)` : '';
+  return `${number.format(line.used)} di ${number.format(line.quantity ?? 0)}${percent}`;
 }

@@ -12,4 +12,6 @@ export interface ProjectLineResponse {
   startsOn: string | null;
   total: number;
   unit: 'HOUR' | 'DAY' | 'MONTH' | 'FIXED';
+  used: number | null;
+  usedHours: number;
 }

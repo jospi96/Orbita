@@ -31,7 +31,7 @@ import it.orbita.shared.web.ApiPaths;
 @RestController
 @RequestMapping(ApiPaths.CONSULTING + "/offers")
 @Tag(name = "Consulenza - Offerte")
-@PreAuthorize("hasAuthority('CONSULTING_MANAGE')")
+@PreAuthorize("hasAnyAuthority('CONSULTING_MANAGE', 'CONSULTING_LEAD')")
 class OfferController {
 
     private final OfferService service;

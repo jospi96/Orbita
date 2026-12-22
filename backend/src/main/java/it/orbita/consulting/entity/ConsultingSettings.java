@@ -1,5 +1,7 @@
 package it.orbita.consulting.entity;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -27,6 +29,14 @@ public class ConsultingSettings extends TenantScopedEntity {
     @Column(name = "notification_email", length = 254)
     private @Nullable String notificationEmail;
 
+    /** Ore di una giornata venduta, per confrontare le ore con un budget a giornate. */
+    @Column(name = "hours_per_day", nullable = false, precision = 4, scale = 2)
+    private BigDecimal hoursPerDay = new BigDecimal("8.00");
+
+    /** Percentuale di budget usata oltre la quale la commessa viene segnalata. */
+    @Column(name = "budget_alert_percent", nullable = false)
+    private int budgetAlertPercent = 80;
+
     // I contatori li fa avanzare ConsultingNumberServiceImpl, direttamente sul database.
     @Column(name = "offer_counter", nullable = false)
     private long offerCounter;
@@ -39,6 +49,19 @@ public class ConsultingSettings extends TenantScopedEntity {
         this.letterhead = letterhead;
         this.offerTerms = terms;
         this.notificationEmail = email;
+    }
+
+    public void updateHours(BigDecimal newHoursPerDay, int newBudgetAlertPercent) {
+        hoursPerDay = newHoursPerDay;
+        budgetAlertPercent = newBudgetAlertPercent;
+    }
+
+    public BigDecimal getHoursPerDay() {
+        return hoursPerDay;
+    }
+
+    public int getBudgetAlertPercent() {
+        return budgetAlertPercent;
     }
 
     public int getOfferValidDays() {

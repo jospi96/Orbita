@@ -21,6 +21,7 @@ export interface MemberResponse {
     | 'ACCOUNTANT'
     | 'HUMAN_RESOURCES'
     | 'PROJECT_LEAD'
+    | 'CONSULTANT'
   >;
   userId: string;
 }

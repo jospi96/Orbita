@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import it.orbita.consulting.dto.ActivityDto;
 import it.orbita.consulting.dto.ClientContactDto;
 import it.orbita.consulting.dto.ClientRequest;
 import it.orbita.consulting.dto.OfferLineRequest;
@@ -23,6 +24,7 @@ import it.orbita.consulting.dto.OfferOutcomeRequest;
 import it.orbita.consulting.dto.OfferRequest;
 import it.orbita.consulting.model.WorkUnit;
 import it.orbita.consulting.service.ClientCompanyService;
+import it.orbita.consulting.service.ConsultingSettingsService;
 import it.orbita.consulting.service.OfferService;
 import it.orbita.identity.dto.CreateUserRequest;
 import it.orbita.identity.model.SystemRole;
@@ -57,6 +59,7 @@ class DemoConsultingLoader implements ApplicationRunner {
     private final PayService pay;
     private final ClientCompanyService clients;
     private final OfferService offers;
+    private final ConsultingSettingsService settings;
     private final Clock clock;
 
     DemoConsultingLoader(
@@ -67,6 +70,7 @@ class DemoConsultingLoader implements ApplicationRunner {
             PayService pay,
             ClientCompanyService clients,
             OfferService offers,
+            ConsultingSettingsService settings,
             Clock clock) {
         this.tenants = tenants;
         this.users = users;
@@ -75,6 +79,7 @@ class DemoConsultingLoader implements ApplicationRunner {
         this.pay = pay;
         this.clients = clients;
         this.offers = offers;
+        this.settings = settings;
         this.clock = clock;
     }
 
@@ -92,12 +97,16 @@ class DemoConsultingLoader implements ApplicationRunner {
     private void populate() {
         users.addMember(new CreateUserRequest(
                 "admin@consulenza-demo.it", "Admin consulenza", "Demo-admin-2026", Set.of(SystemRole.ADMIN)));
+        UUID leadUser = account("elena", "Elena Marchetti", SystemRole.PROJECT_LEAD);
+        UUID javaUser = account("davide", "Davide Ferri", SystemRole.CONSULTANT);
         AgreementResponse metal = agreement("METALMECCANICA_INDUSTRIA");
         AgreementResponse retail = agreement("COMMERCIO_CONFCOMMERCIO");
-        UUID lead = person(EmployeeKind.EMPLOYEE, "Elena", "Marchetti", "Responsabile di commessa", "Analisi", null);
-        UUID java = person(EmployeeKind.EMPLOYEE, "Davide", "Ferri", "Sviluppatore senior", "Java, Spring", lead);
-        UUID web = person(EmployeeKind.EMPLOYEE, "Sofia", "Galli", "Sviluppatrice", "Angular, TypeScript", lead);
-        UUID external = person(EmployeeKind.EXTERNAL, "Luca", "Moretti", "Sistemista", "Linux, reti", lead);
+        UUID lead = person(
+                EmployeeKind.EMPLOYEE, "Elena", "Marchetti", "Responsabile di commessa", "Analisi", null, leadUser);
+        UUID java =
+                person(EmployeeKind.EMPLOYEE, "Davide", "Ferri", "Sviluppatore senior", "Java, Spring", lead, javaUser);
+        UUID web = person(EmployeeKind.EMPLOYEE, "Sofia", "Galli", "Sviluppatrice", "Angular, TypeScript", lead, null);
+        UUID external = person(EmployeeKind.EXTERNAL, "Luca", "Moretti", "Sistemista", "Linux, reti", lead, null);
         salary(lead, metal, "B3", "2838.99", "650");
         salary(java, metal, "C3", "2211.43", "300");
         salary(web, retail, "III", "2024.38", "0");
@@ -123,25 +132,30 @@ class DemoConsultingLoader implements ApplicationRunner {
                 .id();
         UUID accepted = offer(
                 client,
+                lead,
                 "Portale per i rivenditori",
                 line(java, "Sviluppo Java", WorkUnit.DAY, "420", "40"),
                 line(web, "Sviluppo Angular", WorkUnit.DAY, "360", "35"));
+        settings.updateActivities(
+                List.of(new ActivityDto(null, "Formazione", true), new ActivityDto(null, "Riunioni interne", true)));
         offers.recordOutcome(accepted, new OfferOutcomeRequest(true, null));
         offer(
                 client,
+                lead,
                 "Assistenza ai server",
                 line(external, "Assistenza sistemistica", WorkUnit.MONTH, "1500", "12"),
                 line(null, "Migrazione iniziale", WorkUnit.FIXED, "3200", "1"));
     }
 
-    private UUID offer(UUID client, String title, OfferLineRequest... lines) {
+    private UUID offer(UUID client, UUID manager, String title, OfferLineRequest... lines) {
         LocalDate today = LocalDate.now(clock);
         return offers.create(new OfferRequest(
                         client,
+                        manager,
                         "Bruna Neri",
                         "bruna.neri@example.com",
                         title,
-                        today.plusWeeks(2),
+                        today.withDayOfMonth(1),
                         today.plusMonths(6),
                         today.plusDays(30),
                         null,
@@ -149,6 +163,12 @@ class DemoConsultingLoader implements ApplicationRunner {
                         null,
                         List.of(lines)))
                 .id();
+    }
+
+    private UUID account(String user, String name, SystemRole role) {
+        return users.addMember(
+                        new CreateUserRequest(user + "@consulenza-demo.it", name, "Demo-staff-2026", Set.of(role)))
+                .userId();
     }
 
     private static OfferLineRequest line(
@@ -166,10 +186,16 @@ class DemoConsultingLoader implements ApplicationRunner {
     }
 
     private UUID person(
-            EmployeeKind kind, String firstName, String lastName, String job, String skills, @Nullable UUID manager) {
+            EmployeeKind kind,
+            String firstName,
+            String lastName,
+            String job,
+            String skills,
+            @Nullable UUID manager,
+            @Nullable UUID user) {
         return employees
                 .create(new EmployeeRequest(
-                        kind, firstName, lastName, null, null, null, null, job, skills, manager, null, null, true))
+                        kind, firstName, lastName, null, null, null, null, job, skills, manager, user, null, true))
                 .id();
     }
 

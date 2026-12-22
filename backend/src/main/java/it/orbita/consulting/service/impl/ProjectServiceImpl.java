@@ -1,8 +1,12 @@
 package it.orbita.consulting.service.impl;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
@@ -12,28 +16,38 @@ import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.consulting.dao.ClientCompanyRepository;
 import it.orbita.consulting.dao.ProjectRepository;
+import it.orbita.consulting.dao.TimesheetRepository;
+import it.orbita.consulting.dto.ProjectLineRequest;
 import it.orbita.consulting.dto.ProjectLineResponse;
 import it.orbita.consulting.dto.ProjectRequest;
 import it.orbita.consulting.dto.ProjectResponse;
 import it.orbita.consulting.entity.ClientCompany;
+import it.orbita.consulting.entity.ConsultingSettings;
 import it.orbita.consulting.entity.Offer;
 import it.orbita.consulting.entity.Project;
 import it.orbita.consulting.entity.ProjectLine;
 import it.orbita.consulting.exception.ConsultingErrorCode;
+import it.orbita.consulting.model.ProjectStatus;
+import it.orbita.consulting.model.TimesheetStatus;
 import it.orbita.consulting.service.ProjectService;
 import it.orbita.shared.activity.ActivityLog;
+import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 
 @Service
 @Transactional(readOnly = true)
 class ProjectServiceImpl implements ProjectService {
 
+    private static final BigDecimal HUNDRED = new BigDecimal(100);
     private static final String ACTIVITY = "CONSULTING_PROJECT_CHANGED";
 
     private final ProjectRepository projects;
     private final ClientCompanyRepository clients;
     private final ConsultantServiceImpl consultants;
     private final ConsultingNumberServiceImpl numbers;
+    private final TimesheetRepository timesheets;
+    private final ConsultingSettingsServiceImpl settings;
+    private final ConsultingScopeServiceImpl scope;
     private final ActivityLog activities;
 
     ProjectServiceImpl(
@@ -41,11 +55,17 @@ class ProjectServiceImpl implements ProjectService {
             ClientCompanyRepository clients,
             ConsultantServiceImpl consultants,
             ConsultingNumberServiceImpl numbers,
+            TimesheetRepository timesheets,
+            ConsultingSettingsServiceImpl settings,
+            ConsultingScopeServiceImpl scope,
             ActivityLog activities) {
         this.projects = projects;
         this.clients = clients;
         this.consultants = consultants;
         this.numbers = numbers;
+        this.timesheets = timesheets;
+        this.settings = settings;
+        this.scope = scope;
         this.activities = activities;
     }
 
@@ -54,8 +74,11 @@ class ProjectServiceImpl implements ProjectService {
         Map<UUID, String> people = consultants.names();
         Map<UUID, String> companies =
                 clients.findAll().stream().collect(Collectors.toMap(ClientCompany::getId, ClientCompany::getName));
+        ConsultingScopeServiceImpl.Scope visible = scope.current();
+        Usage usage = usage();
         return projects.findAllWithLines().stream()
-                .map(project -> toResponse(project, companies.get(project.getClientId()), people))
+                .filter(visible::includes)
+                .map(project -> toResponse(project, companies.get(project.getClientId()), people, usage))
                 .toList();
     }
 
@@ -75,7 +98,13 @@ class ProjectServiceImpl implements ProjectService {
     public void createFrom(Offer offer) {
         Project project = new Project(numbers.nextProject(), offer.getId());
         project.update(new Project.Details(
-                offer.getClientId(), null, offer.getTitle(), null, offer.getStartsOn(), offer.getEndsOn(), null));
+                offer.getClientId(),
+                offer.getManagerId(),
+                offer.getTitle(),
+                null,
+                offer.getStartsOn(),
+                offer.getEndsOn(),
+                null));
         project.replaceLines(offer.getLines().stream()
                 .map(line -> new Project.LineChange(
                         null,
@@ -98,6 +127,7 @@ class ProjectServiceImpl implements ProjectService {
         Map<UUID, String> people = consultants.names();
         String client = clientName(request.clientId());
         Project project = require(id);
+        requireUntouched(project, request);
         apply(project, request, people);
         activities.record(ACTIVITY, "Commessa " + project.getNumber() + " modificata");
         return toResponse(projects.saveAndFlush(project), client, people);
@@ -121,14 +151,39 @@ class ProjectServiceImpl implements ProjectService {
         return toResponse(project, clientName(project.getClientId()), consultants.names());
     }
 
-    private static void apply(Project project, ProjectRequest request, Map<UUID, String> people) {
+    /** Una riga con delle ore non si toglie e non passa a un'altra persona. */
+    private void requireUntouched(Project project, ProjectRequest request) {
+        Map<UUID, ProjectLineRequest> kept = request.lines().stream()
+                .filter(line -> line.id() != null)
+                .collect(Collectors.toMap(ProjectLineRequest::id, Function.identity(), (first, second) -> first));
+        List<ProjectLine> changed = project.getLines().stream()
+                .filter(line -> {
+                    ProjectLineRequest after = kept.get(line.getId());
+                    return after == null || !Objects.equals(after.employeeId(), line.getEmployeeId());
+                })
+                .toList();
+        if (changed.isEmpty()) {
+            return;
+        }
+        List<UUID> used =
+                timesheets.usedLines(changed.stream().map(ProjectLine::getId).toList());
+        changed.stream().filter(line -> used.contains(line.getId())).findFirst().ifPresent(line -> {
+            throw new BusinessRuleException(
+                    ConsultingErrorCode.PROJECT_LINE_USED,
+                    "Su \"" + line.getDescription()
+                            + "\" ci sono gia' delle ore: non si puo' togliere ne' passare a un'altra persona."
+                            + " Metti una data di fine e aggiungi una riga nuova");
+        });
+    }
+
+    private void apply(Project project, ProjectRequest request, Map<UUID, String> people) {
         ConsultantServiceImpl.require(people, request.managerId(), ConsultingErrorCode.INVALID_PROJECT);
         request.lines()
                 .forEach(line ->
                         ConsultantServiceImpl.require(people, line.employeeId(), ConsultingErrorCode.INVALID_PROJECT));
         project.update(new Project.Details(
                 request.clientId(),
-                request.managerId(),
+                scope.current().manager(request.managerId()),
                 request.title(),
                 request.purchaseOrder(),
                 request.startsOn(),
@@ -149,7 +204,9 @@ class ProjectServiceImpl implements ProjectService {
     }
 
     private Project require(UUID id) {
-        return projects.findById(id).orElseThrow(() -> new ResourceNotFoundException("Commessa", id));
+        return projects.findById(id)
+                .filter(scope.current()::includes)
+                .orElseThrow(() -> new ResourceNotFoundException("Commessa", id));
     }
 
     private String clientName(UUID clientId) {
@@ -158,7 +215,46 @@ class ProjectServiceImpl implements ProjectService {
                 .orElseThrow(() -> new ResourceNotFoundException("Azienda cliente", clientId));
     }
 
-    private static ProjectResponse toResponse(Project p, String clientName, Map<UUID, String> people) {
+    /** Ore usate per riga e come confrontarle con il budget. */
+    private record Usage(Map<UUID, BigDecimal> hours, BigDecimal hoursPerDay, int alertPercent) {
+
+        BigDecimal of(ProjectLine line) {
+            return hours.getOrDefault(line.getId(), BigDecimal.ZERO);
+        }
+
+        @Nullable
+        BigDecimal inUnits(ProjectLine line) {
+            return switch (line.getUnit()) {
+                case HOUR -> of(line);
+                case DAY -> of(line).divide(hoursPerDay, 2, RoundingMode.HALF_UP);
+                case MONTH, FIXED -> null;
+            };
+        }
+
+        boolean nearlyOver(ProjectLine line) {
+            BigDecimal used = inUnits(line);
+            return used != null
+                    && used.signum() > 0
+                    && used.multiply(HUNDRED).compareTo(line.getBudget().multiply(BigDecimal.valueOf(alertPercent)))
+                            >= 0;
+        }
+    }
+
+    private Usage usage() {
+        ConsultingSettings current = settings.current();
+        return new Usage(
+                timesheets.hoursByLine(List.of(TimesheetStatus.SUBMITTED, TimesheetStatus.APPROVED)).stream()
+                        .collect(Collectors.toMap(
+                                TimesheetRepository.LineHours::getLineId, TimesheetRepository.LineHours::getHours)),
+                current.getHoursPerDay(),
+                current.getBudgetAlertPercent());
+    }
+
+    private ProjectResponse toResponse(Project p, String clientName, Map<UUID, String> people) {
+        return toResponse(p, clientName, people, usage());
+    }
+
+    private static ProjectResponse toResponse(Project p, String clientName, Map<UUID, String> people, Usage usage) {
         return new ProjectResponse(
                 p.getId(),
                 p.getNumber(),
@@ -184,9 +280,12 @@ class ProjectServiceImpl implements ProjectService {
                                 line.getBudget(),
                                 line.getStartsOn(),
                                 line.getEndsOn(),
-                                line.total()))
+                                line.total(),
+                                usage.of(line),
+                                usage.inUnits(line)))
                         .toList(),
-                p.total());
+                p.total(),
+                p.getStatus() == ProjectStatus.ACTIVE && p.getLines().stream().anyMatch(usage::nearlyOver));
     }
 
     private static @Nullable String nameOf(Map<UUID, String> people, @Nullable UUID id) {

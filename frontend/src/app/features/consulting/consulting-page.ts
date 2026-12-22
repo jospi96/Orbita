@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { AuthSession } from '@core/auth/auth-session';
 import { ClientsSection } from './sections/clients-section';
 import { ConsultingSettingsSection } from './sections/consulting-settings-section';
 import { OffersSection } from './sections/offers-section';
@@ -51,6 +52,8 @@ export class ConsultingPage {
     { id: 'offerte', label: 'Offerte' },
     { id: 'commesse', label: 'Commesse' },
     { id: 'clienti', label: 'Clienti' },
-    { id: 'impostazioni', label: 'Impostazioni' },
+    ...(inject(AuthSession).can('CONSULTING_MANAGE')
+      ? [{ id: 'impostazioni', label: 'Impostazioni' } as const]
+      : []),
   ];
 }

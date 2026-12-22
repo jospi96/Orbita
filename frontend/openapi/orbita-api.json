@@ -1,6 +1,93 @@
 {
   "components" : {
     "schemas" : {
+      "AbsenceRequest" : {
+        "properties" : {
+          "certificate" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "hours" : {
+            "maximum" : 24,
+            "minimum" : 0.5,
+            "type" : "number"
+          },
+          "note" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "VACATION", "PERMIT", "SICKNESS", "UNPAID", "OTHER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "endsOn", "startsOn", "type" ],
+        "type" : "object"
+      },
+      "AbsenceResponse" : {
+        "properties" : {
+          "balance" : {
+            "$ref" : "#/components/schemas/LeaveBalance"
+          },
+          "certificate" : {
+            "type" : [ "string", "null" ]
+          },
+          "decidedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "employeeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "hours" : {
+            "type" : [ "number", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "APPROVED", "REJECTED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "totalHours" : {
+            "type" : "number"
+          },
+          "type" : {
+            "enum" : [ "VACATION", "PERMIT", "SICKNESS", "UNPAID", "OTHER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "certificate", "decidedBy", "employeeId", "employeeName", "endsOn", "hours", "id", "note", "reason", "startsOn", "status", "totalHours", "type" ],
+        "type" : "object"
+      },
       "AccountOption" : {
         "properties" : {
           "displayName" : {
@@ -62,6 +149,24 @@
           }
         },
         "required" : [ "cancellableUntil", "currency", "items", "number", "placedAt", "returnUntil", "returnable", "status", "statusName", "token", "total", "url" ],
+        "type" : "object"
+      },
+      "ActivityDto" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "id", "name" ],
         "type" : "object"
       },
       "ActivityResponse" : {
@@ -1411,6 +1516,21 @@
         "required" : [ "active", "city", "contacts", "country", "endOfMonth", "id", "line", "name", "notes", "paymentDays", "pec", "postalCode", "province", "sdiCode", "taxCode", "vatId" ],
         "type" : "object"
       },
+      "ClosureDto" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "day", "name" ],
+        "type" : "object"
+      },
       "ConsultantOption" : {
         "properties" : {
           "active" : {
@@ -1435,6 +1555,17 @@
       },
       "ConsultingSettingsDto" : {
         "properties" : {
+          "budgetAlertPercent" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "hoursPerDay" : {
+            "maximum" : 24,
+            "minimum" : 1,
+            "type" : "number"
+          },
           "letterhead" : {
             "maxLength" : 1000,
             "minLength" : 0,
@@ -1458,7 +1589,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "letterhead", "notificationEmail", "offerTerms", "offerValidDays" ],
+        "required" : [ "budgetAlertPercent", "hoursPerDay", "letterhead", "notificationEmail", "offerTerms", "offerValidDays" ],
         "type" : "object"
       },
       "ContactPageResponse" : {
@@ -1883,7 +2014,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD", "CONSULTANT" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1913,7 +2044,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "CONSULTING_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1921,7 +2052,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD", "CONSULTANT" ],
               "type" : "string"
             },
             "type" : "array",
@@ -2283,6 +2414,20 @@
           }
         },
         "required" : [ "brands", "categories", "channels", "countries", "current", "from", "granularity", "previous", "products", "series", "stock", "to" ],
+        "type" : "object"
+      },
+      "DecisionRequest" : {
+        "properties" : {
+          "approved" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "approved" ],
         "type" : "object"
       },
       "DiscountCodeDto" : {
@@ -3136,6 +3281,116 @@
         "required" : [ "annualCost", "annualGross", "contributions", "dailyCost", "hourlyCost", "monthlyGross", "severance", "workableHours" ],
         "type" : "object"
       },
+      "LeaveAccountRequest" : {
+        "properties" : {
+          "countedFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "permitOpening" : {
+            "maximum" : 5000,
+            "minimum" : -2000,
+            "type" : "number"
+          },
+          "permitYear" : {
+            "maximum" : 1000,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "vacationOpening" : {
+            "maximum" : 5000,
+            "minimum" : -2000,
+            "type" : "number"
+          },
+          "vacationYear" : {
+            "maximum" : 1000,
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "countedFrom", "permitOpening", "vacationOpening" ],
+        "type" : "object"
+      },
+      "LeaveAccountResponse" : {
+        "properties" : {
+          "countedFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "employeeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "permit" : {
+            "$ref" : "#/components/schemas/LeaveBalance"
+          },
+          "permitOpening" : {
+            "type" : "number"
+          },
+          "permitYear" : {
+            "type" : [ "number", "null" ]
+          },
+          "vacation" : {
+            "$ref" : "#/components/schemas/LeaveBalance"
+          },
+          "vacationOpening" : {
+            "type" : "number"
+          },
+          "vacationYear" : {
+            "type" : [ "number", "null" ]
+          }
+        },
+        "required" : [ "countedFrom", "employeeId", "employeeName", "permitOpening", "permitYear", "vacationOpening", "vacationYear" ],
+        "type" : "object"
+      },
+      "LeaveArea" : {
+        "properties" : {
+          "absences" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AbsenceResponse"
+            },
+            "type" : "array"
+          },
+          "dailyHours" : {
+            "type" : "number"
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "permit" : {
+            "$ref" : "#/components/schemas/LeaveBalance"
+          },
+          "vacation" : {
+            "$ref" : "#/components/schemas/LeaveBalance"
+          }
+        },
+        "required" : [ "absences", "dailyHours", "employeeName" ],
+        "type" : "object"
+      },
+      "LeaveBalance" : {
+        "properties" : {
+          "accrued" : {
+            "type" : "number"
+          },
+          "available" : {
+            "type" : "number"
+          },
+          "pending" : {
+            "type" : "number"
+          },
+          "taken" : {
+            "type" : "number"
+          },
+          "yearEnd" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "accrued", "available", "pending", "taken", "yearEnd" ],
+        "type" : "object"
+      },
       "ListingPageResponse" : {
         "properties" : {
           "items" : {
@@ -3479,7 +3734,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD", "CONSULTANT" ],
               "type" : "string"
             },
             "type" : "array",
@@ -3893,6 +4148,10 @@
             "minItems" : 0,
             "type" : "array"
           },
+          "managerId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
           "message" : {
             "maxLength" : 2000,
             "minLength" : 0,
@@ -3965,6 +4224,10 @@
             },
             "type" : "array"
           },
+          "managerId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
           "message" : {
             "type" : [ "string", "null" ]
           },
@@ -4007,7 +4270,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "answeredAt", "answeredBy", "clientId", "clientName", "contactEmail", "contactName", "declineReason", "endsOn", "expired", "id", "internalNote", "lines", "message", "number", "projectId", "sentAt", "startsOn", "status", "terms", "title", "token", "total", "url", "validUntil" ],
+        "required" : [ "answeredAt", "answeredBy", "clientId", "clientName", "contactEmail", "contactName", "declineReason", "endsOn", "expired", "id", "internalNote", "lines", "managerId", "message", "number", "projectId", "sentAt", "startsOn", "status", "terms", "title", "token", "total", "url", "validUntil" ],
         "type" : "object"
       },
       "OpenSupportRequest" : {
@@ -5198,7 +5461,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD", "CONSULTANT" ],
               "type" : "string"
             },
             "type" : "array",
@@ -5588,7 +5851,7 @@
         "properties" : {
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "CONSULTING_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -5624,7 +5887,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "CONSULTING_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "minItems" : 1,
@@ -5656,7 +5919,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "CONSULTING_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -5754,9 +6017,15 @@
           "unit" : {
             "enum" : [ "HOUR", "DAY", "MONTH", "FIXED" ],
             "type" : "string"
+          },
+          "used" : {
+            "type" : [ "number", "null" ]
+          },
+          "usedHours" : {
+            "type" : "number"
           }
         },
-        "required" : [ "budget", "description", "employeeId", "employeeName", "endsOn", "id", "rate", "startsOn", "total", "unit" ],
+        "required" : [ "budget", "description", "employeeId", "employeeName", "endsOn", "id", "rate", "startsOn", "total", "unit", "used", "usedHours" ],
         "type" : "object"
       },
       "ProjectRequest" : {
@@ -5806,6 +6075,9 @@
       },
       "ProjectResponse" : {
         "properties" : {
+          "budgetAlert" : {
+            "type" : "boolean"
+          },
           "clientId" : {
             "format" : "uuid",
             "type" : "string"
@@ -5862,7 +6134,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "clientId", "clientName", "endsOn", "id", "lines", "managerId", "managerName", "notes", "number", "offerId", "purchaseOrder", "startsOn", "status", "title", "total" ],
+        "required" : [ "budgetAlert", "clientId", "clientName", "endsOn", "id", "lines", "managerId", "managerName", "notes", "number", "offerId", "purchaseOrder", "startsOn", "status", "title", "total" ],
         "type" : "object"
       },
       "PublicCategory" : {
@@ -7480,14 +7752,14 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "CONSULTING_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
             "uniqueItems" : true
           },
           "role" : {
-            "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD" ],
+            "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD", "CONSULTANT" ],
             "type" : "string"
           }
         },
@@ -9481,7 +9753,7 @@
         "properties" : {
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD", "CONSULTANT" ],
               "type" : "string"
             },
             "type" : "array",
@@ -9738,6 +10010,155 @@
         },
         "type" : "object"
       },
+      "TimeEntryDto" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "hours" : {
+            "maximum" : 24,
+            "minimum" : 0.5,
+            "type" : "number"
+          },
+          "workId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "day", "hours", "workId" ],
+        "type" : "object"
+      },
+      "TimesheetRequest" : {
+        "properties" : {
+          "entries" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TimeEntryDto"
+            },
+            "maxItems" : 2000,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "entries" ],
+        "type" : "object"
+      },
+      "TimesheetResponse" : {
+        "properties" : {
+          "days" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WorkDay"
+            },
+            "type" : "array"
+          },
+          "decidedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "employeeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "entries" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TimeEntryDto"
+            },
+            "type" : "array"
+          },
+          "expectedHours" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "month" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "SUBMITTED", "APPROVED", "REJECTED" ],
+            "type" : "string"
+          },
+          "totalHours" : {
+            "type" : "number"
+          },
+          "works" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TimesheetWork"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "days", "decidedBy", "employeeId", "employeeName", "entries", "expectedHours", "id", "month", "reason", "status", "totalHours", "works" ],
+        "type" : "object"
+      },
+      "TimesheetSummary" : {
+        "properties" : {
+          "decidedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "month" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "SUBMITTED", "APPROVED", "REJECTED" ],
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "totalHours" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "decidedBy", "employeeName", "id", "month", "status", "submittedAt", "totalHours" ],
+        "type" : "object"
+      },
+      "TimesheetWork" : {
+        "properties" : {
+          "clientName" : {
+            "type" : [ "string", "null" ]
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "open" : {
+            "type" : "boolean"
+          },
+          "project" : {
+            "type" : [ "string", "null" ]
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "clientName", "endsOn", "id", "name", "open", "project", "startsOn" ],
+        "type" : "object"
+      },
       "TokenResponse" : {
         "properties" : {
           "accessToken" : {
@@ -9889,7 +10310,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD", "CONSULTANT" ],
               "type" : "string"
             },
             "type" : "array",
@@ -10351,6 +10772,52 @@
           }
         },
         "required" : [ "active", "description", "events", "id", "secret", "url" ],
+        "type" : "object"
+      },
+      "WorkCalendarDto" : {
+        "properties" : {
+          "closures" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ClosureDto"
+            },
+            "maxItems" : 200,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "workDays" : {
+            "items" : {
+              "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ],
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "closures", "workDays" ],
+        "type" : "object"
+      },
+      "WorkDay" : {
+        "properties" : {
+          "absence" : {
+            "enum" : [ "VACATION", "PERMIT", "SICKNESS", "UNPAID", "OTHER" ],
+            "type" : [ "string", "null" ]
+          },
+          "absenceHours" : {
+            "type" : "number"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "holiday" : {
+            "type" : [ "string", "null" ]
+          },
+          "hours" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "absence", "absenceHours", "day", "holiday", "hours" ],
         "type" : "object"
       },
       "WorkShiftRequest" : {
@@ -14834,6 +15301,81 @@
         "tags" : [ "Catalogo - Vetrina" ]
       }
     },
+    "/api/v1/consulting/activities" : {
+      "get" : {
+        "operationId" : "consultingSettingsActivities",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ActivityDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Attivita' interne, che non si fatturano",
+        "tags" : [ "Consulenza - Impostazioni" ]
+      },
+      "put" : {
+        "operationId" : "consultingSettingsUpdateActivities",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "items" : {
+                  "$ref" : "#/components/schemas/ActivityDto"
+                },
+                "type" : "array"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ActivityDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Salva le attivita' interne",
+        "tags" : [ "Consulenza - Impostazioni" ]
+      }
+    },
     "/api/v1/consulting/clients" : {
       "get" : {
         "operationId" : "clientCompanyList",
@@ -14980,6 +15522,162 @@
         },
         "summary" : "Persone da proporre o assegnare, senza dati economici",
         "tags" : [ "Consulenza - Impostazioni" ]
+      }
+    },
+    "/api/v1/consulting/my-timesheets/{month}" : {
+      "get" : {
+        "operationId" : "myTimesheetMine",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimesheetResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Le mie ore di un mese, con feste e assenze",
+        "tags" : [ "Consulenza - Le mie ore" ]
+      },
+      "put" : {
+        "operationId" : "myTimesheetSave",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimesheetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimesheetResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Salva tutte le ore di un mese",
+        "tags" : [ "Consulenza - Le mie ore" ]
+      }
+    },
+    "/api/v1/consulting/my-timesheets/{month}/submit" : {
+      "post" : {
+        "operationId" : "myTimesheetSubmit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimesheetResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Manda le ore al responsabile",
+        "tags" : [ "Consulenza - Le mie ore" ]
+      }
+    },
+    "/api/v1/consulting/my-timesheets/{month}/withdraw" : {
+      "post" : {
+        "operationId" : "myTimesheetWithdraw",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimesheetResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Riprende le ore prima della risposta",
+        "tags" : [ "Consulenza - Le mie ore" ]
       }
     },
     "/api/v1/consulting/offers" : {
@@ -15546,6 +16244,122 @@
         },
         "summary" : "Modifica i valori proposti per le offerte",
         "tags" : [ "Consulenza - Impostazioni" ]
+      }
+    },
+    "/api/v1/consulting/team-timesheets" : {
+      "get" : {
+        "operationId" : "teamTimesheetTeam",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TimesheetSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mesi in attesa e approvati nell'ultimo anno",
+        "tags" : [ "Consulenza - Approvazione ore" ]
+      }
+    },
+    "/api/v1/consulting/team-timesheets/{id}" : {
+      "get" : {
+        "operationId" : "teamTimesheetGet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimesheetResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ore di una persona in un mese",
+        "tags" : [ "Consulenza - Approvazione ore" ]
+      }
+    },
+    "/api/v1/consulting/team-timesheets/{id}/decision" : {
+      "post" : {
+        "operationId" : "teamTimesheetDecide",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecisionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimesheetResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Approva le ore o le rimanda indietro",
+        "tags" : [ "Consulenza - Approvazione ore" ]
       }
     },
     "/api/v1/customer-area/account" : {
@@ -26408,6 +27222,72 @@
         "tags" : [ "Personale - Contratti nazionali" ]
       }
     },
+    "/api/v1/workforce/calendar" : {
+      "get" : {
+        "operationId" : "leaveAccountWorkCalendar",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkCalendarDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Giorni di lavoro e chiusure aziendali",
+        "tags" : [ "Personale - Ferie e calendario" ]
+      },
+      "put" : {
+        "operationId" : "leaveAccountUpdateWorkCalendar",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WorkCalendarDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkCalendarDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica giorni di lavoro e chiusure aziendali",
+        "tags" : [ "Personale - Ferie e calendario" ]
+      }
+    },
     "/api/v1/workforce/employees" : {
       "get" : {
         "operationId" : "employeeList",
@@ -26738,6 +27618,188 @@
         "tags" : [ "Personale" ]
       }
     },
+    "/api/v1/workforce/leave-accounts" : {
+      "get" : {
+        "operationId" : "leaveAccountAccounts",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LeaveAccountResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Saldi delle persone attive",
+        "tags" : [ "Personale - Ferie e calendario" ]
+      }
+    },
+    "/api/v1/workforce/leave-accounts/{employeeId}" : {
+      "put" : {
+        "operationId" : "leaveAccountUpdateAccount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LeaveAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeaveAccountResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Corregge la partenza del saldo di una persona",
+        "tags" : [ "Personale - Ferie e calendario" ]
+      }
+    },
+    "/api/v1/workforce/my-absences" : {
+      "get" : {
+        "operationId" : "myAbsenceMine",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeaveArea"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "I miei saldi e le mie assenze",
+        "tags" : [ "Personale - Area personale" ]
+      },
+      "post" : {
+        "operationId" : "myAbsenceRequest",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AbsenceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AbsenceResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Chiede ferie o permessi, o comunica una malattia",
+        "tags" : [ "Personale - Area personale" ]
+      }
+    },
+    "/api/v1/workforce/my-absences/{id}/withdraw" : {
+      "post" : {
+        "operationId" : "myAbsenceWithdraw",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AbsenceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ritira una mia assenza",
+        "tags" : [ "Personale - Area personale" ]
+      }
+    },
     "/api/v1/workforce/pay/alerts" : {
       "get" : {
         "operationId" : "payAlerts",
@@ -26834,6 +27896,169 @@
         },
         "summary" : "Cambia i parametri del costo del lavoro",
         "tags" : [ "Personale - Stipendi" ]
+      }
+    },
+    "/api/v1/workforce/team-absences" : {
+      "get" : {
+        "operationId" : "teamAbsenceTeam",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AbsenceResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Assenze in attesa, in corso, future e recenti",
+        "tags" : [ "Personale - Approvazioni" ]
+      }
+    },
+    "/api/v1/workforce/team-absences/employees/{employeeId}" : {
+      "post" : {
+        "operationId" : "teamAbsenceRegister",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AbsenceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AbsenceResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Registra un'assenza per conto di una persona",
+        "tags" : [ "Personale - Approvazioni" ]
+      }
+    },
+    "/api/v1/workforce/team-absences/{id}/cancel" : {
+      "post" : {
+        "operationId" : "teamAbsenceCancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AbsenceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Annulla un'assenza, anche gia' approvata",
+        "tags" : [ "Personale - Approvazioni" ]
+      }
+    },
+    "/api/v1/workforce/team-absences/{id}/decision" : {
+      "post" : {
+        "operationId" : "teamAbsenceDecide",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecisionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AbsenceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Approva o rifiuta una richiesta",
+        "tags" : [ "Personale - Approvazioni" ]
       }
     }
   },

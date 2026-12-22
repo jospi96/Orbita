@@ -28,8 +28,12 @@ public final class TestTokens {
 
     /** Membro dello staff di un tenant creato dal test, con le authority indicate. */
     public static RequestPostProcessor staffOf(UUID tenant, String... authorities) {
-        return jwt().jwt(token ->
-                        token.subject(UUID.randomUUID().toString()).claim(OrbitaClaims.TENANT, tenant.toString()))
+        return userOf(tenant, UUID.randomUUID(), authorities);
+    }
+
+    /** Un utente preciso di un tenant, quando conta chi e' che chiama. */
+    public static RequestPostProcessor userOf(UUID tenant, UUID user, String... authorities) {
+        return jwt().jwt(token -> token.subject(user.toString()).claim(OrbitaClaims.TENANT, tenant.toString()))
                 .authorities(Arrays.stream(authorities)
                         .<GrantedAuthority>map(SimpleGrantedAuthority::new)
                         .toList());

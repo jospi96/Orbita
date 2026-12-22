@@ -34,7 +34,11 @@ export interface RoleResponse {
     | 'DISCOUNTS_MANAGE'
     | 'PERSONNEL_MANAGE'
     | 'SALARIES_MANAGE'
+    | 'ABSENCES_OWN'
+    | 'TEAM_APPROVE'
     | 'CONSULTING_MANAGE'
+    | 'CONSULTING_LEAD'
+    | 'TIMESHEET_OWN'
   >;
   role:
     | 'ADMIN'
@@ -46,5 +50,6 @@ export interface RoleResponse {
     | 'WAREHOUSE_KEEPER'
     | 'ACCOUNTANT'
     | 'HUMAN_RESOURCES'
-    | 'PROJECT_LEAD';
+    | 'PROJECT_LEAD'
+    | 'CONSULTANT';
 }

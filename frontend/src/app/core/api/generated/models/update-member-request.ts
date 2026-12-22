@@ -17,5 +17,6 @@ export interface UpdateMemberRequest {
     | 'ACCOUNTANT'
     | 'HUMAN_RESOURCES'
     | 'PROJECT_LEAD'
+    | 'CONSULTANT'
   >;
 }

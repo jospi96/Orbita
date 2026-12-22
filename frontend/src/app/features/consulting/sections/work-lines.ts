@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ConsultantOption } from '@core/api/generated/models';
 import { formatMoney } from '@shared/util/format';
 import { UNITS } from './labels';
-import { WorkLine, emptyLine, lineTotal, linesTotal } from './work-line';
+import { WorkLine, emptyLine, lineTotal, linesTotal, usedLabel } from './work-line';
 
 /** Righe di un'offerta o di una commessa: chi lavora, a che tariffa e per quanto. */
 @Component({
@@ -21,6 +21,7 @@ import { WorkLine, emptyLine, lineTotal, linesTotal } from './work-line';
             <th scope="col">Tariffa (€)</th>
             <th scope="col">{{ dates() ? 'Budget' : 'Quantità' }}</th>
             @if (dates()) {
+              <th scope="col" class="num">Usato</th>
               <th scope="col">Dal</th>
               <th scope="col">Al</th>
             }
@@ -88,6 +89,9 @@ import { WorkLine, emptyLine, lineTotal, linesTotal } from './work-line';
                 />
               </td>
               @if (dates()) {
+                <td class="num" [class.over]="(line.used ?? 0) > (line.quantity ?? 0)">
+                  {{ usedLabel(line) }}
+                </td>
                 <td>
                   <input
                     aria-label="Dal"
@@ -123,7 +127,7 @@ import { WorkLine, emptyLine, lineTotal, linesTotal } from './work-line';
             </tr>
           } @empty {
             <tr>
-              <td [attr.colspan]="dates() ? 9 : 7" class="muted">Nessuna riga ancora.</td>
+              <td [attr.colspan]="dates() ? 10 : 7" class="muted">Nessuna riga ancora.</td>
             </tr>
           }
         </tbody>
@@ -164,6 +168,9 @@ import { WorkLine, emptyLine, lineTotal, linesTotal } from './work-line';
       text-align: right;
       white-space: nowrap;
     }
+    .over {
+      color: var(--color-danger);
+    }
     .foot {
       display: flex;
       flex-wrap: wrap;
@@ -186,6 +193,7 @@ export class WorkLines {
   protected readonly units = UNITS;
   protected readonly money = formatMoney;
   protected readonly total = lineTotal;
+  protected readonly usedLabel = usedLabel;
   protected readonly sum = computed(() => linesTotal(this.lines()));
 
   /** Chi non lavora più si vede solo dove è già scelto. */

@@ -9,6 +9,7 @@ export interface OfferRequest {
   endsOn?: string;
   internalNote?: string;
   lines: Array<OfferLineRequest>;
+  managerId?: string;
   message?: string;
   startsOn?: string;
   terms?: string;

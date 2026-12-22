@@ -37,7 +37,11 @@ export interface CurrentUserResponse {
     | 'DISCOUNTS_MANAGE'
     | 'PERSONNEL_MANAGE'
     | 'SALARIES_MANAGE'
+    | 'ABSENCES_OWN'
+    | 'TEAM_APPROVE'
     | 'CONSULTING_MANAGE'
+    | 'CONSULTING_LEAD'
+    | 'TIMESHEET_OWN'
   >;
   roles: Array<
     | 'ADMIN'
@@ -50,6 +54,7 @@ export interface CurrentUserResponse {
     | 'ACCOUNTANT'
     | 'HUMAN_RESOURCES'
     | 'PROJECT_LEAD'
+    | 'CONSULTANT'
   >;
   superAdmin: boolean;
   tenantId: string | null;

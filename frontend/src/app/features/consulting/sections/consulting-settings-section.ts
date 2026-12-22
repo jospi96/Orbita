@@ -4,12 +4,13 @@ import { ConsultingSettingsDto } from '@core/api/generated/models';
 import { ConsulenzaImpostazioniService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { ActivitiesForm } from './activities-form';
 import { optional } from './labels';
 
 /** Valori proposti per le offerte nuove e testi del PDF. */
 @Component({
   selector: 'app-consulting-settings-section',
-  imports: [FormsModule, Alert],
+  imports: [FormsModule, Alert, ActivitiesForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
@@ -44,6 +45,29 @@ import { optional } from './labels';
                 [(ngModel)]="s.notificationEmail"
               />
             </label>
+            <label class="field">
+              Ore di una giornata venduta
+              <input
+                name="hoursPerDay"
+                type="number"
+                min="1"
+                max="24"
+                step="0.25"
+                required
+                [(ngModel)]="s.hoursPerDay"
+              />
+            </label>
+            <label class="field">
+              Avvisa quando il budget usato supera (%)
+              <input
+                name="budgetAlertPercent"
+                type="number"
+                min="1"
+                max="100"
+                required
+                [(ngModel)]="s.budgetAlertPercent"
+              />
+            </label>
           </div>
           <label class="field">
             Intestazione del PDF
@@ -70,6 +94,7 @@ import { optional } from './labels';
             </button>
           </div>
         </form>
+        <app-activities-form />
       }
     </div>
   `,
@@ -98,6 +123,8 @@ export class ConsultingSettingsSection {
       letterhead: optional(settings.letterhead) ?? null,
       offerTerms: optional(settings.offerTerms) ?? null,
       notificationEmail: optional(settings.notificationEmail) ?? null,
+      hoursPerDay: settings.hoursPerDay,
+      budgetAlertPercent: settings.budgetAlertPercent,
     };
     this.api.consultingSettingsUpdateSettings({ body }).subscribe({
       next: (s) => {

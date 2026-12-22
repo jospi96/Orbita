@@ -259,6 +259,8 @@ export class ProjectEditor implements OnInit {
         quantity: l.budget,
         startsOn: l.startsOn ?? '',
         endsOn: l.endsOn ?? '',
+        usedHours: l.usedHours,
+        used: l.used,
       })),
     );
   }

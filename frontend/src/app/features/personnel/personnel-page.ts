@@ -3,36 +3,38 @@ import { AuthSession } from '@core/auth/auth-session';
 import { AgreementsSection } from './sections/agreements-section';
 import { CostSettingsSection } from './sections/cost-settings-section';
 import { EmployeesSection } from './sections/employees-section';
+import { LeaveAccountsSection } from './sections/leave-accounts-section';
 
-type Tab = 'persone' | 'contratti' | 'costo';
+type Tab = 'persone' | 'ferie' | 'contratti' | 'costo';
 
 /** Gestione personale: persone, contratti nazionali e parametri del costo del lavoro. */
 @Component({
   selector: 'app-personnel-page',
-  imports: [EmployeesSection, AgreementsSection, CostSettingsSection],
+  imports: [EmployeesSection, LeaveAccountsSection, AgreementsSection, CostSettingsSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page page--wide">
       <div class="page-header">
         <h1>Gestione personale</h1>
       </div>
-      @if (tabs().length > 1) {
-        <div class="tabs" role="tablist">
-          @for (t of tabs(); track t.id) {
-            <button
-              type="button"
-              role="tab"
-              [attr.aria-selected]="tab() === t.id"
-              (click)="tab.set(t.id)"
-            >
-              {{ t.label }}
-            </button>
-          }
-        </div>
-      }
+      <div class="tabs" role="tablist">
+        @for (t of tabs(); track t.id) {
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="tab() === t.id"
+            (click)="tab.set(t.id)"
+          >
+            {{ t.label }}
+          </button>
+        }
+      </div>
       @switch (tab()) {
         @case ('persone') {
           <app-employees-section [salaries]="salaries()" />
+        }
+        @case ('ferie') {
+          <app-leave-accounts-section />
         }
         @case ('contratti') {
           <app-agreements-section />
@@ -52,6 +54,7 @@ export class PersonnelPage {
   protected readonly tab = signal<Tab>('persone');
   protected readonly tabs = computed<readonly { id: Tab; label: string }[]>(() => [
     { id: 'persone', label: 'Persone' },
+    { id: 'ferie', label: 'Ferie e calendario' },
     ...(this.salaries()
       ? ([
           { id: 'contratti', label: 'Contratti nazionali' },

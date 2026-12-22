@@ -26,6 +26,15 @@ export const ECOMMERCE_PERMISSIONS: readonly Permission[] = [
   'INTEGRATIONS_MANAGE',
 ];
 
+export const CONSULTING_PERMISSIONS: readonly Permission[] = [
+  'CONSULTING_MANAGE',
+  'CONSULTING_LEAD',
+];
+/** Area personale: ore, ferie e permessi di chi ha fatto l'accesso. */
+export const AREA_PERMISSIONS: readonly Permission[] = ['TIMESHEET_OWN', 'ABSENCES_OWN'];
+/** Ore e assenze a cui rispondere. */
+export const APPROVAL_PERMISSIONS: readonly Permission[] = ['TEAM_APPROVE', 'PERSONNEL_MANAGE'];
+
 /** Prima pagina della sezione E-commerce che l'utente puo' aprire: negozio, catalogo, fatturazione, report, marketing o integrazioni. */
 export function ecommerceHome(session: AuthSession): string {
   if (session.canAny(SHOP_PERMISSIONS)) {
@@ -60,7 +69,7 @@ export function homePath(session: AuthSession): string {
   if (session.can('INVENTORY_MANAGE')) {
     return '/magazzino';
   }
-  if (session.can('CONSULTING_MANAGE')) {
+  if (session.canAny(CONSULTING_PERMISSIONS)) {
     return '/consulenza';
   }
   if (session.can('PERSONNEL_MANAGE')) {
@@ -72,7 +81,10 @@ export function homePath(session: AuthSession): string {
   if (session.can('SUPPORT_MANAGE')) {
     return '/assistenza';
   }
-  return session.can('USERS_MANAGE') ? '/utenti' : '/account';
+  if (session.can('USERS_MANAGE')) {
+    return '/utenti';
+  }
+  return session.canAny(AREA_PERMISSIONS) ? '/area' : '/account';
 }
 
 /** Permessi della gestione salone (servizi, staff, orari): esistono solo con il modulo Agenda. */

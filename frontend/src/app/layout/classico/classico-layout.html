@@ -31,8 +31,14 @@
     @if (session.can('INVENTORY_MANAGE')) {
       <a routerLink="/magazzino" routerLinkActive="active">Magazzino</a>
     }
-    @if (session.can('CONSULTING_MANAGE')) {
+    @if (session.can('CONSULTING_MANAGE') || session.can('CONSULTING_LEAD')) {
       <a routerLink="/consulenza" routerLinkActive="active">Consulenza</a>
+    }
+    @if (session.can('TIMESHEET_OWN') || session.can('ABSENCES_OWN')) {
+      <a routerLink="/area" routerLinkActive="active">Area personale</a>
+    }
+    @if (session.can('TEAM_APPROVE') || session.can('PERSONNEL_MANAGE')) {
+      <a routerLink="/approvazioni" routerLinkActive="active">Approvazioni</a>
     }
     @if (session.can('PERSONNEL_MANAGE')) {
       <a routerLink="/personale" routerLinkActive="active">Personale</a>
