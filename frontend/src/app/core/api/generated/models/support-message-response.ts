@@ -3,6 +3,7 @@
 
 export interface SupportMessageResponse {
   authorName: string;
+  automatic: boolean;
   body: string;
   fromStaff: boolean;
   sentAt: string;

@@ -402,7 +402,7 @@ class CustomerAreaIntegrationTest {
 
     private void questionsGoTo(String email) throws Exception {
         String url = "/api/v1/support/settings";
-        String body = "{\"staffEmail\":\"" + email + "\"}";
+        String body = "{\"staffEmail\":\"" + email + "\",\"assistantEnabled\":true}";
         // Chi risponde soltanto non decide a chi arrivano le domande.
         staff(put(url), body).andExpect(status().isForbidden());
         mvc.perform(put(url).with(TestTokens.staffOf(salon, "LOCATIONS_CONFIGURE"))

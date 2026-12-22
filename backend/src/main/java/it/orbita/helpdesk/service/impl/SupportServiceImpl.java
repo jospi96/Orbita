@@ -99,7 +99,11 @@ class SupportServiceImpl implements SupportService {
     static List<SupportMessageResponse> messages(SupportRequest request) {
         return request.getMessages().stream()
                 .map(message -> new SupportMessageResponse(
-                        message.isFromStaff(), message.getAuthorName(), message.getBody(), message.getSentAt()))
+                        message.isFromStaff(),
+                        message.isAutomatic(),
+                        message.getAuthorName(),
+                        message.getBody(),
+                        message.getSentAt()))
                 .toList();
     }
 

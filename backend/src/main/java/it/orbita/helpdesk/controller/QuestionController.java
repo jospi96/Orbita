@@ -21,6 +21,7 @@ import it.orbita.customer.service.CustomerAccountService;
 import it.orbita.helpdesk.dto.CustomerSupportResponse;
 import it.orbita.helpdesk.dto.QuestionRequest;
 import it.orbita.helpdesk.dto.QuestionResponse;
+import it.orbita.helpdesk.dto.QuestionsInfoResponse;
 import it.orbita.helpdesk.dto.SupportMessageRequest;
 import it.orbita.helpdesk.service.QuestionService;
 import it.orbita.shared.web.ApiPaths;
@@ -57,5 +58,17 @@ class QuestionController {
     @Operation(summary = "Il cliente scrive ancora: la domanda torna da gestire")
     CustomerSupportResponse write(@PathVariable String token, @Valid @RequestBody SupportMessageRequest body) {
         return support.write(token, body.message());
+    }
+
+    @PostMapping("/{token}/operator")
+    @Operation(summary = "Il cliente chiede una persona: l'assistente automatico non risponde piu'")
+    CustomerSupportResponse askForOperator(@PathVariable String token) {
+        return support.askForOperator(token);
+    }
+
+    @GetMapping
+    @Operation(summary = "Se alle domande standard risponde un assistente automatico")
+    QuestionsInfoResponse info() {
+        return support.info();
     }
 }

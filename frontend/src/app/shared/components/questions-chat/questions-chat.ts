@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable, Subscription } from 'rxjs';
-import { CustomerSupportResponse } from '@core/api/generated/models';
+import { CustomerSupportResponse, SupportMessageResponse } from '@core/api/generated/models';
 import { AreaClienteDomandeService } from '@core/api/generated/services';
 import { problemCode } from '@core/errors/problem-message';
 import { TenantStore } from '@core/tenant/tenant.store';
@@ -22,6 +22,9 @@ import { Alert } from '@shared/ui/alert/alert';
 
 /** Ogni quanto si guarda se lo staff ha risposto, con la pagina in vista. */
 const REFRESH_MS = 15_000;
+/** Subito dopo un messaggio puo' rispondere l'assistente automatico: si guarda piu' spesso. */
+const QUICK_REFRESH_MS = 2_000;
+const QUICK_REFRESHES = 12;
 
 /** Testi della chat: chi la usa li traduce tutti, se la sua pagina ha piu' lingue. */
 export type QuestionsText =
@@ -37,6 +40,12 @@ export type QuestionsText =
   | 'Domanda ricevuta. Ti rispondiamo qui e per email a {0}.'
   | 'Questa conversazione è chiusa.'
   | 'Questo link non è più valido.'
+  | 'Chiudi'
+  | 'Hai una nuova risposta'
+  | 'Assistente automatico'
+  | 'Parla con una persona'
+  | 'Una persona ti risponderà appena possibile.'
+  | 'Un assistente automatico può rispondere subito: non scrivere dati sensibili.'
   | 'Nuova domanda';
 
 /** Chi scrive, se e' entrato con il suo account. */
@@ -59,6 +68,7 @@ export interface QuestionsCustomer {
             {{ t('Nuova domanda') }}
           </button>
         }
+        <ng-content />
       </header>
       <div class="messages" #messages role="log" tabindex="0" [attr.aria-label]="t('Domande')">
         <div class="bubble staff">
@@ -67,7 +77,7 @@ export interface QuestionsCustomer {
         @for (m of talk()?.messages; track $index) {
           <div class="bubble" [class.staff]="m.fromStaff">
             <p>{{ m.body }}</p>
-            <small>{{ m.fromStaff ? m.authorName : t('Tu') }} · {{ when(m.sentAt) }}</small>
+            <small>{{ author(m) }} · {{ when(m.sentAt) }}</small>
           </div>
         }
         @if (sentTo(); as email) {
@@ -75,10 +85,23 @@ export interface QuestionsCustomer {
             {{ t('Domanda ricevuta. Ti rispondiamo qui e per email a {0}.', email) }}
           </p>
         }
+        @if (waitingForOperator()) {
+          <p class="note" role="status">{{ t('Una persona ti risponderà appena possibile.') }}</p>
+        }
         @if (talk()?.status === 'CLOSED') {
           <p class="note">{{ t('Questa conversazione è chiusa.') }}</p>
         }
       </div>
+      @if (canAskForOperator()) {
+        <button
+          class="btn btn--small person"
+          type="button"
+          [disabled]="busy()"
+          (click)="askForOperator()"
+        >
+          {{ t('Parla con una persona') }}
+        </button>
+      }
       @if (error(); as message) {
         <app-alert>{{ message }}</app-alert>
       }
@@ -130,6 +153,11 @@ export interface QuestionsCustomer {
           </div>
           @if (!token() && !customer()) {
             <small class="muted">{{ t('Usiamo nome ed email solo per risponderti.') }}</small>
+          }
+          @if (!token() && assistant()) {
+            <small class="muted">{{
+              t('Un assistente automatico può rispondere subito: non scrivere dati sensibili.')
+            }}</small>
           }
         </form>
       }
@@ -185,6 +213,9 @@ export interface QuestionsCustomer {
     .note {
       text-align: center;
     }
+    .person {
+      justify-self: center;
+    }
     form {
       display: grid;
       gap: 0.75rem;
@@ -219,6 +250,8 @@ export class QuestionsChat {
   readonly language = input('it');
   readonly translate = input<(text: QuestionsText, ...values: string[]) => string>(fill);
   readonly problem = input.required<(error: unknown) => string>();
+  /** Falso se la chat e' chiusa dietro la sua icona: le risposte che arrivano contano come non lette. */
+  readonly visible = input(true);
 
   /** Ogni azienda e ogni account ha la sua conversazione: su un computer condiviso non si mescolano. */
   private readonly storageKey = computed(
@@ -228,6 +261,27 @@ export class QuestionsChat {
     () => this.link() ?? localStorage.getItem(this.storageKey()),
   );
   protected readonly talk = signal<CustomerSupportResponse | null>(null);
+  /** Risposte che il cliente non ha ancora visto. */
+  readonly unread = computed(() => Math.max(0, this.answers() - this.seen()));
+  private readonly answers = computed(
+    () => this.talk()?.messages.filter((m) => m.fromStaff).length ?? 0,
+  );
+  private readonly seen = signal(0);
+  /** Se alle domande standard risponde un assistente automatico. */
+  protected readonly assistant = signal(false);
+  protected readonly canAskForOperator = computed(() => {
+    const talk = this.talk();
+    return (
+      !!talk &&
+      talk.status !== 'CLOSED' &&
+      !talk.operatorRequested &&
+      (talk.messages.at(-1)?.automatic ?? false)
+    );
+  });
+  protected readonly waitingForOperator = computed(() => {
+    const talk = this.talk();
+    return !!talk && talk.status === 'OPEN' && talk.operatorRequested;
+  });
   protected readonly sentTo = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -240,6 +294,8 @@ export class QuestionsChat {
     () => new Intl.DateTimeFormat(this.language(), { dateStyle: 'short', timeStyle: 'short' }),
   );
   private loading?: Subscription;
+  private timer?: ReturnType<typeof setTimeout>;
+  private quickRefreshes = 0;
 
   constructor() {
     effect(() => {
@@ -255,25 +311,57 @@ export class QuestionsChat {
     });
     // L'ultimo messaggio resta in vista.
     effect(() => {
-      if (this.talk()) {
+      if (this.talk() && this.visible()) {
         const el = this.messages().nativeElement;
         setTimeout(() => (el.scrollTop = el.scrollHeight));
       }
     });
-    const timer = setInterval(() => {
+    effect(() => {
       const token = this.token();
-      if (token && !document.hidden && !this.busy() && this.talk()?.status !== 'CLOSED') {
-        this.load(token);
+      const answers = this.answers();
+      const visible = this.visible();
+      untracked(() => {
+        if (token && this.talk() && visible) {
+          localStorage.setItem(seenKey(token), String(answers));
+          this.seen.set(answers);
+        } else {
+          this.seen.set(Number(token ? localStorage.getItem(seenKey(token)) : 0));
+        }
+      });
+    });
+    let asked = false;
+    effect(() => {
+      if (this.visible() && !this.token() && this.tenants.tenantId() && !asked) {
+        asked = true;
+        // Se non si sa, la chat funziona lo stesso.
+        this.api
+          .questionInfo()
+          .subscribe({ next: (i) => this.assistant.set(i.assistant), error: () => undefined });
       }
-    }, REFRESH_MS);
+    });
+    this.refreshLater();
     inject(DestroyRef).onDestroy(() => {
-      clearInterval(timer);
+      clearTimeout(this.timer);
       this.loading?.unsubscribe();
     });
   }
 
   protected t(text: QuestionsText, ...values: string[]): string {
     return this.translate()(text, ...values);
+  }
+
+  protected author(message: SupportMessageResponse): string {
+    if (message.automatic) {
+      return this.t('Assistente automatico');
+    }
+    return message.fromStaff ? message.authorName : this.t('Tu');
+  }
+
+  protected askForOperator(): void {
+    const token = this.token();
+    if (token) {
+      this.run(this.api.questionAskForOperator({ token }), (talk) => this.talk.set(talk));
+    }
   }
 
   protected when(iso: string): string {
@@ -308,6 +396,10 @@ export class QuestionsChat {
   }
 
   protected startOver(): void {
+    const token = this.token();
+    if (token) {
+      localStorage.removeItem(seenKey(token));
+    }
     localStorage.removeItem(this.storageKey());
     this.sentTo.set(null);
     this.error.set(null);
@@ -318,6 +410,27 @@ export class QuestionsChat {
     this.message = '';
     this.sentTo.set(null);
     this.talk.set(talk);
+    if (!talk.operatorRequested) {
+      this.quickRefreshes = QUICK_REFRESHES;
+      this.refreshLater();
+    }
+  }
+
+  /** Il prossimo controllo delle risposte, piu' vicino se il cliente ha appena scritto. */
+  private refreshLater(): void {
+    clearTimeout(this.timer);
+    const quick = this.quickRefreshes > 0;
+    this.quickRefreshes = Math.max(0, this.quickRefreshes - 1);
+    this.timer = setTimeout(
+      () => {
+        const token = this.token();
+        if (token && !document.hidden && !this.busy() && this.talk()?.status !== 'CLOSED') {
+          this.load(token);
+        }
+        this.refreshLater();
+      },
+      quick ? QUICK_REFRESH_MS : REFRESH_MS,
+    );
   }
 
   private load(token: string): void {
@@ -332,6 +445,7 @@ export class QuestionsChat {
           shown.messages.length !== talk.messages.length
         ) {
           this.sentTo.set(null);
+          this.quickRefreshes = 0;
           this.talk.set(talk);
         }
       },
@@ -364,7 +478,12 @@ export class QuestionsChat {
   }
 }
 
+/** Quante risposte di una conversazione il cliente ha gia' visto in questo browser. */
+function seenKey(token: string): string {
+  return `orbita.questions.seen.${token}`;
+}
+
 /** Testo italiano con i valori al posto di `{0}`. */
-function fill(text: QuestionsText, ...values: string[]): string {
+export function fill(text: QuestionsText, ...values: string[]): string {
   return text.replace(/\{(\d)\}/g, (_, i: string) => values[Number(i)] ?? '');
 }

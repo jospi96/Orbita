@@ -75,6 +75,10 @@ public class SupportRequest extends TenantScopedEntity {
     @Column(nullable = false, length = 20)
     private SupportStatus status = SupportStatus.OPEN;
 
+    /** Il cliente vuole una persona: l'assistente automatico non risponde piu'. */
+    @Column(name = "operator_requested", nullable = false)
+    private boolean operatorRequested;
+
     @Column(name = "opened_at", nullable = false, updatable = false)
     private Instant openedAt;
 
@@ -131,6 +135,32 @@ public class SupportRequest extends TenantScopedEntity {
         requireNotClosed();
         add(new SupportMessage(true, author, message, now));
         this.status = SupportStatus.ANSWERED;
+    }
+
+    /** Risposta dell'assistente automatico: la richiesta non aspetta piu' lo staff. */
+    public void assistantAnswers(String author, String message, Instant now) {
+        requireNotClosed();
+        add(SupportMessage.automatic(author, message, now));
+        this.status = SupportStatus.ANSWERED;
+    }
+
+    /**
+     * L'assistente risponde solo nella chat, se tocca allo staff, e finche' non entra una persona. Oltre il
+     * massimo di risposte e' meglio che ci pensi lo staff.
+     */
+    public boolean assistantMayAnswer(int maxAnswers) {
+        return linkToken != null
+                && status == SupportStatus.OPEN
+                && !operatorRequested
+                && messages.stream().noneMatch(message -> message.isFromStaff() && !message.isAutomatic())
+                && messages.stream().filter(SupportMessage::isAutomatic).count() < maxAnswers;
+    }
+
+    /** Il cliente chiede una persona: la richiesta torna allo staff. */
+    public void askForOperator() {
+        requireNotClosed();
+        this.operatorRequested = true;
+        this.status = SupportStatus.OPEN;
     }
 
     public void close(Instant now) {
@@ -216,6 +246,10 @@ public class SupportRequest extends TenantScopedEntity {
 
     public SupportStatus getStatus() {
         return status;
+    }
+
+    public boolean isOperatorRequested() {
+        return operatorRequested;
     }
 
     public Instant getOpenedAt() {

@@ -152,6 +152,7 @@ class CustomerSupportServiceImpl implements CustomerSupportService {
                 request.getReferenceLabel(),
                 request.getSubject(),
                 request.getStatus(),
+                request.isOperatorRequested(),
                 request.getOpenedAt(),
                 request.getLastMessageAt(),
                 SupportServiceImpl.messages(request));
