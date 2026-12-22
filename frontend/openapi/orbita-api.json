@@ -319,6 +319,15 @@
         "required" : [ "channel", "customerId", "endsAt", "forced", "id", "lines", "locationId", "operatorId", "rejectableUntil", "rejectionReason", "startsAt", "status" ],
         "type" : "object"
       },
+      "AssistantCheckResponse" : {
+        "properties" : {
+          "problem" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "problem" ],
+        "type" : "object"
+      },
       "Attribute" : {
         "properties" : {
           "id" : {
@@ -23918,6 +23927,35 @@
           }
         },
         "summary" : "Sceglie l'indirizzo; vuoto per gli amministratori",
+        "tags" : [ "Assistenza" ]
+      }
+    },
+    "/api/v1/support/settings/assistant-check" : {
+      "post" : {
+        "operationId" : "supportSettingsCheckAssistant",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssistantCheckResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Prova il collegamento con l'assistente automatico e dice cosa non va",
         "tags" : [ "Assistenza" ]
       }
     },
