@@ -32,6 +32,7 @@ describe('Prodotti del negozio durante il caricamento', () => {
             language: () => 'it',
             currency: () => 'EUR',
             t: (text: string) => text,
+            problem: () => '',
           },
         },
       ],

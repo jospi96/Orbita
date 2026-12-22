@@ -5,8 +5,8 @@ import java.util.UUID;
 import org.springframework.modulith.events.Externalized;
 
 /**
- * Email gia' scritta per un cliente che ha un account (verifica dell'indirizzo, nuova password, risposta
- * dell'assistenza). Il modulo Notifiche la mette in coda.
+ * Email gia' scritta dell'area cliente: verifica dell'indirizzo, nuova password, risposta dell'assistenza al
+ * cliente, sua domanda allo staff. Il modulo Notifiche la mette in coda.
  *
  * @param referenceId account o richiesta a cui si riferisce
  */

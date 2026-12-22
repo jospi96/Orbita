@@ -13,6 +13,9 @@ public interface UserService {
 
     List<MemberResponse> listMembers();
 
+    /** Email degli amministratori attivi del salone corrente, per gli avvisi. */
+    List<String> adminEmails();
+
     /** Aggiunge un membro al salone corrente, creando l'account se l'email e' nuova. */
     MemberResponse addMember(CreateUserRequest request);
 

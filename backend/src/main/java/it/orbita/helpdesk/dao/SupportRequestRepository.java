@@ -20,7 +20,20 @@ import it.orbita.helpdesk.model.SupportStatus;
 
 public interface SupportRequestRepository extends JpaRepository<SupportRequest, UUID> {
 
-    List<SupportRequest> findByAccountIdOrderByLastMessageAtDesc(UUID accountId, Limit limit);
+    /** Richieste dell'account e quelle aperte da ospite con la stessa email, nulla se non e' verificata. */
+    @Query("""
+            select r from SupportRequest r
+            where r.accountId = :accountId or (r.accountId is null and r.customerEmail = :verifiedEmail)
+            order by r.lastMessageAt desc
+            """)
+    List<SupportRequest> ofCustomer(
+            @Param("accountId") UUID accountId, @Param("verifiedEmail") @Nullable String verifiedEmail, Limit limit);
+
+    Optional<SupportRequest> findByLinkToken(String linkToken);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from SupportRequest r where r.linkToken = :linkToken")
+    Optional<SupportRequest> lockByLinkToken(@Param("linkToken") String linkToken);
 
     /** Bloccata: due messaggi insieme non devono prendere lo stesso posto nella conversazione. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

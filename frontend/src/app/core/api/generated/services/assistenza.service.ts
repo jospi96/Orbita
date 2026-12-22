@@ -22,6 +22,11 @@ import { SupportReopen$Params } from '../fn/assistenza/support-reopen';
 import { SupportRequestResponse } from '../models/support-request-response';
 import { supportSearch } from '../fn/assistenza/support-search';
 import { SupportSearch$Params } from '../fn/assistenza/support-search';
+import { supportSettingsGet } from '../fn/assistenza/support-settings-get';
+import { SupportSettingsGet$Params } from '../fn/assistenza/support-settings-get';
+import { SupportSettingsResponse } from '../models/support-settings-response';
+import { supportSettingsUpdate } from '../fn/assistenza/support-settings-update';
+import { SupportSettingsUpdate$Params } from '../fn/assistenza/support-settings-update';
 
 @Injectable({ providedIn: 'root' })
 export class AssistenzaService extends BaseService {
@@ -228,6 +233,88 @@ export class AssistenzaService extends BaseService {
     const resp = this.supportReopen$Response(params, context);
     return resp.pipe(
       map((r: StrictHttpResponse<SupportRequestResponse>): SupportRequestResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `supportSettingsGet()` */
+  static readonly SupportSettingsGetPath = '/api/v1/support/settings';
+
+  /**
+   * A chi arrivano per email le domande dei clienti.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `supportSettingsGet()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  supportSettingsGet$Response(
+    params?: SupportSettingsGet$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<SupportSettingsResponse>> {
+    const obs = supportSettingsGet(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * A chi arrivano per email le domande dei clienti.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `supportSettingsGet$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  supportSettingsGet(
+    params?: SupportSettingsGet$Params,
+    context?: HttpContext,
+  ): Observable<SupportSettingsResponse> {
+    const resp = this.supportSettingsGet$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<SupportSettingsResponse>): SupportSettingsResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `supportSettingsUpdate()` */
+  static readonly SupportSettingsUpdatePath = '/api/v1/support/settings';
+
+  /**
+   * Sceglie l'indirizzo; vuoto per gli amministratori.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `supportSettingsUpdate()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  supportSettingsUpdate$Response(
+    params: SupportSettingsUpdate$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<SupportSettingsResponse>> {
+    const obs = supportSettingsUpdate(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Sceglie l'indirizzo; vuoto per gli amministratori.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `supportSettingsUpdate$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  supportSettingsUpdate(
+    params: SupportSettingsUpdate$Params,
+    context?: HttpContext,
+  ): Observable<SupportSettingsResponse> {
+    const resp = this.supportSettingsUpdate$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<SupportSettingsResponse>): SupportSettingsResponse => r.body),
     );
   }
 }

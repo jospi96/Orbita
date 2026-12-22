@@ -21,6 +21,7 @@ import { AuthSession } from '@core/auth/auth-session';
 import { problemCode, problemMessage } from '@core/errors/problem-message';
 import { TenantStore } from '@core/tenant/tenant.store';
 import { ThemeService } from '@core/theme/theme.service';
+import { QuestionsChat } from '@shared/components/questions-chat/questions-chat';
 import { Alert } from '@shared/ui/alert/alert';
 import { BookingService, CustomerForm } from './booking.service';
 import { CustomerAccountState, useSalonOfLink } from './customer-account.state';
@@ -31,7 +32,7 @@ import { CustomerAccountState, useSalonOfLink } from './customer-account.state';
  */
 @Component({
   selector: 'app-booking-page',
-  imports: [FormsModule, RouterLink, CurrencyPipe, DatePipe, Alert],
+  imports: [FormsModule, RouterLink, CurrencyPipe, DatePipe, Alert, QuestionsChat],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './booking-page.html',
   styleUrl: './booking-page.scss',
@@ -39,8 +40,8 @@ import { CustomerAccountState, useSalonOfLink } from './customer-account.state';
 export class BookingPage {
   private readonly api = inject(BookingService);
   protected readonly theme = inject(ThemeService);
-  private readonly state = inject(CustomerAccountState);
-  private readonly staff = inject(AuthSession);
+  protected readonly state = inject(CustomerAccountState);
+  protected readonly staff = inject(AuthSession);
 
   protected readonly locations = signal<LocationResponse[]>([]);
   protected readonly services = signal<ServiceResponse[]>([]);
@@ -63,6 +64,18 @@ export class BookingPage {
   protected readonly account = computed(() =>
     this.staff.loggedIn() ? null : this.state.account(),
   );
+
+  /** Chi scrive nella chat "Domande", se e' entrato. */
+  protected readonly writer = computed(() => {
+    const account = this.account();
+    return (
+      account && {
+        name: `${account.firstName} ${account.lastName}`,
+        email: account.email,
+      }
+    );
+  });
+  protected readonly problem = problemMessage;
 
   protected customer: CustomerForm = {
     firstName: '',

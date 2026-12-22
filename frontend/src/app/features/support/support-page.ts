@@ -8,6 +8,7 @@ import { AuthSession } from '@core/auth/auth-session';
 import { problemMessage } from '@core/errors/problem-message';
 import { TenantStore } from '@core/tenant/tenant.store';
 import { Alert } from '@shared/ui/alert/alert';
+import { SupportRecipients } from './support-recipients';
 
 type Status = SupportRequestResponse['status'];
 
@@ -29,7 +30,7 @@ const TABS: readonly { status: Status | null; label: string }[] = [
 /** Richieste di assistenza dei clienti, da negozio e salone: elenco e conversazione. */
 @Component({
   selector: 'app-support-page',
-  imports: [FormsModule, DatePipe, Alert],
+  imports: [FormsModule, DatePipe, Alert, SupportRecipients],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
@@ -39,6 +40,9 @@ const TABS: readonly { status: Status | null; label: string }[] = [
       @if (needsTenant()) {
         <app-alert tone="info">Scegli un’azienda dal menu per vederne le richieste.</app-alert>
       } @else {
+        @if (canConfigure) {
+          <app-support-recipients />
+        }
         <div class="tabs" role="tablist">
           @for (t of tabs; track t.label) {
             <button
@@ -128,7 +132,11 @@ const TABS: readonly { status: Status | null; label: string }[] = [
                 >
               </div>
               <p>
-                {{ r.customerName }} ·
+                {{ r.customerName }}
+                @if (r.guest) {
+                  (senza account)
+                }
+                ·
                 <a [href]="'mailto:' + r.customerEmail">{{ r.customerEmail }}</a>
                 @if (r.customerPhone) {
                   · <a [href]="'tel:' + r.customerPhone">{{ r.customerPhone }}</a>
@@ -159,7 +167,7 @@ const TABS: readonly { status: Status | null; label: string }[] = [
                       [ngModel]="text()"
                       (ngModelChange)="text.set($event)"
                     ></textarea>
-                    <small>Il cliente la legge nella sua area e la riceve per email.</small>
+                    <small>Il cliente la legge online e la riceve per email.</small>
                   </label>
                   <div class="row">
                     <button
@@ -266,6 +274,11 @@ export class SupportPage {
   private readonly tenants = inject(TenantStore);
 
   protected readonly tabs = TABS;
+  /** Chi configura il salone o il negozio sceglie a chi arrivano le domande. */
+  protected readonly canConfigure = this.session.canAny([
+    'LOCATIONS_CONFIGURE',
+    'STOREFRONT_MANAGE',
+  ]);
   protected readonly labels = STATUS_LABELS;
   protected readonly status = signal<Status | null>('OPEN');
   protected readonly page = signal(0);

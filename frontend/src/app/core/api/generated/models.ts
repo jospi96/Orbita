@@ -176,6 +176,8 @@ export type { PurchaseOrderLineRequest } from './models/purchase-order-line-requ
 export type { PurchaseOrderLineResponse } from './models/purchase-order-line-response';
 export type { PurchaseOrderRequest } from './models/purchase-order-request';
 export type { PurchaseOrderResponse } from './models/purchase-order-response';
+export type { QuestionRequest } from './models/question-request';
+export type { QuestionResponse } from './models/question-response';
 export type { QuoteAcceptRequest } from './models/quote-accept-request';
 export type { QuoteArticle } from './models/quote-article';
 export type { QuoteExtensionRequest } from './models/quote-extension-request';
@@ -277,6 +279,8 @@ export type { SupportMessageRequest } from './models/support-message-request';
 export type { SupportMessageResponse } from './models/support-message-response';
 export type { SupportPageResponse } from './models/support-page-response';
 export type { SupportRequestResponse } from './models/support-request-response';
+export type { SupportSettingsRequest } from './models/support-settings-request';
+export type { SupportSettingsResponse } from './models/support-settings-response';
 export type { SupportSummaryResponse } from './models/support-summary-response';
 export type { SwitchTenantRequest } from './models/switch-tenant-request';
 export type { TemplateResponse } from './models/template-response';

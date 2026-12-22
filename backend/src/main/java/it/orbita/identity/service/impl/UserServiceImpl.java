@@ -88,6 +88,21 @@ class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<String> adminEmails() {
+        TenantContext.require();
+        List<UUID> admins = memberships.findAll().stream()
+                .filter(membership ->
+                        membership.isActive() && membership.getRoles().contains(SystemRole.ADMIN))
+                .map(Membership::getUserId)
+                .toList();
+        return users.findByIdInOrderByDisplayNameAsc(admins).stream()
+                .filter(UserAccount::isActive)
+                .map(UserAccount::getEmail)
+                .toList();
+    }
+
+    @Override
     public List<MemberResponse> listMembers() {
         UUID tenantId = TenantContext.require();
         Set<ModuleCode> modules = grants.activeModules();

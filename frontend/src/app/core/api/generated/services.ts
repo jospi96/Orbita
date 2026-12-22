@@ -24,6 +24,7 @@ export { CatalogoLingueService } from './services/catalogo-lingue.service';
 export { AreaClienteAccountService } from './services/area-cliente-account.service';
 export { AreaClienteAppuntamentiService } from './services/area-cliente-appuntamenti.service';
 export { AreaClienteOrdiniService } from './services/area-cliente-ordini.service';
+export { AreaClienteDomandeService } from './services/area-cliente-domande.service';
 export { AreaClienteAssistenzaService } from './services/area-cliente-assistenza.service';
 export { ClientiService } from './services/clienti.service';
 export { EstensioniService } from './services/estensioni.service';
