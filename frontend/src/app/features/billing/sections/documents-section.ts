@@ -17,6 +17,7 @@ import {
 } from '@core/api/generated/models';
 import { FatturazioneImpostazioniService, FatturazioneService } from '@core/api/generated/services';
 import { AuthSession } from '@core/auth/auth-session';
+import { billsServicesOnly } from '@core/auth/home-path';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { DOCUMENT_TYPE_LABELS, SDI_STATUS_LABELS } from '@shared/util/billing-labels';
@@ -45,8 +46,12 @@ type DocumentType = DocumentSummaryResponse['type'];
         <div class="card stack">
           <h2>La fatturazione non è ancora attiva</h2>
           <p>
-            Compila i dati fiscali dell'azienda: da quel momento ogni ordine incassato avrà la sua
-            fattura o entrerà nei corrispettivi.
+            Compila i dati fiscali dell'azienda:
+            {{
+              servicesOnly
+                ? 'da quel momento puoi emettere le fatture dalle proposte della Consulenza.'
+                : 'da quel momento ogni ordine incassato avrà la sua fattura o entrerà nei corrispettivi.'
+            }}
           </p>
           @if (canManage()) {
             <div>
@@ -58,8 +63,9 @@ type DocumentType = DocumentSummaryResponse['type'];
         </div>
       } @else if (!s.provider) {
         <p class="muted">
-          Nessun intermediario attivo per l'invio allo SDI: attivane uno in Catalogo, Estensioni,
-          oppure scarica i file XML e caricali sul portale Fatture e Corrispettivi.
+          Nessun intermediario attivo per l'invio allo SDI: attivane uno in
+          {{ servicesOnly ? 'Dati fiscali' : 'Catalogo, Estensioni' }}, oppure scarica i file XML e
+          caricali sul portale Fatture e Corrispettivi.
         </p>
       }
     }
@@ -102,14 +108,14 @@ type DocumentType = DocumentSummaryResponse['type'];
     <div class="card stack">
       <div class="page-header">
         <h2>Fatture e note di credito</h2>
-        @if (canManage() && settings()?.settings) {
+        @if (canManage() && !servicesOnly && settings()?.settings) {
           <button class="btn btn--primary" type="button" (click)="startIssue('')">
             Fattura per un ordine
           </button>
         }
       </div>
       <form class="filters" (ngSubmit)="load(0)">
-        <input name="q" placeholder="Numero, ordine o cliente" [(ngModel)]="q" />
+        <input name="q" placeholder="Numero, ordine, causale o cliente" [(ngModel)]="q" />
         <select
           name="type"
           aria-label="Tipo di documento"
@@ -139,7 +145,7 @@ type DocumentType = DocumentSummaryResponse['type'];
           <tr>
             <th>Numero</th>
             <th>Data</th>
-            <th>Ordine</th>
+            <th>{{ servicesOnly ? 'Causale' : 'Ordine' }}</th>
             <th>Cliente</th>
             <th>Totale</th>
             <th>SDI</th>
@@ -157,7 +163,7 @@ type DocumentType = DocumentSummaryResponse['type'];
                 }
               </td>
               <td>{{ date(d.issueDate) }}</td>
-              <td>{{ d.orderNumber }}</td>
+              <td>{{ d.orderNumber ?? d.subject }}</td>
               <td>{{ d.recipientName }}</td>
               <td>{{ d.type === 'CREDIT_NOTE' ? '−' : '' }}{{ money(d.total, 'EUR') }}</td>
               <td>
@@ -296,6 +302,7 @@ export class DocumentsSection implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly canManage = computed(() => this.session.can('INVOICES_MANAGE'));
+  protected readonly servicesOnly = billsServicesOnly(this.session);
   protected readonly typeLabels = DOCUMENT_TYPE_LABELS;
   protected readonly statusLabels = SDI_STATUS_LABELS;
   protected readonly types = Object.keys(DOCUMENT_TYPE_LABELS) as DocumentType[];

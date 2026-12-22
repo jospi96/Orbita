@@ -681,6 +681,11 @@
           "autoSend" : {
             "type" : "boolean"
           },
+          "iban" : {
+            "maxLength" : 42,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
           "receiptsEnabled" : {
             "type" : "boolean"
           },
@@ -700,7 +705,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "autoSend", "receiptsEnabled", "seller", "stampDuty", "zeroRateNature", "zeroRateNote" ],
+        "required" : [ "autoSend", "iban", "receiptsEnabled", "seller", "stampDuty", "zeroRateNature", "zeroRateNote" ],
         "type" : "object"
       },
       "BillingSettingsResponse" : {
@@ -1377,6 +1382,91 @@
         "required" : [ "email", "jobTitle", "name", "phone" ],
         "type" : "object"
       },
+      "ClientInvoiceRequest" : {
+        "properties" : {
+          "clientId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "maxLength" : 60,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "month" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "subject" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "clientId", "lines", "month", "subject" ],
+        "type" : "object"
+      },
+      "ClientInvoiceResponse" : {
+        "properties" : {
+          "clientName" : {
+            "type" : "string"
+          },
+          "creditId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "creditNumber" : {
+            "type" : [ "string", "null" ]
+          },
+          "creditedOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "documentId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "dueOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "issuedOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "month" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "sdiMessage" : {
+            "type" : [ "string", "null" ]
+          },
+          "sdiStatus" : {
+            "enum" : [ "READY", "SENT", "DELIVERED", "UNDELIVERED", "REJECTED" ],
+            "type" : [ "string", "null" ]
+          },
+          "taxable" : {
+            "type" : "number"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "clientName", "creditId", "creditNumber", "creditedOn", "documentId", "dueOn", "id", "issuedOn", "month", "number", "sdiMessage", "sdiStatus", "taxable", "total" ],
+        "type" : "object"
+      },
       "ClientRequest" : {
         "properties" : {
           "active" : {
@@ -1448,6 +1538,9 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "vat" : {
+            "$ref" : "#/components/schemas/ServiceVatDto"
+          },
           "vatId" : {
             "maxLength" : 30,
             "minLength" : 0,
@@ -1509,6 +1602,9 @@
           "taxCode" : {
             "type" : [ "string", "null" ]
           },
+          "vat" : {
+            "$ref" : "#/components/schemas/ServiceVatDto"
+          },
           "vatId" : {
             "type" : [ "string", "null" ]
           }
@@ -1529,6 +1625,31 @@
           }
         },
         "required" : [ "day", "name" ],
+        "type" : "object"
+      },
+      "ConfirmationRequest" : {
+        "properties" : {
+          "contactEmail" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "contactName" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "month" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "projectId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "contactEmail", "contactName", "month", "projectId" ],
         "type" : "object"
       },
       "ConsultantOption" : {
@@ -1587,9 +1708,12 @@
             "maximum" : 365,
             "minimum" : 1,
             "type" : "integer"
+          },
+          "vat" : {
+            "$ref" : "#/components/schemas/ServiceVatDto"
           }
         },
-        "required" : [ "budgetAlertPercent", "hoursPerDay", "letterhead", "notificationEmail", "offerTerms", "offerValidDays" ],
+        "required" : [ "budgetAlertPercent", "hoursPerDay", "letterhead", "notificationEmail", "offerTerms", "offerValidDays", "vat" ],
         "type" : "object"
       },
       "ContactPageResponse" : {
@@ -2044,7 +2168,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -2582,8 +2706,7 @@
             "type" : "string"
           },
           "quantity" : {
-            "format" : "int32",
-            "type" : "integer"
+            "type" : "number"
           },
           "rate" : {
             "type" : "number"
@@ -2591,11 +2714,14 @@
           "total" : {
             "type" : "number"
           },
+          "unit" : {
+            "type" : [ "string", "null" ]
+          },
           "unitPrice" : {
             "type" : "number"
           }
         },
-        "required" : [ "code", "description", "quantity", "rate", "total", "unitPrice" ],
+        "required" : [ "code", "description", "quantity", "rate", "total", "unit", "unitPrice" ],
         "type" : "object"
       },
       "DocumentPageResponse" : {
@@ -2627,6 +2753,10 @@
           "correctable" : {
             "type" : "boolean"
           },
+          "dueOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
           "fileName" : {
             "type" : "string"
           },
@@ -2649,10 +2779,10 @@
           },
           "orderId" : {
             "format" : "uuid",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "orderNumber" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "outcomeAt" : {
             "format" : "date-time",
@@ -2684,6 +2814,9 @@
           "stampDuty" : {
             "type" : "number"
           },
+          "subject" : {
+            "type" : [ "string", "null" ]
+          },
           "taxable" : {
             "type" : "number"
           },
@@ -2704,7 +2837,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "correctable", "fileName", "id", "issueDate", "lines", "number", "orderId", "orderNumber", "outcomeAt", "reason", "recipient", "relatedNumber", "sdiMessage", "sdiProvider", "sdiStatus", "sentAt", "stampDuty", "taxable", "total", "type", "vat", "vatSummary" ],
+        "required" : [ "correctable", "dueOn", "fileName", "id", "issueDate", "lines", "number", "orderId", "orderNumber", "outcomeAt", "reason", "recipient", "relatedNumber", "sdiMessage", "sdiProvider", "sdiStatus", "sentAt", "stampDuty", "subject", "taxable", "total", "type", "vat", "vatSummary" ],
         "type" : "object"
       },
       "DocumentSummaryResponse" : {
@@ -2722,10 +2855,10 @@
           },
           "orderId" : {
             "format" : "uuid",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "orderNumber" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "recipientName" : {
             "type" : "string"
@@ -2737,6 +2870,9 @@
             "enum" : [ "READY", "SENT", "DELIVERED", "UNDELIVERED", "REJECTED" ],
             "type" : "string"
           },
+          "subject" : {
+            "type" : [ "string", "null" ]
+          },
           "total" : {
             "type" : "number"
           },
@@ -2745,7 +2881,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "id", "issueDate", "number", "orderId", "orderNumber", "recipientName", "sdiMessage", "sdiStatus", "total", "type" ],
+        "required" : [ "id", "issueDate", "number", "orderId", "orderNumber", "recipientName", "sdiMessage", "sdiStatus", "subject", "total", "type" ],
         "type" : "object"
       },
       "DomainRequest" : {
@@ -2981,6 +3117,87 @@
         "required" : [ "attributes", "price" ],
         "type" : "object"
       },
+      "HoursAnswerRequest" : {
+        "properties" : {
+          "confirmed" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "confirmed", "name" ],
+        "type" : "object"
+      },
+      "HoursConfirmationResponse" : {
+        "properties" : {
+          "answeredBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "contactEmail" : {
+            "type" : [ "string", "null" ]
+          },
+          "contactName" : {
+            "type" : [ "string", "null" ]
+          },
+          "hours" : {
+            "type" : "number"
+          },
+          "link" : {
+            "type" : [ "string", "null" ]
+          },
+          "month" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "project" : {
+            "type" : "string"
+          },
+          "projectId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "SENT", "CONFIRMED", "DISPUTED" ],
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "answeredBy", "contactEmail", "contactName", "hours", "link", "month", "note", "project", "projectId", "sentAt", "status" ],
+        "type" : "object"
+      },
+      "HoursRow" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "employeeName" : {
+            "type" : [ "string", "null" ]
+          },
+          "hours" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "day", "description", "employeeName", "hours" ],
+        "type" : "object"
+      },
       "IdentifyCustomerRequest" : {
         "properties" : {
           "email" : {
@@ -3156,6 +3373,119 @@
         "required" : [ "lowStock", "value", "warehouses" ],
         "type" : "object"
       },
+      "InvoiceCreditRequest" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
+      "InvoiceProposal" : {
+        "properties" : {
+          "clientId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "clientName" : {
+            "type" : "string"
+          },
+          "confirmations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HoursConfirmationResponse"
+            },
+            "type" : "array"
+          },
+          "contacts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ClientContactDto"
+            },
+            "type" : "array"
+          },
+          "dueOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/InvoiceProposalLine"
+            },
+            "type" : "array"
+          },
+          "missing" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "payment" : {
+            "type" : "string"
+          },
+          "vat" : {
+            "$ref" : "#/components/schemas/ServiceVatDto"
+          },
+          "waitingHours" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "clientId", "clientName", "confirmations", "contacts", "dueOn", "lines", "missing", "payment", "vat", "waitingHours" ],
+        "type" : "object"
+      },
+      "InvoiceProposalLine" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "employeeName" : {
+            "type" : [ "string", "null" ]
+          },
+          "hold" : {
+            "enum" : [ "CONFIRMATION_NEEDED", "CONFIRMATION_PENDING", "HOURS_DISPUTED" ],
+            "type" : [ "string", "null" ]
+          },
+          "hours" : {
+            "type" : [ "number", "null" ]
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "month" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "project" : {
+            "type" : "string"
+          },
+          "projectId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "purchaseOrder" : {
+            "type" : [ "string", "null" ]
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "rate" : {
+            "type" : "number"
+          },
+          "suggested" : {
+            "type" : "boolean"
+          },
+          "unit" : {
+            "enum" : [ "HOUR", "DAY", "MONTH", "FIXED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "description", "employeeName", "hold", "hours", "key", "month", "project", "projectId", "purchaseOrder", "quantity", "rate", "suggested", "unit" ],
+        "type" : "object"
+      },
       "InvoiceRequest" : {
         "properties" : {
           "address" : {
@@ -3212,6 +3542,21 @@
           }
         },
         "required" : [ "address", "name", "pec", "sdiCode", "taxCode", "vatId" ],
+        "type" : "object"
+      },
+      "InvoicingResponse" : {
+        "properties" : {
+          "configured" : {
+            "type" : "boolean"
+          },
+          "proposals" : {
+            "items" : {
+              "$ref" : "#/components/schemas/InvoiceProposal"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "configured", "proposals" ],
         "type" : "object"
       },
       "IssueInvoiceRequest" : {
@@ -5851,7 +6196,7 @@
         "properties" : {
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -5887,7 +6232,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "minItems" : 1,
@@ -5919,7 +6264,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -6034,6 +6379,9 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "confirmHours" : {
+            "type" : "boolean"
+          },
           "endsOn" : {
             "format" : "date",
             "type" : "string"
@@ -6070,7 +6418,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "clientId", "lines", "title" ],
+        "required" : [ "clientId", "confirmHours", "lines", "title" ],
         "type" : "object"
       },
       "ProjectResponse" : {
@@ -6084,6 +6432,9 @@
           },
           "clientName" : {
             "type" : "string"
+          },
+          "confirmHours" : {
+            "type" : "boolean"
           },
           "endsOn" : {
             "format" : "date",
@@ -6134,7 +6485,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "budgetAlert", "clientId", "clientName", "endsOn", "id", "lines", "managerId", "managerName", "notes", "number", "offerId", "purchaseOrder", "startsOn", "status", "title", "total" ],
+        "required" : [ "budgetAlert", "clientId", "clientName", "confirmHours", "endsOn", "id", "lines", "managerId", "managerName", "notes", "number", "offerId", "purchaseOrder", "startsOn", "status", "title", "total" ],
         "type" : "object"
       },
       "PublicCategory" : {
@@ -6177,6 +6528,47 @@
           }
         },
         "required" : [ "attributes", "brands" ],
+        "type" : "object"
+      },
+      "PublicHoursResponse" : {
+        "properties" : {
+          "answeredBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "clientName" : {
+            "type" : "string"
+          },
+          "companyName" : {
+            "type" : "string"
+          },
+          "contactName" : {
+            "type" : "string"
+          },
+          "month" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "project" : {
+            "type" : "string"
+          },
+          "rows" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HoursRow"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "enum" : [ "SENT", "CONFIRMED", "DISPUTED" ],
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "answeredBy", "clientName", "companyName", "contactName", "month", "note", "project", "rows", "status", "total" ],
         "type" : "object"
       },
       "PublicImage" : {
@@ -7752,7 +8144,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -8072,6 +8464,26 @@
           }
         },
         "required" : [ "bookableOnline", "categoryId", "durationMinutes", "id", "name", "phases", "price", "requiredSkillIds" ],
+        "type" : "object"
+      },
+      "ServiceVatDto" : {
+        "properties" : {
+          "nature" : {
+            "pattern" : "N[1-7](\\.[1-9])?",
+            "type" : [ "string", "null" ]
+          },
+          "note" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "rate" : {
+            "maximum" : 99,
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "nature", "note", "rate" ],
         "type" : "object"
       },
       "SetPasswordRequest" : {
@@ -10891,6 +11303,88 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/public/hours/{token}" : {
+      "get" : {
+        "operationId" : "publicHoursGet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicHoursResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Legge le ore da confermare",
+        "tags" : [ "Ore dal link" ]
+      }
+    },
+    "/api/public/hours/{token}/answer" : {
+      "post" : {
+        "operationId" : "publicHoursAnswer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HoursAnswerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicHoursResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Conferma le ore o segnala cosa non torna",
+        "tags" : [ "Ore dal link" ]
+      }
+    },
     "/api/public/offers/{token}" : {
       "get" : {
         "operationId" : "publicOfferGet",
@@ -13563,6 +14057,84 @@
         "tags" : [ "Fatturazione" ]
       }
     },
+    "/api/v1/billing/providers" : {
+      "get" : {
+        "operationId" : "billingSettingsProviders",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExtensionResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Intermediari per lo SDI",
+        "tags" : [ "Fatturazione - Impostazioni" ]
+      }
+    },
+    "/api/v1/billing/providers/{code}" : {
+      "put" : {
+        "operationId" : "billingSettingsUpdateProvider",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateExtensionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExtensionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Attiva, disattiva o configura un intermediario per lo SDI",
+        "tags" : [ "Fatturazione - Impostazioni" ]
+      }
+    },
     "/api/v1/billing/receipts" : {
       "get" : {
         "operationId" : "billingReceipts",
@@ -15522,6 +16094,191 @@
         },
         "summary" : "Persone da proporre o assegnare, senza dati economici",
         "tags" : [ "Consulenza - Impostazioni" ]
+      }
+    },
+    "/api/v1/consulting/hours-confirmations" : {
+      "post" : {
+        "operationId" : "consultingInvoiceAskConfirmation",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConfirmationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Manda al cliente le ore da confermare",
+        "tags" : [ "Consulenza - Fatture" ]
+      }
+    },
+    "/api/v1/consulting/invoice-proposals" : {
+      "get" : {
+        "operationId" : "consultingInvoiceProposals",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InvoicingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lavoro da fatturare fino a un mese, per cliente",
+        "tags" : [ "Consulenza - Fatture" ]
+      }
+    },
+    "/api/v1/consulting/invoices" : {
+      "get" : {
+        "operationId" : "consultingInvoiceInvoices",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ClientInvoiceResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fatture emesse ai clienti, dalla piu' recente",
+        "tags" : [ "Consulenza - Fatture" ]
+      },
+      "post" : {
+        "operationId" : "consultingInvoiceIssue",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClientInvoiceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientInvoiceResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Emette la fattura con le righe scelte",
+        "tags" : [ "Consulenza - Fatture" ]
+      }
+    },
+    "/api/v1/consulting/invoices/{id}/credit" : {
+      "post" : {
+        "operationId" : "consultingInvoiceCredit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/InvoiceCreditRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientInvoiceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Storna la fattura con una nota di credito; il lavoro torna da fatturare",
+        "tags" : [ "Consulenza - Fatture" ]
       }
     },
     "/api/v1/consulting/my-timesheets/{month}" : {

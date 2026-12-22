@@ -16,6 +16,7 @@ import it.orbita.consulting.entity.ClientCompany;
 import it.orbita.consulting.entity.ClientContact;
 import it.orbita.consulting.exception.ConsultingErrorCode;
 import it.orbita.consulting.service.ClientCompanyService;
+import it.orbita.consulting.util.ServiceVats;
 import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
@@ -74,6 +75,7 @@ class ClientCompanyServiceImpl implements ClientCompanyService {
         client.describe(request.name(), request.notes(), request.active());
         client.invoiceTo(tax, address(request));
         client.payWithin(request.paymentDays(), request.endOfMonth());
+        client.applyVat(request.vat() == null ? null : ServiceVats.checked(request.vat()));
         client.replaceContacts(request.contacts().stream()
                 .map(c -> new ClientContact(c.name(), c.jobTitle(), c.email(), c.phone()))
                 .toList());
@@ -155,6 +157,7 @@ class ClientCompanyServiceImpl implements ClientCompanyService {
                 c.getCountry(),
                 c.getPaymentDays(),
                 c.isEndOfMonth(),
+                c.getVat() == null ? null : ServiceVats.toDto(c.getVat()),
                 c.getNotes(),
                 c.isActive(),
                 c.getContacts().stream()

@@ -2,15 +2,22 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { AuthSession } from '@core/auth/auth-session';
 import { ClientsSection } from './sections/clients-section';
 import { ConsultingSettingsSection } from './sections/consulting-settings-section';
+import { InvoicingSection } from './sections/invoicing-section';
 import { OffersSection } from './sections/offers-section';
 import { ProjectsSection } from './sections/projects-section';
 
-type Tab = 'offerte' | 'commesse' | 'clienti' | 'impostazioni';
+type Tab = 'offerte' | 'commesse' | 'clienti' | 'fatture' | 'impostazioni';
 
-/** Consulenza: offerte ai clienti, commesse e aziende clienti. */
+/** Consulenza: offerte ai clienti, commesse, aziende clienti e fatture dalle ore. */
 @Component({
   selector: 'app-consulting-page',
-  imports: [OffersSection, ProjectsSection, ClientsSection, ConsultingSettingsSection],
+  imports: [
+    OffersSection,
+    ProjectsSection,
+    ClientsSection,
+    InvoicingSection,
+    ConsultingSettingsSection,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page page--wide">
@@ -39,6 +46,9 @@ type Tab = 'offerte' | 'commesse' | 'clienti' | 'impostazioni';
         @case ('clienti') {
           <app-clients-section />
         }
+        @case ('fatture') {
+          <app-invoicing-section />
+        }
         @case ('impostazioni') {
           <app-consulting-settings-section />
         }
@@ -47,13 +57,22 @@ type Tab = 'offerte' | 'commesse' | 'clienti' | 'impostazioni';
   `,
 })
 export class ConsultingPage {
-  protected readonly tab = signal<Tab>('offerte');
-  protected readonly tabs: readonly { id: Tab; label: string }[] = [
-    { id: 'offerte', label: 'Offerte' },
-    { id: 'commesse', label: 'Commesse' },
-    { id: 'clienti', label: 'Clienti' },
-    ...(inject(AuthSession).can('CONSULTING_MANAGE')
-      ? [{ id: 'impostazioni', label: 'Impostazioni' } as const]
-      : []),
-  ];
+  private readonly session = inject(AuthSession);
+
+  protected readonly tabs = this.allowedTabs();
+  protected readonly tab = signal<Tab>(this.tabs[0].id);
+
+  /** Il contabile vede solo le fatture; il responsabile di commessa tutto il resto. */
+  private allowedTabs(): { id: Tab; label: string }[] {
+    const manage = this.session.can('CONSULTING_MANAGE');
+    const projects = manage || this.session.can('CONSULTING_LEAD');
+    const all: { id: Tab; label: string; allowed: boolean }[] = [
+      { id: 'offerte', label: 'Offerte', allowed: projects },
+      { id: 'commesse', label: 'Commesse', allowed: projects },
+      { id: 'clienti', label: 'Clienti', allowed: projects },
+      { id: 'fatture', label: 'Fatture', allowed: this.session.can('CONSULTING_BILLING') },
+      { id: 'impostazioni', label: 'Impostazioni', allowed: manage },
+    ];
+    return all.filter((t) => t.allowed);
+  }
 }

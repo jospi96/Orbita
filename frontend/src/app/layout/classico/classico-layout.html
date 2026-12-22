@@ -25,13 +25,15 @@
     @if (hasAgenda()) {
       <a routerLink="/agenda" routerLinkActive="active">Agenda</a>
     }
-    @if (session.canAny(ecommercePermissions)) {
+    @if (servicesOnly()) {
+      <a routerLink="/ecommerce/fatturazione" routerLinkActive="active">Fatturazione</a>
+    } @else if (session.canAny(ecommercePermissions)) {
       <a routerLink="/ecommerce" routerLinkActive="active">E-commerce</a>
     }
     @if (session.can('INVENTORY_MANAGE')) {
       <a routerLink="/magazzino" routerLinkActive="active">Magazzino</a>
     }
-    @if (session.can('CONSULTING_MANAGE') || session.can('CONSULTING_LEAD')) {
+    @if (session.canAny(consultingPermissions)) {
       <a routerLink="/consulenza" routerLinkActive="active">Consulenza</a>
     }
     @if (session.can('TIMESHEET_OWN') || session.can('ABSENCES_OWN')) {

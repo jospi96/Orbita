@@ -78,5 +78,11 @@ export const routes: Routes = [
     title: 'Offerta',
     loadComponent: () => import('@features/consulting/public-offer').then((m) => m.PublicOffer),
   },
+  // Ore da confermare aperte dal cliente con il link segreto.
+  {
+    path: 'ore/:token',
+    title: 'Ore da confermare',
+    loadComponent: () => import('@features/consulting/public-hours').then((m) => m.PublicHours),
+  },
   { path: '**', redirectTo: '' },
 ];

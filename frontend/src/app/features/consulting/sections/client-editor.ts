@@ -14,11 +14,12 @@ import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { Modal } from '@shared/ui/modal/modal';
 import { optional } from './labels';
+import { cleanVat, VatFields } from './vat-fields';
 
 /** Scheda di un'azienda cliente: dati per la fattura, pagamento e referenti. */
 @Component({
   selector: 'app-client-editor',
-  imports: [FormsModule, Alert, Modal],
+  imports: [FormsModule, Alert, Modal, VatFields],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-modal
@@ -94,6 +95,19 @@ import { optional } from './labels';
             Dalla fine del mese
           </label>
         </div>
+
+        <label class="check">
+          <input
+            type="checkbox"
+            name="ownVat"
+            [ngModel]="!!draft.vat"
+            (ngModelChange)="toggleVat($event)"
+          />
+          IVA diversa da quella delle impostazioni, per esempio per un cliente estero
+        </label>
+        @if (draft.vat; as vat) {
+          <app-vat-fields [value]="vat" label="IVA del cliente (%)" />
+        }
 
         <h3>Referenti</h3>
         @for (contact of contacts(); track contact; let i = $index) {
@@ -200,12 +214,17 @@ export class ClientEditor implements OnInit {
         country: c.country,
         paymentDays: c.paymentDays,
         endOfMonth: c.endOfMonth,
+        vat: c.vat ? { ...c.vat } : undefined,
         notes: c.notes ?? undefined,
         active: c.active,
         contacts: [],
       };
       this.contacts.set(c.contacts.map((contact) => ({ ...contact })));
     }
+  }
+
+  protected toggleVat(own: boolean): void {
+    this.draft.vat = own ? { rate: 0, nature: 'N2.1', note: null } : undefined;
   }
 
   protected add(): void {
@@ -233,6 +252,7 @@ export class ClientEditor implements OnInit {
       city: optional(this.draft.city),
       province: optional(this.draft.province),
       country: this.draft.country.trim().toUpperCase(),
+      vat: this.draft.vat ? cleanVat(this.draft.vat) : undefined,
       notes: optional(this.draft.notes),
       contacts: this.contacts().map((c) => ({
         name: c.name.trim(),

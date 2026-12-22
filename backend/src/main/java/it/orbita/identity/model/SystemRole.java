@@ -41,6 +41,7 @@ public enum SystemRole {
             Permission.ABSENCES_OWN,
             Permission.TEAM_APPROVE,
             Permission.CONSULTING_MANAGE,
+            Permission.CONSULTING_BILLING,
             Permission.TIMESHEET_OWN)),
     OPERATOR(EnumSet.of(
             Permission.AGENDA_EDIT_OWN,
@@ -69,7 +70,11 @@ public enum SystemRole {
     ORDER_CLERK(EnumSet.of(Permission.ORDERS_MANAGE, Permission.QUOTES_MANAGE, Permission.SUPPORT_MANAGE)),
     WAREHOUSE_KEEPER(EnumSet.of(Permission.INVENTORY_MANAGE)),
     /** Fatture, corrispettivi e report. */
-    ACCOUNTANT(EnumSet.of(Permission.INVOICES_MANAGE, Permission.INVOICES_READ, Permission.REPORTS_VIEW)),
+    ACCOUNTANT(EnumSet.of(
+            Permission.INVOICES_MANAGE,
+            Permission.INVOICES_READ,
+            Permission.CONSULTING_BILLING,
+            Permission.REPORTS_VIEW)),
     /** Persone, contratti e stipendi. */
     HUMAN_RESOURCES(EnumSet.of(
             Permission.PERSONNEL_MANAGE,

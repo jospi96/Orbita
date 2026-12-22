@@ -1,10 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ExtensionResponse } from '@core/api/generated/models';
-import { EstensioniService } from '@core/api/generated/services';
+import { EstensioniService, FatturazioneImpostazioniService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
-import { EXTENSION_TYPE_LABELS } from './labels';
+
+const EXTENSION_TYPE_LABELS: Record<ExtensionResponse['type'], string> = {
+  PAYMENT: 'Pagamenti',
+  SHIPPING: 'Spedizioni',
+  VIRTUAL_DELIVERY: 'Consegna prodotti virtuali',
+  E_INVOICING: 'Fatturazione elettronica',
+  MARKETPLACE: 'Marketplace',
+};
 
 /**
  * Estensioni disponibili (pagamenti, spedizioni, SDI, marketplace...) con attivazione e parametri.
@@ -59,16 +66,17 @@ import { EXTENSION_TYPE_LABELS } from './labels';
           </div>
         </form>
       } @empty {
-        <p class="muted">
-          Nessuna estensione disponibile per ora. Metodi di pagamento, spedizioni e invio allo SDI
-          arriveranno con le prossime fasi.
-        </p>
+        <p class="muted">Nessuna estensione disponibile.</p>
       }
     </div>
   `,
 })
-export class ExtensionsSection {
+export class ExtensionsSection implements OnInit {
   private readonly api = inject(EstensioniService);
+  private readonly billing = inject(FatturazioneImpostazioniService);
+
+  /** Solo gli intermediari per lo SDI, che gestisce chi ha la fatturazione. */
+  readonly eInvoicing = input(false);
 
   protected readonly typeLabels = EXTENSION_TYPE_LABELS;
   protected readonly extensions = signal<ExtensionResponse[]>([]);
@@ -76,8 +84,11 @@ export class ExtensionsSection {
   protected readonly error = signal<string | null>(null);
   private readonly edits = signal<Record<string, Record<string, string>>>({});
 
-  constructor() {
-    this.api.extensionList().subscribe({
+  ngOnInit(): void {
+    const list = this.eInvoicing()
+      ? this.billing.billingSettingsProviders()
+      : this.api.extensionList();
+    list.subscribe({
       next: (list) => this.extensions.set(list),
       error: (e: unknown) => this.error.set(problemMessage(e)),
     });
@@ -98,7 +109,11 @@ export class ExtensionsSection {
     for (const s of extension.settings) {
       settings[s.key] = this.value(extension.code, s.key, s.value ?? '');
     }
-    this.api.extensionUpdate({ code: extension.code, body: { enabled, settings } }).subscribe({
+    const params = { code: extension.code, body: { enabled, settings } };
+    const update = this.eInvoicing()
+      ? this.billing.billingSettingsUpdateProvider(params)
+      : this.api.extensionUpdate(params);
+    update.subscribe({
       next: (updated) => {
         this.busy.set(false);
         this.edits.update((all) => ({ ...all, [extension.code]: {} }));

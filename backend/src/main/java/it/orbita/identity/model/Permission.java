@@ -33,9 +33,9 @@ public enum Permission {
     /** Configurazione del negozio online: insegne, domini, menu, spedizioni, ritiro, stati e regole IVA. */
     STOREFRONT_MANAGE(ModuleCode.ECOMMERCE),
     /** Fatturazione: dati fiscali, sezionali, emissione e invio delle fatture. */
-    INVOICES_MANAGE(ModuleCode.ECOMMERCE),
+    INVOICES_MANAGE(ModuleCode.ECOMMERCE, ModuleCode.CONSULTING),
     /** Consultazione ed esportazione di fatture e corrispettivi. */
-    INVOICES_READ(ModuleCode.ECOMMERCE),
+    INVOICES_READ(ModuleCode.ECOMMERCE, ModuleCode.CONSULTING),
     /** Statistiche, report di vendita e margini, esportazioni e invii programmati. */
     REPORTS_VIEW(ModuleCode.ECOMMERCE),
     /** Newsletter, iscritti e promemoria dei carrelli abbandonati. */
@@ -60,6 +60,8 @@ public enum Permission {
     CONSULTING_MANAGE(ModuleCode.CONSULTING),
     /** Come sopra, ma solo offerte e commesse del proprio gruppo e senza le impostazioni. */
     CONSULTING_LEAD(ModuleCode.CONSULTING),
+    /** Fatture ai clienti dalle ore approvate, con le tariffe, e richieste di conferma delle ore. */
+    CONSULTING_BILLING(ModuleCode.CONSULTING),
     /** Area personale: le proprie ore sulle commesse. */
     TIMESHEET_OWN(ModuleCode.CONSULTING);
 
@@ -100,7 +102,7 @@ public enum Permission {
     private Set<Permission> implied() {
         return switch (this) {
             case AGENDA_EDIT_ALL, BOOKING_REJECT -> Set.of(AGENDA_VIEW_ALL);
-            case INVOICES_MANAGE -> Set.of(INVOICES_READ);
+            case INVOICES_MANAGE, CONSULTING_BILLING -> Set.of(INVOICES_READ);
             case SALARIES_MANAGE -> Set.of(PERSONNEL_MANAGE);
             default -> Set.of();
         };

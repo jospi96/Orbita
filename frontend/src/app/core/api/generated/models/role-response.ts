@@ -38,6 +38,7 @@ export interface RoleResponse {
     | 'TEAM_APPROVE'
     | 'CONSULTING_MANAGE'
     | 'CONSULTING_LEAD'
+    | 'CONSULTING_BILLING'
     | 'TIMESHEET_OWN'
   >;
   role:

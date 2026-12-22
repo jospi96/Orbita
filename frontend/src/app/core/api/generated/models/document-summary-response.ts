@@ -5,11 +5,12 @@ export interface DocumentSummaryResponse {
   id: string;
   issueDate: string;
   number: string;
-  orderId: string;
-  orderNumber: string;
+  orderId: string | null;
+  orderNumber: string | null;
   recipientName: string;
   sdiMessage: string | null;
   sdiStatus: 'READY' | 'SENT' | 'DELIVERED' | 'UNDELIVERED' | 'REJECTED';
+  subject: string | null;
   total: number;
   type: 'INVOICE' | 'CREDIT_NOTE';
 }

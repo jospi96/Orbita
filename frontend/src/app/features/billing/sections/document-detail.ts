@@ -15,7 +15,7 @@ import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { DOCUMENT_TYPE_LABELS, SDI_STATUS_LABELS } from '@shared/util/billing-labels';
 import { Downloads } from '@shared/util/download';
-import { formatDate, formatDateTime, formatMoney } from '@shared/util/format';
+import { formatDate, formatDateTime, formatMoney, formatNumber } from '@shared/util/format';
 import { Observable } from 'rxjs';
 import { cleanRecipient, RecipientForm } from '@shared/components/recipient-form/recipient-form';
 
@@ -39,8 +39,12 @@ type Outcome = Exclude<DocumentResponse['sdiStatus'], 'READY' | 'SENT'>;
           </button>
         </div>
         <p>
-          Del {{ date(d.issueDate) }}, ordine {{ d.orderNumber
-          }}{{ d.relatedNumber ? ', riferita alla fattura ' + d.relatedNumber : '' }}.
+          Del {{ date(d.issueDate) }}{{ d.orderNumber ? ', ordine ' + d.orderNumber : ''
+          }}{{ d.relatedNumber ? ', riferita alla fattura ' + d.relatedNumber : ''
+          }}{{ d.dueOn ? ', da pagare entro il ' + date(d.dueOn) : '' }}.
+          @if (d.subject) {
+            <br />{{ d.subject }}
+          }
         </p>
         <p>
           <strong>{{ d.recipient.name }}</strong><br />
@@ -67,7 +71,7 @@ type Outcome = Exclude<DocumentResponse['sdiStatus'], 'READY' | 'SENT'>;
             @for (l of d.lines; track $index) {
               <tr>
                 <td>{{ l.description }}</td>
-                <td>{{ l.quantity }}</td>
+                <td>{{ number(l.quantity) }} {{ l.unit ?? '' }}</td>
                 <td>{{ l.rate }}%</td>
                 <td>{{ money(l.total, 'EUR') }}</td>
               </tr>
@@ -191,6 +195,7 @@ export class DocumentDetail {
   protected readonly typeLabels = DOCUMENT_TYPE_LABELS;
   protected readonly statusLabels = SDI_STATUS_LABELS;
   protected readonly money = formatMoney;
+  protected readonly number = formatNumber;
   protected readonly date = formatDate;
   protected readonly dateTime = formatDateTime;
   protected outcome: Outcome = 'DELIVERED';

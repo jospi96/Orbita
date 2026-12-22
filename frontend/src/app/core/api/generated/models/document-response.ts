@@ -6,13 +6,14 @@ import { RecipientDto } from '../models/recipient-dto';
 import { VatSummaryResponse } from '../models/vat-summary-response';
 export interface DocumentResponse {
   correctable: boolean;
+  dueOn: string | null;
   fileName: string;
   id: string;
   issueDate: string;
   lines: Array<DocumentLineResponse>;
   number: string;
-  orderId: string;
-  orderNumber: string;
+  orderId: string | null;
+  orderNumber: string | null;
   outcomeAt: string | null;
   reason: string | null;
   recipient: RecipientDto;
@@ -22,6 +23,7 @@ export interface DocumentResponse {
   sdiStatus: 'READY' | 'SENT' | 'DELIVERED' | 'UNDELIVERED' | 'REJECTED';
   sentAt: string | null;
   stampDuty: number;
+  subject: string | null;
   taxable: number;
   total: number;
   type: 'INVOICE' | 'CREDIT_NOTE';

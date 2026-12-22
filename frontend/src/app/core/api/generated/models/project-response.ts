@@ -6,6 +6,7 @@ export interface ProjectResponse {
   budgetAlert: boolean;
   clientId: string;
   clientName: string;
+  confirmHours: boolean;
   endsOn: string | null;
   id: string;
   lines: Array<ProjectLineResponse>;

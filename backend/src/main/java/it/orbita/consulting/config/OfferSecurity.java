@@ -12,7 +12,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import it.orbita.shared.security.SecurityProperties;
 import it.orbita.shared.web.ApiPaths;
 
-/** L'offerta si legge e si accetta senza accesso: la protegge il link segreto. */
+/** Offerte e ore da confermare si aprono senza accesso: le protegge il link segreto. */
 @Configuration(proxyBeanMethods = false)
 class OfferSecurity {
 
@@ -22,13 +22,19 @@ class OfferSecurity {
         if (properties.requireHttps()) {
             http.redirectToHttps(Customizer.withDefaults());
         }
-        http.securityMatcher(ApiPaths.PUBLIC_OFFERS + "/**")
+        http.securityMatcher(ApiPaths.PUBLIC_OFFERS + "/**", ApiPaths.PUBLIC_HOURS + "/**")
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth.requestMatchers(
-                                HttpMethod.GET, ApiPaths.PUBLIC_OFFERS + "/*", ApiPaths.PUBLIC_OFFERS + "/*/pdf")
+                                HttpMethod.GET,
+                                ApiPaths.PUBLIC_OFFERS + "/*",
+                                ApiPaths.PUBLIC_OFFERS + "/*/pdf",
+                                ApiPaths.PUBLIC_HOURS + "/*")
                         .permitAll()
-                        .requestMatchers(HttpMethod.POST, ApiPaths.PUBLIC_OFFERS + "/*/answer")
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                ApiPaths.PUBLIC_OFFERS + "/*/answer",
+                                ApiPaths.PUBLIC_HOURS + "/*/answer")
                         .permitAll()
                         .anyRequest()
                         .denyAll());

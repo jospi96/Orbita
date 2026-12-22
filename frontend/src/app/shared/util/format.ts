@@ -27,3 +27,15 @@ export function isoDay(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
+
+/** Numero con la virgola: "7,5". */
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat('it').format(value);
+}
+
+/** Mese di un giorno `aaaa-mm-gg`: "marzo 2027". */
+export function formatMonth(isoDate: string): string {
+  return new Intl.DateTimeFormat('it', { month: 'long', year: 'numeric' }).format(
+    new Date(`${isoDate}T00:00:00`),
+  );
+}

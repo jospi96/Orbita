@@ -21,6 +21,7 @@ import it.orbita.consulting.entity.ConsultingSettings;
 import it.orbita.consulting.entity.InternalActivity;
 import it.orbita.consulting.exception.ConsultingErrorCode;
 import it.orbita.consulting.service.ConsultingSettingsService;
+import it.orbita.consulting.util.ServiceVats;
 import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
@@ -62,6 +63,7 @@ class ConsultingSettingsServiceImpl implements ConsultingSettingsService {
                 Strings.trimToNull(request.offerTerms()),
                 Strings.trimToNull(request.notificationEmail()));
         current.updateHours(request.hoursPerDay(), request.budgetAlertPercent());
+        current.applyVat(ServiceVats.checked(request.vat()));
         activities.record("CONSULTING_SETTINGS_CHANGED", "Impostazioni della consulenza modificate");
         return toDto(settings.save(current));
     }
@@ -117,6 +119,7 @@ class ConsultingSettingsServiceImpl implements ConsultingSettingsService {
                 s.getOfferTerms(),
                 s.getNotificationEmail(),
                 s.getHoursPerDay(),
-                s.getBudgetAlertPercent());
+                s.getBudgetAlertPercent(),
+                ServiceVats.toDto(s.getVat()));
     }
 }

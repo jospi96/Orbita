@@ -35,6 +35,7 @@ interface ProjectForm {
   startsOn: string;
   endsOn: string;
   notes: string;
+  confirmHours: boolean;
 }
 
 /** Commessa: cliente, responsabile, persone assegnate con tariffa, periodo e budget. */
@@ -104,6 +105,10 @@ interface ProjectForm {
             <label class="field">
               Note
               <textarea name="notes" rows="2" maxlength="2000" [(ngModel)]="v.notes"></textarea>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="confirmHours" [(ngModel)]="v.confirmHours" />
+              Il cliente conferma le ore prima della fattura
             </label>
           </fieldset>
           <fieldset class="card stack" [disabled]="closedProject()">
@@ -190,6 +195,7 @@ export class ProjectEditor implements OnInit {
             startsOn: '',
             endsOn: '',
             notes: '',
+            confirmHours: false,
           });
         }
       },
@@ -210,6 +216,7 @@ export class ProjectEditor implements OnInit {
       startsOn: optional(form.startsOn),
       endsOn: optional(form.endsOn),
       notes: optional(form.notes),
+      confirmHours: form.confirmHours,
       lines: this.lines().map((l) => ({
         id: l.id,
         employeeId: l.employeeId,
@@ -248,6 +255,7 @@ export class ProjectEditor implements OnInit {
       startsOn: project.startsOn ?? '',
       endsOn: project.endsOn ?? '',
       notes: project.notes ?? '',
+      confirmHours: project.confirmHours,
     });
     this.lines.set(
       project.lines.map((l) => ({

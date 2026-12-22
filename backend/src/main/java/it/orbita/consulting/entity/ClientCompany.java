@@ -6,6 +6,7 @@ import java.util.List;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
@@ -58,6 +59,10 @@ public class ClientCompany extends TenantScopedEntity {
     @Column(name = "end_of_month", nullable = false)
     private boolean endOfMonth;
 
+    /** Nulla = quella delle impostazioni. */
+    @Embedded
+    private @Nullable ServiceVat vat;
+
     @Column(length = 2000)
     private @Nullable String notes;
 
@@ -104,6 +109,10 @@ public class ClientCompany extends TenantScopedEntity {
     public void payWithin(int days, boolean fromEndOfMonth) {
         paymentDays = days;
         endOfMonth = fromEndOfMonth;
+    }
+
+    public void applyVat(@Nullable ServiceVat newVat) {
+        vat = newVat;
     }
 
     public void replaceContacts(List<ClientContact> newContacts) {
@@ -157,6 +166,10 @@ public class ClientCompany extends TenantScopedEntity {
 
     public boolean isEndOfMonth() {
         return endOfMonth;
+    }
+
+    public @Nullable ServiceVat getVat() {
+        return vat;
     }
 
     public @Nullable String getNotes() {

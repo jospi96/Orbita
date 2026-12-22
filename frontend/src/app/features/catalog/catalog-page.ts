@@ -5,7 +5,7 @@ import { Permission } from '@core/auth/auth.models';
 import { AttributesSection } from './sections/attributes-section';
 import { BrandsSection } from './sections/brands-section';
 import { CategoriesSection } from './sections/categories-section';
-import { ExtensionsSection } from './sections/extensions-section';
+import { ExtensionsSection } from '@shared/components/extensions-section/extensions-section';
 import { ImportSection } from './sections/import-section';
 import { LanguagesSection } from './sections/languages-section';
 import { ProductsSection } from './sections/products-section';

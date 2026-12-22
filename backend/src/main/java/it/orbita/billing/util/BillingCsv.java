@@ -45,7 +45,7 @@ public final class BillingCsv {
                         document.getType().code(),
                         document.getNumber(),
                         document.getIssueDate().toString(),
-                        document.getOrderNumber(),
+                        document.getOrderNumber() == null ? document.getSubject() : document.getOrderNumber(),
                         document.getRelated() == null
                                 ? ""
                                 : document.getRelated().getNumber(),

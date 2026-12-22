@@ -30,7 +30,7 @@ import it.orbita.shared.entity.TenantScopedEntity;
 import it.orbita.shared.exception.InvalidStateException;
 
 /**
- * Fattura o nota di credito di un ordine, in euro. Azienda, cliente, righe e file XML sono copiati
+ * Fattura o nota di credito, in euro, di un ordine del negozio o di prestazioni con una causale. Azienda, cliente, righe e file XML sono copiati
  * all'emissione. Finche' lo SDI non l'ha accettata si possono correggere solo i dati del cliente.
  */
 @Entity
@@ -59,11 +59,23 @@ public class BillingDocument extends TenantScopedEntity {
     @Column(name = "issue_date", nullable = false, updatable = false)
     private LocalDate issueDate;
 
-    @Column(name = "order_id", nullable = false, updatable = false)
-    private UUID orderId;
+    @Column(name = "order_id", updatable = false)
+    private @Nullable UUID orderId;
 
-    @Column(name = "order_number", nullable = false, updatable = false, length = 20)
-    private String orderNumber;
+    @Column(name = "order_number", updatable = false, length = 20)
+    private @Nullable String orderNumber;
+
+    /** Causale dei documenti che non nascono da un ordine. */
+    @Column(updatable = false, length = 200)
+    private @Nullable String subject;
+
+    /** Scadenza del pagamento; nulla se la vendita e' gia' incassata. */
+    @Column(name = "due_on", updatable = false)
+    private @Nullable LocalDate dueOn;
+
+    /** Conto su cui pagare. */
+    @Column(updatable = false, length = 34)
+    private @Nullable String iban;
 
     @Column(name = "refund_id", updatable = false)
     private @Nullable UUID refundId;
@@ -156,12 +168,15 @@ public class BillingDocument extends TenantScopedEntity {
         this.sourceKey = origin.sourceKey();
         this.orderId = origin.orderId();
         this.orderNumber = origin.orderNumber();
+        this.subject = origin.subject();
         this.refundId = origin.refundId();
         this.related = origin.related();
         this.seller = seller;
         this.recipient = recipient;
         this.paymentCode = content.paymentCode();
         this.reason = content.reason();
+        this.dueOn = content.dueOn();
+        this.iban = content.iban();
         this.stampDuty = content.stampDuty();
         this.lines.addAll(content.lines());
         this.vatSummary.addAll(content.vat());
@@ -172,11 +187,12 @@ public class BillingDocument extends TenantScopedEntity {
 
     public record Header(DocumentType type, UUID seriesId, String number, LocalDate issueDate) {}
 
-    /** Vendita o rimborso da cui nasce il documento. */
+    /** Vendita, rimborso o prestazione da cui nasce il documento: ha un ordine oppure una causale. */
     public record Origin(
             String sourceKey,
-            UUID orderId,
-            String orderNumber,
+            @Nullable UUID orderId,
+            @Nullable String orderNumber,
+            @Nullable String subject,
             @Nullable UUID refundId,
             @Nullable BillingDocument related) {}
 
@@ -185,7 +201,9 @@ public class BillingDocument extends TenantScopedEntity {
             List<VatSummary> vat,
             String paymentCode,
             @Nullable String reason,
-            BigDecimal stampDuty) {}
+            BigDecimal stampDuty,
+            @Nullable LocalDate dueOn,
+            @Nullable String iban) {}
 
     private BigDecimal sum(Function<VatSummary, BigDecimal> amount) {
         return vatSummary.stream().map(amount).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -296,12 +314,29 @@ public class BillingDocument extends TenantScopedEntity {
         return issueDate;
     }
 
-    public UUID getOrderId() {
+    public @Nullable UUID getOrderId() {
         return orderId;
     }
 
-    public String getOrderNumber() {
+    public @Nullable String getOrderNumber() {
         return orderNumber;
+    }
+
+    public @Nullable String getSubject() {
+        return subject;
+    }
+
+    /** Cosa si fattura, in poche parole: l'ordine o la causale. */
+    public String describe() {
+        return subject == null ? "Ordine " + orderNumber : subject;
+    }
+
+    public @Nullable LocalDate getDueOn() {
+        return dueOn;
+    }
+
+    public @Nullable String getIban() {
+        return iban;
     }
 
     public @Nullable UUID getRefundId() {

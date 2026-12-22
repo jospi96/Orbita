@@ -64,6 +64,10 @@ public class Project extends TenantScopedEntity {
     @Column(length = 2000)
     private @Nullable String notes;
 
+    /** Il cliente conferma le ore prima della fattura. */
+    @Column(name = "confirm_hours", nullable = false)
+    private boolean confirmHours;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ProjectStatus status = ProjectStatus.ACTIVE;
@@ -87,7 +91,8 @@ public class Project extends TenantScopedEntity {
             @Nullable String purchaseOrder,
             @Nullable LocalDate startsOn,
             @Nullable LocalDate endsOn,
-            @Nullable String notes) {}
+            @Nullable String notes,
+            boolean confirmHours) {}
 
     /**
      * Riga da scrivere.
@@ -114,6 +119,7 @@ public class Project extends TenantScopedEntity {
         startsOn = details.startsOn();
         endsOn = details.endsOn();
         notes = Strings.trimToNull(details.notes());
+        confirmHours = details.confirmHours();
     }
 
     /** Sostituisce le righe mantenendo l'id di quelle che restano. */
@@ -185,6 +191,10 @@ public class Project extends TenantScopedEntity {
 
     public @Nullable String getNotes() {
         return notes;
+    }
+
+    public boolean isConfirmHours() {
+        return confirmHours;
     }
 
     public ProjectStatus getStatus() {

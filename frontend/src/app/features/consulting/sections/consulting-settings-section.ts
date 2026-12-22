@@ -6,11 +6,12 @@ import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { ActivitiesForm } from './activities-form';
 import { optional } from './labels';
+import { cleanVat, VatFields } from './vat-fields';
 
 /** Valori proposti per le offerte nuove e testi del PDF. */
 @Component({
   selector: 'app-consulting-settings-section',
-  imports: [FormsModule, Alert, ActivitiesForm],
+  imports: [FormsModule, Alert, ActivitiesForm, VatFields],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
@@ -69,6 +70,7 @@ import { optional } from './labels';
               />
             </label>
           </div>
+          <app-vat-fields [value]="s.vat" label="IVA delle prestazioni (%)" />
           <label class="field">
             Intestazione del PDF
             <textarea
@@ -125,6 +127,7 @@ export class ConsultingSettingsSection {
       notificationEmail: optional(settings.notificationEmail) ?? null,
       hoursPerDay: settings.hoursPerDay,
       budgetAlertPercent: settings.budgetAlertPercent,
+      vat: cleanVat(settings.vat),
     };
     this.api.consultingSettingsUpdateSettings({ body }).subscribe({
       next: (s) => {

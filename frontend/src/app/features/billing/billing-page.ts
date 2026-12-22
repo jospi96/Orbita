@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { AuthSession } from '@core/auth/auth-session';
+import { billsServicesOnly } from '@core/auth/home-path';
 import { EcommerceNav } from '@shared/components/ecommerce-nav/ecommerce-nav';
 import { BillingSettingsSection } from './sections/billing-settings-section';
 import { DocumentsSection } from './sections/documents-section';
@@ -63,9 +64,10 @@ export class BillingPage {
   protected readonly tab = signal<Tab>('documenti');
   protected readonly tabs = computed(() => {
     const manage = this.session.can('INVOICES_MANAGE');
+    const shop = !billsServicesOnly(this.session);
     const all: { id: Tab; label: string; allowed: boolean }[] = [
       { id: 'documenti', label: 'Fatture', allowed: true },
-      { id: 'corrispettivi', label: 'Corrispettivi', allowed: true },
+      { id: 'corrispettivi', label: 'Corrispettivi', allowed: shop },
       { id: 'dati', label: 'Dati fiscali', allowed: manage },
       { id: 'sezionali', label: 'Sezionali', allowed: manage },
       { id: 'iva', label: 'IVA per paese', allowed: this.session.can('STOREFRONT_MANAGE') },

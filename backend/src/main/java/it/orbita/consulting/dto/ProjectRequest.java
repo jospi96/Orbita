@@ -16,6 +16,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @param managerId responsabile, una persona di Gestione personale
  * @param purchaseOrder numero d'ordine del cliente
+ * @param confirmHours il cliente conferma le ore prima della fattura
  */
 public record ProjectRequest(
         @NotNull UUID clientId,
@@ -25,4 +26,5 @@ public record ProjectRequest(
         @Nullable LocalDate startsOn,
         @Nullable LocalDate endsOn,
         @Nullable @Size(max = 2000) String notes,
+        @NotNull Boolean confirmHours,
         @NotNull @Size(max = 200) List<@Valid ProjectLineRequest> lines) {}

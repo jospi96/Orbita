@@ -18,6 +18,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @param paymentDays giorni entro cui paga
  * @param endOfMonth i giorni si contano dalla fine del mese della fattura
+ * @param vat IVA delle fatture; nulla = quella delle impostazioni
  */
 public record ClientRequest(
         @NotBlank @Size(max = 200) String name,
@@ -32,6 +33,7 @@ public record ClientRequest(
         @NotNull @Pattern(regexp = "[A-Z]{2}") String country,
         @NotNull @Min(0) @Max(365) Integer paymentDays,
         @NotNull Boolean endOfMonth,
+        @Nullable @Valid ServiceVatDto vat,
         @Nullable @Size(max = 2000) String notes,
         @NotNull Boolean active,
         @NotNull @Size(max = 50) List<@Valid ClientContactDto> contacts) {}
