@@ -3,6 +3,16 @@
  * usata per tutte le altre lingue: un testo senza traduzione non compila.
  */
 export const SHOP_TEXTS_EN = {
+  // Domande
+  Domande: 'Questions',
+  'Ciao! Hai una domanda? Scrivici: ti rispondiamo qui e per email.':
+    'Hi! Have a question? Write to us: we will reply here and by email.',
+  'La tua domanda': 'Your question',
+  'Usiamo nome ed email solo per risponderti.': 'We use your name and email only to reply.',
+  'Domanda ricevuta. Ti rispondiamo qui e per email a {0}.':
+    'Question received. We will reply here and by email at {0}.',
+  'Questa conversazione è chiusa.': 'This conversation is closed.',
+  'Nuova domanda': 'New question',
   // Annullo e assistenza
   'Hai cambiato idea?': 'Changed your mind?',
   "Vuoi davvero annullare l'ordine?": 'Do you really want to cancel this order?',

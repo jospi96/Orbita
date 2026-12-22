@@ -7,6 +7,7 @@ export interface SupportRequestResponse {
   customerEmail: string;
   customerName: string;
   customerPhone: string | null;
+  guest: boolean;
   id: string;
   lastMessageAt: string;
   messages: Array<SupportMessageResponse>;

@@ -57,8 +57,12 @@ qualche appuntamento e fattura aggiunti a mano.
 ### Assistenza ai clienti
 
 - Dall'area cliente, nel salone o nel negozio, si apre una richiesta su un ordine, un appuntamento o altro.
+- Nella home del negozio e nella pagina di prenotazione del salone c'è la chat **Domande**: scrive anche chi
+  non ha un account, con nome ed email, e ritrova la conversazione dal link ricevuto per email.
 - Chi ha il permesso `SUPPORT_MANAGE` risponde da **Assistenza**. Il cliente legge la risposta nella sua area
   e la riceve per email; può scrivere ancora o chiudere la richiesta.
+- Ogni messaggio dei clienti arriva per email agli amministratori dell'azienda, o all'indirizzo scelto in
+  **Assistenza**.
 
 ### Catalogo e magazzino
 

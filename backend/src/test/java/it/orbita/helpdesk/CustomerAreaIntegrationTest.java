@@ -60,6 +60,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -250,6 +251,65 @@ class CustomerAreaIntegrationTest {
     }
 
     @Test
+    void aGuestAsksAQuestionAndFollowsItWithTheLink() throws Exception {
+        questionsGoTo("titolare@example.com");
+        String ask = """
+                {"name":"Marta Neri","email":"%s","message":"Siete aperti lunedi'?"}
+                """;
+        JsonNode opened = read(customer(post(AREA + "/questions"), null, ask.formatted("Marta@example.com"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.conversation.status").value("OPEN")));
+        assertThat(emailsTo("titolare@example.com"))
+                .singleElement()
+                .satisfies(email -> assertThat(email.body()).contains("marta@example.com", "Siete aperti lunedi'?"));
+        assertThat(emailsTo("marta@example.com"))
+                .singleElement()
+                .satisfies(email -> assertThat(email.body()).doesNotContain("Siete aperti"));
+        String url = AREA + "/questions/" + opened.get("token").asString();
+        String id = opened.get("conversation").get("id").asString();
+
+        staff(get(STAFF + "/" + id), "")
+                .andExpect(jsonPath("$.guest").value(true))
+                .andExpect(jsonPath("$.customerEmail").value("marta@example.com"));
+        staff(post(STAFF + "/" + id + "/messages"), "{\"message\":\"No, dal martedi'\"}")
+                .andExpect(status().isOk());
+        assertThat(emailsTo("marta@example.com"))
+                .last()
+                .satisfies(email -> assertThat(email.body())
+                        .contains("https://app.example/prenota/domande/"
+                                + opened.get("token").asString() + "?salone=" + salon));
+        customer(get(url), null, "")
+                .andExpect(jsonPath("$.messages[1].fromStaff").value(true));
+        customer(post(url + "/messages"), null, "{\"message\":\"Grazie\"}")
+                .andExpect(jsonPath("$.status").value("OPEN"));
+
+        // Il link vale solo per la sua azienda; con l'account compare dopo la verifica dell'email.
+        mvc.perform(get(url).header(TenantFilter.HEADER, salon())).andExpect(status().isNotFound());
+        customer(get(AREA + "/questions/inventato"), null, "").andExpect(status().isNotFound());
+        String session = register("marta@example.com");
+        customer(get(AREA + "/support"), session, "").andExpect(jsonPath("$", hasSize(0)));
+        customer(post(AREA + "/support/" + id + "/close"), session, "").andExpect(status().isNotFound());
+        customer(post(AREA + "/account/verification/confirm"), null, "{\"token\":\"" + lastLink("verify") + "\"}");
+        customer(get(AREA + "/support"), session, "")
+                .andExpect(jsonPath("$[0].id").value(id));
+    }
+
+    @Test
+    void questionsNeedAnAddressAndHaveALimit() throws Exception {
+        String ask = """
+                {"name":"Marta","email":"%s","message":"Ciao"}
+                """;
+        customer(post(AREA + "/questions"), null, ask.formatted("non-email")).andExpect(status().isBadRequest());
+        for (int i = 0; i < 3; i++) {
+            customer(post(AREA + "/questions"), null, ask.formatted("marta@example.com"))
+                    .andExpect(status().isCreated());
+        }
+        customer(post(AREA + "/questions"), null, ask.formatted("marta@example.com"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("SUPPORT_TOO_MANY_MESSAGES"));
+    }
+
+    @Test
     void theForgottenPasswordIsChangedFromTheSalon() throws Exception {
         register("giulia@example.com");
         customer(post(AREA + "/account/password-reset"), null, "{\"email\":\"giulia@example.com\"}")
@@ -338,5 +398,23 @@ class CustomerAreaIntegrationTest {
 
     private JsonNode read(ResultActions result) throws Exception {
         return json.readTree(result.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
+    }
+
+    private void questionsGoTo(String email) throws Exception {
+        String url = "/api/v1/support/settings";
+        String body = "{\"staffEmail\":\"" + email + "\"}";
+        // Chi risponde soltanto non decide a chi arrivano le domande.
+        staff(put(url), body).andExpect(status().isForbidden());
+        mvc.perform(put(url).with(TestTokens.staffOf(salon, "LOCATIONS_CONFIGURE"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recipients[0]").value(email));
+    }
+
+    private List<CustomerMessageRequested> emailsTo(String address) {
+        return events.stream(CustomerMessageRequested.class)
+                .filter(email -> email.email().equals(address))
+                .toList();
     }
 }
