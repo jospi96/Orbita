@@ -1,20 +1,27 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { OrderPageResponse, OrderResponse, OrderSummaryResponse } from '@core/api/generated/models';
-import { NegozioOnlineOrdiniESpedizioniService } from '@core/api/generated/services';
+import {
+  OrderPageResponse,
+  OrderSummaryResponse,
+  PickingListResponse,
+} from '@core/api/generated/models';
+import {
+  NegozioOnlineEvasioneEResiService,
+  NegozioOnlineOrdiniESpedizioniService,
+} from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { formatDateTime, formatMoney } from '@shared/util/format';
 import { ORDER_STATUS_LABELS } from '@shared/util/order-status';
+import { OrderDetail } from './order-detail';
+import { PickingList } from './picking-list';
 
 type Status = OrderSummaryResponse['status'];
 
-/**
- * Ordini del negozio: elenco filtrabile, dettaglio, incasso del bonifico e annullo. Cambi di stato,
- * spedizioni e resi arrivano con la fase successiva.
- */
+/** Ordini del negozio: elenco filtrabile, dettaglio con le azioni e lista di prelievo. */
 @Component({
   selector: 'app-orders-section',
-  imports: [FormsModule, Alert],
+  imports: [FormsModule, Alert, OrderDetail, PickingList],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="card stack">
@@ -31,6 +38,9 @@ type Status = OrderSummaryResponse['status'];
           }
         </select>
         <button class="btn btn--ghost" type="submit">Cerca</button>
+        <button class="btn btn--ghost" type="button" (click)="loadPicking()">
+          Lista di prelievo
+        </button>
       </form>
       <table class="table">
         <thead>
@@ -45,7 +55,7 @@ type Status = OrderSummaryResponse['status'];
         </thead>
         <tbody>
           @for (o of page()?.items ?? []; track o.id) {
-            <tr class="clickable" (click)="open(o)">
+            <tr class="clickable" (click)="selected.set(o.id)">
               <td>
                 <strong>{{ o.number }}</strong>
                 @if (o.invoiceRequested) {
@@ -58,7 +68,12 @@ type Status = OrderSummaryResponse['status'];
               </td>
               <td>{{ money(o.total, o.currency) }}</td>
               <td>{{ o.paymentMethod }}</td>
-              <td>{{ label(o.status) }}</td>
+              <td>
+                {{ o.statusName ?? label(o.status) }}
+                @if (!o.paid && o.status !== 'PENDING_PAYMENT' && o.status !== 'CANCELLED') {
+                  <span class="badge">Da incassare</span>
+                }
+              </td>
             </tr>
           } @empty {
             <tr>
@@ -92,104 +107,16 @@ type Status = OrderSummaryResponse['status'];
       }
     </div>
 
-    @if (selected(); as o) {
-      <div class="card stack detail">
-        <div class="page-header">
-          <h2>Ordine {{ o.number }} · {{ label(o.status) }}</h2>
-          <button class="btn btn--ghost btn--small" type="button" (click)="selected.set(null)">
-            Chiudi
-          </button>
-        </div>
-        <p>
-          {{ o.firstName }} {{ o.lastName }} · {{ o.email }}
-          @if (o.phone) {
-            · {{ o.phone }}
-          }
-        </p>
-        <table class="table">
-          <tbody>
-            @for (l of o.lines; track l.variantId) {
-              <tr>
-                <td>{{ l.quantity }} × {{ l.title }} {{ l.label ? '(' + l.label + ')' : '' }}</td>
-                <td class="muted">{{ l.variantCode }} · IVA {{ l.vatRate }}%</td>
-                <td>{{ money(l.lineTotal, o.currency) }}</td>
-              </tr>
-            }
-            <tr>
-              <td colspan="2">
-                {{
-                  o.deliveryMethod === 'PICKUP'
-                    ? 'Ritiro: ' + o.pickupPointName
-                    : o.deliveryMethod === 'SHIPPING'
-                      ? 'Spedizione: ' + o.shippingRateName
-                      : 'Nessuna consegna'
-                }}
-                @if (o.shipments > 1) {
-                  ({{ o.shipments }} pacchi)
-                }
-              </td>
-              <td>{{ money(o.shipping, o.currency) }}</td>
-            </tr>
-            @if (o.paymentFee > 0) {
-              <tr>
-                <td colspan="2">Supplemento {{ o.paymentMethodName }}</td>
-                <td>{{ money(o.paymentFee, o.currency) }}</td>
-              </tr>
-            }
-            <tr>
-              <td colspan="2"><strong>Totale</strong> (IVA {{ money(o.vatTotal, o.currency) }})</td>
-              <td>
-                <strong>{{ money(o.total, o.currency) }}</strong>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        @if (o.shippingAddress; as a) {
-          <p>
-            Spedire a: {{ a.line }}, {{ a.postalCode }} {{ a.city }} {{ a.province }} ({{
-              a.country
-            }})
-          </p>
-        }
-        @if (o.invoice; as inv) {
-          <p>
-            Fattura a {{ inv.name }} · {{ inv.vatId ? 'P.IVA ' + inv.vatId : 'CF ' + inv.taxCode }}
-            @if (inv.sdiCode) {
-              · SDI {{ inv.sdiCode }}
-            }
-            @if (inv.pec) {
-              · PEC {{ inv.pec }}
-            }
-          </p>
-        }
-        @if (o.note) {
-          <p>Note del cliente: {{ o.note }}</p>
-        }
-        <p class="muted">
-          Pagamento: {{ o.paymentMethodName }}
-          @if (o.paymentDueAt) {
-            · da ricevere entro il {{ date(o.paymentDueAt) }}, poi l'ordine si annulla da solo
-          }
-          @if (o.paidAt) {
-            · incassato il {{ date(o.paidAt) }}
-          }
-        </p>
-        @if (o.status === 'PENDING_PAYMENT') {
-          <div class="actions">
-            <button
-              class="btn btn--primary"
-              type="button"
-              [disabled]="busy()"
-              (click)="markPaid(o)"
-            >
-              Pagamento ricevuto
-            </button>
-            <button class="btn btn--ghost" type="button" [disabled]="busy()" (click)="cancel(o)">
-              Annulla ordine
-            </button>
-          </div>
-        }
-      </div>
+    @if (picking(); as list) {
+      <app-picking-list class="detail" [list]="list" (closed)="picking.set(null)" />
+    }
+    @if (selected(); as id) {
+      <app-order-detail
+        class="detail"
+        [orderId]="id"
+        (changed)="load(page()?.page ?? 0)"
+        (closed)="selected.set(null)"
+      />
     }
   `,
   styles: `
@@ -211,18 +138,22 @@ type Status = OrderSummaryResponse['status'];
       opacity: 0.7;
     }
     .detail {
+      display: block;
       margin-top: 1rem;
     }
   `,
 })
 export class OrdersSection implements OnInit {
   private readonly api = inject(NegozioOnlineOrdiniESpedizioniService);
+  private readonly fulfillment = inject(NegozioOnlineEvasioneEResiService);
 
   protected readonly page = signal<OrderPageResponse | null>(null);
-  protected readonly selected = signal<OrderResponse | null>(null);
+  protected readonly selected = signal<string | null>(null);
+  protected readonly picking = signal<PickingListResponse | null>(null);
   protected readonly error = signal<string | null>(null);
-  protected readonly busy = signal(false);
   protected readonly statuses = Object.keys(ORDER_STATUS_LABELS) as Status[];
+  protected readonly money = formatMoney;
+  protected readonly date = formatDateTime;
   protected q = '';
   protected status: Status | '' = '';
 
@@ -232,16 +163,6 @@ export class OrdersSection implements OnInit {
 
   protected label(status: Status): string {
     return ORDER_STATUS_LABELS[status];
-  }
-
-  protected money(amount: number, currency: string): string {
-    return new Intl.NumberFormat('it', { style: 'currency', currency }).format(amount);
-  }
-
-  protected date(iso: string): string {
-    return new Intl.DateTimeFormat('it', { dateStyle: 'short', timeStyle: 'short' }).format(
-      new Date(iso),
-    );
   }
 
   protected load(page: number): void {
@@ -258,36 +179,11 @@ export class OrdersSection implements OnInit {
       });
   }
 
-  protected open(order: OrderSummaryResponse): void {
-    this.api.shopOrderAdminOrder({ id: order.id }).subscribe({
-      next: (detail) => this.selected.set(detail),
+  /** Merce da prelevare per tutti gli ordini pagati o in preparazione. */
+  protected loadPicking(): void {
+    this.fulfillment.shopFulfillmentPickingList().subscribe({
+      next: (list) => this.picking.set(list),
       error: (e: unknown) => this.error.set(problemMessage(e)),
-    });
-  }
-
-  protected markPaid(order: OrderResponse): void {
-    this.act(this.api.shopOrderAdminMarkPaid({ id: order.id }));
-  }
-
-  protected cancel(order: OrderResponse): void {
-    this.act(this.api.shopOrderAdminCancel({ id: order.id }));
-  }
-
-  private act(
-    request: ReturnType<NegozioOnlineOrdiniESpedizioniService['shopOrderAdminCancel']>,
-  ): void {
-    this.busy.set(true);
-    this.error.set(null);
-    request.subscribe({
-      next: (updated) => {
-        this.busy.set(false);
-        this.selected.set(updated);
-        this.load(this.page()?.page ?? 0);
-      },
-      error: (e: unknown) => {
-        this.busy.set(false);
-        this.error.set(problemMessage(e));
-      },
     });
   }
 }

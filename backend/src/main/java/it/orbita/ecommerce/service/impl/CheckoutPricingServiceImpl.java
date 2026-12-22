@@ -189,6 +189,10 @@ class CheckoutPricingServiceImpl {
         return active;
     }
 
+    Map<String, String> configuration(PaymentMethod method) {
+        return extensions.configuration(method.code()).orElse(Map.of());
+    }
+
     /**
      * Calcola spedizione, supplementi, totale e IVA. In modo {@code strict} (conferma dell'ordine)
      * ogni scelta mancante o non valida e' un errore; nel riepilogo si usa la scelta migliore possibile.

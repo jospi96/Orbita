@@ -26,6 +26,7 @@ import {
   loadPaymentAction,
   loadStripe,
 } from './online-payment';
+import { ShopReturns } from './shop-returns';
 import { ShopState } from './shop.state';
 
 const PAYMENT_INFO_LABELS: Record<string, string> = {
@@ -39,7 +40,7 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
 /** Ordine dell'ospite, raggiunto con il link segreto: stato, istruzioni di pagamento e riepilogo. */
 @Component({
   selector: 'app-shop-order',
-  imports: [RouterLink, Alert],
+  imports: [RouterLink, Alert, ShopReturns],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (error(); as message) {
@@ -48,7 +49,7 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
     @if (order(); as o) {
       <h1>Ordine {{ o.number }}</h1>
       <p class="status">
-        Stato: <strong>{{ statusLabel(o.status) }}</strong>
+        Stato: <strong>{{ o.statusName ?? statusLabel(o.status) }}</strong>
       </p>
       @if (o.status === 'PENDING_PAYMENT' && online(o)) {
         <div class="card stack">
@@ -92,7 +93,30 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
       } @else if (o.status === 'PAID') {
         <p>Grazie! Abbiamo ricevuto il pagamento e prepariamo il tuo ordine.</p>
       } @else if (o.status === 'PROCESSING') {
-        <p>Stiamo preparando il tuo ordine. Pagherai con {{ o.paymentMethodName }}.</p>
+        <p>
+          Stiamo preparando il tuo ordine.
+          @if (!o.paidAt) {
+            Pagherai con {{ o.paymentMethodName }}.
+          }
+        </p>
+      } @else if (o.status === 'READY_FOR_PICKUP') {
+        <p>Puoi passare a ritirarlo da {{ o.pickupPointName }}.</p>
+      }
+      @if (o.parcels.length) {
+        <div class="card stack">
+          <h2>Dov'è il pacco</h2>
+          @for (p of o.parcels; track $index) {
+            <p>
+              Spedito il {{ date(p.shippedAt) }}{{ p.carrier ? ' con ' + p.carrier : '' }}.
+              @if (p.trackingNumber) {
+                Numero di spedizione {{ p.trackingNumber }}.
+              }
+              @if (p.trackingUrl) {
+                <a [href]="p.trackingUrl" target="_blank" rel="noopener">Segui il pacco</a>
+              }
+            </p>
+          }
+        </div>
       }
       <div class="card stack">
         <h2>Riepilogo</h2>
@@ -129,6 +153,12 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
           <span>Totale</span
           ><span>{{ shop.format({ amount: o.total, currency: o.currency }) }}</span>
         </div>
+        @if (o.refundedTotal > 0) {
+          <div class="line">
+            <span>Rimborsato</span>
+            <span>−{{ shop.format({ amount: o.refundedTotal, currency: o.currency }) }}</span>
+          </div>
+        }
       </div>
       <div class="card stack">
         @if (o.deliveryMethod === 'PICKUP') {
@@ -145,6 +175,9 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
           <p class="muted">Fattura richiesta a nome di {{ o.invoice.name }}.</p>
         }
       </div>
+      @if (o.status === 'SHIPPED' || o.status === 'DELIVERED' || o.status === 'REFUNDED') {
+        <app-shop-returns [token]="o.token" />
+      }
       <p class="muted">Conserva questo link per seguire il tuo ordine.</p>
     }
     <p><a [routerLink]="shop.base">Torna al negozio</a></p>

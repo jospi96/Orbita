@@ -6,11 +6,13 @@ import { ShopFooter } from '../models/shop-footer';
 import { ShopMenuNode } from '../models/shop-menu-node';
 import { ShopTestimonial } from '../models/shop-testimonial';
 export interface ShopStorefrontResponse {
+  accountsEnabled: boolean;
   basePath: string;
   categories: Array<PublicCategory>;
   currencies: Array<string>;
   currency: string;
   footer: ShopFooter;
+  googleClientId: string | null;
   heroImageUrl: string | null;
   language: string;
   languages: Array<string>;

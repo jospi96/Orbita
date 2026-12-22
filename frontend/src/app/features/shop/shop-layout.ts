@@ -4,6 +4,7 @@ import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { ShopMenuNode } from '@core/api/generated/models';
 import { ThemeService } from '@core/theme/theme.service';
 import { Alert } from '@shared/ui/alert/alert';
+import { ShopAccountState } from './shop-account.state';
 import { ShopState } from './shop.state';
 
 /**
@@ -56,6 +57,11 @@ import { ShopState } from './shop.state';
                 }
               </select>
             }
+          }
+          @if (shop.storefront()?.accountsEnabled) {
+            <a class="account" [routerLink]="[shop.base, 'account']">{{
+              account.account()?.firstName ?? 'Accedi'
+            }}</a>
           }
           <a class="cart" [routerLink]="[shop.base, 'cart']" aria-label="Carrello">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -288,12 +294,14 @@ import { ShopState } from './shop.state';
 })
 export class ShopLayout {
   protected readonly shop = inject(ShopState);
+  protected readonly account = inject(ShopAccountState);
   protected readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
   protected query = '';
 
   constructor() {
     this.shop.load();
+    this.account.restore();
   }
 
   protected link(node: ShopMenuNode): string[] {

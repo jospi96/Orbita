@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.persistence.AttributeOverride;
@@ -30,6 +31,7 @@ import it.orbita.ecommerce.exception.EcommerceErrorCode;
 import it.orbita.ecommerce.model.DeliveryMethod;
 import it.orbita.ecommerce.model.OrderStatus;
 import it.orbita.shared.entity.TenantScopedEntity;
+import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.InvalidStateException;
 
 /**
@@ -104,10 +106,10 @@ public class ShopOrder extends TenantScopedEntity {
     @Column(name = "payment_due_at")
     private @Nullable Instant paymentDueAt;
 
-    /** Identificativo del pagamento presso il provider (es. PaymentIntent di Stripe, ordine PayPal). */
     @Column(name = "discount_code", length = 50)
     private @Nullable String discountCode;
 
+    /** Identificativo del pagamento presso il provider (es. PaymentIntent di Stripe, ordine PayPal). */
     @Column(name = "payment_reference", length = 100)
     private @Nullable String paymentReference;
 
@@ -139,6 +141,35 @@ public class ShopOrder extends TenantScopedEntity {
     @MapKeyColumn(name = "info_key", length = 50)
     @Column(name = "info_value", nullable = false, length = 500)
     private Map<String, String> paymentInfo = new LinkedHashMap<>();
+
+    @Column(name = "custom_status_id")
+    private @Nullable UUID customStatusId;
+
+    /** Account del cliente; nullo per l'ospite. */
+    @Column(name = "account_id")
+    private @Nullable UUID accountId;
+
+    @Column(name = "shipped_at")
+    private @Nullable Instant shippedAt;
+
+    @Column(name = "ready_at")
+    private @Nullable Instant readyAt;
+
+    @Column(name = "delivered_at")
+    private @Nullable Instant deliveredAt;
+
+    @Column(name = "refunded_total", nullable = false, precision = 12, scale = 2)
+    private BigDecimal refundedTotal = BigDecimal.ZERO;
+
+    @ElementCollection
+    @CollectionTable(name = "shop_order_parcel", joinColumns = @JoinColumn(name = "order_id"))
+    @OrderColumn(name = "position")
+    private List<OrderParcel> parcels = new ArrayList<>();
+
+    @ElementCollection
+    @CollectionTable(name = "shop_order_history", joinColumns = @JoinColumn(name = "order_id"))
+    @OrderColumn(name = "position")
+    private List<OrderHistoryEntry> history = new ArrayList<>();
 
     protected ShopOrder() {}
 
@@ -201,26 +232,130 @@ public class ShopOrder extends TenantScopedEntity {
         requireStatus(OrderStatus.PENDING_PAYMENT);
         this.paymentInfo.clear();
         this.paymentInfo.putAll(info);
-        this.status = OrderStatus.PROCESSING;
+        changeStatus(OrderStatus.PROCESSING);
     }
 
+    /**
+     * Incasso. Un ordine in attesa diventa pagato; con il pagamento alla consegna lo stato resta
+     * quello che ha e si annota solo l'incasso.
+     */
     public void markPaid(Instant now) {
-        requireStatus(OrderStatus.PENDING_PAYMENT);
-        this.status = OrderStatus.PAID;
+        if (!isAwaitingCollection()) {
+            throw new InvalidStateException(
+                    EcommerceErrorCode.ORDER_STATE, "L'ordine " + number + " non e' in attesa di pagamento");
+        }
+        if (status == OrderStatus.PENDING_PAYMENT) {
+            changeStatus(OrderStatus.PAID);
+        }
         this.paidAt = now;
         this.paymentDueAt = null;
+        record(now, "Pagamento ricevuto");
     }
 
-    /** Annulla un ordine in attesa di pagamento. Gli annulli dopo lo scarico della merce arrivano con i resi (E6). */
-    public void cancel(Instant now) {
-        if (status != OrderStatus.PENDING_PAYMENT) {
+    /** Vero se manca ancora l'incasso (bonifico in arrivo o pagamento alla consegna). */
+    public boolean isAwaitingCollection() {
+        return paidAt == null && status != OrderStatus.CANCELLED && status != OrderStatus.REFUNDED;
+    }
+
+    public void startProcessing(Instant now) {
+        requireStatus("mettere in preparazione", OrderStatus.PAID);
+        changeStatus(OrderStatus.PROCESSING);
+        record(now, "In preparazione");
+    }
+
+    /** Aggiunge un collo spedito; il primo porta l'ordine in "spedito". */
+    public void ship(OrderParcel parcel) {
+        requireDelivery(DeliveryMethod.SHIPPING, "L'ordine " + number + " non va spedito");
+        requireStatus("spedire", OrderStatus.PAID, OrderStatus.PROCESSING, OrderStatus.SHIPPED);
+        parcels.add(parcel);
+        if (status != OrderStatus.SHIPPED) {
+            changeStatus(OrderStatus.SHIPPED);
+            this.shippedAt = parcel.getShippedAt();
+        }
+        String carrier = parcel.getCarrier() == null ? "" : " con " + parcel.getCarrier();
+        String tracking = parcel.getTrackingNumber() == null ? "" : " (" + parcel.getTrackingNumber() + ")";
+        record(parcel.getShippedAt(), "Spedito" + carrier + tracking);
+    }
+
+    public void readyForPickup(Instant now) {
+        requireDelivery(DeliveryMethod.PICKUP, "L'ordine " + number + " non ha il ritiro in sede");
+        requireStatus("segnare pronto", OrderStatus.PAID, OrderStatus.PROCESSING);
+        changeStatus(OrderStatus.READY_FOR_PICKUP);
+        this.readyAt = now;
+        record(now, "Pronto al ritiro");
+    }
+
+    /** Consegnato o ritirato. Un ordine di soli prodotti virtuali ci arriva senza spedizione. */
+    public void deliver(Instant now) {
+        if (deliveryMethod == DeliveryMethod.NONE) {
+            requireStatus("consegnare", OrderStatus.PAID, OrderStatus.PROCESSING);
+        } else {
+            requireStatus("consegnare", OrderStatus.SHIPPED, OrderStatus.READY_FOR_PICKUP);
+        }
+        changeStatus(OrderStatus.DELIVERED);
+        this.deliveredAt = now;
+        record(now, "Consegnato");
+    }
+
+    /** Applica (o toglie, con nullo) uno stato dell'azienda che precisa quello attuale. */
+    public void applyCustomStatus(@Nullable CustomOrderStatus custom, Instant now) {
+        if (custom != null && custom.getBaseStatus() != status) {
             throw new InvalidStateException(
                     EcommerceErrorCode.ORDER_STATE,
-                    "L'ordine " + number + " si puo' annullare solo finche' e' in attesa di pagamento");
+                    "Lo stato \"" + custom.getName() + "\" non vale per l'ordine " + number + " in questo momento");
         }
-        this.status = OrderStatus.CANCELLED;
+        this.customStatusId = custom == null ? null : custom.getId();
+        record(now, custom == null ? "Tolto lo stato personalizzato" : "Stato: " + custom.getName());
+    }
+
+    /** Registra un rimborso; quando si e' reso tutto l'ordine diventa rimborsato (se non e' annullato). */
+    public void refund(BigDecimal amount, Instant now) {
+        if (amount.signum() <= 0 || amount.compareTo(getRefundable()) > 0) {
+            throw new BusinessRuleException(
+                    EcommerceErrorCode.REFUND_NOT_ALLOWED,
+                    "Si possono ancora rimborsare al massimo " + getRefundable() + " " + currency);
+        }
+        this.refundedTotal = refundedTotal.add(amount);
+        record(now, "Rimborsati " + amount + " " + currency);
+        if (getRefundable().signum() == 0 && status != OrderStatus.CANCELLED) {
+            changeStatus(OrderStatus.REFUNDED);
+        }
+    }
+
+    /** Quanto resta da rimborsare: zero se l'ordine non e' stato incassato. */
+    public BigDecimal getRefundable() {
+        return paidAt == null ? BigDecimal.ZERO : totals.getTotal().subtract(refundedTotal);
+    }
+
+    public void addNote(String note, Instant now) {
+        record(now, note);
+    }
+
+    public void assignTo(UUID accountId) {
+        this.accountId = accountId;
+    }
+
+    private void changeStatus(OrderStatus next) {
+        this.status = next;
+        this.customStatusId = null;
+    }
+
+    private void record(Instant now, String description) {
+        history.add(new OrderHistoryEntry(now, status, description));
+    }
+
+    /** Annulla un ordine non ancora consegnato al corriere o al cliente. */
+    public void cancel(Instant now) {
+        requireStatus(
+                "annullare",
+                OrderStatus.PENDING_PAYMENT,
+                OrderStatus.PAID,
+                OrderStatus.PROCESSING,
+                OrderStatus.READY_FOR_PICKUP);
+        changeStatus(OrderStatus.CANCELLED);
         this.cancelledAt = now;
         this.paymentDueAt = null;
+        record(now, "Annullato");
     }
 
     public void useDiscountCode(@Nullable String code) {
@@ -244,9 +379,20 @@ public class ShopOrder extends TenantScopedEntity {
     }
 
     private void requireStatus(OrderStatus expected) {
-        if (status != expected) {
+        requireStatus("confermare", expected);
+    }
+
+    private void requireStatus(String action, OrderStatus... allowed) {
+        if (!Set.of(allowed).contains(status)) {
             throw new InvalidStateException(
-                    EcommerceErrorCode.ORDER_STATE, "L'ordine " + number + " non e' piu' in attesa di pagamento");
+                    EcommerceErrorCode.ORDER_STATE,
+                    "L'ordine " + number + " non si puo' " + action + " in questo stato");
+        }
+    }
+
+    private void requireDelivery(DeliveryMethod expected, String message) {
+        if (deliveryMethod != expected) {
+            throw new InvalidStateException(EcommerceErrorCode.ORDER_STATE, message);
         }
     }
 
@@ -326,6 +472,38 @@ public class ShopOrder extends TenantScopedEntity {
 
     public @Nullable Instant getCancelledAt() {
         return cancelledAt;
+    }
+
+    public @Nullable UUID getCustomStatusId() {
+        return customStatusId;
+    }
+
+    public @Nullable UUID getAccountId() {
+        return accountId;
+    }
+
+    public @Nullable Instant getShippedAt() {
+        return shippedAt;
+    }
+
+    public @Nullable Instant getReadyAt() {
+        return readyAt;
+    }
+
+    public @Nullable Instant getDeliveredAt() {
+        return deliveredAt;
+    }
+
+    public BigDecimal getRefundedTotal() {
+        return refundedTotal;
+    }
+
+    public List<OrderParcel> getParcels() {
+        return List.copyOf(parcels);
+    }
+
+    public List<OrderHistoryEntry> getHistory() {
+        return List.copyOf(history);
     }
 
     public OrderTotals getTotals() {

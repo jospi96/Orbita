@@ -16,6 +16,7 @@ import it.orbita.ecommerce.model.OrderStatus;
  * l'ospite segue l'ordine; {@code paymentInfo} contiene le istruzioni di pagamento (es. IBAN e causale).
  * {@code paymentAction} c'e' solo alla conferma di un pagamento online: i dati per pagare nel browser
  * (es. {@code provider}, {@code publishableKey} e {@code clientSecret} di Stripe, {@code redirectUrl} di PayPal).
+ * {@code statusName} e' lo stato aggiunto dall'azienda, se il cliente lo puo' vedere.
  */
 public record OrderResponse(
         UUID id,
@@ -50,4 +51,10 @@ public record OrderResponse(
         @Nullable InvoiceResponse invoice,
         @Nullable String discountCode,
         BigDecimal discountTotal,
+        @Nullable String statusName,
+        @Nullable Instant shippedAt,
+        @Nullable Instant readyAt,
+        @Nullable Instant deliveredAt,
+        BigDecimal refundedTotal,
+        List<OrderParcelResponse> parcels,
         Map<String, String> paymentAction) {}

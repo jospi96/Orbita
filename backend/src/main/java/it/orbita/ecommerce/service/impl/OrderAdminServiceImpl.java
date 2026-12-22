@@ -2,8 +2,10 @@ package it.orbita.ecommerce.service.impl;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
@@ -21,12 +23,10 @@ import it.orbita.ecommerce.dto.OrderPageResponse;
 import it.orbita.ecommerce.dto.OrderResponse;
 import it.orbita.ecommerce.entity.ShopOrder;
 import it.orbita.ecommerce.event.OrderCancelled;
-import it.orbita.ecommerce.exception.EcommerceErrorCode;
 import it.orbita.ecommerce.model.OrderStatus;
 import it.orbita.ecommerce.service.OrderAdminService;
 import it.orbita.inventory.model.ReservationStatus;
 import it.orbita.inventory.service.ReservationService;
-import it.orbita.shared.exception.InvalidStateException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.tenancy.TenantTransactions;
 
@@ -42,6 +42,8 @@ class OrderAdminServiceImpl implements OrderAdminService {
     private final ReservationService reservations;
     private final OrderViewServiceImpl views;
     private final OrderSettlementServiceImpl settlement;
+    private final OrderRefundServiceImpl refunds;
+    private final ShopMessageServiceImpl messages;
     private final TenantTransactions transactions;
     private final ApplicationEventPublisher events;
     private final Clock clock;
@@ -51,10 +53,14 @@ class OrderAdminServiceImpl implements OrderAdminService {
             ReservationService reservations,
             OrderViewServiceImpl views,
             OrderSettlementServiceImpl settlement,
+            OrderRefundServiceImpl refunds,
+            ShopMessageServiceImpl messages,
             TenantTransactions transactions,
             ApplicationEventPublisher events,
             Clock clock) {
         this.settlement = settlement;
+        this.refunds = refunds;
+        this.messages = messages;
         this.orders = orders;
         this.reservations = reservations;
         this.views = views;
@@ -84,10 +90,6 @@ class OrderAdminServiceImpl implements OrderAdminService {
     @Transactional
     public OrderResponse markPaid(UUID id) {
         ShopOrder order = find(id);
-        if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
-            throw new InvalidStateException(
-                    EcommerceErrorCode.ORDER_STATE, "L'ordine " + order.getNumber() + " non e' in attesa di pagamento");
-        }
         settlement.settlePaid(order);
         return views.toResponse(order);
     }
@@ -95,7 +97,7 @@ class OrderAdminServiceImpl implements OrderAdminService {
     @Override
     @Transactional
     public OrderResponse cancel(UUID id) {
-        ShopOrder order = find(id);
+        ShopOrder order = refunds.lock(id);
         cancel(order, false);
         return views.toResponse(order);
     }
@@ -125,10 +127,27 @@ class OrderAdminServiceImpl implements OrderAdminService {
     private void cancel(ShopOrder order, boolean automatic) {
         order.cancel(clock.instant());
         UUID reservationId = order.getReservationId();
-        if (reservationId != null && reservations.get(reservationId).status() == ReservationStatus.ACTIVE) {
-            reservations.release(reservationId);
+        if (reservationId != null) {
+            ReservationStatus reserved = reservations.get(reservationId).status();
+            if (reserved == ReservationStatus.ACTIVE) {
+                reservations.release(reservationId);
+            } else if (reserved == ReservationStatus.CONFIRMED) {
+                restock(order, reservationId);
+            }
+        }
+        if (order.getRefundable().signum() > 0) {
+            refunds.refund(order, order.getRefundable(), "Ordine annullato", null);
         }
         events.publishEvent(new OrderCancelled(order.getTenantId(), order.getId(), order.getNumber(), automatic));
+        messages.order(order, "order.cancelled");
+    }
+
+    /** Merce gia' scaricata per un ordine mai partito: torna dov'era. */
+    private void restock(ShopOrder order, UUID reservationId) {
+        Map<UUID, Integer> quantities = new HashMap<>();
+        order.getLines().forEach(line -> quantities.merge(line.getVariantId(), line.getQuantity(), Integer::sum));
+        reservations.restock(
+                reservationId, order.getNumber(), quantities, null, "Annullato l'ordine " + order.getNumber());
     }
 
     private ShopOrder find(UUID id) {

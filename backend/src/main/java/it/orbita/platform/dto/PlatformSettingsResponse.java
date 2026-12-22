@@ -5,6 +5,7 @@ public record PlatformSettingsResponse(
         boolean emailEnabled,
         boolean telegramEnabled,
         boolean whatsappEnabled,
+        boolean smsEnabled,
         int rejectionWindowMinutes,
         int minBookingNoticeMinutes,
         int minCancellationNoticeHours,

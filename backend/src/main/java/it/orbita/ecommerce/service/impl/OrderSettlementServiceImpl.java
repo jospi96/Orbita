@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import it.orbita.ecommerce.entity.ShopOrder;
 import it.orbita.ecommerce.event.OrderPaid;
+import it.orbita.ecommerce.model.OrderStatus;
 import it.orbita.inventory.dto.ReservationResponse;
 import it.orbita.inventory.model.ReservationStatus;
 import it.orbita.inventory.service.ReservationService;
@@ -20,15 +21,21 @@ class OrderSettlementServiceImpl {
 
     private final ReservationService reservations;
     private final ApplicationEventPublisher events;
+    private final ShopMessageServiceImpl messages;
     private final Clock clock;
 
-    OrderSettlementServiceImpl(ReservationService reservations, ApplicationEventPublisher events, Clock clock) {
+    OrderSettlementServiceImpl(
+            ReservationService reservations,
+            ApplicationEventPublisher events,
+            ShopMessageServiceImpl messages,
+            Clock clock) {
+        this.messages = messages;
         this.reservations = reservations;
         this.events = events;
         this.clock = clock;
     }
 
-    /** L'ordine deve essere in attesa di pagamento; va chiamato dentro una transazione. */
+    /** L'ordine deve aspettare l'incasso (anche alla consegna); va chiamato dentro una transazione. */
     void settlePaid(ShopOrder order) {
         UUID reservationId = order.getReservationId();
         Instant now = clock.instant();
@@ -44,5 +51,8 @@ class OrderSettlementServiceImpl {
         }
         order.markPaid(now);
         events.publishEvent(new OrderPaid(order.getTenantId(), order.getId(), order.getNumber()));
+        if (order.getStatus() == OrderStatus.PAID) {
+            messages.order(order, "order.paid");
+        }
     }
 }

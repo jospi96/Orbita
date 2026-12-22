@@ -29,6 +29,8 @@ export { SediService } from './services/sedi.service';
 export { PiattaformaTenantService } from './services/piattaforma-tenant.service';
 export { NegozioOnlineScontiService } from './services/negozio-online-sconti.service';
 export { NegozioOnlineGestioneService } from './services/negozio-online-gestione.service';
+export { NegozioOnlineEvasioneEResiService } from './services/negozio-online-evasione-e-resi.service';
 export { NegozioOnlineOrdiniESpedizioniService } from './services/negozio-online-ordini-e-spedizioni.service';
+export { NegozioOnlineAccountService } from './services/negozio-online-account.service';
 export { NegozioOnlineService } from './services/negozio-online.service';
 export { UtentiDelSaloneService } from './services/utenti-del-salone.service';

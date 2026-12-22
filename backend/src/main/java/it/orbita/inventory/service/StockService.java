@@ -2,6 +2,7 @@ package it.orbita.inventory.service;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
@@ -45,6 +46,15 @@ public interface StockService {
     List<LotResponse> lots(@Nullable UUID variantId, @Nullable Integer expiringWithinDays);
 
     List<SerialResponse> serials(UUID variantId);
+
+    /** Numeri di serie usciti con un riferimento di vendita (numero d'ordine), per variante. */
+    Map<UUID, List<SerialResponse>> soldSerials(String reference);
+
+    /**
+     * Cambia il pezzo consegnato: chi prepara l'ordine sceglie un altro numero di serie dello stesso
+     * magazzino, e quello assegnato in automatico torna disponibile.
+     */
+    void swapSoldSerial(String reference, UUID variantId, String current, String replacement);
 
     /** Disponibilita' online delle varianti richieste (le sconosciute vengono ignorate). */
     List<Availability> availability(Collection<UUID> variantIds);

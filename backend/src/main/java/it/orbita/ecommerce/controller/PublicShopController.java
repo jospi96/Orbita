@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -35,6 +36,8 @@ import it.orbita.ecommerce.dto.CheckoutQuoteRequest;
 import it.orbita.ecommerce.dto.CheckoutResponse;
 import it.orbita.ecommerce.dto.OrderResponse;
 import it.orbita.ecommerce.dto.PlaceOrderRequest;
+import it.orbita.ecommerce.dto.ReturnOptionsResponse;
+import it.orbita.ecommerce.dto.ReturnRequest;
 import it.orbita.ecommerce.dto.ShopCart;
 import it.orbita.ecommerce.dto.ShopProduct;
 import it.orbita.ecommerce.dto.ShopProductPage;
@@ -43,6 +46,7 @@ import it.orbita.ecommerce.dto.ShopStorefrontResponse;
 import it.orbita.ecommerce.service.CheckoutService;
 import it.orbita.ecommerce.service.OnlinePaymentService;
 import it.orbita.ecommerce.service.ShopCartService;
+import it.orbita.ecommerce.service.ShopReturnService;
 import it.orbita.ecommerce.service.ShopService;
 import it.orbita.product.dto.PublicFilters;
 import it.orbita.product.dto.PublicSearch.PublicSort;
@@ -62,13 +66,19 @@ class PublicShopController {
     private final ShopCartService carts;
     private final CheckoutService checkout;
     private final OnlinePaymentService payments;
+    private final ShopReturnService returns;
 
     PublicShopController(
-            ShopService shop, ShopCartService carts, CheckoutService checkout, OnlinePaymentService payments) {
+            ShopService shop,
+            ShopCartService carts,
+            CheckoutService checkout,
+            OnlinePaymentService payments,
+            ShopReturnService returns) {
         this.shop = shop;
         this.carts = carts;
         this.checkout = checkout;
         this.payments = payments;
+        this.returns = returns;
     }
 
     @GetMapping("/storefront")
@@ -167,16 +177,32 @@ class PublicShopController {
 
     @PostMapping("/carts/{token}/orders")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Conferma l'ordine come ospite e svuota il carrello")
+    @Operation(summary = "Conferma l'ordine, come ospite o con l'account, e svuota il carrello")
     OrderResponse placeOrder(
-            HttpServletRequest request, @PathVariable String token, @Valid @RequestBody PlaceOrderRequest body) {
-        return checkout.place(TenantFilter.shopDomain(request), token, body);
+            HttpServletRequest request,
+            @PathVariable String token,
+            @RequestHeader(name = ShopAccountController.HEADER, required = false) @Nullable String session,
+            @Valid @RequestBody PlaceOrderRequest body) {
+        return checkout.place(TenantFilter.shopDomain(request), token, body, session);
     }
 
     @GetMapping("/orders/{token}")
     @Operation(summary = "Ordine letto con il link segreto dell'ospite")
     OrderResponse order(HttpServletRequest request, @PathVariable String token) {
         return checkout.order(TenantFilter.shopDomain(request), token);
+    }
+
+    @GetMapping("/orders/{token}/returns")
+    @Operation(summary = "Resi dell'ordine e articoli che si possono ancora rendere")
+    ReturnOptionsResponse returns(HttpServletRequest request, @PathVariable String token) {
+        return returns.options(TenantFilter.shopDomain(request), token);
+    }
+
+    @PostMapping("/orders/{token}/returns")
+    @Operation(summary = "Chiede il reso di una parte o di tutto l'ordine")
+    ReturnOptionsResponse requestReturn(
+            HttpServletRequest request, @PathVariable String token, @Valid @RequestBody ReturnRequest body) {
+        return returns.request(TenantFilter.shopDomain(request), token, body);
     }
 
     @PostMapping("/orders/{token}/payment/confirm")

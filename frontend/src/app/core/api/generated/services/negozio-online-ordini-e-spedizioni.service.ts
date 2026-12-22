@@ -127,7 +127,7 @@ export class NegozioOnlineOrdiniESpedizioniService extends BaseService {
   static readonly ShopOrderAdminCancelPath = '/api/v1/shop-admin/orders/{id}/cancel';
 
   /**
-   * Annulla un ordine in attesa di pagamento e libera la merce.
+   * Annulla un ordine non ancora partito: la merce torna disponibile e l'incassato si rimborsa.
    *
    *
    *
@@ -145,7 +145,7 @@ export class NegozioOnlineOrdiniESpedizioniService extends BaseService {
   }
 
   /**
-   * Annulla un ordine in attesa di pagamento e libera la merce.
+   * Annulla un ordine non ancora partito: la merce torna disponibile e l'incassato si rimborsa.
    *
    *
    *

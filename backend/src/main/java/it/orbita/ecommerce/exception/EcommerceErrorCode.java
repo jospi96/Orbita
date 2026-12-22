@@ -28,6 +28,17 @@ public enum EcommerceErrorCode implements ErrorCode {
     INVALID_INVOICE_DATA(HttpStatus.UNPROCESSABLE_CONTENT),
     INVALID_PICKUP_POINT(HttpStatus.UNPROCESSABLE_CONTENT),
     ORDER_STATE(HttpStatus.CONFLICT),
+    RETURN_STATE(HttpStatus.CONFLICT),
+    /** Resi disattivati, fuori tempo o per piu' pezzi di quelli comprati. */
+    RETURN_NOT_ALLOWED(HttpStatus.UNPROCESSABLE_CONTENT),
+    REFUND_NOT_ALLOWED(HttpStatus.UNPROCESSABLE_CONTENT),
+    INVALID_ORDER_STATUS(HttpStatus.UNPROCESSABLE_CONTENT),
+    ACCOUNT_EXISTS(HttpStatus.CONFLICT),
+    ACCOUNT_DISABLED(HttpStatus.UNPROCESSABLE_CONTENT),
+    ACCOUNT_LOGIN_FAILED(HttpStatus.UNAUTHORIZED),
+    ACCOUNT_REQUIRED(HttpStatus.UNAUTHORIZED),
+    ACCOUNT_LINK_EXPIRED(HttpStatus.UNPROCESSABLE_CONTENT),
+    ACCOUNT_TOO_MANY_ATTEMPTS(HttpStatus.TOO_MANY_REQUESTS),
     /** Il provider dei pagamenti non risponde o rifiuta la richiesta. */
     PAYMENT_FAILED(HttpStatus.BAD_GATEWAY),
     INVALID_RETURN_URL(HttpStatus.UNPROCESSABLE_CONTENT),

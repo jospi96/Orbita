@@ -4,19 +4,32 @@ import { DiscountCodesSection } from './sections/discount-codes-section';
 import { DiscountRulesSection } from './sections/discount-rules-section';
 import { MenuSection } from './sections/menu-section';
 import { OrdersSection } from './sections/orders-section';
+import { OrderSettingsSection } from './sections/order-settings-section';
 import { PickupSection } from './sections/pickup-section';
+import { ReturnsSection } from './sections/returns-section';
 import { ShippingSection } from './sections/shipping-section';
 import { StorefrontsSection } from './sections/storefronts-section';
 import { TestimonialsSection } from './sections/testimonials-section';
 
-type Tab = 'ordini' | 'sconti' | 'insegne' | 'menu' | 'opinioni' | 'spedizioni' | 'ritiro';
+type Tab =
+  | 'ordini'
+  | 'resi'
+  | 'regole'
+  | 'sconti'
+  | 'insegne'
+  | 'menu'
+  | 'opinioni'
+  | 'spedizioni'
+  | 'ritiro';
 
-/** Back office del negozio online: ordini, spedizioni, ritiro in sede, sconti, insegne e domini, menu, "Dicono di noi". */
+/** Back office del negozio online: ordini, resi, spedizioni, ritiro in sede, sconti, insegne e domini, menu, "Dicono di noi". */
 @Component({
   selector: 'app-storefront-page',
   imports: [
     EcommerceNav,
     OrdersSection,
+    ReturnsSection,
+    OrderSettingsSection,
     StorefrontsSection,
     MenuSection,
     TestimonialsSection,
@@ -49,6 +62,12 @@ type Tab = 'ordini' | 'sconti' | 'insegne' | 'menu' | 'opinioni' | 'spedizioni' 
         @case ('ordini') {
           <app-orders-section />
         }
+        @case ('resi') {
+          <app-returns-section />
+        }
+        @case ('regole') {
+          <app-order-settings-section />
+        }
         @case ('spedizioni') {
           <app-shipping-section />
         }
@@ -75,9 +94,11 @@ type Tab = 'ordini' | 'sconti' | 'insegne' | 'menu' | 'opinioni' | 'spedizioni' 
 export class StorefrontPage {
   protected readonly tabs: readonly { id: Tab; label: string }[] = [
     { id: 'ordini', label: 'Ordini' },
+    { id: 'resi', label: 'Resi' },
     { id: 'spedizioni', label: 'Spedizioni' },
     { id: 'ritiro', label: 'Ritiro in sede' },
     { id: 'sconti', label: 'Sconti' },
+    { id: 'regole', label: 'Stati, resi e avvisi' },
     { id: 'insegne', label: 'Insegne e footer' },
     { id: 'menu', label: 'Menu' },
     { id: 'opinioni', label: 'Dicono di noi' },

@@ -1,6 +1,6 @@
 package it.orbita.ecommerce.model;
 
-/** Stati base di un ordine del negozio. Gli stati personalizzati dell'azienda arrivano con il back office (E6). */
+/** Stati base di un ordine del negozio. Quelli dell'azienda ne precisano uno (vedi CustomOrderStatus). */
 public enum OrderStatus {
     /** In attesa del pagamento (bonifico o pagamento online non ancora confermato): la merce resta prenotata. */
     PENDING_PAYMENT,

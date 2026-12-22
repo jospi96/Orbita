@@ -40,6 +40,7 @@ import it.orbita.ecommerce.entity.OrderAddress;
 import it.orbita.ecommerce.entity.OrderCustomer;
 import it.orbita.ecommerce.entity.OrderTotals;
 import it.orbita.ecommerce.entity.ShippingZone;
+import it.orbita.ecommerce.entity.ShopAccount;
 import it.orbita.ecommerce.entity.ShopOrder;
 import it.orbita.ecommerce.entity.ShopSettings;
 import it.orbita.ecommerce.entity.Storefront;
@@ -56,7 +57,6 @@ import it.orbita.ecommerce.service.impl.CheckoutPricingServiceImpl.Delivery;
 import it.orbita.ecommerce.service.impl.CheckoutPricingServiceImpl.Item;
 import it.orbita.ecommerce.service.impl.CheckoutPricingServiceImpl.Pricing;
 import it.orbita.ecommerce.service.impl.DiscountEngineServiceImpl.Discounts;
-import it.orbita.extension.service.ExtensionService;
 import it.orbita.inventory.dto.ReservationAllocation;
 import it.orbita.inventory.dto.ReservationLineRequest;
 import it.orbita.inventory.dto.ReservationRequest;
@@ -65,6 +65,7 @@ import it.orbita.inventory.model.ReservationStatus;
 import it.orbita.inventory.service.ReservationService;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
+import it.orbita.shared.tenancy.TenantContext;
 
 /**
  * Checkout dell'ospite: la merce resta prenotata per i minuti del magazzino (il timer del cliente),
@@ -84,8 +85,9 @@ class CheckoutServiceImpl implements CheckoutService {
     private final ReservationService reservations;
     private final ShopOrderRepository orders;
     private final ShopSettingsRepository settings;
-    private final ExtensionService extensions;
     private final OrderViewServiceImpl views;
+    private final ShopAccountTokenServiceImpl accounts;
+    private final ShopMessageServiceImpl messages;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
@@ -98,8 +100,9 @@ class CheckoutServiceImpl implements CheckoutService {
             ReservationService reservations,
             ShopOrderRepository orders,
             ShopSettingsRepository settings,
-            ExtensionService extensions,
             OrderViewServiceImpl views,
+            ShopAccountTokenServiceImpl accounts,
+            ShopMessageServiceImpl messages,
             ApplicationEventPublisher events,
             Clock clock) {
         this.carts = carts;
@@ -109,8 +112,9 @@ class CheckoutServiceImpl implements CheckoutService {
         this.reservations = reservations;
         this.orders = orders;
         this.settings = settings;
-        this.extensions = extensions;
         this.views = views;
+        this.accounts = accounts;
+        this.messages = messages;
         this.events = events;
         this.clock = clock;
     }
@@ -200,7 +204,8 @@ class CheckoutServiceImpl implements CheckoutService {
 
     @Override
     @Transactional
-    public OrderResponse place(String domain, String cartToken, PlaceOrderRequest request) {
+    public OrderResponse place(
+            String domain, String cartToken, PlaceOrderRequest request, @Nullable String accountSession) {
         Storefront storefront = support.storefront(domain);
         Cart cart = cart(storefront, cartToken);
         ReservationResponse reservation = requireHold(cart);
@@ -251,11 +256,11 @@ class CheckoutServiceImpl implements CheckoutService {
                 invoice,
                 items.stream().map(Item::toLine).toList()));
         order.useDiscountCode(result.discounts().code());
+        accounts.account(accountSession).map(ShopAccount::getId).ifPresent(order::assignTo);
         Map<String, String> action =
                 startPayment(order, result.payment(), reservation.id(), storefront, returnUrl, now);
         cart.empty(now);
-        events.publishEvent(new OrderPlaced(
-                order.getTenantId(), order.getId(), order.getNumber(), order.getStatus(), order.getPaymentMethod()));
+        announce(order, action.isEmpty());
         return views.toResponse(order, action);
     }
 
@@ -266,6 +271,32 @@ class CheckoutServiceImpl implements CheckoutService {
                 .filter(order -> order.getStorefrontId().equals(storefront.getId()))
                 .map(views::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("Ordine", "***"));
+    }
+
+    /** Un ordine da pagare online si conferma al cliente solo quando il pagamento riesce. */
+    private void announce(ShopOrder order, boolean confirmToCustomer) {
+        events.publishEvent(new OrderPlaced(
+                TenantContext.require(),
+                order.getId(),
+                order.getNumber(),
+                order.getStatus(),
+                order.getPaymentMethod()));
+        if (!confirmToCustomer) {
+            return;
+        }
+        Map<String, String> info = order.getPaymentInfo();
+        String iban = info.getOrDefault("iban", "");
+        messages.order(
+                order,
+                "order.placed",
+                iban.isEmpty()
+                        ? ""
+                        : ShopMessageServiceImpl.text(
+                                order,
+                                "order.placed.transfer",
+                                ShopMessageServiceImpl.amount(order, order.getTotal()),
+                                iban,
+                                info.getOrDefault("reference", order.getNumber())));
     }
 
     // --- passi del checkout --------------------------------------------------------------------
@@ -326,7 +357,7 @@ class CheckoutServiceImpl implements CheckoutService {
             Storefront storefront,
             @Nullable String returnUrl,
             Instant now) {
-        Map<String, String> config = extensions.configuration(method.code()).orElse(Map.of());
+        Map<String, String> config = pricing.configuration(method);
         String company = storefront.getCompanyName() != null ? storefront.getCompanyName() : storefront.getName();
         PaymentStart payment = method.start(
                 new PaymentContext(

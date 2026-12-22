@@ -1,6 +1,7 @@
 package it.orbita.ecommerce.dao;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -8,6 +9,7 @@ import java.util.UUID;
 import jakarta.persistence.LockModeType;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -26,6 +28,23 @@ public interface ShopOrderRepository extends JpaRepository<ShopOrder, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from ShopOrder o where o.token = :token")
     Optional<ShopOrder> lockByToken(@Param("token") String token);
+
+    /** Ordine da rimborsare, bloccato come {@link #lockByToken}. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select o from ShopOrder o where o.id = :id")
+    Optional<ShopOrder> lockById(@Param("id") UUID id);
+
+    List<ShopOrder> findByStatusInOrderByPlacedAtAsc(Collection<OrderStatus> statuses);
+
+    boolean existsByCustomStatusId(UUID customStatusId);
+
+    /** Ordini di un account; con l'email (se e' verificata) anche quelli fatti da ospite. */
+    @Query("""
+            select o from ShopOrder o
+            where o.accountId = :accountId or (:email is not null and o.customer.email = :email)
+            order by o.placedAt desc
+            """)
+    List<ShopOrder> ofAccount(@Param("accountId") UUID accountId, @Param("email") @Nullable String email, Limit limit);
 
     /** Ordine di un pagamento online, bloccato come {@link #lockByToken}. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

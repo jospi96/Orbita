@@ -4,6 +4,7 @@ import {
   DestroyRef,
   OnInit,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -18,7 +19,9 @@ import {
 import { NegozioOnlineService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { Observable, of, switchMap } from 'rxjs';
 import { savePaymentAction } from './online-payment';
+import { ShopAccountState } from './shop-account.state';
 import { ShopState } from './shop.state';
 
 type Delivery = PlaceOrderRequest['deliveryMethod'];
@@ -40,7 +43,7 @@ const emptyAddress = (): Address => ({
 });
 
 /**
- * Checkout dell'ospite. All'apertura la merce resta prenotata per i minuti impostati dall'azienda
+ * Checkout, come ospite o con l'account. All'apertura la merce resta prenotata per i minuti impostati dall'azienda
  * (il timer in alto); scaduto il tempo si puo' riprovare. Spedizione e totale si ricalcolano a ogni scelta.
  */
 @Component({
@@ -65,6 +68,14 @@ const emptyAddress = (): Address => ({
         <div class="steps">
           <fieldset class="card stack">
             <legend>I tuoi dati</legend>
+            @if (account.account(); as a) {
+              <p class="muted">Sei entrato come {{ a.email }}.</p>
+            } @else if (shop.storefront()?.accountsEnabled) {
+              <p class="muted">
+                Hai già un account? <a [routerLink]="[shop.base, 'account']">Accedi</a>, altrimenti
+                compra come ospite.
+              </p>
+            }
             <label class="field"
               >Email <input name="email" type="email" required [(ngModel)]="email"
             /></label>
@@ -79,6 +90,25 @@ const emptyAddress = (): Address => ({
             <label class="field"
               >Telefono (facoltativo) <input name="phone" type="tel" [(ngModel)]="phone"
             /></label>
+            @if (!account.loggedIn() && shop.storefront()?.accountsEnabled) {
+              <label class="choice">
+                <input type="checkbox" name="wantsAccount" [(ngModel)]="wantsAccount" />
+                Crea un account per ritrovare i tuoi ordini
+              </label>
+              @if (wantsAccount) {
+                <label class="field"
+                  >Password (almeno 10 caratteri)
+                  <input
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    required
+                    minlength="10"
+                    maxlength="72"
+                    [(ngModel)]="password"
+                /></label>
+              }
+            }
           </fieldset>
 
           @if (c.needsDelivery) {
@@ -406,6 +436,7 @@ const emptyAddress = (): Address => ({
 })
 export class ShopCheckoutPage implements OnInit {
   protected readonly shop = inject(ShopState);
+  protected readonly account = inject(ShopAccountState);
   private readonly api = inject(NegozioOnlineService);
   private readonly router = inject(Router);
 
@@ -423,6 +454,8 @@ export class ShopCheckoutPage implements OnInit {
   private readonly now = signal(Date.now());
 
   protected email = '';
+  protected wantsAccount = false;
+  protected password = '';
   protected firstName = '';
   protected lastName = '';
   protected phone = '';
@@ -453,6 +486,15 @@ export class ShopCheckoutPage implements OnInit {
   constructor() {
     const timer = setInterval(() => this.now.set(Date.now()), 1000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    effect(() => {
+      const account = this.account.account();
+      if (account && !this.email) {
+        this.email = account.email;
+        this.firstName = account.firstName;
+        this.lastName = account.lastName;
+        this.phone = account.phone ?? '';
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -571,7 +613,19 @@ export class ShopCheckoutPage implements OnInit {
     };
     this.busy.set(true);
     this.error.set(null);
-    this.api.publicShopPlaceOrder({ token, body }).subscribe({
+    // Con "crea un account" l'ordine nasce gia' collegato; il carrello resta lo stesso.
+    const ready: Observable<unknown> =
+      this.wantsAccount && !this.account.loggedIn()
+        ? this.account.register({
+            email: this.email,
+            firstName: this.firstName,
+            lastName: this.lastName,
+            phone: this.phone || undefined,
+            password: this.password,
+          })
+        : of(null);
+    const place = () => this.api.publicShopPlaceOrder({ token, body, ...this.account.header() });
+    ready.pipe(switchMap(place)).subscribe({
       next: (order) => {
         this.busy.set(false);
         this.shop.reloadCart();

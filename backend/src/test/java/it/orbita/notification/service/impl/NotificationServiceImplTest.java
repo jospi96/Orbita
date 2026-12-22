@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -20,12 +21,14 @@ import it.orbita.agenda.event.AppointmentCancelled;
 import it.orbita.customer.dto.CustomerContact;
 import it.orbita.customer.model.ContactChannel;
 import it.orbita.customer.service.CustomerService;
+import it.orbita.ecommerce.event.ShopMessageRequested;
 import it.orbita.notification.config.NotificationProperties;
 import it.orbita.notification.dao.NotificationRepository;
 import it.orbita.notification.entity.Notification;
 import it.orbita.notification.model.NotificationStatus;
 import it.orbita.notification.model.NotificationTemplate;
 import it.orbita.notification.sender.NotificationSender;
+import it.orbita.notification.sender.OutgoingMessage;
 import it.orbita.platform.dto.PlatformSettingsResponse;
 import it.orbita.platform.service.PlatformSettingsService;
 
@@ -62,7 +65,7 @@ class NotificationServiceImplTest {
         when(email.channel()).thenReturn(ContactChannel.EMAIL);
         lenient()
                 .when(platformSettings.get())
-                .thenReturn(new PlatformSettingsResponse(true, true, true, 120, 180, 24, 2));
+                .thenReturn(new PlatformSettingsResponse(true, true, true, false, 120, 180, 24, 2));
         service = new NotificationServiceImpl(
                 notifications,
                 customers,
@@ -70,7 +73,8 @@ class NotificationServiceImplTest {
                 new NotificationProperties(Duration.ofMinutes(1), LocalTime.of(8, 0)),
                 platformSettings,
                 Clock.fixed(NOW, ZoneOffset.UTC));
-        when(customers.getContact(customerId))
+        lenient()
+                .when(customers.getContact(customerId))
                 .thenReturn(new CustomerContact(
                         customerId,
                         "Giulia",
@@ -157,6 +161,35 @@ class NotificationServiceImplTest {
         assertThat(broken.getStatus()).isEqualTo(NotificationStatus.SENT);
         assertThat(noSender.getStatus()).isEqualTo(NotificationStatus.FAILED);
         assertThat(noSender.getError()).contains("WHATSAPP");
+    }
+
+    @Test
+    void shopMessagesAreQueuedOnTheReachableChannelsAndSentWithTheirText() {
+        service.queueShopMessage(new ShopMessageRequested(
+                tenantId,
+                UUID.randomUUID(),
+                "Anna",
+                "anna@example.com",
+                null,
+                Set.of(ContactChannel.EMAIL, ContactChannel.WHATSAPP, ContactChannel.SMS),
+                "Ordine W-00001",
+                "Ciao Anna"));
+
+        // Senza telefono resta solo l'email.
+        var saved = ArgumentCaptor.forClass(Notification.class);
+        verify(notifications).save(saved.capture());
+        Notification queued = saved.getValue();
+        assertThat(queued.getChannel()).isEqualTo(ContactChannel.EMAIL);
+        assertThat(queued.getTenantId()).isEqualTo(tenantId);
+
+        when(notifications.findTop100ByStatusAndScheduledAtLessThanEqualOrderByScheduledAtAsc(
+                        NotificationStatus.PENDING, NOW))
+                .thenReturn(List.of(queued));
+        service.dispatchDue();
+        var sent = ArgumentCaptor.forClass(OutgoingMessage.class);
+        verify(email).send(sent.capture());
+        assertThat(sent.getValue().recipient().email()).isEqualTo("anna@example.com");
+        assertThat(sent.getValue().body()).isEqualTo("Ciao Anna");
     }
 
     private Notification notification(ContactChannel channel) {

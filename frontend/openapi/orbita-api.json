@@ -1,6 +1,39 @@
 {
   "components" : {
     "schemas" : {
+      "AccountOrderResponse" : {
+        "properties" : {
+          "currency" : {
+            "type" : "string"
+          },
+          "items" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "placedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING_PAYMENT", "PAID", "PROCESSING", "SHIPPED", "READY_FOR_PICKUP", "DELIVERED", "CANCELLED", "REFUNDED" ],
+            "type" : "string"
+          },
+          "statusName" : {
+            "type" : [ "string", "null" ]
+          },
+          "token" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "currency", "items", "number", "placedAt", "status", "statusName", "token", "total" ],
+        "type" : "object"
+      },
       "ActivityResponse" : {
         "properties" : {
           "action" : {
@@ -775,6 +808,48 @@
           }
         },
         "required" : [ "displayName", "email", "id", "memberships", "permissions", "roles", "superAdmin", "tenantId" ],
+        "type" : "object"
+      },
+      "CustomOrderStatusDto" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "baseStatus" : {
+            "enum" : [ "PENDING_PAYMENT", "PAID", "PROCESSING", "SHIPPED", "READY_FOR_PICKUP", "DELIVERED", "CANCELLED", "REFUNDED" ],
+            "type" : "string"
+          },
+          "color" : {
+            "pattern" : "#[0-9a-fA-F]{6}",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "visibleToCustomer" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "active", "baseStatus", "color", "id", "name", "position", "visibleToCustomer" ],
+        "type" : "object"
+      },
+      "CustomStatusChangeRequest" : {
+        "properties" : {
+          "statusId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "CustomerResponse" : {
@@ -1781,6 +1856,23 @@
         "required" : [ "columns", "custom", "decimalComma", "includeHeader", "separator", "supplierId" ],
         "type" : "object"
       },
+      "OrderHistoryResponse" : {
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "occurredAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING_PAYMENT", "PAID", "PROCESSING", "SHIPPED", "READY_FOR_PICKUP", "DELIVERED", "CANCELLED", "REFUNDED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "description", "occurredAt", "status" ],
+        "type" : "object"
+      },
       "OrderLineResponse" : {
         "properties" : {
           "label" : {
@@ -1816,6 +1908,69 @@
         "required" : [ "label", "lineTotal", "productCode", "quantity", "title", "unitPrice", "variantCode", "variantId", "vatRate" ],
         "type" : "object"
       },
+      "OrderManagementResponse" : {
+        "properties" : {
+          "automaticRefund" : {
+            "type" : "boolean"
+          },
+          "awaitingCollection" : {
+            "type" : "boolean"
+          },
+          "customStatusId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "customStatuses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CustomOrderStatusDto"
+            },
+            "type" : "array"
+          },
+          "history" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderHistoryResponse"
+            },
+            "type" : "array"
+          },
+          "order" : {
+            "$ref" : "#/components/schemas/OrderResponse"
+          },
+          "refundable" : {
+            "type" : "number"
+          },
+          "refunds" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderRefundResponse"
+            },
+            "type" : "array"
+          },
+          "returns" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShopReturnResponse"
+            },
+            "type" : "array"
+          },
+          "serials" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderSerialResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "automaticRefund", "awaitingCollection", "customStatusId", "customStatuses", "history", "order", "refundable", "refunds", "returns", "serials" ],
+        "type" : "object"
+      },
+      "OrderNoteRequest" : {
+        "properties" : {
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "note" ],
+        "type" : "object"
+      },
       "OrderPageResponse" : {
         "properties" : {
           "items" : {
@@ -1840,6 +1995,55 @@
         "required" : [ "items", "page", "size", "total" ],
         "type" : "object"
       },
+      "OrderParcelResponse" : {
+        "properties" : {
+          "carrier" : {
+            "type" : [ "string", "null" ]
+          },
+          "shippedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "trackingNumber" : {
+            "type" : [ "string", "null" ]
+          },
+          "trackingUrl" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "carrier", "shippedAt", "trackingNumber", "trackingUrl" ],
+        "type" : "object"
+      },
+      "OrderRefundResponse" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "provider" : {
+            "type" : [ "string", "null" ]
+          },
+          "providerReference" : {
+            "type" : [ "string", "null" ]
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "refundedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "returnId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "amount", "id", "provider", "providerReference", "reason", "refundedAt", "returnId" ],
+        "type" : "object"
+      },
       "OrderResponse" : {
         "properties" : {
           "cancelledAt" : {
@@ -1848,6 +2052,10 @@
           },
           "currency" : {
             "type" : "string"
+          },
+          "deliveredAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
           },
           "deliveryMethod" : {
             "enum" : [ "SHIPPING", "PICKUP", "NONE" ],
@@ -1891,6 +2099,12 @@
             "format" : "date-time",
             "type" : [ "string", "null" ]
           },
+          "parcels" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderParcelResponse"
+            },
+            "type" : "array"
+          },
           "paymentAction" : {
             "additionalProperties" : {
               "type" : "string"
@@ -1929,9 +2143,20 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "readyAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "refundedTotal" : {
+            "type" : "number"
+          },
           "shipments" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "shippedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
           },
           "shipping" : {
             "type" : "number"
@@ -1946,6 +2171,9 @@
             "enum" : [ "PENDING_PAYMENT", "PAID", "PROCESSING", "SHIPPED", "READY_FOR_PICKUP", "DELIVERED", "CANCELLED", "REFUNDED" ],
             "type" : "string"
           },
+          "statusName" : {
+            "type" : [ "string", "null" ]
+          },
           "subtotal" : {
             "type" : "number"
           },
@@ -1959,7 +2187,85 @@
             "type" : "number"
           }
         },
-        "required" : [ "cancelledAt", "currency", "deliveryMethod", "discountCode", "discountTotal", "email", "firstName", "id", "lastName", "lines", "note", "number", "paidAt", "paymentAction", "paymentDueAt", "paymentFee", "paymentInfo", "paymentMethod", "paymentMethodName", "phone", "pickupPointAddress", "pickupPointName", "placedAt", "shipments", "shipping", "shippingRateName", "status", "subtotal", "token", "total", "vatTotal" ],
+        "required" : [ "cancelledAt", "currency", "deliveredAt", "deliveryMethod", "discountCode", "discountTotal", "email", "firstName", "id", "lastName", "lines", "note", "number", "paidAt", "parcels", "paymentAction", "paymentDueAt", "paymentFee", "paymentInfo", "paymentMethod", "paymentMethodName", "phone", "pickupPointAddress", "pickupPointName", "placedAt", "readyAt", "refundedTotal", "shipments", "shippedAt", "shipping", "shippingRateName", "status", "statusName", "subtotal", "token", "total", "vatTotal" ],
+        "type" : "object"
+      },
+      "OrderSerialResponse" : {
+        "properties" : {
+          "alternatives" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "serial" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "warehouseName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "alternatives", "serial", "title", "variantId", "warehouseName" ],
+        "type" : "object"
+      },
+      "OrderSettingsDto" : {
+        "properties" : {
+          "accountsEnabled" : {
+            "type" : "boolean"
+          },
+          "googleClientId" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "notifyEmail" : {
+            "type" : "boolean"
+          },
+          "notifySms" : {
+            "type" : "boolean"
+          },
+          "notifyWhatsapp" : {
+            "type" : "boolean"
+          },
+          "refundShipping" : {
+            "type" : "boolean"
+          },
+          "returnDays" : {
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "returnInstructions" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "returnsEnabled" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "accountsEnabled", "googleClientId", "notifyEmail", "notifySms", "notifyWhatsapp", "refundShipping", "returnDays", "returnInstructions", "returnsEnabled" ],
+        "type" : "object"
+      },
+      "OrderStepRequest" : {
+        "properties" : {
+          "paymentReceived" : {
+            "type" : "boolean"
+          },
+          "step" : {
+            "enum" : [ "START_PROCESSING", "READY_FOR_PICKUP", "DELIVERED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "step" ],
         "type" : "object"
       },
       "OrderSummaryResponse" : {
@@ -1987,6 +2293,9 @@
           "number" : {
             "type" : "string"
           },
+          "paid" : {
+            "type" : "boolean"
+          },
           "paymentMethod" : {
             "type" : "string"
           },
@@ -1998,11 +2307,14 @@
             "enum" : [ "PENDING_PAYMENT", "PAID", "PROCESSING", "SHIPPED", "READY_FOR_PICKUP", "DELIVERED", "CANCELLED", "REFUNDED" ],
             "type" : "string"
           },
+          "statusName" : {
+            "type" : [ "string", "null" ]
+          },
           "total" : {
             "type" : "number"
           }
         },
-        "required" : [ "currency", "customerName", "deliveryMethod", "email", "id", "invoiceRequested", "number", "paymentMethod", "placedAt", "status", "total" ],
+        "required" : [ "currency", "customerName", "deliveryMethod", "email", "id", "invoiceRequested", "number", "paid", "paymentMethod", "placedAt", "status", "statusName", "total" ],
         "type" : "object"
       },
       "PaymentOption" : {
@@ -2028,6 +2340,70 @@
           }
         },
         "required" : [ "code", "deliveryMethods", "description", "fee", "name" ],
+        "type" : "object"
+      },
+      "PickingLine" : {
+        "properties" : {
+          "label" : {
+            "type" : [ "string", "null" ]
+          },
+          "orderNumber" : {
+            "type" : "string"
+          },
+          "productCode" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "serials" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "variantCode" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "label", "orderNumber", "productCode", "quantity", "serials", "title", "variantCode" ],
+        "type" : "object"
+      },
+      "PickingListResponse" : {
+        "properties" : {
+          "orders" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "warehouses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PickingWarehouse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "orders", "warehouses" ],
+        "type" : "object"
+      },
+      "PickingWarehouse" : {
+        "properties" : {
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PickingLine"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "lines", "name" ],
         "type" : "object"
       },
       "PickupOption" : {
@@ -2221,6 +2597,9 @@
             "minimum" : 0,
             "type" : "integer"
           },
+          "smsEnabled" : {
+            "type" : "boolean"
+          },
           "telegramEnabled" : {
             "type" : "boolean"
           },
@@ -2251,6 +2630,9 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "smsEnabled" : {
+            "type" : "boolean"
+          },
           "telegramEnabled" : {
             "type" : "boolean"
           },
@@ -2258,7 +2640,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "emailEnabled", "minBookingNoticeMinutes", "minCancellationNoticeHours", "reconfirmationDaysBefore", "rejectionWindowMinutes", "telegramEnabled", "whatsappEnabled" ],
+        "required" : [ "emailEnabled", "minBookingNoticeMinutes", "minCancellationNoticeHours", "reconfirmationDaysBefore", "rejectionWindowMinutes", "smsEnabled", "telegramEnabled", "whatsappEnabled" ],
         "type" : "object"
       },
       "ProductAttributeRequest" : {
@@ -2861,6 +3243,21 @@
         "required" : [ "refreshToken" ],
         "type" : "object"
       },
+      "RefundRequest" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount" ],
+        "type" : "object"
+      },
       "RejectAppointmentRequest" : {
         "properties" : {
           "reason" : {
@@ -2967,6 +3364,123 @@
         "required" : [ "operatorId", "startsAt" ],
         "type" : "object"
       },
+      "ReturnDecisionRequest" : {
+        "properties" : {
+          "approved" : {
+            "type" : "boolean"
+          },
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ReturnItem" : {
+        "properties" : {
+          "orderLine" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "orderLine", "quantity" ],
+        "type" : "object"
+      },
+      "ReturnOptionsResponse" : {
+        "properties" : {
+          "allowed" : {
+            "type" : "boolean"
+          },
+          "instructions" : {
+            "type" : [ "string", "null" ]
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReturnableLine"
+            },
+            "type" : "array"
+          },
+          "returns" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShopReturnResponse"
+            },
+            "type" : "array"
+          },
+          "until" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "allowed", "instructions", "lines", "returns", "until" ],
+        "type" : "object"
+      },
+      "ReturnReceiptRequest" : {
+        "properties" : {
+          "restock" : {
+            "additionalProperties" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "object"
+          },
+          "warehouseId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ReturnRequest" : {
+        "properties" : {
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReturnItem"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "reason" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "lines", "reason" ],
+        "type" : "object"
+      },
+      "ReturnableLine" : {
+        "properties" : {
+          "label" : {
+            "type" : [ "string", "null" ]
+          },
+          "orderLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "label", "orderLine", "quantity", "title" ],
+        "type" : "object"
+      },
       "SectorProfileResponse" : {
         "properties" : {
           "defaultModules" : {
@@ -3023,6 +3537,26 @@
           }
         },
         "required" : [ "id", "reference", "serial", "status", "warehouseId", "warehouseName" ],
+        "type" : "object"
+      },
+      "SerialSwapRequest" : {
+        "properties" : {
+          "current" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "replacement" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "current", "replacement", "variantId" ],
         "type" : "object"
       },
       "ServicePhaseDto" : {
@@ -3083,6 +3617,27 @@
           }
         },
         "required" : [ "bookableOnline", "categoryId", "durationMinutes", "id", "name", "phases", "price", "requiredSkillIds" ],
+        "type" : "object"
+      },
+      "ShipmentRequest" : {
+        "properties" : {
+          "carrier" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "trackingNumber" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "trackingUrl" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "https?://.+",
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "ShippingOption" : {
@@ -3217,6 +3772,128 @@
         "required" : [ "active", "allOtherCountries", "countries", "id", "name", "position", "rates" ],
         "type" : "object"
       },
+      "ShopAccountLoginRequest" : {
+        "properties" : {
+          "cartToken" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "email" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "password" ],
+        "type" : "object"
+      },
+      "ShopAccountRegisterRequest" : {
+        "properties" : {
+          "cartToken" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "firstName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "lastName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 72,
+            "minLength" : 10,
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "firstName", "lastName", "password" ],
+        "type" : "object"
+      },
+      "ShopAccountResponse" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "emailVerified" : {
+            "type" : "boolean"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "hasPassword" : {
+            "type" : "boolean"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "email", "emailVerified", "firstName", "hasPassword", "lastName", "phone" ],
+        "type" : "object"
+      },
+      "ShopAccountSessionResponse" : {
+        "properties" : {
+          "account" : {
+            "$ref" : "#/components/schemas/ShopAccountResponse"
+          },
+          "cartToken" : {
+            "type" : [ "string", "null" ]
+          },
+          "expiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "account", "cartToken", "expiresAt", "token" ],
+        "type" : "object"
+      },
+      "ShopAccountUpdateRequest" : {
+        "properties" : {
+          "firstName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "lastName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "firstName", "lastName" ],
+        "type" : "object"
+      },
       "ShopCart" : {
         "properties" : {
           "currency" : {
@@ -3294,6 +3971,17 @@
         "required" : [ "availability", "imageUrl", "lineTotal", "options", "productCode", "quantity", "slug", "title", "unitPrice", "variantCode", "variantId" ],
         "type" : "object"
       },
+      "ShopEmailVerificationRequest" : {
+        "properties" : {
+          "token" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
+        "type" : "object"
+      },
       "ShopFooter" : {
         "properties" : {
           "address" : {
@@ -3318,6 +4006,22 @@
         "required" : [ "address", "companyName", "email", "phone", "text", "vatId" ],
         "type" : "object"
       },
+      "ShopGoogleLoginRequest" : {
+        "properties" : {
+          "cartToken" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "credential" : {
+            "maxLength" : 5000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "credential" ],
+        "type" : "object"
+      },
       "ShopMenuNode" : {
         "properties" : {
           "children" : {
@@ -3337,6 +4041,34 @@
           }
         },
         "required" : [ "children", "external", "label", "path" ],
+        "type" : "object"
+      },
+      "ShopPasswordChangeRequest" : {
+        "properties" : {
+          "password" : {
+            "maxLength" : 72,
+            "minLength" : 10,
+            "type" : "string"
+          },
+          "token" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "password", "token" ],
+        "type" : "object"
+      },
+      "ShopPasswordResetRequest" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ],
         "type" : "object"
       },
       "ShopPrice" : {
@@ -3429,8 +4161,120 @@
         "required" : [ "currency", "items", "page", "size", "total" ],
         "type" : "object"
       },
+      "ShopReturnLine" : {
+        "properties" : {
+          "label" : {
+            "type" : [ "string", "null" ]
+          },
+          "orderLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "restockQuantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "label", "orderLine", "quantity", "restockQuantity", "title" ],
+        "type" : "object"
+      },
+      "ShopReturnPageResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShopReturnResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
+      "ShopReturnResponse" : {
+        "properties" : {
+          "companyNote" : {
+            "type" : [ "string", "null" ]
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "customerNote" : {
+            "type" : [ "string", "null" ]
+          },
+          "decidedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShopReturnLine"
+            },
+            "type" : "array"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "orderId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "orderNumber" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "receivedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "refundedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "requestedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "REQUESTED", "APPROVED", "REJECTED", "RECEIVED", "REFUNDED" ],
+            "type" : "string"
+          },
+          "suggestedRefund" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "companyNote", "currency", "customerNote", "decidedAt", "id", "lines", "number", "orderId", "orderNumber", "reason", "receivedAt", "refundedAt", "requestedAt", "status", "suggestedRefund" ],
+        "type" : "object"
+      },
       "ShopStorefrontResponse" : {
         "properties" : {
+          "accountsEnabled" : {
+            "type" : "boolean"
+          },
           "basePath" : {
             "type" : "string"
           },
@@ -3451,6 +4295,9 @@
           },
           "footer" : {
             "$ref" : "#/components/schemas/ShopFooter"
+          },
+          "googleClientId" : {
+            "type" : [ "string", "null" ]
           },
           "heroImageUrl" : {
             "type" : [ "string", "null" ]
@@ -3488,7 +4335,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "basePath", "categories", "currencies", "currency", "footer", "heroImageUrl", "language", "languages", "menu", "name", "storefrontId", "tenantId", "testimonials" ],
+        "required" : [ "accountsEnabled", "basePath", "categories", "currencies", "currency", "footer", "googleClientId", "heroImageUrl", "language", "languages", "menu", "name", "storefrontId", "tenantId", "testimonials" ],
         "type" : "object"
       },
       "ShopTestimonial" : {
@@ -10177,6 +11024,216 @@
         "tags" : [ "Negozio online - Gestione" ]
       }
     },
+    "/api/v1/shop-admin/order-settings" : {
+      "get" : {
+        "operationId" : "shopFulfillmentSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Regole di resi, account e avvisi",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      },
+      "put" : {
+        "operationId" : "shopFulfillmentUpdateSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrderSettingsDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia le regole di resi, account e avvisi",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      }
+    },
+    "/api/v1/shop-admin/order-statuses" : {
+      "get" : {
+        "operationId" : "shopFulfillmentStatuses",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CustomOrderStatusDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Stati aggiunti dall'azienda",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      },
+      "post" : {
+        "operationId" : "shopFulfillmentCreateStatus",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CustomOrderStatusDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomOrderStatusDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Aggiunge uno stato dentro uno stato base",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      }
+    },
+    "/api/v1/shop-admin/order-statuses/{id}" : {
+      "delete" : {
+        "operationId" : "shopFulfillmentDeleteStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina uno stato mai usato",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      },
+      "put" : {
+        "operationId" : "shopFulfillmentUpdateStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CustomOrderStatusDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomOrderStatusDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica uno stato dell'azienda",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      }
+    },
     "/api/v1/shop-admin/orders" : {
       "get" : {
         "operationId" : "shopOrderAdminOrders",
@@ -10309,8 +11366,139 @@
             "description" : "OK"
           }
         },
-        "summary" : "Annulla un ordine in attesa di pagamento e libera la merce",
+        "summary" : "Annulla un ordine non ancora partito: la merce torna disponibile e l'incassato si rimborsa",
         "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      }
+    },
+    "/api/v1/shop-admin/orders/{id}/custom-status" : {
+      "put" : {
+        "operationId" : "shopFulfillmentCustomStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CustomStatusChangeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderManagementResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Applica uno stato dell'azienda, o lo toglie",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      }
+    },
+    "/api/v1/shop-admin/orders/{id}/management" : {
+      "get" : {
+        "operationId" : "shopFulfillmentOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderManagementResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ordine con storico, rimborsi, resi e azioni possibili",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      }
+    },
+    "/api/v1/shop-admin/orders/{id}/notes" : {
+      "post" : {
+        "operationId" : "shopFulfillmentNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrderNoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderManagementResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Aggiunge una nota interna allo storico",
+        "tags" : [ "Negozio online - Evasione e resi" ]
       }
     },
     "/api/v1/shop-admin/orders/{id}/payment" : {
@@ -10348,6 +11536,235 @@
         },
         "summary" : "Segna come arrivato il pagamento (es. bonifico): la merce prenotata si scarica",
         "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      }
+    },
+    "/api/v1/shop-admin/orders/{id}/refunds" : {
+      "post" : {
+        "operationId" : "shopFulfillmentRefund",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefundRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderManagementResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rimborsa tutto o parte dell'ordine",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      }
+    },
+    "/api/v1/shop-admin/orders/{id}/serials" : {
+      "put" : {
+        "operationId" : "shopFulfillmentSwapSerial",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SerialSwapRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderManagementResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia il pezzo con numero di serie da consegnare",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      }
+    },
+    "/api/v1/shop-admin/orders/{id}/shipments" : {
+      "post" : {
+        "operationId" : "shopFulfillmentShip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShipmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderManagementResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Aggiunge un collo spedito, con corriere e tracking, e avvisa il cliente",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      }
+    },
+    "/api/v1/shop-admin/orders/{id}/steps" : {
+      "post" : {
+        "operationId" : "shopFulfillmentAdvance",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrderStepRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderManagementResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fa avanzare l'ordine: in preparazione, pronto al ritiro, consegnato",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      }
+    },
+    "/api/v1/shop-admin/picking-list" : {
+      "get" : {
+        "operationId" : "shopFulfillmentPickingList",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "orderId",
+          "required" : false,
+          "schema" : {
+            "default" : [ ],
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PickingListResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lista di prelievo per magazzino; senza ordini indicati prende tutti quelli da preparare",
+        "tags" : [ "Negozio online - Evasione e resi" ]
       }
     },
     "/api/v1/shop-admin/pickup-points" : {
@@ -10492,6 +11909,202 @@
         },
         "summary" : "Modifica un punto di ritiro",
         "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      }
+    },
+    "/api/v1/shop-admin/returns" : {
+      "get" : {
+        "operationId" : "shopFulfillmentReturns",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "REQUESTED", "APPROVED", "REJECTED", "RECEIVED", "REFUNDED" ],
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopReturnPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Resi dal piu' recente",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      }
+    },
+    "/api/v1/shop-admin/returns/{id}/decision" : {
+      "post" : {
+        "operationId" : "shopFulfillmentDecide",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReturnDecisionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopReturnResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Approva o rifiuta un reso",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      }
+    },
+    "/api/v1/shop-admin/returns/{id}/receipt" : {
+      "post" : {
+        "operationId" : "shopFulfillmentReceive",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReturnReceiptRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopReturnResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Registra il rientro della merce e la rimette in magazzino",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      }
+    },
+    "/api/v1/shop-admin/returns/{id}/refund" : {
+      "post" : {
+        "operationId" : "shopFulfillmentRefundReturn",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefundRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopReturnResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rimborsa un reso rientrato",
+        "tags" : [ "Negozio online - Evasione e resi" ]
       }
     },
     "/api/v1/shop-admin/shipping-zones" : {
@@ -11217,6 +12830,396 @@
         "tags" : [ "Negozio online - Gestione" ]
       }
     },
+    "/api/v1/shop/account" : {
+      "get" : {
+        "operationId" : "shopAccountMe",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopAccountResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Dati dell'account",
+        "tags" : [ "Negozio online - Account" ]
+      },
+      "put" : {
+        "operationId" : "shopAccountUpdate",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShopAccountUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopAccountResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia nome, cognome e telefono",
+        "tags" : [ "Negozio online - Account" ]
+      }
+    },
+    "/api/v1/shop/account/google" : {
+      "post" : {
+        "operationId" : "shopAccountGoogle",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShopGoogleLoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopAccountSessionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Accede con Google; al primo accesso crea l'account",
+        "tags" : [ "Negozio online - Account" ]
+      }
+    },
+    "/api/v1/shop/account/login" : {
+      "post" : {
+        "operationId" : "shopAccountLogin",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShopAccountLoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopAccountSessionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Accede con email e password e unisce il carrello",
+        "tags" : [ "Negozio online - Account" ]
+      }
+    },
+    "/api/v1/shop/account/logout" : {
+      "post" : {
+        "operationId" : "shopAccountLogout",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Chiude la sessione",
+        "tags" : [ "Negozio online - Account" ]
+      }
+    },
+    "/api/v1/shop/account/orders" : {
+      "get" : {
+        "operationId" : "shopAccountOrders",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AccountOrderResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ordini dell'account, dal piu' recente",
+        "tags" : [ "Negozio online - Account" ]
+      }
+    },
+    "/api/v1/shop/account/password-reset" : {
+      "post" : {
+        "operationId" : "shopAccountRequestPasswordReset",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShopPasswordResetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Manda il link per una nuova password; risponde uguale anche se l'email non esiste",
+        "tags" : [ "Negozio online - Account" ]
+      }
+    },
+    "/api/v1/shop/account/password-reset/confirm" : {
+      "post" : {
+        "operationId" : "shopAccountResetPassword",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShopPasswordChangeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Imposta la nuova password con il segreto ricevuto",
+        "tags" : [ "Negozio online - Account" ]
+      }
+    },
+    "/api/v1/shop/account/register" : {
+      "post" : {
+        "operationId" : "shopAccountRegister",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShopAccountRegisterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopAccountSessionResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea un account; il carrello dell'ospite passa all'account",
+        "tags" : [ "Negozio online - Account" ]
+      }
+    },
+    "/api/v1/shop/account/verification" : {
+      "post" : {
+        "operationId" : "shopAccountSendVerification",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Manda di nuovo l'email di verifica",
+        "tags" : [ "Negozio online - Account" ]
+      }
+    },
+    "/api/v1/shop/account/verification/confirm" : {
+      "post" : {
+        "operationId" : "shopAccountVerify",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShopEmailVerificationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Verifica l'email con il segreto ricevuto",
+        "tags" : [ "Negozio online - Account" ]
+      }
+    },
     "/api/v1/shop/carts" : {
       "post" : {
         "operationId" : "publicShopCreateCart",
@@ -11525,6 +13528,13 @@
             "type" : "string"
           }
         }, {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
           "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
           "in" : "header",
           "name" : "X-Tenant-ID",
@@ -11556,7 +13566,7 @@
             "description" : "Created"
           }
         },
-        "summary" : "Conferma l'ordine come ospite e svuota il carrello",
+        "summary" : "Conferma l'ordine, come ospite o con l'account, e svuota il carrello",
         "tags" : [ "Negozio online" ]
       }
     },
@@ -11658,6 +13668,86 @@
           }
         },
         "summary" : "Al ritorno dal pagamento online chiede l'esito al provider e aggiorna l'ordine",
+        "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/orders/{token}/returns" : {
+      "get" : {
+        "operationId" : "publicShopReturns",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReturnOptionsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Resi dell'ordine e articoli che si possono ancora rendere",
+        "tags" : [ "Negozio online" ]
+      },
+      "post" : {
+        "operationId" : "publicShopRequestReturn",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReturnRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReturnOptionsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Chiede il reso di una parte o di tutto l'ordine",
         "tags" : [ "Negozio online" ]
       }
     },

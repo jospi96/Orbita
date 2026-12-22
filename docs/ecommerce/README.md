@@ -73,7 +73,7 @@ Le regole fiscali (corrispettivi, numerazioni) vanno confermate con un commercia
   aggiungerà l'invio tramite le API del fornitore.
 - Lotti, scadenze e numeri di serie attivabili per prodotto. Le vendite prelevano dal lotto che
   scade prima; i numeri di serie si registrano al carico e la vendita scarica il pezzo entrato per
-  primo (la scelta del pezzo al momento della spedizione arriverà con gli ordini, E6).
+  primo (chi prepara l'ordine può cambiarlo prima di spedire).
 
 ## Vetrina e carrello (E4)
 
@@ -82,7 +82,7 @@ Le regole fiscali (corrispettivi, numerazioni) vanno confermate con un commercia
 - Menu configurabile (max 3 livelli) con etichette per lingua; nomi delle categorie traducibili; sezione "Dicono di noi"; footer con i dati aziendali.
 - Più lingue e valute per insegna. Cambi BCE aggiornati ogni giorno; il cliente sceglie la valuta, gli importi convertiti sono arrotondati al centesimo; si possono fissare prezzi per valuta sulla variante.
 - Foto prodotto (collegabili alle varianti); senza foto la vetrina mostra un segnaposto.
-- Carrello anonimo salvato sul server per 60 giorni (pulizia notturna). L'unione con l'account cliente è rinviata a E6.
+- Carrello anonimo salvato sul server per 60 giorni (pulizia notturna). Entrando con l'account si unisce a quello salvato.
 - Permesso `STOREFRONT_MANAGE` per il back office "Negozio online".
 
 Limiti noti (E4): il percorso `/shop` è fisso; le insegne condividono tema, catalogo e prodotti pubblicati; filtri e paginazione sono in memoria; checkout e pagamento non ci sono ancora; niente rendering lato server/SEO; i cambi BCE richiedono accesso alla rete in produzione.
@@ -90,7 +90,7 @@ Limiti noti (E4): il percorso `/shop` è fisso; le insegne condividono tema, cat
 ## Checkout e pagamenti (E5, prima parte)
 
 - Il checkout si apre dal carrello (`/shop/checkout`): la merce si prenota per i minuti impostati nel magazzino (15 di base) e il cliente vede il timer. Se cambia il carrello la prenotazione si libera; scaduto il tempo si riapre il checkout e il timer riparte.
-- Acquisto da ospite: email, nome, cognome, telefono facoltativo. L'ordine si segue con un link segreto (`/shop/order/{token}`). Account cliente e accesso con Google arrivano con E6.
+- Acquisto da ospite: email, nome, cognome, telefono facoltativo. L'ordine si segue con un link segreto (`/shop/order/{token}`). Chi vuole può creare un account (E6).
 - Consegna: spedizione all'indirizzo, ritiro in sede, oppure nessuna se l'ordine ha solo prodotti virtuali.
 - Spedizioni a zone (gruppi di paesi, più una zona facoltativa "tutti gli altri paesi"). Ogni zona ha tariffe a prezzo fisso, per peso (grammi, nuovo campo della variante) o per importo, con soglia di gratuità. Importi in euro IVA inclusa, convertiti nella valuta del carrello.
 - Ordini divisi tra magazzini: se l'azienda addebita le spedizioni in più, ogni pacco costa la tariffa scelta e il cliente lo vede prima di confermare.
@@ -101,13 +101,11 @@ Limiti noti (E4): il percorso `/shop` è fisso; le insegne condividono tema, cat
 - Ordini numerati `W-00001...`; eventi `OrderPlaced`, `OrderPaid`, `OrderCancelled` per magazzino e fatturazione.
 - Back office "Negozio online": schede Ordini (elenco, dettaglio, "pagamento ricevuto", annullo), Spedizioni e Ritiro in sede.
 
-Gli ordini si annullano dal back office solo finché sono in attesa di pagamento; il resto (stati personalizzati, spedizione, resi) è in E6.
-
 ## Pagamenti online e sconti (E5, seconda parte)
 
 - Stripe (estensione `PAYMENT_STRIPE`): chiave pubblicabile, chiave segreta e, facoltativo, il segreto del webhook. Alla conferma si crea un PaymentIntent e il cliente paga sulla pagina dell'ordine con il Payment Element di Stripe (carte, Apple Pay, Google Pay e gli altri metodi attivi sul conto). Webhook da configurare su Stripe: `https://<dominio del negozio>/api/v1/shop/payments/PAYMENT_STRIPE/webhook`, evento `payment_intent.succeeded`; la firma si verifica con il segreto.
 - PayPal (estensione `PAYMENT_PAYPAL`): Client ID, Secret e ambiente (`live`, altrimenti sandbox). Il cliente approva sul sito di PayPal e torna sulla pagina dell'ordine, dove l'importo si incassa (cattura).
-- Al ritorno sulla pagina dell'ordine si chiede sempre l'esito al provider; ritorno e webhook segnano pagato l'ordine una volta sola. La merce resta prenotata 30 minuti mentre il cliente paga, poi l'ordine si annulla da solo. Un pagamento che arriva su un ordine già annullato finisce nel log: va rimborsato a mano.
+- Al ritorno sulla pagina dell'ordine si chiede sempre l'esito al provider; ritorno e webhook segnano pagato l'ordine una volta sola. La merce resta prenotata 30 minuti mentre il cliente paga, poi l'ordine si annulla da solo. Un pagamento che arriva su un ordine già annullato finisce nel log: va rimborsato dal sito del provider.
 - L'indirizzo di ritorno del pagamento deve stare sul dominio del negozio (o su localhost in sviluppo).
 - Regole automatiche (scheda Sconti): "sopra X euro" con sconto in percentuale, importo fisso o spedizione gratuita, e "compri N paghi M" (gratis i pezzi meno cari di ogni gruppo). Valgono su tutto il catalogo o su prodotti e categorie scelti, con date facoltative, e si sommano tra loro.
 - Codici sconto: percentuale, importo fisso o spedizione gratuita, con date, spesa minima, utilizzi totali e per cliente (per email). Un codice per ordine, applicato dopo le regole; un ordine annullato restituisce l'utilizzo. Soglie e importi sono in euro IVA inclusa; lo sconto non supera il totale dei prodotti.
@@ -123,3 +121,18 @@ Da provare con le chiavi di test sul proprio PC: Stripe e PayPal non sono raggiu
 - Testata del negozio: selettori di lingua e valuta più piccoli, carrello con icona più grande e contatore sull'angolo.
 - Magazzino: nella scheda Giacenze una spunta "Pubblica" porta il prodotto in vendita online (`PUBLISHED`); toglierla lo lascia in vendita in sede (`LOCAL`). La spunta c'è solo se l'azienda ha l'e-commerce e l'utente gestisce i prodotti. Vale per tutto il prodotto, non per la singola variante.
 - Menu: "Catalogo" e "Negozio online" stanno sotto un'unica voce **E-commerce** (`/ecommerce/negozio`, `/ecommerce/catalogo`); i vecchi indirizzi `/catalogo` e `/negozio` rimandano alle nuove pagine.
+
+## Ordini, resi e account (E6)
+
+- Stati base: in attesa di pagamento, pagato, in preparazione, spedito, pronto per il ritiro, consegnato, annullato, rimborsato. L'azienda aggiunge i suoi (scheda "Stati, resi e avvisi"): ognuno sta dentro uno stato base, che continua a decidere cosa si può fare con l'ordine. Quando lo stato base cambia, quello dell'azienda si toglie. Uno stato può restare interno.
+- Preparazione: lista di prelievo per magazzino, stampabile, con i numeri di serie. Il pezzo assegnato in automatico si cambia con un altro dello stesso magazzino finché l'ordine non parte.
+- Spedizione: uno o più colli con corriere, numero e link. Il cliente li vede sulla pagina dell'ordine. Ritiro in sede: "pronto al ritiro", poi "ritirato". Con il pagamento alla consegna l'incasso si segna insieme alla consegna.
+- Annullo: si può fare finché l'ordine non è spedito. La merce torna nei magazzini da cui era uscita e l'incassato si rimborsa.
+- Resi: il cliente li chiede dalla pagina dell'ordine, anche per una parte dei pezzi, quando l'ordine è spedito o entro i giorni impostati dalla consegna (14 di base). L'azienda approva o rifiuta, registra il rientro (quanti pezzi tornano vendibili e in quale magazzino) e rimborsa. L'importo proposto è il prezzo pagato al netto degli sconti, più la spedizione se torna tutto l'ordine (regola modificabile).
+- Rimborsi: totali o parziali, anche senza reso. Con Stripe e PayPal i soldi tornano da soli (con una chiave di idempotenza, quindi un nuovo tentativo non paga due volte); con bonifico e contrassegno si registra il rimborso e il versamento lo fa l'azienda.
+- Account cliente, separato dallo staff: registrazione, accesso con password o con Google, dati personali, ordini. Si crea anche dal checkout con una spunta. Gli ordini fatti da ospite con la stessa email compaiono solo dopo aver confermato l'email. La sessione dura 30 giorni e sta nell'header `X-Shop-Account`; nel database c'è solo l'hash del segreto. Accessi, registrazioni e richieste di nuova password hanno un limite di tentativi.
+- "Accedi con Google": l'azienda crea un client ID su Google Cloud (applicazione web, con il dominio del negozio tra le origini autorizzate) e lo scrive nelle impostazioni. Il backend verifica firma, destinatario ed email.
+- Avvisi al cliente, in italiano o in inglese secondo la lingua dell'ordine: ordine ricevuto, pagamento ricevuto, spedito, pronto al ritiro, annullato, rimborsato, reso richiesto, approvato o rifiutato. L'azienda sceglie i canali tra email, SMS e WhatsApp. I link portano al primo dominio dell'insegna o, se non c'è, a `ORBITA_SHOP_BASE_URL`; senza nessuno dei due la conferma dell'email e il recupero della password non partono.
+- Eventi nuovi: `OrderShipped`, `OrderRefunded`, `ShopMessageRequested`.
+
+Limiti noti (E6): le email partono solo con un server SMTP configurato (`ORBITA_SMTP_HOST`), altrimenti si scrivono nel log. SMS e WhatsApp si possono scegliere ma manca ancora il fornitore che li spedisce: le notifiche risultano non inviate. Telegram non c'è per i clienti del negozio, perché serve che il cliente apra prima una chat con un bot. L'accesso con Google va provato con un client ID vero.

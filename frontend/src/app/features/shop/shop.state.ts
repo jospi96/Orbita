@@ -72,6 +72,18 @@ export class ShopState {
     this.loadCart();
   }
 
+  /** Passa a un altro carrello, es. quello dell'account appena entrato. */
+  useCart(token: string): void {
+    localStorage.setItem(CART_KEY, token);
+    this.loadCart();
+  }
+
+  /** Dopo l'uscita dall'account si riparte con un carrello vuoto. */
+  forgetCart(): void {
+    localStorage.removeItem(CART_KEY);
+    this.cart.set(null);
+  }
+
   /** "12,90 €" nella lingua del negozio. */
   format(price: ShopPrice): string {
     return new Intl.NumberFormat(this.language() ?? 'it', {

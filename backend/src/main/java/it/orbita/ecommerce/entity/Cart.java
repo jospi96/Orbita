@@ -56,6 +56,10 @@ public class Cart extends TenantScopedEntity {
     @Column(name = "reservation_id")
     private @Nullable UUID reservationId;
 
+    /** Account che ha il carrello, se il cliente e' entrato. */
+    @Column(name = "account_id")
+    private @Nullable UUID accountId;
+
     protected Cart() {}
 
     public Cart(UUID storefrontId, String token, String currency, String language, Instant now) {
@@ -119,6 +123,21 @@ public class Cart extends TenantScopedEntity {
 
     public void holdWith(@Nullable UUID reservationId) {
         this.reservationId = reservationId;
+    }
+
+    public @Nullable UUID getAccountId() {
+        return accountId;
+    }
+
+    public void assignTo(UUID accountId) {
+        this.accountId = accountId;
+    }
+
+    /** Aggiunge le righe di un altro carrello, senza superare la quantita' massima. */
+    public void absorb(Map<UUID, Integer> others, Instant now) {
+        others.forEach((variantId, quantity) ->
+                lines.merge(variantId, quantity, (mine, theirs) -> Math.min(MAX_QUANTITY, Math.max(mine, theirs))));
+        touch(now);
     }
 
     /** Svuota il carrello dopo l'ordine. */

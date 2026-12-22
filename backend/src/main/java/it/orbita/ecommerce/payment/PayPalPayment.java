@@ -154,6 +154,52 @@ public class PayPalPayment implements PaymentMethod {
         };
     }
 
+    @Override
+    public boolean supportsRefunds() {
+        return true;
+    }
+
+    /** Il rimborso si fa sull'incasso (capture), che si legge dall'ordine PayPal. */
+    @Override
+    public String refund(PaymentRefund refund, Map<String, String> configuration) {
+        RestClient client = client(configuration);
+        String token = accessToken(client, configuration);
+        JsonNode order = call(() -> client.get()
+                .uri("/v2/checkout/orders/{id}", refund.paymentReference())
+                .headers(h -> h.setBearerAuth(token))
+                .retrieve()
+                .body(String.class));
+        String capture = order.path("purchase_units")
+                .path(0)
+                .path("payments")
+                .path("captures")
+                .path(0)
+                .path("id")
+                .asString("");
+        if (capture.isEmpty()) {
+            throw new PaymentException("PayPal non trova l'incasso da rimborsare");
+        }
+        ObjectNode body = json.createObjectNode();
+        ObjectNode amount = body.putObject("amount");
+        amount.put("currency_code", refund.currency());
+        amount.put("value", PaymentAmounts.decimal(refund.amount(), refund.currency()));
+        JsonNode created = call(() -> client.post()
+                .uri("/v2/payments/captures/{id}/refund", capture)
+                .headers(h -> {
+                    h.setBearerAuth(token);
+                    h.set("PayPal-Request-Id", refund.idempotencyKey());
+                })
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(json.writeValueAsString(body))
+                .retrieve()
+                .body(String.class));
+        String status = created.path("status").asString();
+        if (status.equals("FAILED") || status.equals("CANCELLED")) {
+            throw new PaymentException("PayPal non ha accettato il rimborso");
+        }
+        return created.path("id").asString();
+    }
+
     private RestClient client(Map<String, String> configuration) {
         String base = !baseUrlOverride.isBlank()
                 ? baseUrlOverride
@@ -185,7 +231,7 @@ public class PayPalPayment implements PaymentMethod {
             return json.readTree(request.get());
         } catch (RestClientException e) {
             LOG.warn("Chiamata a PayPal non riuscita: {}", e.getMessage());
-            throw new PaymentException("Il pagamento con PayPal non e' disponibile in questo momento");
+            throw new PaymentException("PayPal non risponde o ha rifiutato la richiesta: riprova tra poco");
         }
     }
 }
