@@ -1,6 +1,7 @@
 package it.orbita.consulting;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.DayOfWeek;
@@ -401,7 +402,107 @@ class TimesheetIntegrationTest {
         call(get(WORKFORCE + "/calendar"), ada.token(), null).andExpect(status().isForbidden());
     }
 
+    @Test
+    void reportsShowMarginsHoursAndWhoIsFree() throws Exception {
+        JsonNode project = createProject(manager, line(null, ada.id(), "10"), line(null, bea.id(), "5"));
+        UUID work = UUID.fromString(project.at("/lines/0/id").asString());
+        approve(hours(work, 4, "8"));
+        BigDecimal hourly = TenantContext.callAs(
+                company, () -> pay.hourlyCosts().get(ada.id()).getFirst().hourlyCost());
+        BigDecimal cost = hourly.multiply(new BigDecimal(32)).setScale(2, RoundingMode.HALF_UP);
+
+        RequestPostProcessor boss = TestTokens.staffOf(company, "CONSULTING_MANAGE", "SALARIES_MANAGE");
+        String margins = CONSULTING + "/reports/MARGIN_BY_PROJECT?from=2027-03-01&to=2027-03-01";
+        call(get(margins), manager, null).andExpect(status().isForbidden());
+        call(get(margins), boss, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rows.length()").value(1))
+                .andExpect(jsonPath("$.rows[0][2]").value("32.00"))
+                .andExpect(jsonPath("$.rows[0][3]").value("1600.00"))
+                .andExpect(jsonPath("$.rows[0][4]").value(cost.toPlainString()))
+                .andExpect(jsonPath("$.totals[5]")
+                        .value(new BigDecimal("1600.00").subtract(cost).toPlainString()));
+        call(get(CONSULTING + "/reports/MARGIN_BY_CONSULTANT?from=2027-01-01&to=2027-02-01"), boss, null)
+                .andExpect(jsonPath("$.rows.length()").value(0));
+        call(get(CONSULTING + "/reports/MARGIN_BY_CONSULTANT"), boss, null)
+                .andExpect(jsonPath("$.rows[0][0]").value("Ada Prova"))
+                .andExpect(jsonPath("$.rows[0][3]").value("1600.00"));
+        call(get(CONSULTING + "/reports/UTILIZATION?from=2027-04-01"), manager, null)
+                .andExpect(status().isUnprocessableContent());
+        // Lea vede il suo gruppo: se stessa, Ada e Bea. Ada ha 8 giorni lavorabili fino al 10 marzo.
+        JsonNode used = read(call(get(CONSULTING + "/reports/UTILIZATION"), lea.token(), null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rows.length()").value(3)));
+        assertThat(used.at("/rows/0").toString()).isEqualTo("[\"Ada Prova\",\"64.00\",\"32.00\",\"0\",\"0\",\"50.0\"]");
+
+        // Il budget rimasto di Ada, 6 giorni senza una fine, la occupa dal 10 al 17; poi e' libera.
+        JsonNode free = read(call(get(CONSULTING + "/reports/AVAILABILITY?weeks=3"), manager, null)
+                .andExpect(status().isOk()));
+        assertThat(free.at("/rows/0/2").asString()).isEqualTo("2027-03-22");
+        assertThat(free.at("/rows/0/3").asString()).isEqualTo("0.0");
+        assertThat(free.at("/rows/0/4").asString()).isEqualTo("16.0");
+        assertThat(free.at("/rows/0/5").asString()).isEqualTo("40.0");
+        // Meta' tempo previsto sulla riga: vince sul budget.
+        ProjectLineRequest half = new ProjectLineRequest(
+                work, ada.id(), "Sviluppo", WorkUnit.MONTH, BigDecimal.TEN, BigDecimal.TEN, null, null, 50);
+        call(put(CONSULTING + "/projects/{id}", id(project)), manager, project(half))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lines[0].allocationPercent").value(50));
+        call(get(CONSULTING + "/reports/AVAILABILITY?weeks=2"), manager, null)
+                .andExpect(jsonPath("$.rows[0][4]").value("20.0"));
+        byte[] file = mvc.perform(get(CONSULTING + "/reports/AVAILABILITY/export?format=XLSX")
+                        .with(manager))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsByteArray();
+        assertThat(new String(file, 0, 2, StandardCharsets.US_ASCII)).isEqualTo("PK");
+    }
+
+    @Test
+    void payrollGetsApprovedHoursOrTheCalendar() throws Exception {
+        UUID work = UUID.fromString(createProject(manager, line(null, ada.id(), "30"))
+                .at("/lines/0/id")
+                .asString());
+        call(
+                        post(WORKFORCE + "/team-absences/employees/{id}", ada.id()),
+                        manager,
+                        absence(LeaveType.SICKNESS, "2027-03-15", "2027-03-16", null))
+                .andExpect(status().isCreated());
+        String march = WORKFORCE + "/attendance/2027-03-01?view=TOTALS";
+        // Solo Ada ha un contratto. Senza ore scritte vale il calendario: 22 giorni meno due di malattia.
+        call(get(march), manager, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rows.length()").value(1))
+                .andExpect(jsonPath("$.rows[0][2]").value("176.00"))
+                .andExpect(jsonPath("$.rows[0][3]").value("160.00"))
+                .andExpect(jsonPath("$.rows[0][7]").value("16.00"))
+                .andExpect(jsonPath("$.rows[0][11]").value("Calendario"));
+
+        approve(hours(work, 5, "9"));
+        call(get(march), manager, null)
+                .andExpect(jsonPath("$.rows[0][3]").value("45.00"))
+                // Un'ora in piu' nei 5 giorni; gli altri 15 lavorabili non sono giustificati.
+                .andExpect(jsonPath("$.rows[0][4]").value("5.00"))
+                .andExpect(jsonPath("$.rows[0][10]").value("120.00"));
+        String days = mvc.perform(get(WORKFORCE + "/attendance/2027-03-01/export?view=DAYS&format=CSV")
+                        .with(manager))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+        assertThat(days).contains("Malattia").contains("Pasquetta").contains("9,00");
+        call(get(march), ada.token(), null).andExpect(status().isForbidden());
+    }
+
     // --- supporto ------------------------------------------------------------------------------
+
+    private void approve(TimesheetRequest hours) throws Exception {
+        call(put(MARCH), ada.token(), hours).andExpect(status().isOk());
+        UUID sheet = id(read(call(post(MARCH + "/submit"), ada.token(), null).andExpect(status().isOk())));
+        call(post(CONSULTING + "/team-timesheets/{id}/decision", sheet), lea.token(), new DecisionRequest(true, null))
+                .andExpect(status().isOk());
+    }
 
     private Person person(String name, SystemRole role, @Nullable UUID managerId) {
         UUID user = users.addMember(new CreateUserRequest(
@@ -440,7 +541,7 @@ class TimesheetIntegrationTest {
 
     private static ProjectLineRequest line(@Nullable UUID id, UUID person, String budget) {
         return new ProjectLineRequest(
-                id, person, "Sviluppo", WorkUnit.DAY, new BigDecimal("400"), new BigDecimal(budget), null, null);
+                id, person, "Sviluppo", WorkUnit.DAY, new BigDecimal("400"), new BigDecimal(budget), null, null, null);
     }
 
     private static TimeEntryDto entry(LocalDate day, UUID work, String hours) {

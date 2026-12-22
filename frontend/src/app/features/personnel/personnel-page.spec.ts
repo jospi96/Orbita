@@ -40,7 +40,7 @@ describe('PersonnelPage', () => {
     await fixture.whenStable();
     http.expectNone((r) => r.url.endsWith('/pay/alerts'));
     expect(element.textContent).toContain('Rossi Ada');
-    expect(element.querySelectorAll('[role=tab]').length).toBe(2);
+    expect(element.querySelectorAll('[role=tab]').length).toBe(3);
     expect(element.textContent).not.toContain('Contratto e costo');
   });
 
@@ -61,7 +61,7 @@ describe('PersonnelPage', () => {
         },
       ]);
     await fixture.whenStable();
-    expect(element.querySelectorAll('[role=tab]').length).toBe(4);
+    expect(element.querySelectorAll('[role=tab]').length).toBe(5);
     expect(element.textContent).toContain('Paghe da adeguare');
     expect(element.textContent).toContain('2.070,63');
   });

@@ -7,7 +7,7 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { ReportTable } from '../../models/report-table';
+import { DataTable } from '../../models/data-table';
 
 export interface ReportTable$Params {
   type:
@@ -34,7 +34,7 @@ export function reportTable(
   rootUrl: string,
   params: ReportTable$Params,
   context?: HttpContext,
-): Observable<StrictHttpResponse<ReportTable>> {
+): Observable<StrictHttpResponse<DataTable>> {
   const rb = new RequestBuilder(rootUrl, reportTable.PATH, 'get');
   if (params) {
     rb.path('type', params.type, {});
@@ -47,7 +47,7 @@ export function reportTable(
   return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<ReportTable>;
+      return r as StrictHttpResponse<DataTable>;
     }),
   );
 }

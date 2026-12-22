@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -19,6 +21,7 @@ import it.orbita.consulting.model.WorkUnit;
  *
  * @param id riga gia' presente da modificare; nullo per una nuova
  * @param budget quantita' prevista nell'unita' della riga
+ * @param allocationPercent parte del tempo della persona, per sapere chi e' libero; nulla = dal budget
  */
 public record ProjectLineRequest(
         @Nullable UUID id,
@@ -33,4 +36,5 @@ public record ProjectLineRequest(
         BigDecimal budget,
 
         @Nullable LocalDate startsOn,
-        @Nullable LocalDate endsOn) {}
+        @Nullable LocalDate endsOn,
+        @Nullable @Min(1) @Max(100) Integer allocationPercent) {}

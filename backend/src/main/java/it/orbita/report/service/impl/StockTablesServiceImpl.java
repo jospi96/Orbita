@@ -18,11 +18,11 @@ import it.orbita.inventory.dto.StockValueRow;
 import it.orbita.inventory.service.StockReportService;
 import it.orbita.inventory.service.StockService;
 import it.orbita.report.dto.DashboardResponse;
-import it.orbita.report.dto.ReportTable;
 import it.orbita.report.model.ReportType;
 import it.orbita.report.util.ReportPeriod;
 import it.orbita.report.util.SalesTotals;
-import it.orbita.report.util.TableBuilder;
+import it.orbita.shared.table.DataTable;
+import it.orbita.shared.table.TableBuilder;
 
 /** Tabelle sulla situazione di oggi del magazzino. */
 @Service
@@ -43,7 +43,7 @@ class StockTablesServiceImpl {
         this.clock = clock;
     }
 
-    ReportTable table(ReportType type, @Nullable Integer days) {
+    DataTable table(ReportType type, @Nullable Integer days) {
         return switch (type) {
             case STOCK_VALUE -> value();
             case STALE_PRODUCTS -> stale(limit(days, STALE_DAYS));
@@ -73,10 +73,10 @@ class StockTablesServiceImpl {
         return "Situazione al " + ReportPeriod.format(ReportPeriod.today(clock));
     }
 
-    private ReportTable value() {
+    private DataTable value() {
         List<StockValueRow> rows =
                 stock.stock().stream().filter(row -> row.onHand() > 0).toList();
-        TableBuilder table = new TableBuilder(ReportType.STOCK_VALUE, today())
+        TableBuilder table = new TableBuilder(ReportType.STOCK_VALUE.title(), today())
                 .text("Codice")
                 .text("Articolo")
                 .integer("Giacenza")
@@ -94,11 +94,11 @@ class StockTablesServiceImpl {
         return table.build();
     }
 
-    private ReportTable stale(int days) {
+    private DataTable stale(int days) {
         List<StockValueRow> rows =
                 stock.stock().stream().filter(row -> isStale(row, days)).toList();
         TableBuilder table = new TableBuilder(
-                        ReportType.STALE_PRODUCTS, today() + ", senza vendite da almeno " + days + " giorni")
+                        ReportType.STALE_PRODUCTS.title(), today() + ", senza vendite da almeno " + days + " giorni")
                 .text("Codice")
                 .text("Articolo")
                 .integer("Giacenza")
@@ -119,8 +119,8 @@ class StockTablesServiceImpl {
         return table.build();
     }
 
-    private ReportTable lowStock() {
-        TableBuilder table = new TableBuilder(ReportType.LOW_STOCK, today())
+    private DataTable lowStock() {
+        TableBuilder table = new TableBuilder(ReportType.LOW_STOCK.title(), today())
                 .text("Codice")
                 .text("Articolo")
                 .integer("Disponibili")
@@ -134,8 +134,8 @@ class StockTablesServiceImpl {
         return table.build();
     }
 
-    private ReportTable expiring(int days) {
-        TableBuilder table = new TableBuilder(ReportType.EXPIRING_LOTS, today() + ", entro " + days + " giorni")
+    private DataTable expiring(int days) {
+        TableBuilder table = new TableBuilder(ReportType.EXPIRING_LOTS.title(), today() + ", entro " + days + " giorni")
                 .text("Codice")
                 .text("Articolo")
                 .text("Lotto")

@@ -50,6 +50,10 @@ public class ProjectLine extends TenantScopedEntity {
     @Column(name = "ends_on")
     private @Nullable LocalDate endsOn;
 
+    /** Parte del tempo della persona prevista su questa riga; nulla = si ricava dal budget. */
+    @Column(name = "allocation_percent")
+    private @Nullable Integer allocationPercent;
+
     protected ProjectLine() {}
 
     public ProjectLine(int position, Terms terms) {
@@ -63,7 +67,8 @@ public class ProjectLine extends TenantScopedEntity {
             BigDecimal rate,
             BigDecimal budget,
             @Nullable LocalDate startsOn,
-            @Nullable LocalDate endsOn) {}
+            @Nullable LocalDate endsOn,
+            @Nullable Integer allocationPercent) {}
 
     public final void update(int newPosition, Terms terms) {
         if (terms.startsOn() != null && terms.endsOn() != null && terms.endsOn().isBefore(terms.startsOn())) {
@@ -77,6 +82,7 @@ public class ProjectLine extends TenantScopedEntity {
         budget = terms.budget();
         startsOn = terms.startsOn();
         endsOn = terms.endsOn();
+        allocationPercent = terms.allocationPercent();
     }
 
     public BigDecimal total() {
@@ -109,5 +115,9 @@ public class ProjectLine extends TenantScopedEntity {
 
     public @Nullable LocalDate getEndsOn() {
         return endsOn;
+    }
+
+    public @Nullable Integer getAllocationPercent() {
+        return allocationPercent;
     }
 }

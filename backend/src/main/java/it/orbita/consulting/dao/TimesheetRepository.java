@@ -9,6 +9,7 @@ import java.util.UUID;
 
 import jakarta.persistence.LockModeType;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -54,6 +55,20 @@ public interface TimesheetRepository extends JpaRepository<Timesheet, UUID> {
             @Param("month") LocalDate month,
             @Param("lines") Collection<UUID> lines);
 
+    /** Ore approvate giorno per giorno in un periodo, anche quelle interne. */
+    @Query("select t.employeeId as employeeId, e.day as dayOn, e.projectLineId as lineId, e.hours as hours"
+            + " from Timesheet t join t.entries e where t.status = it.orbita.consulting.model.TimesheetStatus.APPROVED"
+            + " and e.day between :from and :to")
+    List<WorkedDay> approvedDays(@Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    @Query("select t.employeeId as employeeId, sum(e.hours) as hours from Timesheet t join t.entries e"
+            + " where t.status = :status and e.day between :from and :to group by t.employeeId")
+    List<PersonHours> hoursByPerson(
+            @Param("status") TimesheetStatus status, @Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    @Query("select distinct t from Timesheet t left join fetch t.entries where t.month = :month")
+    List<Timesheet> findByMonth(@Param("month") LocalDate month);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select t from Timesheet t where t.id = :id")
     Optional<Timesheet> lockById(@Param("id") UUID id);
@@ -62,6 +77,20 @@ public interface TimesheetRepository extends JpaRepository<Timesheet, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select t from Timesheet t where t.employeeId in :people and t.month <= :until order by t.id")
     List<Timesheet> lockUntil(@Param("people") Collection<UUID> people, @Param("until") LocalDate until);
+
+    interface WorkedDay extends PersonHours {
+        LocalDate getDayOn();
+
+        /** Nullo per le ore interne. */
+        @Nullable
+        UUID getLineId();
+    }
+
+    interface PersonHours {
+        UUID getEmployeeId();
+
+        BigDecimal getHours();
+    }
 
     interface MonthHours extends LineHours {
         LocalDate getMonthOn();

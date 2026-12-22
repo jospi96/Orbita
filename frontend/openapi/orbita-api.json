@@ -2609,6 +2609,45 @@
         "required" : [ "brands", "categories", "channels", "countries", "current", "from", "granularity", "previous", "products", "series", "stock", "to" ],
         "type" : "object"
       },
+      "DataTable" : {
+        "properties" : {
+          "columns" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TableColumn"
+            },
+            "type" : "array"
+          },
+          "notes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "rows" : {
+            "items" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "type" : "array"
+          },
+          "subtitle" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "totals" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "columns", "notes", "rows", "subtitle", "title", "totals" ],
+        "type" : "object"
+      },
       "DecisionRequest" : {
         "properties" : {
           "approved" : {
@@ -6682,6 +6721,12 @@
       },
       "ProjectLineRequest" : {
         "properties" : {
+          "allocationPercent" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
           "budget" : {
             "minimum" : 0,
             "type" : "number"
@@ -6721,6 +6766,10 @@
       },
       "ProjectLineResponse" : {
         "properties" : {
+          "allocationPercent" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "budget" : {
             "type" : "number"
           },
@@ -6763,7 +6812,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "budget", "description", "employeeId", "employeeName", "endsOn", "id", "rate", "startsOn", "total", "unit", "used", "usedHours" ],
+        "required" : [ "allocationPercent", "budget", "description", "employeeId", "employeeName", "endsOn", "id", "rate", "startsOn", "total", "unit", "used", "usedHours" ],
         "type" : "object"
       },
       "ProjectRequest" : {
@@ -8095,19 +8144,6 @@
         "required" : [ "available", "coverageDays", "dailySales", "incoming", "label", "leadTimeDays", "purchasePrice", "reorderThreshold", "suggested", "supplierCode", "supplierId", "supplierName", "title", "variantCode", "variantId" ],
         "type" : "object"
       },
-      "ReportColumn" : {
-        "properties" : {
-          "kind" : {
-            "enum" : [ "TEXT", "INTEGER", "MONEY", "PERCENT", "DATE" ],
-            "type" : "string"
-          },
-          "label" : {
-            "type" : "string"
-          }
-        },
-        "required" : [ "kind", "label" ],
-        "type" : "object"
-      },
       "ReportScheduleRequest" : {
         "properties" : {
           "enabled" : {
@@ -8183,49 +8219,6 @@
           }
         },
         "required" : [ "enabled", "format", "frequency", "id", "lastError", "lastRunAt", "nextRunOn", "recipients", "title", "type" ],
-        "type" : "object"
-      },
-      "ReportTable" : {
-        "properties" : {
-          "columns" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ReportColumn"
-            },
-            "type" : "array"
-          },
-          "notes" : {
-            "items" : {
-              "type" : "string"
-            },
-            "type" : "array"
-          },
-          "rows" : {
-            "items" : {
-              "items" : {
-                "type" : "string"
-              },
-              "type" : "array"
-            },
-            "type" : "array"
-          },
-          "subtitle" : {
-            "type" : "string"
-          },
-          "title" : {
-            "type" : "string"
-          },
-          "totals" : {
-            "items" : {
-              "type" : "string"
-            },
-            "type" : "array"
-          },
-          "type" : {
-            "enum" : [ "SALES_BY_PERIOD", "SALES_BY_PRODUCT", "SALES_BY_CATEGORY", "SALES_BY_BRAND", "SALES_BY_CHANNEL", "SALES_BY_COUNTRY", "MARGIN_BY_PRODUCT", "MARGIN_BY_ORDER", "STOCK_VALUE", "STALE_PRODUCTS", "LOW_STOCK", "EXPIRING_LOTS" ],
-            "type" : "string"
-          }
-        },
-        "required" : [ "columns", "notes", "rows", "subtitle", "title", "totals", "type" ],
         "type" : "object"
       },
       "RescheduleAppointmentRequest" : {
@@ -10632,6 +10625,19 @@
           }
         },
         "required" : [ "refreshToken", "tenantId" ],
+        "type" : "object"
+      },
+      "TableColumn" : {
+        "properties" : {
+          "kind" : {
+            "enum" : [ "TEXT", "INTEGER", "HOURS", "MONEY", "PERCENT", "DATE" ],
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "label" ],
         "type" : "object"
       },
       "TemplateResponse" : {
@@ -17426,6 +17432,137 @@
         "tags" : [ "Consulenza - Commesse" ]
       }
     },
+    "/api/v1/consulting/reports/{type}" : {
+      "get" : {
+        "operationId" : "consultingReportTable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "MARGIN_BY_PROJECT", "MARGIN_BY_CONSULTANT", "UTILIZATION", "AVAILABILITY" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "weeks",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DataTable"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Un report come tabella; i margini vogliono anche il permesso sugli stipendi",
+        "tags" : [ "Consulenza - Report" ]
+      }
+    },
+    "/api/v1/consulting/reports/{type}/export" : {
+      "get" : {
+        "operationId" : "consultingReportExport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "MARGIN_BY_PROJECT", "MARGIN_BY_CONSULTANT", "UTILIZATION", "AVAILABILITY" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CSV", "XLSX" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "weeks",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lo stesso report in CSV o Excel",
+        "tags" : [ "Consulenza - Report" ]
+      }
+    },
     "/api/v1/consulting/settings" : {
       "get" : {
         "operationId" : "consultingSettingsSettings",
@@ -22788,7 +22925,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ReportTable"
+                  "$ref" : "#/components/schemas/DataTable"
                 }
               }
             },
@@ -28466,6 +28603,105 @@
         },
         "summary" : "Modifica regole e minimi",
         "tags" : [ "Personale - Contratti nazionali" ]
+      }
+    },
+    "/api/v1/workforce/attendance/{month}" : {
+      "get" : {
+        "operationId" : "attendanceTable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "view",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "TOTALS", "DAYS" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DataTable"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ore e assenze dei dipendenti in un mese",
+        "tags" : [ "Personale - Presenze" ]
+      }
+    },
+    "/api/v1/workforce/attendance/{month}/export" : {
+      "get" : {
+        "operationId" : "attendanceExport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "view",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "TOTALS", "DAYS" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CSV", "XLSX" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Le stesse ore in CSV o Excel",
+        "tags" : [ "Personale - Presenze" ]
       }
     },
     "/api/v1/workforce/calendar" : {

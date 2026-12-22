@@ -10,6 +10,8 @@ export interface WorkLine {
   quantity: number | null;
   startsOn: string;
   endsOn: string;
+  /** Parte del tempo della persona prevista su questa riga; vuota = si ricava dal budget. */
+  allocationPercent?: number | null;
   /** Ore mandate o approvate, e le stesse nell'unità del budget. */
   usedHours?: number;
   used?: number | null;

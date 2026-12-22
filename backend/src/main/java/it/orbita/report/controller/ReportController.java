@@ -3,8 +3,6 @@ package it.orbita.report.controller;
 import java.time.LocalDate;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.http.ContentDisposition;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,15 +16,15 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import it.orbita.report.dto.DashboardResponse;
-import it.orbita.report.dto.ReportFile;
 import it.orbita.report.dto.ReportQuery;
-import it.orbita.report.dto.ReportTable;
 import it.orbita.report.model.Granularity;
-import it.orbita.report.model.ReportFormat;
 import it.orbita.report.model.ReportType;
 import it.orbita.report.service.DashboardService;
 import it.orbita.report.service.ReportService;
+import it.orbita.shared.table.DataTable;
+import it.orbita.shared.table.TableFormat;
 import it.orbita.shared.web.ApiPaths;
+import it.orbita.shared.web.FileResponses;
 
 /** Statistiche, report ed esportazioni (Admin/Manager con REPORTS_VIEW). */
 @RestController
@@ -53,7 +51,7 @@ class ReportController {
 
     @GetMapping("/tables/{type}")
     @Operation(summary = "Un report come tabella")
-    ReportTable table(
+    DataTable table(
             @PathVariable ReportType type,
             @RequestParam(required = false) @Nullable LocalDate from,
             @RequestParam(required = false) @Nullable LocalDate to,
@@ -66,20 +64,11 @@ class ReportController {
     @Operation(summary = "Lo stesso report in CSV o Excel")
     ResponseEntity<byte[]> export(
             @PathVariable ReportType type,
-            @RequestParam ReportFormat format,
+            @RequestParam TableFormat format,
             @RequestParam(required = false) @Nullable LocalDate from,
             @RequestParam(required = false) @Nullable LocalDate to,
             @RequestParam(required = false) @Nullable Granularity granularity,
             @RequestParam(required = false) @Nullable Integer days) {
-        ReportFile file = reports.export(type, new ReportQuery(from, to, granularity, days), format);
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(file.mediaType()))
-                .header(
-                        HttpHeaders.CONTENT_DISPOSITION,
-                        ContentDisposition.attachment()
-                                .filename(file.name())
-                                .build()
-                                .toString())
-                .body(file.content());
+        return FileResponses.attachment(reports.export(type, new ReportQuery(from, to, granularity, days), format));
     }
 }

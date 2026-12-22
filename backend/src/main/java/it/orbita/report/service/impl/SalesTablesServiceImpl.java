@@ -12,14 +12,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.ecommerce.dto.SaleData;
-import it.orbita.report.dto.ReportTable;
 import it.orbita.report.model.Granularity;
 import it.orbita.report.model.ReportType;
 import it.orbita.report.service.impl.SalesAnalysisServiceImpl.Analysis;
 import it.orbita.report.service.impl.SalesAnalysisServiceImpl.Group;
 import it.orbita.report.util.ReportPeriod;
 import it.orbita.report.util.SalesTotals;
-import it.orbita.report.util.TableBuilder;
+import it.orbita.shared.table.DataTable;
+import it.orbita.shared.table.TableBuilder;
 
 /** Tabelle di vendite e margini. */
 @Service
@@ -36,7 +36,7 @@ class SalesTablesServiceImpl {
         this.analyses = analyses;
     }
 
-    ReportTable table(ReportType type, ReportPeriod period, @Nullable Granularity granularity) {
+    DataTable table(ReportType type, ReportPeriod period, @Nullable Granularity granularity) {
         Analysis analysis = analyses.analyze(period);
         return switch (type) {
             case SALES_BY_PERIOD -> byPeriod(analysis, granularity);
@@ -91,10 +91,10 @@ class SalesTablesServiceImpl {
         return List.copyOf(buckets.values());
     }
 
-    private static ReportTable byPeriod(Analysis analysis, @Nullable Granularity wanted) {
+    private static DataTable byPeriod(Analysis analysis, @Nullable Granularity wanted) {
         ReportPeriod period = analysis.period();
         Granularity granularity = wanted == null ? Granularity.fitting(period.from(), period.to()) : wanted;
-        TableBuilder table = new TableBuilder(ReportType.SALES_BY_PERIOD, period.label())
+        TableBuilder table = new TableBuilder(ReportType.SALES_BY_PERIOD.title(), period.label())
                 .text("Periodo")
                 .integer("Ordini")
                 .integer("Pezzi")
@@ -123,11 +123,11 @@ class SalesTablesServiceImpl {
         });
     }
 
-    private ReportTable byProduct(Analysis analysis) {
-        TableBuilder table = salesColumns(
-                new TableBuilder(ReportType.SALES_BY_PRODUCT, analysis.period().label())
-                        .text("Codice")
-                        .text("Prodotto"));
+    private DataTable byProduct(Analysis analysis) {
+        TableBuilder table = salesColumns(new TableBuilder(
+                        ReportType.SALES_BY_PRODUCT.title(), analysis.period().label())
+                .text("Codice")
+                .text("Prodotto"));
         SalesTotals all = analysis.lineTotals();
         for (Group group : analyses.byProduct(analysis)) {
             SalesTotals t = group.totals();
@@ -139,7 +139,7 @@ class SalesTablesServiceImpl {
         return table.build();
     }
 
-    private static ReportTable goods(
+    private static DataTable goods(
             ReportType type, Analysis analysis, String name, List<Group> groups, @Nullable String note) {
         TableBuilder table = named(type, analysis, name, groups, analysis.lineTotals());
         table.note(GOODS_NOTE);
@@ -149,7 +149,7 @@ class SalesTablesServiceImpl {
         return table.build();
     }
 
-    private static ReportTable orders(ReportType type, Analysis analysis, String name, List<Group> groups) {
+    private static DataTable orders(ReportType type, Analysis analysis, String name, List<Group> groups) {
         TableBuilder table = named(type, analysis, name, groups, analysis.totals());
         table.note("Spedizione e supplementi di pagamento sono compresi.");
         return table.build();
@@ -158,7 +158,7 @@ class SalesTablesServiceImpl {
     private static TableBuilder named(
             ReportType type, Analysis analysis, String name, List<Group> groups, SalesTotals all) {
         TableBuilder table =
-                salesColumns(new TableBuilder(type, analysis.period().label()).text(name));
+                salesColumns(new TableBuilder(type.title(), analysis.period().label()).text(name));
         for (Group group : groups) {
             SalesTotals t = group.totals();
             table.row(group.label(), t.orders(), t.pieces(), t.gross(), t.net(), t.shareOf(all));
@@ -176,12 +176,12 @@ class SalesTablesServiceImpl {
                 .percent("Quota");
     }
 
-    private ReportTable marginByProduct(Analysis analysis) {
-        TableBuilder table = marginColumns(
-                new TableBuilder(ReportType.MARGIN_BY_PRODUCT, analysis.period().label())
-                        .text("Codice")
-                        .text("Prodotto")
-                        .integer("Pezzi"));
+    private DataTable marginByProduct(Analysis analysis) {
+        TableBuilder table = marginColumns(new TableBuilder(
+                        ReportType.MARGIN_BY_PRODUCT.title(), analysis.period().label())
+                .text("Codice")
+                .text("Prodotto")
+                .integer("Pezzi"));
         for (Group group : analyses.byProduct(analysis)) {
             SalesTotals t = group.totals();
             boolean known = t.hasAllCosts();
@@ -199,12 +199,12 @@ class SalesTablesServiceImpl {
         return marginNotes(table, all).build();
     }
 
-    private static ReportTable marginByOrder(Analysis analysis) {
-        TableBuilder table = marginColumns(
-                new TableBuilder(ReportType.MARGIN_BY_ORDER, analysis.period().label())
-                        .text("Ordine")
-                        .date("Pagato il")
-                        .text("Canale"));
+    private static DataTable marginByOrder(Analysis analysis) {
+        TableBuilder table = marginColumns(new TableBuilder(
+                        ReportType.MARGIN_BY_ORDER.title(), analysis.period().label())
+                .text("Ordine")
+                .date("Pagato il")
+                .text("Canale"));
         Map<SaleData, SalesTotals> totals = new LinkedHashMap<>();
         analysis.sales().forEach(sale -> totals.put(sale, new SalesTotals()));
         analysis.lines().forEach(line -> totals.get(line.sale()).add(line));

@@ -348,7 +348,7 @@ class ConsultingIntegrationTest {
 
     private ProjectLineRequest line(@Nullable UUID id, String description, String budget) {
         return new ProjectLineRequest(
-                id, ada, description, WorkUnit.HOUR, new BigDecimal("50"), new BigDecimal(budget), null, null);
+                id, ada, description, WorkUnit.HOUR, new BigDecimal("50"), new BigDecimal(budget), null, null, null);
     }
 
     private ResultActions answer(String token, OfferAnswerRequest request) throws Exception {

@@ -1,9 +1,11 @@
 package it.orbita.workforce.service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import it.orbita.workforce.dto.ContractRequest;
+import it.orbita.workforce.dto.CostPeriod;
 import it.orbita.workforce.dto.CostSettingsDto;
 import it.orbita.workforce.dto.PayAlertResponse;
 import it.orbita.workforce.dto.PaySheetResponse;
@@ -22,6 +24,12 @@ public interface PayService {
 
     /** Chi e' sotto il minimo oggi o lo sara' al prossimo aumento gia' previsto. */
     List<PayAlertResponse> alerts();
+
+    /**
+     * Costo orario di ogni persona nel tempo, per i margini. Chi lo mostra controlla il permesso sugli
+     * stipendi.
+     */
+    Map<UUID, List<CostPeriod>> hourlyCosts();
 
     CostSettingsDto settings();
 

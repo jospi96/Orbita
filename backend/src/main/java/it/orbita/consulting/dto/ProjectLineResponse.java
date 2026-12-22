@@ -24,6 +24,7 @@ public record ProjectLineResponse(
         BigDecimal budget,
         @Nullable LocalDate startsOn,
         @Nullable LocalDate endsOn,
+        @Nullable Integer allocationPercent,
         BigDecimal total,
         BigDecimal usedHours,
         @Nullable BigDecimal used) {}
