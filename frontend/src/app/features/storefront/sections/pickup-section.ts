@@ -123,9 +123,6 @@ interface Draft {
       gap: 0.5rem;
       align-items: center;
     }
-    .muted {
-      opacity: 0.7;
-    }
     .card + .card {
       margin-top: 1rem;
     }

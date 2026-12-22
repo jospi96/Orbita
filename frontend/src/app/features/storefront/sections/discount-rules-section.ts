@@ -221,9 +221,6 @@ interface Draft {
       border: none;
       padding: 0;
     }
-    .muted {
-      opacity: 0.7;
-    }
     .card + .card {
       margin-top: 1rem;
     }

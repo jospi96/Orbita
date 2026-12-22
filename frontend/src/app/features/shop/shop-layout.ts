@@ -4,6 +4,7 @@ import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { ShopMenuNode } from '@core/api/generated/models';
 import { ThemeService } from '@core/theme/theme.service';
 import { Alert } from '@shared/ui/alert/alert';
+import { Icon } from '@shared/ui/icon/icon';
 import { ShopAccountState } from './shop-account.state';
 import { ShopState } from './shop.state';
 
@@ -13,94 +14,91 @@ import { ShopState } from './shop.state';
  */
 @Component({
   selector: 'app-shop-layout',
-  imports: [RouterOutlet, RouterLink, FormsModule, Alert],
+  imports: [RouterOutlet, RouterLink, FormsModule, Alert, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="shop">
       <header class="bar">
-        <a class="brand" [routerLink]="shop.base">
-          @if (theme.logoUrl(); as logo) {
-            <img [src]="logo" alt="" />
-          }
-          <span>{{ shop.storefront()?.name ?? theme.brandName() }}</span>
-        </a>
-        <form class="search" role="search" (ngSubmit)="search()">
-          <input
-            name="q"
-            type="search"
-            aria-label="Cerca nel negozio"
-            placeholder="Cerca"
-            [(ngModel)]="query"
-          />
-        </form>
-        <div class="tools">
-          @if (shop.storefront(); as sf) {
-            @if (sf.languages.length > 1) {
-              <select
-                aria-label="Lingua"
-                [ngModel]="shop.language()"
-                (ngModelChange)="shop.setLanguage($event)"
-              >
-                @for (l of sf.languages; track l) {
-                  <option [value]="l">{{ l.toUpperCase() }}</option>
-                }
-              </select>
+        <div class="bar-inner">
+          <a class="brand" [routerLink]="shop.base">
+            @if (theme.logoUrl(); as logo) {
+              <img [src]="logo" alt="" />
             }
-            @if (sf.currencies.length > 1) {
-              <select
-                aria-label="Valuta"
-                [ngModel]="shop.currency()"
-                (ngModelChange)="shop.setCurrency($event)"
-              >
-                @for (c of sf.currencies; track c) {
-                  <option [value]="c">{{ c }}</option>
-                }
-              </select>
-            }
-          }
-          @if (shop.storefront()?.accountsEnabled) {
-            <a class="account" [routerLink]="[shop.base, 'account']">{{
-              account.account()?.firstName ?? 'Accedi'
-            }}</a>
-          }
-          <a class="cart" [routerLink]="[shop.base, 'cart']" aria-label="Carrello">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h8.4a1.5 1.5 0 0 0 1.4-1l2.3-6.3H6.2"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <circle cx="9.5" cy="19.5" r="1.5" fill="currentColor" />
-              <circle cx="17" cy="19.5" r="1.5" fill="currentColor" />
-            </svg>
-            <span class="count">{{ shop.cartCount() }}</span>
+            <span>{{ shop.storefront()?.name ?? theme.brandName() }}</span>
           </a>
+          <form class="search" role="search" (ngSubmit)="search()">
+            <app-icon name="search" />
+            <input
+              name="q"
+              type="search"
+              aria-label="Cerca nel negozio"
+              placeholder="Cerca un prodotto"
+              [(ngModel)]="query"
+            />
+          </form>
+          <div class="tools">
+            @if (shop.storefront(); as sf) {
+              @if (sf.languages.length > 1) {
+                <select
+                  aria-label="Lingua"
+                  [ngModel]="shop.language()"
+                  (ngModelChange)="shop.setLanguage($event)"
+                >
+                  @for (l of sf.languages; track l) {
+                    <option [value]="l">{{ l.toUpperCase() }}</option>
+                  }
+                </select>
+              }
+              @if (sf.currencies.length > 1) {
+                <select
+                  aria-label="Valuta"
+                  [ngModel]="shop.currency()"
+                  (ngModelChange)="shop.setCurrency($event)"
+                >
+                  @for (c of sf.currencies; track c) {
+                    <option [value]="c">{{ c }}</option>
+                  }
+                </select>
+              }
+            }
+            @if (shop.storefront()?.accountsEnabled) {
+              <a class="account" [routerLink]="[shop.base, 'account']">
+                <app-icon name="user" />
+                <span>{{ account.account()?.firstName ?? 'Accedi' }}</span>
+              </a>
+            }
+            <a class="cart" [routerLink]="[shop.base, 'cart']" aria-label="Carrello">
+              <app-icon name="cart" />
+              @if (shop.cartCount()) {
+                <span class="count">{{ shop.cartCount() }}</span>
+              }
+            </a>
+          </div>
         </div>
       </header>
       @if (shop.storefront()?.menu; as menu) {
         <nav class="menu" aria-label="Menu del negozio">
-          @for (item of menu; track item.label) {
-            <div class="item">
-              @if (item.external) {
-                <a [href]="item.path">{{ item.label }}</a>
-              } @else {
-                <a [routerLink]="link(item)">{{ item.label }}</a>
-              }
-              @if (item.children.length) {
-                <div class="sub">
-                  @for (child of item.children; track child.label) {
-                    <a [routerLink]="link(child)">{{ child.label }}</a>
-                    @for (grand of child.children; track grand.label) {
-                      <a class="grand" [routerLink]="link(grand)">{{ grand.label }}</a>
+          <div class="menu-inner">
+            @for (item of menu; track item.label) {
+              <div class="item">
+                @if (item.external) {
+                  <a [href]="item.path">{{ item.label }}</a>
+                } @else {
+                  <a [routerLink]="link(item)">{{ item.label }}</a>
+                }
+                @if (item.children.length) {
+                  <div class="sub">
+                    @for (child of item.children; track child.label) {
+                      <a [routerLink]="link(child)">{{ child.label }}</a>
+                      @for (grand of child.children; track grand.label) {
+                        <a class="grand" [routerLink]="link(grand)">{{ grand.label }}</a>
+                      }
                     }
-                  }
-                </div>
-              }
-            </div>
-          }
+                  </div>
+                }
+              </div>
+            }
+          </div>
         </nav>
       }
       <main class="content">
@@ -112,51 +110,61 @@ import { ShopState } from './shop.state';
       </main>
       @if (shop.storefront()?.footer; as footer) {
         <footer class="footer">
-          <div>
-            @if (footer.companyName) {
-              <strong>{{ footer.companyName }}</strong>
-            }
-            @if (footer.address) {
-              <div>{{ footer.address }}</div>
-            }
-            @if (footer.vatId) {
-              <div>P.IVA {{ footer.vatId }}</div>
+          <div class="footer-inner">
+            <div>
+              @if (footer.companyName) {
+                <strong>{{ footer.companyName }}</strong>
+              }
+              @if (footer.address) {
+                <div>{{ footer.address }}</div>
+              }
+              @if (footer.vatId) {
+                <div>P.IVA {{ footer.vatId }}</div>
+              }
+            </div>
+            <div>
+              @if (footer.email) {
+                <div>
+                  <a [href]="'mailto:' + footer.email">{{ footer.email }}</a>
+                </div>
+              }
+              @if (footer.phone) {
+                <div>{{ footer.phone }}</div>
+              }
+            </div>
+            @if (footer.text) {
+              <p class="note">{{ footer.text }}</p>
             }
           </div>
-          <div>
-            @if (footer.email) {
-              <div>
-                <a [href]="'mailto:' + footer.email">{{ footer.email }}</a>
-              </div>
-            }
-            @if (footer.phone) {
-              <div>{{ footer.phone }}</div>
-            }
-          </div>
-          @if (footer.text) {
-            <p class="note">{{ footer.text }}</p>
-          }
         </footer>
       }
     </div>
   `,
   styles: `
     .shop {
+      --shell: 78rem;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      background: var(--color-bg);
+      background: var(--color-surface);
       color: var(--color-text);
       font-family: var(--font-family);
     }
-    .bar {
+    .bar-inner,
+    .menu-inner,
+    .content,
+    .footer-inner {
+      width: 100%;
+      max-width: var(--shell);
+      margin: 0 auto;
+      padding-inline: 1.5rem;
+    }
+    .bar-inner {
       display: flex;
       align-items: center;
-      gap: 1rem;
-      padding: 0.75rem 1.5rem;
-      background: var(--color-primary);
-      color: var(--color-on-primary);
       flex-wrap: wrap;
+      gap: 0.75rem 2rem;
+      padding-block: 1rem;
     }
     .bar a {
       color: inherit;
@@ -167,87 +175,119 @@ import { ShopState } from './shop.state';
       align-items: center;
       gap: 0.6rem;
       font-weight: 700;
-      font-size: 1.2rem;
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
     }
     .brand img {
-      height: 2rem;
+      height: 2.25rem;
     }
     .search {
+      position: relative;
       flex: 1;
       min-width: 10rem;
-      max-width: 28rem;
+      max-width: 30rem;
     }
-    .search input {
-      width: 100%;
+    .search app-icon {
+      position: absolute;
+      top: 50%;
+      left: 0.75rem;
+      transform: translateY(-50%);
+      color: var(--color-muted);
+      font-size: 1.1rem;
+      pointer-events: none;
+    }
+    .search input[type='search'] {
+      padding-left: 2.4rem;
+      border-color: transparent;
+      background: color-mix(in srgb, var(--color-text) 5%, var(--color-surface));
     }
     .tools {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.5rem;
       margin-left: auto;
     }
     /* Lingua e valuta discrete, il carrello ben visibile. */
-    .tools select {
-      padding: 0.1rem 0.25rem;
-      font-size: 0.75rem;
-      min-width: 0;
+    .tools select:not([multiple]) {
       width: auto;
+      min-width: 0;
+      min-height: 2.25rem;
+      padding: 0.1rem 1.5rem 0.1rem 0.5rem;
+      border-color: transparent;
+      background-position: right 0.25rem center;
+      font-size: 0.85rem;
+    }
+    .account,
+    .cart {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 2.5rem;
+      padding: 0 0.6rem;
+      border-radius: var(--radius);
+      font-size: 0.925rem;
+      font-weight: 500;
+    }
+    .account:hover,
+    .cart:hover {
+      background: var(--color-hover);
     }
     .cart {
       position: relative;
-      display: inline-flex;
-      align-items: center;
-      padding: 0.15rem;
+      font-size: 1rem;
     }
-    .cart svg {
-      width: 2.1rem;
-      height: 2.1rem;
+    .cart app-icon {
+      font-size: 1.5rem;
     }
     .count {
       position: absolute;
-      top: -0.3rem;
-      right: -0.45rem;
+      top: 0;
+      right: 0;
       min-width: 1.15rem;
       padding: 0 0.25rem;
-      box-sizing: border-box;
       border-radius: 999px;
-      background: var(--color-surface);
-      color: var(--color-primary);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
       font-size: 0.75rem;
-      font-weight: 700;
+      font-weight: 600;
       line-height: 1.15rem;
       text-align: center;
     }
     .menu {
+      border-block: 1px solid var(--color-border);
+    }
+    .menu-inner {
       display: flex;
-      gap: 0.25rem;
-      padding: 0 1.5rem;
-      background: var(--color-surface);
-      border-bottom: 1px solid color-mix(in srgb, var(--color-text) 15%, transparent);
       flex-wrap: wrap;
+      gap: 0 1.75rem;
     }
     .item {
       position: relative;
     }
     .item > a {
       display: block;
-      padding: 0.7rem 0.9rem;
+      padding: 0.75rem 0;
       color: var(--color-text);
+      font-weight: 500;
       text-decoration: none;
     }
     .item:hover > a,
     .item:focus-within > a {
-      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+      color: var(--color-primary);
+      box-shadow: inset 0 -2px var(--color-primary);
     }
     .sub {
       display: none;
       position: absolute;
       z-index: 5;
-      min-width: 12rem;
+      top: 100%;
+      left: -0.9rem;
+      min-width: 13rem;
       background: var(--color-surface);
-      border: 1px solid color-mix(in srgb, var(--color-text) 15%, transparent);
-      border-radius: var(--radius);
-      padding: 0.3rem 0;
+      border: 1px solid var(--color-border);
+      border-radius: 0 0 var(--radius) var(--radius);
+      box-shadow: 0 12px 28px rgb(15 23 28 / 12%);
+      padding: 0.4rem 0;
     }
     .item:hover .sub,
     .item:focus-within .sub {
@@ -255,32 +295,36 @@ import { ShopState } from './shop.state';
     }
     .sub a {
       display: block;
-      padding: 0.4rem 0.9rem;
+      padding: 0.45rem 0.9rem;
       color: var(--color-text);
       text-decoration: none;
     }
     .sub a.grand {
       padding-left: 1.8rem;
+      color: var(--color-muted);
       font-size: 0.9em;
     }
     .sub a:hover {
-      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+      background: var(--color-hover);
     }
     .content {
       flex: 1;
-      width: 100%;
-      max-width: 72rem;
-      margin: 0 auto;
-      padding: 1.5rem;
-      box-sizing: border-box;
+      padding-block: 2rem 4rem;
     }
     .footer {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 2rem;
-      padding: 1.5rem;
       background: var(--color-secondary);
       color: var(--color-on-secondary);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem 5rem;
+      padding-block: 2.5rem;
+    }
+    .footer strong {
+      font-weight: 600;
     }
     .footer a {
       color: inherit;
@@ -288,7 +332,42 @@ import { ShopState } from './shop.state';
     .note {
       flex-basis: 100%;
       margin: 0;
-      opacity: 0.85;
+      padding-top: 1.25rem;
+      border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    }
+    @media (max-width: 640px) {
+      .bar-inner,
+      .menu-inner,
+      .content,
+      .footer-inner {
+        padding-inline: 1rem;
+      }
+      .search {
+        order: 1;
+        flex-basis: 100%;
+        max-width: none;
+      }
+      .bar-inner {
+        gap: 0.75rem 0.5rem;
+      }
+      .tools {
+        gap: 0;
+      }
+      .account span {
+        display: none;
+      }
+      .menu-inner {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+      }
+      .item > a {
+        white-space: nowrap;
+      }
+      /* Il menu scorre di lato: le sottovoci si raggiungono dalla pagina della categoria. */
+      .item:hover .sub,
+      .item:focus-within .sub {
+        display: none;
+      }
     }
   `,
 })

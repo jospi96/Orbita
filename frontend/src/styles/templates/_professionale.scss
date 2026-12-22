@@ -1,0 +1,19 @@
+// Template "Professionale": superfici piatte con bordo sottile, colore solo dove serve.
+[data-template='professionale'] {
+  // Le sotto-sezioni dell'e-commerce sono gia' nel menu laterale.
+  app-ecommerce-nav {
+    display: none;
+  }
+
+  .page {
+    max-width: 80rem;
+  }
+
+  .page--wide {
+    max-width: 100rem;
+  }
+
+  .page--narrow {
+    max-width: 42rem;
+  }
+}

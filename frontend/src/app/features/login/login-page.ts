@@ -5,6 +5,7 @@ import { finalize } from 'rxjs';
 import { AuthSession } from '@core/auth/auth-session';
 import { homePath } from '@core/auth/home-path';
 import { problemCode, problemMessage } from '@core/errors/problem-message';
+import { ThemeService } from '@core/theme/theme.service';
 import { Alert } from '@shared/ui/alert/alert';
 
 const INVALID_CREDENTIALS = 'IDENTITY_INVALID_CREDENTIALS';
@@ -17,12 +18,13 @@ const INVALID_CREDENTIALS = 'IDENTITY_INVALID_CREDENTIALS';
   template: `
     <section class="card login">
       <h1>Accedi</h1>
+      <p class="muted">Area riservata allo staff di {{ theme.brandName() }}.</p>
       <form (ngSubmit)="submit()" #f="ngForm">
-        <label>
+        <label class="field">
           Email
           <input type="email" name="email" [(ngModel)]="email" required autocomplete="username" />
         </label>
-        <label>
+        <label class="field">
           Password
           <input
             type="password"
@@ -43,23 +45,29 @@ const INVALID_CREDENTIALS = 'IDENTITY_INVALID_CREDENTIALS';
   `,
   styles: `
     .login {
-      max-width: 22rem;
-      margin: 3rem auto;
+      max-width: 24rem;
+      margin: clamp(1rem, 10vh, 6rem) auto 0;
+      padding: 2rem;
+    }
+    h1 {
+      margin-bottom: 0.25rem;
+    }
+    .muted {
+      margin: 0 0 1.5rem;
     }
     form {
       display: grid;
-      gap: 1rem;
+      gap: 1.1rem;
     }
-    label {
-      display: grid;
-      gap: 0.25rem;
-      font-weight: 500;
+    .btn {
+      margin-top: 0.4rem;
     }
   `,
 })
 export class LoginPage {
   private readonly session = inject(AuthSession);
   private readonly router = inject(Router);
+  protected readonly theme = inject(ThemeService);
 
   /** Pagina da riaprire dopo l'accesso (query param). */
   readonly redirect = input<string>();

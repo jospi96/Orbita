@@ -14,10 +14,9 @@ export type AlertTone = 'error' | 'info' | 'success';
   styles: `
     :host {
       display: block;
-      padding: 0.75rem 1rem;
-      border: 1px solid currentColor;
-    }
-    :host {
+      padding: 0.7rem 1rem;
+      border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+      font-size: 0.925rem;
       border-radius: var(--radius);
     }
     :host(.alert--error) {

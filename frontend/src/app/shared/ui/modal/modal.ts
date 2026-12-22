@@ -7,17 +7,19 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { Icon } from '@shared/ui/icon/icon';
 
 /** Finestra modale sopra <dialog>: si chiude con Esc o con il pulsante Chiudi. */
 @Component({
   selector: 'app-modal',
+  imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dialog #dialog [attr.aria-label]="label()" (close)="closed.emit()">
       <div class="modal-head">
         <h2>{{ label() }}</h2>
-        <button type="button" class="btn btn--ghost btn--small" (click)="dialog.close()">
-          Chiudi
+        <button type="button" class="close" aria-label="Chiudi" (click)="dialog.close()">
+          <app-icon name="close" />
         </button>
       </div>
       <ng-content />
@@ -30,8 +32,29 @@ import {
     .modal-head {
       display: flex;
       justify-content: space-between;
-      align-items: start;
+      align-items: center;
       gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    h2 {
+      margin: 0;
+    }
+    .close {
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      margin-right: -0.5rem;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius);
+      background: none;
+      color: var(--color-muted);
+      cursor: pointer;
+    }
+    .close:hover {
+      background: var(--color-hover);
+      color: var(--color-text);
     }
   `,
 })

@@ -16,13 +16,8 @@ import {
   canManageSalon as salonAdminAllowed,
 } from '@core/auth/home-path';
 import { ThemeService } from '@core/theme/theme.service';
+import { LayoutRouteData } from '@layout/layout-route-data';
 import { TenantSwitcher } from '@shared/components/tenant-switcher/tenant-switcher';
-
-/** Proprieta' delle rotte che i layout sanno leggere. */
-export interface LayoutRouteData {
-  /** Mostra l'immagine di copertina del salone sopra la pagina (pagine pubbliche). */
-  cover?: boolean;
-}
 
 /**
  * Template "Classico": barra in alto con logo e navigazione, contenuti centrati su schede.

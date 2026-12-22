@@ -6,6 +6,7 @@ package it.orbita.appearance.model;
  * registro dei template del frontend.
  */
 public enum UiTemplate {
+    PROFESSIONALE("Professionale", "Menu laterale con icone, più spazio ai dati, stile sobrio."),
     CLASSICO("Classico", "Barra in alto, contenuti centrati, schede con bordi morbidi.");
 
     private final String displayName;

@@ -182,9 +182,6 @@ const newRate = (position: number): ShippingRateDto => ({
       border-radius: var(--radius);
       padding: 0.6rem;
     }
-    .muted {
-      opacity: 0.7;
-    }
     .card + .card {
       margin-top: 1rem;
     }

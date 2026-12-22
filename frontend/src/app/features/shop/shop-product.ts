@@ -13,6 +13,7 @@ import { ShopProduct, ShopVariant } from '@core/api/generated/models';
 import { NegozioOnlineService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { Icon } from '@shared/ui/icon/icon';
 import { ShopState } from './shop.state';
 
 const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
@@ -25,7 +26,7 @@ const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
 /** Scheda prodotto: foto, scelta delle opzioni (taglia, colore...), disponibilita' e carrello. */
 @Component({
   selector: 'app-shop-product',
-  imports: [FormsModule, RouterLink, Alert],
+  imports: [FormsModule, RouterLink, Alert, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (error(); as message) {
@@ -54,14 +55,18 @@ const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
               </div>
             }
           } @else {
-            <div class="main placeholder" role="img" [attr.aria-label]="p.title">🛍️</div>
+            <div class="main placeholder" role="img" [attr.aria-label]="p.title">
+              <app-icon name="image" />
+            </div>
           }
         </div>
         <div class="buy stack">
-          <h1>{{ p.title }}</h1>
-          @if (p.brand) {
-            <div class="muted">{{ p.brand }}</div>
-          }
+          <div>
+            @if (p.brand) {
+              <div class="muted">{{ p.brand }}</div>
+            }
+            <h1>{{ p.title }}</h1>
+          </div>
           <div class="price">{{ price() }}</div>
           @for (attr of attributes(); track attr.id) {
             <label class="field">
@@ -75,7 +80,7 @@ const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
           }
           @if (variant(); as v) {
             <div class="stock" [class.out]="v.availability === 'OUT_OF_STOCK'">
-              {{ stockLabels[v.availability] }} · {{ v.code }}
+              {{ stockLabels[v.availability] }} <span class="muted">· {{ v.code }}</span>
             </div>
             <div class="row">
               <label class="field qty">
@@ -110,8 +115,8 @@ const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
   styles: `
     .product {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 2rem;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: clamp(1.5rem, 5vw, 4rem);
     }
     @media (max-width: 760px) {
       .product {
@@ -128,8 +133,15 @@ const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
     .placeholder {
       display: grid;
       place-items: center;
-      font-size: 6rem;
-      background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+      background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface));
+      color: color-mix(in srgb, var(--color-text) 25%, transparent);
+    }
+    .placeholder app-icon {
+      font-size: 5rem;
+    }
+    h1 {
+      margin: 0.15rem 0 0;
+      font-size: clamp(1.6rem, 3vw, 2.1rem);
     }
     .thumbs {
       display: flex;
@@ -155,29 +167,33 @@ const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
       align-content: start;
     }
     .price {
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: var(--color-primary);
+      font-size: 1.5rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
-    .field {
-      display: grid;
-      gap: 0.2rem;
+    .buy {
+      gap: 1.25rem;
     }
-    .row {
-      display: flex;
-      gap: 1rem;
-      align-items: end;
+    .buy .btn--primary {
+      flex: 1;
+      max-width: 22rem;
+      min-height: 3rem;
     }
-    .qty input {
+    .qty input[type='number'] {
       width: 5rem;
+      min-height: 3rem;
+    }
+    .stock {
+      color: var(--color-success);
+      font-weight: 500;
     }
     .stock.out {
-      color: #b00020;
-    }
-    .muted {
-      opacity: 0.7;
+      color: var(--color-danger);
     }
     .description {
+      margin: 0;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--color-border);
       white-space: pre-line;
     }
   `,
