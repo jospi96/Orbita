@@ -20,12 +20,18 @@ import it.orbita.agenda.model.AppointmentStatus;
 import it.orbita.agenda.model.BookingChannel;
 import it.orbita.agenda.service.BookingService;
 import it.orbita.shared.exception.BusinessRuleException;
+import it.orbita.shared.exception.CommonErrorCode;
+import it.orbita.shared.exception.OrbitaException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.tenancy.TenantFilter;
 import it.orbita.support.TestTokens;
 import it.orbita.support.WebTestConfig;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -145,6 +151,25 @@ class AppointmentControllerTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
         verifyNoInteractions(booking);
+    }
+
+    @Test
+    void whoHasOnlyTheirOwnAgendaCannotTouchOtherAppointments() throws Exception {
+        doThrow(new OrbitaException(CommonErrorCode.ACCESS_DENIED, "Non tuo"))
+                .when(booking)
+                .requireOwnAppointment(eq(id), any());
+        for (String action : List.of("cancel", "reconfirm", "no-show")) {
+            mvc.perform(post(URL + "/{id}/" + action, id).with(TestTokens.staff("AGENDA_EDIT_OWN")))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(get(URL + "/{id}", id).with(TestTokens.staff("AGENDA_EDIT_OWN")))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(post(URL + "/{id}/cancel", id).with(TestTokens.staff("AGENDA_EDIT_ALL")))
+                .andExpect(status().isOk());
+        verify(booking).cancel(id, false);
+        verify(booking, never()).reconfirm(any());
+        verify(booking, never()).markNoShow(any());
     }
 
     @Test

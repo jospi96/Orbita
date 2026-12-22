@@ -2,6 +2,7 @@ package it.orbita.agenda.controller;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import jakarta.validation.Valid;
@@ -26,6 +27,7 @@ import it.orbita.agenda.dto.AppointmentResponse;
 import it.orbita.agenda.dto.BookAppointmentRequest;
 import it.orbita.agenda.dto.RejectAppointmentRequest;
 import it.orbita.agenda.dto.RescheduleAppointmentRequest;
+import it.orbita.agenda.model.BookingChannel;
 import it.orbita.agenda.service.BookingService;
 import it.orbita.shared.security.CurrentUser;
 import it.orbita.shared.web.ApiPaths;
@@ -51,6 +53,9 @@ class AppointmentController {
     @PreAuthorize(
             "(#request.channel()?.name() != 'STAFF' or hasAnyAuthority('AGENDA_EDIT_ALL', 'AGENDA_EDIT_OWN')) and (!#request.force() or hasAuthority('BOOKING_FORCE'))")
     AppointmentResponse book(@Valid @RequestBody BookAppointmentRequest request) {
+        if (request.channel() == BookingChannel.STAFF) {
+            ownUserUnless("AGENDA_EDIT_ALL").ifPresent(user -> booking.requireOwnOperator(request.operatorId(), user));
+        }
         return booking.book(request);
     }
 
@@ -63,9 +68,7 @@ class AppointmentController {
             @RequestParam Instant to,
             @RequestParam(required = false) @Nullable UUID operatorId) {
         // Chi non vede tutta l'agenda vede solo gli appuntamenti del proprio operatore.
-        UUID ownUserId = CurrentUser.hasAuthority("AGENDA_VIEW_ALL")
-                ? null
-                : CurrentUser.id().orElseThrow();
+        UUID ownUserId = ownUserUnless("AGENDA_VIEW_ALL").orElse(null);
         return booking.agenda(locationId, from, to, operatorId, ownUserId);
     }
 
@@ -74,6 +77,10 @@ class AppointmentController {
     @PreAuthorize(
             "hasAnyAuthority('AGENDA_EDIT_ALL', 'AGENDA_EDIT_OWN') and (!#request.force() or hasAuthority('BOOKING_FORCE'))")
     AppointmentResponse reschedule(@PathVariable UUID id, @Valid @RequestBody RescheduleAppointmentRequest request) {
+        ownUserUnless("AGENDA_EDIT_ALL").ifPresent(user -> {
+            booking.requireOwnAppointment(id, user);
+            booking.requireOwnOperator(request.operatorId(), user);
+        });
         return booking.reschedule(id, request);
     }
 
@@ -81,6 +88,7 @@ class AppointmentController {
     @Operation(summary = "Dettaglio di un appuntamento")
     @PreAuthorize("hasAnyAuthority('AGENDA_VIEW_ALL', 'AGENDA_EDIT_OWN')")
     AppointmentResponse get(@PathVariable UUID id) {
+        ownUserUnless("AGENDA_VIEW_ALL").ifPresent(user -> booking.requireOwnAppointment(id, user));
         return booking.get(id);
     }
 
@@ -95,6 +103,7 @@ class AppointmentController {
     @Operation(summary = "Disdice un appuntamento")
     @PreAuthorize("hasAnyAuthority('AGENDA_EDIT_ALL', 'AGENDA_EDIT_OWN')")
     AppointmentResponse cancel(@PathVariable UUID id, @RequestParam(defaultValue = "false") boolean byCustomer) {
+        ownUserUnless("AGENDA_EDIT_ALL").ifPresent(user -> booking.requireOwnAppointment(id, user));
         return booking.cancel(id, byCustomer);
     }
 
@@ -102,6 +111,7 @@ class AppointmentController {
     @Operation(summary = "Riconferma un appuntamento")
     @PreAuthorize("hasAnyAuthority('AGENDA_EDIT_ALL', 'AGENDA_EDIT_OWN')")
     AppointmentResponse reconfirm(@PathVariable UUID id) {
+        ownUserUnless("AGENDA_EDIT_ALL").ifPresent(user -> booking.requireOwnAppointment(id, user));
         return booking.reconfirm(id);
     }
 
@@ -109,6 +119,14 @@ class AppointmentController {
     @Operation(summary = "Segna il cliente come non presentato")
     @PreAuthorize("hasAnyAuthority('AGENDA_EDIT_ALL', 'AGENDA_EDIT_OWN')")
     AppointmentResponse noShow(@PathVariable UUID id) {
+        ownUserUnless("AGENDA_EDIT_ALL").ifPresent(user -> booking.requireOwnAppointment(id, user));
         return booking.markNoShow(id);
+    }
+
+    /** L'utente a cui limitarsi se non ha il permesso su tutta l'agenda; vuoto se lo ha. */
+    private static Optional<UUID> ownUserUnless(String authority) {
+        return CurrentUser.hasAuthority(authority)
+                ? Optional.empty()
+                : Optional.of(CurrentUser.id().orElseThrow());
     }
 }

@@ -34,6 +34,12 @@ public interface BookingService {
     List<AgendaEntryResponse> agenda(
             UUID locationId, Instant from, Instant to, @Nullable UUID operatorId, @Nullable UUID ownUserId);
 
+    /** Rifiuta l'operazione se l'appuntamento non e' di un operatore collegato all'utente. */
+    void requireOwnAppointment(UUID appointmentId, UUID userId);
+
+    /** Rifiuta l'operazione se l'operatore non e' collegato all'utente. */
+    void requireOwnOperator(UUID operatorId, UUID userId);
+
     /** Sposta l'appuntamento con le stesse regole della prenotazione dello staff. */
     AppointmentResponse reschedule(UUID appointmentId, RescheduleAppointmentRequest request);
 

@@ -1,6 +1,36 @@
 {
   "components" : {
     "schemas" : {
+      "Access" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "profiles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "tenantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "tenantName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "profiles", "roles", "tenantId", "tenantName" ],
+        "type" : "object"
+      },
       "AccountOrderResponse" : {
         "properties" : {
           "currency" : {
@@ -553,6 +583,22 @@
         "required" : [ "active", "id", "name", "sortOrder" ],
         "type" : "object"
       },
+      "ChangePasswordRequest" : {
+        "properties" : {
+          "currentPassword" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "newPassword" : {
+            "maxLength" : 200,
+            "minLength" : 10,
+            "type" : "string"
+          }
+        },
+        "required" : [ "currentPassword", "newPassword" ],
+        "type" : "object"
+      },
       "CheckoutQuote" : {
         "properties" : {
           "discountCode" : {
@@ -782,6 +828,28 @@
         "required" : [ "name", "phases", "price" ],
         "type" : "object"
       },
+      "CreateSuperAdminRequest" : {
+        "properties" : {
+          "displayName" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 200,
+            "minLength" : 10,
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "email", "password" ],
+        "type" : "object"
+      },
       "CreateTenantRequest" : {
         "properties" : {
           "modules" : {
@@ -823,17 +891,29 @@
             "minLength" : 10,
             "type" : "string"
           },
-          "roles" : {
+          "phone" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "profileIds" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR" ],
+              "format" : "uuid",
               "type" : "string"
             },
-            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
+              "type" : "string"
+            },
             "type" : "array",
             "uniqueItems" : true
           }
         },
-        "required" : [ "displayName", "email", "roles" ],
+        "required" : [ "displayName", "email" ],
         "type" : "object"
       },
       "CurrentUserResponse" : {
@@ -856,7 +936,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
@@ -864,7 +944,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1813,6 +1893,9 @@
       },
       "MemberResponse" : {
         "properties" : {
+          "accountEditable" : {
+            "type" : "boolean"
+          },
           "active" : {
             "type" : "boolean"
           },
@@ -1822,9 +1905,21 @@
           "email" : {
             "type" : "string"
           },
+          "manageable" : {
+            "type" : "boolean"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "profiles" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProfileSummary"
+            },
+            "type" : "array"
+          },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1835,7 +1930,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "active", "displayName", "email", "roles", "userId" ],
+        "required" : [ "accountEditable", "active", "displayName", "email", "manageable", "phone", "profiles", "roles", "userId" ],
         "type" : "object"
       },
       "MenuNode" : {
@@ -3026,6 +3121,61 @@
         "required" : [ "emailEnabled", "minBookingNoticeMinutes", "minCancellationNoticeHours", "reconfirmationDaysBefore", "rejectionWindowMinutes", "smsEnabled", "telegramEnabled", "whatsappEnabled" ],
         "type" : "object"
       },
+      "PlatformUserPageResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlatformUserResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
+      "PlatformUserResponse" : {
+        "properties" : {
+          "access" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Access"
+            },
+            "type" : "array"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "superAdmin" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "access", "active", "displayName", "email", "id", "phone", "superAdmin" ],
+        "type" : "object"
+      },
       "ProductAttributeRequest" : {
         "properties" : {
           "name" : {
@@ -3338,6 +3488,101 @@
           }
         },
         "required" : [ "brandName", "code", "id", "maxPrice", "minPrice", "status", "title", "type", "variantCount" ],
+        "type" : "object"
+      },
+      "ProfileCatalogResponse" : {
+        "properties" : {
+          "permissions" : {
+            "items" : {
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "profiles" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProfileResponse"
+            },
+            "type" : "array"
+          },
+          "roles" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RoleResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "permissions", "profiles", "roles" ],
+        "type" : "object"
+      },
+      "ProfileRequest" : {
+        "properties" : {
+          "description" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "permissions" : {
+            "items" : {
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "name", "permissions" ],
+        "type" : "object"
+      },
+      "ProfileResponse" : {
+        "properties" : {
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "grantable" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "members" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "permissions" : {
+            "items" : {
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "description", "grantable", "id", "members", "name", "permissions" ],
+        "type" : "object"
+      },
+      "ProfileSummary" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ],
         "type" : "object"
       },
       "PublicCategory" : {
@@ -4646,6 +4891,31 @@
         "required" : [ "label", "orderLine", "quantity", "title" ],
         "type" : "object"
       },
+      "RoleResponse" : {
+        "properties" : {
+          "grantable" : {
+            "type" : "boolean"
+          },
+          "members" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "permissions" : {
+            "items" : {
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "role" : {
+            "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "grantable", "members", "permissions", "role" ],
+        "type" : "object"
+      },
       "SalesPoint" : {
         "properties" : {
           "label" : {
@@ -4951,6 +5221,17 @@
           }
         },
         "required" : [ "bookableOnline", "categoryId", "durationMinutes", "id", "name", "phases", "price", "requiredSkillIds" ],
+        "type" : "object"
+      },
+      "SetPasswordRequest" : {
+        "properties" : {
+          "password" : {
+            "maxLength" : 200,
+            "minLength" : 10,
+            "type" : "string"
+          }
+        },
+        "required" : [ "password" ],
         "type" : "object"
       },
       "ShipmentRequest" : {
@@ -6287,7 +6568,7 @@
         "properties" : {
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
               "type" : "string"
             },
             "type" : "array",
@@ -6615,6 +6896,28 @@
         "required" : [ "description", "language", "title" ],
         "type" : "object"
       },
+      "UpdateAccountRequest" : {
+        "properties" : {
+          "displayName" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "email" ],
+        "type" : "object"
+      },
       "UpdateExtensionRequest" : {
         "properties" : {
           "enabled" : {
@@ -6627,6 +6930,44 @@
             "type" : "object"
           }
         },
+        "type" : "object"
+      },
+      "UpdateMemberRequest" : {
+        "properties" : {
+          "displayName" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "profileIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "displayName", "email" ],
         "type" : "object"
       },
       "UpdateModulesRequest" : {
@@ -6693,21 +7034,6 @@
           }
         },
         "required" : [ "displayName", "locationIds" ],
-        "type" : "object"
-      },
-      "UpdateRolesRequest" : {
-        "properties" : {
-          "roles" : {
-            "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR" ],
-              "type" : "string"
-            },
-            "minItems" : 1,
-            "type" : "array",
-            "uniqueItems" : true
-          }
-        },
-        "required" : [ "roles" ],
         "type" : "object"
       },
       "UpdateSectorProfileRequest" : {
@@ -8741,6 +9067,45 @@
           }
         },
         "summary" : "Utente collegato, ruoli e permessi nel salone corrente",
+        "tags" : [ "Accesso" ]
+      }
+    },
+    "/api/v1/auth/password" : {
+      "post" : {
+        "operationId" : "authChangePassword",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia la propria password, chiude le altre sessioni e restituisce token nuovi",
         "tags" : [ "Accesso" ]
       }
     },
@@ -13098,6 +13463,400 @@
         },
         "summary" : "Aggiunge un membro al salone indicato",
         "tags" : [ "Piattaforma - Tenant" ]
+      }
+    },
+    "/api/v1/platform/users" : {
+      "get" : {
+        "operationId" : "platformUserSearch",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "default" : "",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformUserPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cerca gli account per nome o email, con le aziende in cui lavorano",
+        "tags" : [ "Piattaforma - Utenti" ]
+      },
+      "post" : {
+        "operationId" : "platformUserCreateSuperAdmin",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSuperAdminRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformUserResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea un super admin",
+        "tags" : [ "Piattaforma - Utenti" ]
+      }
+    },
+    "/api/v1/platform/users/{id}" : {
+      "put" : {
+        "operationId" : "platformUserUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformUserResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica i dati di un account",
+        "tags" : [ "Piattaforma - Utenti" ]
+      }
+    },
+    "/api/v1/platform/users/{id}/activate" : {
+      "post" : {
+        "operationId" : "platformUserActivate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformUserResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Riattiva l'account",
+        "tags" : [ "Piattaforma - Utenti" ]
+      }
+    },
+    "/api/v1/platform/users/{id}/password" : {
+      "put" : {
+        "operationId" : "platformUserSetPassword",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetPasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Reimposta la password e chiude le sessioni dell'utente",
+        "tags" : [ "Piattaforma - Utenti" ]
+      }
+    },
+    "/api/v1/platform/users/{id}/suspend" : {
+      "post" : {
+        "operationId" : "platformUserSuspend",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformUserResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Disattiva l'account in tutte le aziende",
+        "tags" : [ "Piattaforma - Utenti" ]
+      }
+    },
+    "/api/v1/profiles" : {
+      "get" : {
+        "operationId" : "profileCatalog",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfileCatalogResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Profili predefiniti e personalizzati, con i permessi disponibili",
+        "tags" : [ "Profili di accesso" ]
+      },
+      "post" : {
+        "operationId" : "profileCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfileResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea un profilo personalizzato",
+        "tags" : [ "Profili di accesso" ]
+      }
+    },
+    "/api/v1/profiles/{id}" : {
+      "delete" : {
+        "operationId" : "profileDelete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina un profilo che nessun utente ha",
+        "tags" : [ "Profili di accesso" ]
+      },
+      "put" : {
+        "operationId" : "profileUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfileResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica un profilo personalizzato",
+        "tags" : [ "Profili di accesso" ]
       }
     },
     "/api/v1/reports/dashboard" : {
@@ -17622,11 +18381,9 @@
         },
         "summary" : "Toglie il membro dal salone",
         "tags" : [ "Utenti del salone" ]
-      }
-    },
-    "/api/v1/users/{userId}/roles" : {
+      },
       "put" : {
-        "operationId" : "userUpdateRoles",
+        "operationId" : "userUpdate",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -17649,7 +18406,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/UpdateRolesRequest"
+                "$ref" : "#/components/schemas/UpdateMemberRequest"
               }
             }
           },
@@ -17667,7 +18424,121 @@
             "description" : "OK"
           }
         },
-        "summary" : "Sostituisce i ruoli del membro",
+        "summary" : "Modifica dati e profili del membro",
+        "tags" : [ "Utenti del salone" ]
+      }
+    },
+    "/api/v1/users/{userId}/activate" : {
+      "post" : {
+        "operationId" : "userActivate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemberResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Riattiva l'accesso del membro",
+        "tags" : [ "Utenti del salone" ]
+      }
+    },
+    "/api/v1/users/{userId}/password" : {
+      "put" : {
+        "operationId" : "userSetPassword",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetPasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Reimposta la password del membro e chiude le sue sessioni",
+        "tags" : [ "Utenti del salone" ]
+      }
+    },
+    "/api/v1/users/{userId}/suspend" : {
+      "post" : {
+        "operationId" : "userSuspend",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemberResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sospende l'accesso del membro a questa azienda",
         "tags" : [ "Utenti del salone" ]
       }
     }

@@ -1,5 +1,6 @@
 package it.orbita.identity.dao;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -16,5 +17,10 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
 
     List<Membership> findByUserId(UUID userId);
 
+    List<Membership> findByUserIdIn(Collection<UUID> userIds);
+
     Optional<Membership> findByUserIdAndTenantId(UUID userId, UUID tenantId);
+
+    /** Appartenenze degli utenti ad altri tenant: da leggere senza filtro sul tenant. */
+    List<Membership> findByUserIdInAndTenantIdNot(Collection<UUID> userIds, UUID tenantId);
 }

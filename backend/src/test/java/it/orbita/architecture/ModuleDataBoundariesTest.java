@@ -14,6 +14,7 @@ import javax.sql.DataSource;
 
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Entity;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.Table;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -103,6 +104,8 @@ class ModuleDataBoundariesTest {
                 .orElse(entity.getSimpleName());
         moduleByTable.put(table.toLowerCase(Locale.ROOT), module);
         for (JavaField field : entity.getFields()) {
+            field.tryGetAnnotationOfType(JoinTable.class)
+                    .ifPresent(join -> moduleByTable.put(join.name().toLowerCase(Locale.ROOT), module));
             field.tryGetAnnotationOfType(CollectionTable.class)
                     .ifPresent(collection -> moduleByTable.put(collection.name().toLowerCase(Locale.ROOT), module));
         }
