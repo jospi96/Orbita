@@ -1,5 +1,6 @@
 package it.orbita.marketplace;
 
+import java.math.BigDecimal;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -24,10 +25,11 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import it.orbita.ecommerce.dto.AddressDto;
+import it.orbita.ecommerce.dto.MarketplaceOrder;
 import it.orbita.inventory.service.StockService;
 import it.orbita.inventory.service.WarehouseService;
 import it.orbita.marketplace.channel.ChannelItem;
-import it.orbita.marketplace.channel.ExternalSale;
 import it.orbita.marketplace.channel.ListingChannel;
 import it.orbita.marketplace.channel.ListingRef;
 import it.orbita.marketplace.exception.ChannelException;
@@ -38,7 +40,9 @@ import it.orbita.support.TestTokens;
 import it.orbita.tenant.service.TenantService;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -53,6 +57,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class MarketplaceIntegrationTest {
 
     private static final String CHANNELS = "/api/v1/marketplace/channels";
+    private static final String ORDERS = "/api/v1/shop-admin/orders";
     private static final String FAKE = CHANNELS + "/" + FakeChannel.CODE;
 
     @Autowired
@@ -141,27 +146,49 @@ class MarketplaceIntegrationTest {
     }
 
     @Test
-    void salesOnTheMarketplaceTakeTheGoodsAndCancellationsGiveThemBack() throws Exception {
+    void ordersOnTheMarketplaceTakeTheGoodsAndCancellationsGiveThemBack() throws Exception {
         enable(FakeChannel.CODE, true);
         setup(FakeChannel.CODE, true, 0);
         sync.syncDue();
         Instant now = clock.instant();
-        channel.sales.add(new ExternalSale("OLD", "1", "TSHIRT", 5, now.minus(Duration.ofDays(1)), false));
-        channel.sales.add(new ExternalSale("A", "1", "TSHIRT", 2, now, false));
-        channel.sales.add(new ExternalSale("B", "1", "TSHIRT", 50, now, false));
-        channel.sales.add(new ExternalSale("C", "1", "SCONOSCIUTO", 1, now, false));
+        channel.orders.add(sale("OLD", "TSHIRT", 5, now.minus(Duration.ofDays(1)), false));
+        channel.orders.add(sale("A", "TSHIRT", 2, now, false));
+        channel.orders.add(sale("B", "TSHIRT", 50, now, false));
+        channel.orders.add(sale("C", "SCONOSCIUTO", 1, now, false));
         nextRound();
         nextRound();
         assertThat(available()).isEqualTo(8);
         assertThat(channel.online).containsEntry("TSHIRT", 8);
-        shop.staff(get(FAKE + "/sales"), "").andExpect(jsonPath("$.total").value(3));
-        assertThat(channel(FakeChannel.CODE).get("saleProblems").asInt()).isEqualTo(2);
+        shop.staff(get(ORDERS + "?channel=MARKETPLACE"), "")
+                .andExpect(jsonPath("$.total").value(3))
+                .andExpect(jsonPath("$.items[*].marketplace.name", everyItem(is("Finto"))));
+        assertThat(channel(FakeChannel.CODE).get("ordersToComplete").asInt()).isEqualTo(2);
 
-        channel.sales.clear();
-        channel.sales.add(new ExternalSale("A", "1", "TSHIRT", 2, now, true));
+        channel.orders.clear();
+        channel.orders.add(sale("A", "TSHIRT", 2, now, true));
         nextRound();
         nextRound();
         assertThat(available()).isEqualTo(10);
+    }
+
+    @Test
+    void anOrderThatCannotBeSavedIsReadAgainWithoutStoppingTheOthers() throws Exception {
+        enable(FakeChannel.CODE, true);
+        setup(FakeChannel.CODE, true, 0);
+        sync.syncDue();
+        Instant now = clock.instant();
+        channel.currency = "XXX";
+        channel.orders.add(sale("A", "TSHIRT", 1, now, false));
+        channel.currency = "EUR";
+        channel.orders.add(sale("B", "TSHIRT", 1, now, false));
+        nextRound();
+        assertThat(available()).isEqualTo(9);
+        assertThat(channel(FakeChannel.CODE).get("lastError").asString()).startsWith("Ordine A non registrato");
+
+        channel.orders.set(0, sale("A", "TSHIRT", 1, now, false));
+        nextRound();
+        assertThat(available()).isEqualTo(8);
+        assertThat(channel(FakeChannel.CODE).get("lastError").isNull()).isTrue();
     }
 
     @Test
@@ -236,6 +263,24 @@ class MarketplaceIntegrationTest {
                 .getContentAsString(StandardCharsets.UTF_8);
     }
 
+    private MarketplaceOrder sale(String id, String sku, int quantity, Instant at, boolean cancelled) {
+        return new MarketplaceOrder(
+                id,
+                at,
+                at,
+                cancelled,
+                true,
+                channel.currency,
+                new MarketplaceOrder.Buyer("Anna Rossi", null, null, null, null, null),
+                null,
+                new AddressDto("Via Po 1", "10100", "Torino", "TO", "IT"),
+                List.of(new MarketplaceOrder.Line(sku, "Articolo", quantity, new BigDecimal("20"))),
+                BigDecimal.ZERO,
+                null,
+                BigDecimal.ZERO,
+                null);
+    }
+
     private Integer available() {
         return shop.inTenant(
                 () -> stock.availability(List.of(shop.tshirt)).getFirst().available());
@@ -247,7 +292,8 @@ class MarketplaceIntegrationTest {
         static final String CODE = "MARKETPLACE_FAKE";
 
         final Map<String, Integer> online = new ConcurrentHashMap<>();
-        final List<ExternalSale> sales = new ArrayList<>();
+        final List<MarketplaceOrder> orders = new ArrayList<>();
+        String currency = "EUR";
         ChannelException failure;
         int published;
         int updated;
@@ -255,7 +301,7 @@ class MarketplaceIntegrationTest {
 
         void reset() {
             online.clear();
-            sales.clear();
+            orders.clear();
             failure = null;
             published = 0;
             updated = 0;
@@ -305,8 +351,8 @@ class MarketplaceIntegrationTest {
         }
 
         @Override
-        public List<ExternalSale> sales(Instant since, Map<String, String> configuration) {
-            return List.copyOf(sales);
+        public List<MarketplaceOrder> orders(Instant since, Map<String, String> configuration) {
+            return List.copyOf(orders);
         }
     }
 

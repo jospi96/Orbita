@@ -23,6 +23,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import it.orbita.ecommerce.dto.MarketplaceOrder;
 import it.orbita.extension.spi.ExtensionSetting;
 import it.orbita.marketplace.exception.ChannelException;
 import it.orbita.marketplace.util.Texts;
@@ -73,7 +74,7 @@ class EbayChannel implements ListingChannel {
 
     @Override
     public String description() {
-        return "Pubblica i prodotti come inserzioni, tiene allineati prezzi e giacenze e scarica le vendite.";
+        return "Pubblica i prodotti come inserzioni, tiene allineati prezzi e giacenze e importa gli ordini.";
     }
 
     @Override
@@ -209,8 +210,8 @@ class EbayChannel implements ListingChannel {
     }
 
     @Override
-    public List<ExternalSale> sales(Instant since, Map<String, String> configuration) {
-        List<ExternalSale> sales = new ArrayList<>();
+    public List<MarketplaceOrder> orders(Instant since, Map<String, String> configuration) {
+        List<MarketplaceOrder> orders = new ArrayList<>();
         String filter = "lastmodifieddate:[" + since.truncatedTo(ChronoUnit.MILLIS) + "..]";
         for (int page = 0; page < MAX_PAGES; page++) {
             JsonNode answer = send(
@@ -221,25 +222,12 @@ class EbayChannel implements ListingChannel {
                     filter,
                     PAGE,
                     page * PAGE);
-            for (JsonNode order : answer.path("orders")) {
-                boolean cancelled = "CANCELED"
-                        .equals(order.path("cancelStatus").path("cancelState").asString(""));
-                Instant orderedAt = Instant.parse(order.path("creationDate").asString());
-                for (JsonNode line : order.path("lineItems")) {
-                    sales.add(new ExternalSale(
-                            order.path("orderId").asString(),
-                            line.path("lineItemId").asString(),
-                            line.path("sku").asString(""),
-                            line.path("quantity").asInt(),
-                            orderedAt,
-                            cancelled));
-                }
-            }
+            answer.path("orders").forEach(order -> orders.add(EbayOrders.read(order)));
             if ((page + 1) * PAGE >= answer.path("total").asInt(0)) {
                 break;
             }
         }
-        return sales;
+        return orders;
     }
 
     private JsonNode send(

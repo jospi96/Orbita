@@ -18,9 +18,17 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import it.orbita.ecommerce.entity.ShopOrder;
+import it.orbita.ecommerce.model.OrderChannel;
 import it.orbita.ecommerce.model.OrderStatus;
 
 public interface ShopOrderRepository extends JpaRepository<ShopOrder, UUID> {
+
+    /** Come {@link ShopOrder#isToComplete()}. */
+    String TO_COMPLETE = """
+            o.gaps is not empty and o.marketplace.paidAt is not null
+            and o.status not in (it.orbita.ecommerce.model.OrderStatus.CANCELLED,
+                                 it.orbita.ecommerce.model.OrderStatus.REFUNDED)
+            """;
 
     Optional<ShopOrder> findByToken(String token);
 
@@ -61,18 +69,44 @@ public interface ShopOrderRepository extends JpaRepository<ShopOrder, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<ShopOrder> findByPaymentMethodAndPaymentReference(String paymentMethod, String paymentReference);
 
-    /** Ordini filtrati per stato e testo (numero, email, cognome), dal piu' recente. */
+    /** Ordine di un marketplace, bloccato come {@link #lockByToken}. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select o from ShopOrder o where o.marketplace.code = :code and o.marketplace.orderId = :orderId")
+    Optional<ShopOrder> lockByMarketplace(@Param("code") String code, @Param("orderId") String orderId);
+
+    /** Marketplace con almeno un ordine: righe [codice, nome]. */
+    @Query("""
+            select o.marketplace.code, max(o.marketplace.name) from ShopOrder o
+            where o.marketplace.code is not null
+            group by o.marketplace.code
+            order by max(o.marketplace.name)
+            """)
+    List<Object[]> marketplaces();
+
+    @Query("select count(o) from ShopOrder o where o.marketplace.code = :code and " + TO_COMPLETE)
+    long countToComplete(@Param("code") String code);
+
+    /** Ordini filtrati per stato, origine e testo (numero, email, cognome), dal piu' recente. */
     @Query("""
             select o from ShopOrder o
             where (:status is null or o.status = :status)
               and (:q is null
                    or lower(o.number) like :q
                    or lower(o.customer.email) like :q
-                   or lower(o.customer.lastName) like :q)
-            order by o.placedAt desc
+                   or lower(o.customer.lastName) like :q
+                   or lower(o.marketplace.orderId) like :q)
+              and (:channel is null or o.channel = :channel)
+              and (:marketplace is null or o.marketplace.code = :marketplace)
+              and (:toComplete = false or (""" + TO_COMPLETE + """
+            )) order by o.placedAt desc
             """)
     Page<ShopOrder> search(
-            @Param("status") @Nullable OrderStatus status, @Param("q") @Nullable String q, Pageable pageable);
+            @Param("status") @Nullable OrderStatus status,
+            @Param("q") @Nullable String q,
+            @Param("channel") @Nullable OrderChannel channel,
+            @Param("marketplace") @Nullable String marketplace,
+            @Param("toComplete") boolean toComplete,
+            Pageable pageable);
 
     /** Ordini non annullati che hanno usato il codice. */
     long countByDiscountCodeAndStatusNot(String discountCode, OrderStatus status);
@@ -84,6 +118,7 @@ public interface ShopOrderRepository extends JpaRepository<ShopOrder, UUID> {
     @Query("""
             select o.id from ShopOrder o
             where o.reviewRequestedAt is null
+              and o.channel <> it.orbita.ecommerce.model.OrderChannel.MARKETPLACE
               and o.status in (it.orbita.ecommerce.model.OrderStatus.SHIPPED,
                                it.orbita.ecommerce.model.OrderStatus.DELIVERED)
               and coalesce(o.deliveredAt, o.shippedAt) >= :from

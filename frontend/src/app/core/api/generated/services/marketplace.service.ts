@@ -22,8 +22,6 @@ import { marketplaceListings } from '../fn/marketplace/marketplace-listings';
 import { MarketplaceListings$Params } from '../fn/marketplace/marketplace-listings';
 import { marketplaceProducts } from '../fn/marketplace/marketplace-products';
 import { MarketplaceProducts$Params } from '../fn/marketplace/marketplace-products';
-import { marketplaceSales } from '../fn/marketplace/marketplace-sales';
-import { MarketplaceSales$Params } from '../fn/marketplace/marketplace-sales';
 import { marketplaceStorefronts } from '../fn/marketplace/marketplace-storefronts';
 import { MarketplaceStorefronts$Params } from '../fn/marketplace/marketplace-storefronts';
 import { marketplaceSyncChannel } from '../fn/marketplace/marketplace-sync-channel';
@@ -31,7 +29,6 @@ import { MarketplaceSyncChannel$Params } from '../fn/marketplace/marketplace-syn
 import { marketplaceUpdateChannel } from '../fn/marketplace/marketplace-update-channel';
 import { MarketplaceUpdateChannel$Params } from '../fn/marketplace/marketplace-update-channel';
 import { PublicCategory } from '../models/public-category';
-import { SalePageResponse } from '../models/sale-page-response';
 import { ShopProduct } from '../models/shop-product';
 import { StorefrontResponse } from '../models/storefront-response';
 
@@ -240,45 +237,6 @@ export class MarketplaceService extends BaseService {
     return resp.pipe(
       map((r: StrictHttpResponse<ListingPageResponse>): ListingPageResponse => r.body),
     );
-  }
-
-  /** Path part for operation `marketplaceSales()` */
-  static readonly MarketplaceSalesPath = '/api/v1/marketplace/channels/{code}/sales';
-
-  /**
-   * Vendite del canale e loro effetto sul magazzino.
-   *
-   *
-   *
-   * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `marketplaceSales()` instead.
-   *
-   * This method doesn't expect any request body.
-   */
-  marketplaceSales$Response(
-    params: MarketplaceSales$Params,
-    context?: HttpContext,
-  ): Observable<StrictHttpResponse<SalePageResponse>> {
-    const obs = marketplaceSales(this.http, this.rootUrl, params, context);
-    return obs;
-  }
-
-  /**
-   * Vendite del canale e loro effetto sul magazzino.
-   *
-   *
-   *
-   * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `marketplaceSales$Response()` instead.
-   *
-   * This method doesn't expect any request body.
-   */
-  marketplaceSales(
-    params: MarketplaceSales$Params,
-    context?: HttpContext,
-  ): Observable<SalePageResponse> {
-    const resp = this.marketplaceSales$Response(params, context);
-    return resp.pipe(map((r: StrictHttpResponse<SalePageResponse>): SalePageResponse => r.body));
   }
 
   /** Path part for operation `marketplaceSyncChannel()` */

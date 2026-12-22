@@ -12,6 +12,8 @@ public interface BillingIssueRepository extends JpaRepository<BillingIssue, UUID
 
     Optional<BillingIssue> findBySourceKey(String sourceKey);
 
+    Optional<BillingIssue> findFirstByOrderIdOrderByCreatedAtAsc(UUID orderId);
+
     void deleteByOrderId(UUID orderId);
 
     List<BillingIssue> findAllByOrderByCreatedAtAsc();

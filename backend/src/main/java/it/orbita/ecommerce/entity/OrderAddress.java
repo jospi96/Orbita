@@ -34,6 +34,11 @@ public class OrderAddress {
         this.country = country;
     }
 
+    /** Un marketplace puo' dare solo una parte dell'indirizzo. */
+    public boolean isComplete() {
+        return !line.isBlank() && !postalCode.isBlank() && !city.isBlank();
+    }
+
     public String getLine() {
         return line;
     }

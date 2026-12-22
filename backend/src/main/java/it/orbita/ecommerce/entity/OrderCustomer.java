@@ -30,6 +30,12 @@ public class OrderCustomer {
         this.phone = phone;
     }
 
+    /** Un marketplace puo' non dire chi ha comprato. */
+    boolean isAnonymous() {
+        return firstName.isBlank() && lastName.isBlank();
+    }
+
+    /** Vuota se il marketplace non la comunica. */
     public String getEmail() {
         return email;
     }

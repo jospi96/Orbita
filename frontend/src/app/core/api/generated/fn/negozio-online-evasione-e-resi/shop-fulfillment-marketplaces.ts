@@ -7,33 +7,26 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { SalePageResponse } from '../../models/sale-page-response';
+import { MarketplaceOption } from '../../models/marketplace-option';
 
-export interface MarketplaceSales$Params {
-  code: string;
-  page?: number;
-  size?: number;
-}
+export interface ShopFulfillmentMarketplaces$Params {}
 
-export function marketplaceSales(
+export function shopFulfillmentMarketplaces(
   http: HttpClient,
   rootUrl: string,
-  params: MarketplaceSales$Params,
+  params?: ShopFulfillmentMarketplaces$Params,
   context?: HttpContext,
-): Observable<StrictHttpResponse<SalePageResponse>> {
-  const rb = new RequestBuilder(rootUrl, marketplaceSales.PATH, 'get');
+): Observable<StrictHttpResponse<Array<MarketplaceOption>>> {
+  const rb = new RequestBuilder(rootUrl, shopFulfillmentMarketplaces.PATH, 'get');
   if (params) {
-    rb.path('code', params.code, {});
-    rb.query('page', params.page, {});
-    rb.query('size', params.size, {});
   }
 
   return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<SalePageResponse>;
+      return r as StrictHttpResponse<Array<MarketplaceOption>>;
     }),
   );
 }
 
-marketplaceSales.PATH = '/api/v1/marketplace/channels/{code}/sales';
+shopFulfillmentMarketplaces.PATH = '/api/v1/shop-admin/orders/marketplaces';

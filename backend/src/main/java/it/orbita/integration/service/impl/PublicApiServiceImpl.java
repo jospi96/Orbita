@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.ecommerce.dto.OrderPageResponse;
+import it.orbita.ecommerce.dto.OrderQuery;
 import it.orbita.ecommerce.dto.ShipmentRequest;
 import it.orbita.ecommerce.model.OrderStatus;
 import it.orbita.ecommerce.service.OrderAdminService;
@@ -136,7 +137,7 @@ class PublicApiServiceImpl implements PublicApiService {
 
     @Override
     public ApiPage<ApiOrderSummary> orders(@Nullable OrderStatus status, @Nullable String query, int page, int size) {
-        OrderPageResponse found = orders.search(status, query, page, size);
+        OrderPageResponse found = orders.search(OrderQuery.of(status, query), page, size);
         return new ApiPage<>(
                 found.items().stream().map(ApiMapper::summary).toList(), found.total(), found.page(), found.size());
     }

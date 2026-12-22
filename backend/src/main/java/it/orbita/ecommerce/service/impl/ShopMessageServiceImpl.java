@@ -28,6 +28,7 @@ import it.orbita.ecommerce.entity.ShopOrder;
 import it.orbita.ecommerce.entity.ShopSettings;
 import it.orbita.ecommerce.entity.Storefront;
 import it.orbita.ecommerce.event.ShopMessageRequested;
+import it.orbita.ecommerce.model.OrderChannel;
 import it.orbita.ecommerce.service.ShopLinkService;
 import it.orbita.shared.tenancy.TenantContext;
 
@@ -64,6 +65,10 @@ class ShopMessageServiceImpl {
      * @param details righe in piu' (tracking, IBAN, nota dell'azienda); quelle vuote si saltano
      */
     void order(ShopOrder order, String key, String... details) {
+        if (order.getChannel() == OrderChannel.MARKETPLACE) {
+            // Al cliente scrive il marketplace, che di solito vieta di contattarlo fuori da li'.
+            return;
+        }
         ShopSettings current = settings.findFirstByOrderByCreatedAtAsc().orElseGet(ShopSettings::new);
         Set<ContactChannel> channels = channels(current);
         if (channels.isEmpty()) {

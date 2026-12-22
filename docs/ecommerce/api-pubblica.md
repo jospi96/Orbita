@@ -39,7 +39,7 @@ Tutte sotto `/api/public/v1`, in JSON. Gli elenchi accettano `page` (da 0) e `si
 | GET | `/stock/{variantId}` | |
 | PUT | `/stock/{variantId}` | `warehouseId`, `onHand` (pezzi contati), `note`: registra una rettifica |
 | GET | `/orders` | filtri `status` e `q`, dal più recente |
-| GET | `/orders/{id}` | |
+| GET | `/orders/{id}` | `marketplace` (`code`, `name`, `orderId`) c'è solo per le vendite fatte su un marketplace, dove nome ed email possono mancare |
 | POST | `/orders/{id}/shipments` | `carrier`, `trackingNumber`, `trackingUrl`: il cliente riceve l'avviso |
 
 Gli errori seguono RFC 9457, con un campo `code`:

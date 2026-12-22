@@ -29,6 +29,7 @@ import it.orbita.billing.dto.DocumentPageResponse;
 import it.orbita.billing.dto.DocumentQuery;
 import it.orbita.billing.dto.DocumentResponse;
 import it.orbita.billing.dto.IssueInvoiceRequest;
+import it.orbita.billing.dto.OrderBillingStatus;
 import it.orbita.billing.dto.ReceiptRegisterResponse;
 import it.orbita.billing.dto.RecipientDto;
 import it.orbita.billing.dto.SdiOutcomeRequest;
@@ -116,6 +117,12 @@ class BillingController {
     @Operation(summary = "Copia di cortesia in PDF")
     ResponseEntity<byte[]> pdf(@PathVariable UUID id) {
         return BillingFiles.download(documents.pdf(id));
+    }
+
+    @GetMapping("/orders/{orderId}")
+    @Operation(summary = "Fattura o corrispettivo di un ordine")
+    OrderBillingStatus ofOrder(@PathVariable UUID orderId) {
+        return documents.ofOrder(orderId);
     }
 
     @GetMapping("/issues")

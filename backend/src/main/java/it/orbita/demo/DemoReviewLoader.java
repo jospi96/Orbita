@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import it.orbita.ecommerce.dto.OrderQuery;
 import it.orbita.ecommerce.dto.OrderResponse;
 import it.orbita.ecommerce.dto.OrderSettingsDto;
 import it.orbita.ecommerce.dto.OrderSummaryResponse;
@@ -92,7 +93,8 @@ class DemoReviewLoader implements ApplicationRunner {
     }
 
     private void writeReviews() {
-        List<OrderSummaryResponse> paid = orders.search(OrderStatus.PAID, EMAIL_DOMAIN, 0, OPINIONS.size())
+        List<OrderSummaryResponse> paid = orders.search(
+                        OrderQuery.of(OrderStatus.PAID, EMAIL_DOMAIN), 0, OPINIONS.size())
                 .items();
         for (int i = 0; i < paid.size(); i++) {
             OrderResponse order = orders.get(paid.get(i).id());

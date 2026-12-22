@@ -96,7 +96,7 @@ create table marketplace_channel (
     sync_requested boolean not null default false,
     last_sync_at timestamp with time zone,
     last_error  varchar(500),
-    -- le vendite di prima dell'attivazione non toccano il magazzino
+    -- gli ordini di prima dell'attivazione non si importano
     sales_from  timestamp with time zone,
     sales_checked_at timestamp with time zone,
     created_at  timestamp with time zone not null,
@@ -146,25 +146,3 @@ create table marketplace_listing (
     constraint ux_marketplace_listing_sku unique (channel_id, sku)
 );
 create index ix_marketplace_listing_status on marketplace_listing (channel_id, status);
-
-create table marketplace_sale (
-    id          uuid primary key,
-    tenant_id   uuid not null,
-    channel_id  uuid not null references marketplace_channel (id) on delete cascade,
-    order_id    varchar(100) not null,
-    line_id     varchar(100) not null,
-    sku         varchar(100) not null,
-    variant_id  uuid,
-    quantity    integer not null,
-    ordered_at  timestamp with time zone not null,
-    status      varchar(20) not null,
-    reservation_id uuid,
-    problem     varchar(300),
-    created_at  timestamp with time zone not null,
-    updated_at  timestamp with time zone,
-    created_by  varchar(100),
-    updated_by  varchar(100),
-    version     bigint not null default 0,
-    constraint ux_marketplace_sale_line unique (channel_id, order_id, line_id)
-);
-create index ix_marketplace_sale_ordered on marketplace_sale (channel_id, ordered_at);

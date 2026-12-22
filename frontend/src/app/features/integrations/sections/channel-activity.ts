@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ListingPageResponse, ListingResponse, SalePageResponse } from '@core/api/generated/models';
+import { ListingPageResponse, ListingResponse } from '@core/api/generated/models';
 import { MarketplaceService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
-import { formatDateTime, formatMoney } from '@shared/util/format';
-import { LISTING_STATUS_LABELS, SALE_STATUS_LABELS } from './integration-labels';
+import { formatMoney } from '@shared/util/format';
+import { LISTING_STATUS_LABELS } from './integration-labels';
 
-/** Articoli di un canale, con il motivo di quelli rifiutati, e vendite arrivate da lì. */
+/** Articoli di un canale, con il motivo di quelli rifiutati. */
 @Component({
   selector: 'app-channel-activity',
   imports: [FormsModule, Alert],
@@ -84,42 +84,6 @@ import { LISTING_STATUS_LABELS, SALE_STATUS_LABELS } from './integration-labels'
         </div>
       }
     }
-    <h3>Ultime vendite</h3>
-    <p class="muted">Spedizioni e rimborsi si gestiscono sul canale: qui si scarica la merce.</p>
-    <table class="table">
-      <thead>
-        <tr>
-          <th scope="col">Ordine</th>
-          <th scope="col">Articolo</th>
-          <th scope="col">Pezzi</th>
-          <th scope="col">Magazzino</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (s of sales()?.items; track $index) {
-          <tr>
-            <td>
-              {{ s.orderId }}
-              <div class="muted">{{ dateTime(s.orderedAt) }}</div>
-            </td>
-            <td>{{ s.title ?? s.sku }}</td>
-            <td>{{ s.quantity }}</td>
-            <td>
-              <span class="badge" [class.badge--danger]="s.status === 'PROBLEM'">{{
-                saleLabels[s.status]
-              }}</span>
-              @if (s.problem) {
-                <div class="muted">{{ s.problem }}</div>
-              }
-            </td>
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="4" class="muted">Nessuna vendita.</td>
-          </tr>
-        }
-      </tbody>
-    </table>
   `,
   styles: `
     :host {
@@ -138,21 +102,14 @@ export class ChannelActivity implements OnInit {
   readonly code = input.required<string>();
 
   protected readonly listingLabels = LISTING_STATUS_LABELS;
-  protected readonly saleLabels = SALE_STATUS_LABELS;
   protected readonly statuses = Object.entries(LISTING_STATUS_LABELS);
-  protected readonly dateTime = formatDateTime;
   protected readonly money = formatMoney;
   protected readonly listings = signal<ListingPageResponse | null>(null);
-  protected readonly sales = signal<SalePageResponse | null>(null);
   protected readonly error = signal<string | null>(null);
   protected status: ListingResponse['status'] | '' = '';
 
   ngOnInit(): void {
     this.loadListings(0);
-    this.api.marketplaceSales({ code: this.code() }).subscribe({
-      next: (page) => this.sales.set(page),
-      error: (e: unknown) => this.error.set(problemMessage(e)),
-    });
   }
 
   protected loadListings(page: number): void {

@@ -22,7 +22,11 @@ import { Alert } from '@shared/ui/alert/alert';
 import { DOCUMENT_TYPE_LABELS, SDI_STATUS_LABELS } from '@shared/util/billing-labels';
 import { formatDate, formatMoney } from '@shared/util/format';
 import { DocumentDetail } from './document-detail';
-import { cleanRecipient, emptyRecipient, RecipientForm } from './recipient-form';
+import {
+  cleanRecipient,
+  emptyRecipient,
+  RecipientForm,
+} from '@shared/components/recipient-form/recipient-form';
 
 type SdiStatus = DocumentSummaryResponse['sdiStatus'];
 type DocumentType = DocumentSummaryResponse['type'];

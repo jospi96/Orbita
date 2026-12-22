@@ -21,6 +21,9 @@ export interface ShopOrderAdminOrders$Params {
     | 'REFUNDED'
     | null;
   q?: string | null;
+  channel?: 'SHOP' | 'QUOTE' | 'MARKETPLACE' | null;
+  marketplace?: string | null;
+  toComplete?: boolean;
   page?: number;
   size?: number;
 }
@@ -35,6 +38,9 @@ export function shopOrderAdminOrders(
   if (params) {
     rb.query('status', params.status, {});
     rb.query('q', params.q, {});
+    rb.query('channel', params.channel, {});
+    rb.query('marketplace', params.marketplace, {});
+    rb.query('toComplete', params.toComplete, {});
     rb.query('page', params.page, {});
     rb.query('size', params.size, {});
   }

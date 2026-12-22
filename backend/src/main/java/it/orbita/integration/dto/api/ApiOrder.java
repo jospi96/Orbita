@@ -11,7 +11,10 @@ import it.orbita.ecommerce.dto.AddressDto;
 import it.orbita.ecommerce.model.DeliveryMethod;
 import it.orbita.ecommerce.model.OrderStatus;
 
-/** Ordine con importi nella sua valuta, IVA inclusa. Il link segreto del cliente non e' mai compreso. */
+/**
+ * Ordine con importi nella sua valuta, IVA inclusa. Email e nome sono vuoti se un marketplace non li
+ * comunica. Il link segreto del cliente non e' mai compreso.
+ */
 public record ApiOrder(
         UUID id,
         String number,
@@ -23,7 +26,11 @@ public record ApiOrder(
         List<Line> lines,
         Totals totals,
         Dates dates,
-        @Nullable String note) {
+        @Nullable String note,
+        @Nullable Marketplace marketplace) {
+
+    /** Marketplace da cui arriva l'ordine, con il numero che ha li'. */
+    public record Marketplace(String code, String name, String orderId) {}
 
     public record Customer(
             String email,

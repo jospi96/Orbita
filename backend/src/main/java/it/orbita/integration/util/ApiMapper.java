@@ -83,7 +83,8 @@ public final class ApiMapper {
                 order.email(),
                 order.total(),
                 order.currency(),
-                order.paid());
+                order.paid(),
+                order.marketplace() == null ? null : order.marketplace().code());
     }
 
     public static ApiOrder order(OrderResponse order) {
@@ -113,7 +114,13 @@ public final class ApiMapper {
                         order.vatTotal(),
                         order.refundedTotal()),
                 new ApiOrder.Dates(order.placedAt(), order.shippedAt(), order.deliveredAt(), order.cancelledAt()),
-                order.note());
+                order.note(),
+                order.marketplace() == null
+                        ? null
+                        : new ApiOrder.Marketplace(
+                                order.marketplace().code(),
+                                order.marketplace().name(),
+                                order.marketplace().orderId()));
     }
 
     private static ApiOrder.Line line(OrderLineResponse line) {

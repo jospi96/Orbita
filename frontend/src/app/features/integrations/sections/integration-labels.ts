@@ -1,7 +1,6 @@
 import {
   ApiKeyResponse,
   ListingResponse,
-  SaleResponse,
   WebhookDeliveryResponse,
 } from '@core/api/generated/models';
 
@@ -38,10 +37,4 @@ export const LISTING_STATUS_LABELS: Record<ListingResponse['status'], string> = 
   PENDING: 'Da pubblicare',
   PUBLISHED: 'Pubblicato',
   ERROR: 'Rifiutato',
-};
-
-export const SALE_STATUS_LABELS: Record<SaleResponse['status'], string> = {
-  APPLIED: 'Scaricata dal magazzino',
-  PROBLEM: 'Da controllare',
-  CANCELLED: 'Annullata',
 };

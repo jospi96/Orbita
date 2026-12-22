@@ -10,7 +10,6 @@ import it.orbita.ecommerce.dto.StorefrontResponse;
 import it.orbita.marketplace.dto.ChannelResponse;
 import it.orbita.marketplace.dto.ChannelSetupDto;
 import it.orbita.marketplace.dto.ListingPageResponse;
-import it.orbita.marketplace.dto.SalePageResponse;
 import it.orbita.marketplace.model.ListingStatus;
 import it.orbita.product.dto.PublicCategory;
 
@@ -29,8 +28,6 @@ public interface MarketplaceService {
     ChannelResponse changeFeedUrl(String code);
 
     ListingPageResponse listings(String code, @Nullable ListingStatus status, int page, int size);
-
-    SalePageResponse sales(String code, int page, int size);
 
     List<StorefrontResponse> storefronts();
 

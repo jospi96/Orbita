@@ -13,6 +13,7 @@ import it.orbita.marketplace.model.ChannelKind;
  * @param setup cosa pubblica; nullo finche' non si configura
  * @param feedUrl indirizzo segreto del catalogo, per i canali che lo leggono
  * @param feedReadAt ultima lettura del catalogo da parte del canale
+ * @param ordersToComplete ordini arrivati dal canale a cui manca qualcosa
  */
 public record ChannelResponse(
         String code,
@@ -28,4 +29,4 @@ public record ChannelResponse(
         boolean syncRequested,
         long published,
         long errors,
-        long saleProblems) {}
+        long ordersToComplete) {}

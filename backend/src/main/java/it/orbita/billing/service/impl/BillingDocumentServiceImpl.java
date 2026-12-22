@@ -12,7 +12,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.billing.dao.BillingDocumentRepository;
+import it.orbita.billing.dao.BillingIssueRepository;
 import it.orbita.billing.dao.BillingSettingsRepository;
+import it.orbita.billing.dao.ReceiptEntryRepository;
 import it.orbita.billing.dto.BillingFile;
 import it.orbita.billing.dto.DocumentLineResponse;
 import it.orbita.billing.dto.DocumentPageResponse;
@@ -20,9 +22,11 @@ import it.orbita.billing.dto.DocumentQuery;
 import it.orbita.billing.dto.DocumentResponse;
 import it.orbita.billing.dto.DocumentSummaryResponse;
 import it.orbita.billing.dto.IssueInvoiceRequest;
+import it.orbita.billing.dto.OrderBillingStatus;
 import it.orbita.billing.dto.RecipientDto;
 import it.orbita.billing.dto.SdiOutcomeRequest;
 import it.orbita.billing.entity.BillingDocument;
+import it.orbita.billing.entity.BillingIssue;
 import it.orbita.billing.entity.BillingSettings;
 import it.orbita.billing.entity.Recipient;
 import it.orbita.billing.exception.BillingErrorCode;
@@ -44,6 +48,8 @@ class BillingDocumentServiceImpl implements BillingDocumentService {
     private static final LocalDate LAST_DAY = LocalDate.of(2999, 12, 31);
 
     private final BillingDocumentRepository documents;
+    private final ReceiptEntryRepository receipts;
+    private final BillingIssueRepository issues;
     private final BillingSettingsRepository settings;
     private final SaleLedgerServiceImpl ledger;
     private final DocumentIssuerServiceImpl issuer;
@@ -53,6 +59,8 @@ class BillingDocumentServiceImpl implements BillingDocumentService {
 
     BillingDocumentServiceImpl(
             BillingDocumentRepository documents,
+            ReceiptEntryRepository receipts,
+            BillingIssueRepository issues,
             BillingSettingsRepository settings,
             SaleLedgerServiceImpl ledger,
             DocumentIssuerServiceImpl issuer,
@@ -60,6 +68,8 @@ class BillingDocumentServiceImpl implements BillingDocumentService {
             ActivityLog activities,
             Clock clock) {
         this.documents = documents;
+        this.receipts = receipts;
+        this.issues = issues;
         this.settings = settings;
         this.ledger = ledger;
         this.issuer = issuer;
@@ -88,6 +98,21 @@ class BillingDocumentServiceImpl implements BillingDocumentService {
     @Override
     public DocumentResponse get(UUID id) {
         return toResponse(find(id));
+    }
+
+    @Override
+    public OrderBillingStatus ofOrder(UUID orderId) {
+        String key = DocumentIssuerServiceImpl.orderKey(orderId);
+        DocumentSummaryResponse invoice = documents
+                .findBySourceKey(key)
+                .map(BillingDocumentServiceImpl::toSummary)
+                .orElse(null);
+        return new OrderBillingStatus(
+                invoice,
+                invoice == null && receipts.existsBySourceKey(key),
+                issues.findFirstByOrderIdOrderByCreatedAtAsc(orderId)
+                        .map(BillingIssue::getMessage)
+                        .orElse(null));
     }
 
     @Override

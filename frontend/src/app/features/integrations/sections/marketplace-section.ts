@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ChannelResponse, StorefrontResponse } from '@core/api/generated/models';
 import { MarketplaceService } from '@core/api/generated/services';
+import { AuthSession } from '@core/auth/auth-session';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { formatDateTime } from '@shared/util/format';
@@ -13,7 +15,7 @@ type Panel = 'setup' | 'credentials' | 'activity';
 /** Canali esterni su cui vendere o farsi trovare, ognuno con il suo stato. */
 @Component({
   selector: 'app-marketplace-section',
-  imports: [Alert, ChannelActivity, ChannelCredentials, ChannelSetup],
+  imports: [RouterLink, Alert, ChannelActivity, ChannelCredentials, ChannelSetup],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
@@ -61,10 +63,17 @@ type Panel = 'setup' | 'credentials' | 'activity';
                     >{{ c.errors }} {{ c.errors === 1 ? 'rifiutato' : 'rifiutati' }}</span
                   >
                 }
-                @if (c.saleProblems) {
+                @if (c.ordersToComplete) {
                   ·
-                  <span class="badge badge--danger"
-                    >{{ c.saleProblems }} vendite da controllare</span
+                  <span class="badge badge--warning"
+                    >{{ c.ordersToComplete }}
+                    {{ c.ordersToComplete === 1 ? 'ordine' : 'ordini' }} da completare</span
+                  >
+                }
+                @if (seesOrders) {
+                  ·
+                  <a routerLink="/ecommerce/negozio" [queryParams]="{ marketplace: c.code }"
+                    >Ordini di {{ c.name }}</a
                   >
                 }
                 <span class="muted">
@@ -113,7 +122,7 @@ type Panel = 'setup' | 'credentials' | 'activity';
                   [attr.aria-expanded]="isOpen(c, 'activity')"
                   (click)="toggle(c, 'activity')"
                 >
-                  Articoli e vendite
+                  Articoli
                 </button>
                 <button
                   class="btn btn--ghost btn--small"
@@ -163,6 +172,7 @@ type Panel = 'setup' | 'credentials' | 'activity';
 })
 export class MarketplaceSection implements OnInit {
   private readonly api = inject(MarketplaceService);
+  protected readonly seesOrders = inject(AuthSession).can('ORDERS_MANAGE');
 
   protected readonly dateTime = formatDateTime;
   protected readonly channels = signal<ChannelResponse[]>([]);

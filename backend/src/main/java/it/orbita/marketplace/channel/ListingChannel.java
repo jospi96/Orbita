@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
+import it.orbita.ecommerce.dto.MarketplaceOrder;
+
 /**
  * Canale su cui Orbita scrive gli annunci. Ogni metodo riceve la configurazione dell'azienda e lancia
  * {@link it.orbita.marketplace.exception.ChannelException} se il canale rifiuta.
@@ -18,6 +20,6 @@ public interface ListingChannel extends MarketplaceChannel {
 
     void withdraw(String sku, ListingRef known, Map<String, String> configuration);
 
-    /** Righe vendute, o annullate, negli ordini cambiati da {@code since}. */
-    List<ExternalSale> sales(Instant since, Map<String, String> configuration);
+    /** Ordini nati o cambiati da {@code since}, anche quelli annullati. */
+    List<MarketplaceOrder> orders(Instant since, Map<String, String> configuration);
 }

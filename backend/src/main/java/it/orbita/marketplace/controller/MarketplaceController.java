@@ -24,7 +24,6 @@ import it.orbita.ecommerce.dto.StorefrontResponse;
 import it.orbita.marketplace.dto.ChannelResponse;
 import it.orbita.marketplace.dto.ChannelSetupDto;
 import it.orbita.marketplace.dto.ListingPageResponse;
-import it.orbita.marketplace.dto.SalePageResponse;
 import it.orbita.marketplace.model.ListingStatus;
 import it.orbita.marketplace.service.MarketplaceService;
 import it.orbita.product.dto.PublicCategory;
@@ -75,15 +74,6 @@ class MarketplaceController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return marketplace.listings(code, status, page, size);
-    }
-
-    @GetMapping("/channels/{code}/sales")
-    @Operation(summary = "Vendite del canale e loro effetto sul magazzino")
-    SalePageResponse sales(
-            @PathVariable String code,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return marketplace.sales(code, page, size);
     }
 
     @GetMapping("/storefronts")

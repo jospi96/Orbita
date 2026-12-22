@@ -1,9 +1,9 @@
 package it.orbita.ecommerce.model;
 
-/** Canale di vendita di un ordine. */
+/** Da dove arriva una vendita. */
 public enum OrderChannel {
-    /** Carrello del negozio online. */
     SHOP,
-    /** Link di un preventivo. */
-    QUOTE
+    QUOTE,
+    /** Venduto su un marketplace: quale, lo dice l'ordine. */
+    MARKETPLACE
 }

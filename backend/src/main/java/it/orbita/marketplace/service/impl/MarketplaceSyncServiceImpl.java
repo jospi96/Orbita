@@ -24,8 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import it.orbita.ecommerce.dto.MarketplaceOrder;
 import it.orbita.marketplace.channel.ChannelItem;
-import it.orbita.marketplace.channel.ExternalSale;
 import it.orbita.marketplace.channel.ListingChannel;
 import it.orbita.marketplace.channel.ListingRef;
 import it.orbita.marketplace.dao.ChannelSetupRepository;
@@ -36,11 +36,12 @@ import it.orbita.marketplace.exception.ChannelException;
 import it.orbita.marketplace.model.ListingStatus;
 import it.orbita.marketplace.service.MarketplaceSyncService;
 import it.orbita.product.dto.VariantSummary;
+import it.orbita.shared.exception.OrbitaException;
 import it.orbita.shared.tenancy.TenantStatus;
 import it.orbita.shared.tenancy.TenantTransactions;
 
 /**
- * Un giro per canale: prima le vendite, che scaricano il magazzino, poi prezzi e quantita' degli annunci
+ * Un giro per canale: prima gli ordini, che scaricano il magazzino, poi prezzi e quantita' degli annunci
  * gia' pubblicati, infine gli annunci da togliere e quelli da pubblicare. Le chiamate al canale stanno
  * fuori dalle transazioni e ogni esito si salva subito, cosi' un'interruzione non fa perdere niente.
  */
@@ -79,6 +80,7 @@ class MarketplaceSyncServiceImpl implements MarketplaceSyncService {
     private record Target(
             UUID tenantId,
             UUID setupId,
+            UUID storefrontId,
             ListingChannel channel,
             Map<String, String> configuration,
             Instant salesSince) {}
@@ -129,15 +131,22 @@ class MarketplaceSyncServiceImpl implements MarketplaceSyncService {
             setup.startSales(now);
             Instant checked = setup.getSalesCheckedAt();
             Instant since = checked == null ? Objects.requireNonNull(setup.getSalesFrom()) : checked.minus(OVERLAP);
-            return new Target(tenantId, setupId, (ListingChannel) channels.get(setup.getCode()), configuration, since);
+            return new Target(
+                    tenantId,
+                    setupId,
+                    Objects.requireNonNull(setup.getStorefrontId()),
+                    (ListingChannel) channels.get(setup.getCode()),
+                    configuration,
+                    since);
         });
     }
 
     private void sync(Target target) {
         String error = null;
         try {
-            importSales(target);
-            error = push(target, transactions.inTenant(target.tenantId(), () -> plan(target.setupId())));
+            String lost = importOrders(target);
+            String refused = push(target, transactions.inTenant(target.tenantId(), () -> plan(target.setupId())));
+            error = lost == null ? refused : lost;
         } catch (ChannelException e) {
             error = e.getMessage();
         } catch (RuntimeException e) {
@@ -151,23 +160,38 @@ class MarketplaceSyncServiceImpl implements MarketplaceSyncService {
         });
     }
 
-    private void importSales(Target target) {
+    /**
+     * Un ordine che non si riesce a registrare non ferma gli altri: si rilegge tutto al giro dopo.
+     *
+     * @return la segnalazione per l'azienda, o nullo se e' andato tutto bene
+     */
+    private @Nullable String importOrders(Target target) {
         Instant started = clock.instant();
-        List<ExternalSale> lines = target.channel().sales(target.salesSince(), target.configuration());
+        List<MarketplaceOrder> orders = target.channel().orders(target.salesSince(), target.configuration());
         Instant from = transactions.inTenant(
                 target.tenantId(),
                 () -> setups.findById(target.setupId()).orElseThrow().getSalesFrom());
-        for (ExternalSale line : lines) {
-            // Gli ordini di prima dell'attivazione erano gia' usciti dal magazzino.
-            if (from == null || !line.orderedAt().isBefore(from)) {
-                sales.register(
-                        target.tenantId(), target.setupId(), target.channel().displayName(), line);
+        String lost = null;
+        for (MarketplaceOrder order : orders) {
+            // Gli ordini di prima dell'attivazione erano gia' stati gestiti altrove.
+            if (from != null && order.orderedAt().isBefore(from)) {
+                continue;
+            }
+            try {
+                sales.register(target.tenantId(), target.setupId(), target.storefrontId(), target.channel(), order);
+            } catch (RuntimeException e) {
+                LOG.warn("Ordine {} del canale {} non registrato", order.orderId(), target.setupId(), e);
+                lost = "Ordine " + order.orderId() + " non registrato"
+                        + (e instanceof OrbitaException ? ": " + e.getMessage() : "");
             }
         }
-        transactions.inTenant(target.tenantId(), () -> {
-            setups.findById(target.setupId()).orElseThrow().salesChecked(started);
-            return null;
-        });
+        if (lost == null) {
+            transactions.inTenant(target.tenantId(), () -> {
+                setups.findById(target.setupId()).orElseThrow().salesChecked(started);
+                return null;
+            });
+        }
+        return lost;
     }
 
     /** Confronta quello che si vuole vendere con quello che il canale conosce. */

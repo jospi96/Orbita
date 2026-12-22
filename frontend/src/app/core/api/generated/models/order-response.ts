@@ -3,6 +3,7 @@
 
 import { AddressDto } from '../models/address-dto';
 import { InvoiceResponse } from '../models/invoice-response';
+import { MarketplaceInfo } from '../models/marketplace-info';
 import { OrderLineResponse } from '../models/order-line-response';
 import { OrderParcelResponse } from '../models/order-parcel-response';
 export interface OrderResponse {
@@ -18,6 +19,7 @@ export interface OrderResponse {
   invoice?: InvoiceResponse;
   lastName: string;
   lines: Array<OrderLineResponse>;
+  marketplace?: MarketplaceInfo;
   note: string | null;
   number: string;
   paidAt: string | null;

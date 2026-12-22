@@ -213,7 +213,7 @@ class SalesTablesServiceImpl {
             table.row(
                     sale.number(),
                     ReportPeriod.day(sale.paidAt()),
-                    SalesAnalysisServiceImpl.channel(sale.channel()),
+                    SalesAnalysisServiceImpl.channel(sale),
                     t.net(),
                     known ? t.cost() : null,
                     known ? t.margin() : null,

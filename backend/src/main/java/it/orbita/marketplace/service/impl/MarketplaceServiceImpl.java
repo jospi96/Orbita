@@ -3,11 +3,8 @@ package it.orbita.marketplace.service.impl;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
@@ -17,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.ecommerce.dto.ShopProduct;
 import it.orbita.ecommerce.dto.StorefrontResponse;
+import it.orbita.ecommerce.service.MarketplaceOrderService;
 import it.orbita.ecommerce.service.ShopLinkService;
 import it.orbita.ecommerce.service.ShopService;
 import it.orbita.ecommerce.service.StorefrontAdminService;
@@ -24,25 +22,18 @@ import it.orbita.marketplace.channel.CatalogFeed;
 import it.orbita.marketplace.channel.MarketplaceChannel;
 import it.orbita.marketplace.dao.ChannelSetupRepository;
 import it.orbita.marketplace.dao.ListingRepository;
-import it.orbita.marketplace.dao.MarketplaceSaleRepository;
 import it.orbita.marketplace.dto.ChannelResponse;
 import it.orbita.marketplace.dto.ChannelSetupDto;
 import it.orbita.marketplace.dto.ListingPageResponse;
 import it.orbita.marketplace.dto.ListingResponse;
-import it.orbita.marketplace.dto.SalePageResponse;
-import it.orbita.marketplace.dto.SaleResponse;
 import it.orbita.marketplace.entity.ChannelSetup;
 import it.orbita.marketplace.entity.Listing;
-import it.orbita.marketplace.entity.MarketplaceSale;
 import it.orbita.marketplace.exception.MarketplaceErrorCode;
 import it.orbita.marketplace.model.ChannelKind;
 import it.orbita.marketplace.model.ListingStatus;
-import it.orbita.marketplace.model.SaleStatus;
 import it.orbita.marketplace.service.MarketplaceService;
 import it.orbita.product.dto.PublicCategory;
-import it.orbita.product.dto.VariantSummary;
 import it.orbita.product.service.PublicCatalogService;
-import it.orbita.product.service.VariantLookupService;
 import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.web.ApiPaths;
@@ -56,35 +47,32 @@ class MarketplaceServiceImpl implements MarketplaceService {
 
     private final ChannelSetupRepository setups;
     private final ListingRepository listings;
-    private final MarketplaceSaleRepository sales;
+    private final MarketplaceOrderService orders;
     private final ChannelRegistryServiceImpl channels;
     private final StorefrontAdminService storefronts;
     private final ShopLinkService links;
     private final ShopService shop;
     private final PublicCatalogService catalog;
-    private final VariantLookupService variants;
     private final ActivityLog activities;
 
     MarketplaceServiceImpl(
             ChannelSetupRepository setups,
             ListingRepository listings,
-            MarketplaceSaleRepository sales,
+            MarketplaceOrderService orders,
             ChannelRegistryServiceImpl channels,
             StorefrontAdminService storefronts,
             ShopLinkService links,
             ShopService shop,
             PublicCatalogService catalog,
-            VariantLookupService variants,
             ActivityLog activities) {
         this.setups = setups;
         this.listings = listings;
-        this.sales = sales;
+        this.orders = orders;
         this.channels = channels;
         this.storefronts = storefronts;
         this.links = links;
         this.shop = shop;
         this.catalog = catalog;
-        this.variants = variants;
         this.activities = activities;
     }
 
@@ -141,30 +129,6 @@ class MarketplaceServiceImpl implements MarketplaceService {
         return new ListingPageResponse(
                 found.getContent().stream()
                         .map(MarketplaceServiceImpl::toResponse)
-                        .toList(),
-                found.getTotalElements(),
-                pageable.getPageNumber(),
-                pageable.getPageSize());
-    }
-
-    @Override
-    public SalePageResponse sales(String code, int page, int size) {
-        channels.get(code);
-        PageRequest pageable = page(page, size);
-        Page<MarketplaceSale> found = setups.findByCode(code)
-                .map(setup -> sales.findByChannelIdOrderByOrderedAtDesc(setup.getId(), pageable))
-                .orElseGet(Page::empty);
-        List<UUID> ids = found.getContent().stream()
-                .map(MarketplaceSale::getVariantId)
-                .filter(Objects::nonNull)
-                .distinct()
-                .toList();
-        Map<UUID, VariantSummary> sold =
-                variants.find(ids).stream().collect(Collectors.toMap(VariantSummary::id, Function.identity()));
-        return new SalePageResponse(
-                found.getContent().stream()
-                        .map(sale ->
-                                toResponse(sale, sale.getVariantId() == null ? null : sold.get(sale.getVariantId())))
                         .toList(),
                 found.getTotalElements(),
                 pageable.getPageNumber(),
@@ -244,7 +208,7 @@ class MarketplaceServiceImpl implements MarketplaceService {
                 setup.isSyncRequested(),
                 listings.countByChannelIdAndStatus(setup.getId(), ListingStatus.PUBLISHED),
                 listings.countByChannelIdAndStatus(setup.getId(), ListingStatus.ERROR),
-                sales.countByChannelIdAndStatus(setup.getId(), SaleStatus.PROBLEM));
+                orders.countToComplete(channel.code()));
     }
 
     private @Nullable String feedUrl(UUID storefrontId, String token) {
@@ -264,19 +228,5 @@ class MarketplaceServiceImpl implements MarketplaceService {
                 listing.getPrice(),
                 listing.getError(),
                 listing.getSyncedAt());
-    }
-
-    private static SaleResponse toResponse(MarketplaceSale sale, @Nullable VariantSummary variant) {
-        String title = variant == null
-                ? null
-                : variant.label().isEmpty() ? variant.title() : variant.title() + " - " + variant.label();
-        return new SaleResponse(
-                sale.getOrderId(),
-                sale.getSku(),
-                title,
-                sale.getQuantity(),
-                sale.getOrderedAt(),
-                sale.getStatus(),
-                sale.getProblem());
     }
 }

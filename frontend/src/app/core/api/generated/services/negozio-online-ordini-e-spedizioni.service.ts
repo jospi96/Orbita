@@ -49,7 +49,7 @@ export class NegozioOnlineOrdiniESpedizioniService extends BaseService {
   static readonly ShopOrderAdminOrdersPath = '/api/v1/shop-admin/orders';
 
   /**
-   * Ordini dal piu' recente, filtrabili per stato e per numero, email o cognome.
+   * Ordini dal piu' recente, filtrabili per stato, origine e per numero, email o cognome.
    *
    *
    *
@@ -67,7 +67,7 @@ export class NegozioOnlineOrdiniESpedizioniService extends BaseService {
   }
 
   /**
-   * Ordini dal piu' recente, filtrabili per stato e per numero, email o cognome.
+   * Ordini dal piu' recente, filtrabili per stato, origine e per numero, email o cognome.
    *
    *
    *

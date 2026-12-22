@@ -4,8 +4,11 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import it.orbita.ecommerce.model.OrderStatus;
 
+/** {@code marketplace}: codice del marketplace da cui arriva, es. {@code MARKETPLACE_EBAY}. */
 public record ApiOrderSummary(
         UUID id,
         String number,
@@ -15,4 +18,5 @@ public record ApiOrderSummary(
         String email,
         BigDecimal total,
         String currency,
-        boolean paid) {}
+        boolean paid,
+        @Nullable String marketplace) {}

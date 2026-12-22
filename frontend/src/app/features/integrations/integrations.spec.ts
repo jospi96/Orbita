@@ -32,7 +32,7 @@ const EBAY = {
   enabled: true,
   published: 3,
   errors: 1,
-  saleProblems: 0,
+  ordersToComplete: 0,
   lastError: 'Un articolo è stato rifiutato',
   syncRequested: false,
   lastSyncAt: '2026-12-22T10:00:00Z',

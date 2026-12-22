@@ -2,16 +2,14 @@ package it.orbita.ecommerce.service;
 
 import java.util.UUID;
 
-import org.jspecify.annotations.Nullable;
-
 import it.orbita.ecommerce.dto.OrderPageResponse;
+import it.orbita.ecommerce.dto.OrderQuery;
 import it.orbita.ecommerce.dto.OrderResponse;
-import it.orbita.ecommerce.model.OrderStatus;
 
 /** Ordini per il back office: elenco, incasso e annullo. Il resto e' in {@link OrderFulfillmentService}. */
 public interface OrderAdminService {
 
-    OrderPageResponse search(@Nullable OrderStatus status, @Nullable String q, int page, int size);
+    OrderPageResponse search(OrderQuery query, int page, int size);
 
     OrderResponse get(UUID id);
 

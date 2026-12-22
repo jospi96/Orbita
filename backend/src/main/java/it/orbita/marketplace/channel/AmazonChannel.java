@@ -4,7 +4,6 @@ import java.math.RoundingMode;
 import java.net.URI;
 import java.time.Clock;
 import java.time.Instant;
-import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -13,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
@@ -25,6 +26,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import it.orbita.ecommerce.dto.MarketplaceOrder;
 import it.orbita.extension.spi.ExtensionSetting;
 import it.orbita.marketplace.exception.ChannelException;
 import it.orbita.shared.util.Strings;
@@ -35,6 +37,9 @@ import it.orbita.shared.util.Strings;
  */
 @Component
 class AmazonChannel implements ListingChannel {
+
+    private static final Logger LOG = LoggerFactory.getLogger(AmazonChannel.class);
+    private static final String ORDER_DATA = "FULFILLMENT,PROCEEDS,TAX,PACKAGES";
 
     static final String CODE = "MARKETPLACE_AMAZON";
     static final String ITALY = "APJ6JRA9NG5V4";
@@ -77,7 +82,7 @@ class AmazonChannel implements ListingChannel {
     @Override
     public String description() {
         return "Aggiunge le tue offerte ai prodotti già presenti su Amazon, riconosciuti dal codice a barre,"
-                + " tiene allineati prezzi e giacenze e scarica le vendite spedite da te.";
+                + " tiene allineati prezzi e giacenze e importa gli ordini.";
     }
 
     @Override
@@ -188,15 +193,31 @@ class AmazonChannel implements ListingChannel {
         throw ChannelException.refused("Amazon ha rifiutato l'offerta");
     }
 
+    /**
+     * Cliente e indirizzo richiedono ad Amazon un ruolo in piu': se l'account non l'ha, gli ordini si
+     * leggono lo stesso e quei dati li aggiunge l'operatore.
+     */
     @Override
-    public List<ExternalSale> sales(Instant since, Map<String, String> configuration) {
-        List<ExternalSale> sales = new ArrayList<>();
+    public List<MarketplaceOrder> orders(Instant since, Map<String, String> configuration) {
+        try {
+            return orders(since, configuration, ORDER_DATA + ",BUYER,RECIPIENT");
+        } catch (ChannelException e) {
+            if (!e.isForbidden()) {
+                throw e;
+            }
+            LOG.info("Amazon non concede i dati dei clienti: leggo gli ordini senza");
+            return orders(since, configuration, ORDER_DATA);
+        }
+    }
+
+    private List<MarketplaceOrder> orders(Instant since, Map<String, String> configuration, String data) {
+        List<MarketplaceOrder> orders = new ArrayList<>();
         String path = "/orders/2026-01-01/orders?lastUpdatedAfter={since}&marketplaceIds={marketplace}"
-                + "&maxResultsPerPage=100&includedData=FULFILLMENT";
+                + "&maxResultsPerPage=100&includedData={data}";
         String next = "";
         for (int page = 0; page < MAX_PAGES; page++) {
             JsonNode answer = next.isBlank()
-                    ? send(HttpMethod.GET, path, null, configuration, since, marketplace(configuration))
+                    ? send(HttpMethod.GET, path, null, configuration, since, marketplace(configuration), data)
                     : send(
                             HttpMethod.GET,
                             path + "&paginationToken={token}",
@@ -204,37 +225,15 @@ class AmazonChannel implements ListingChannel {
                             configuration,
                             since,
                             marketplace(configuration),
+                            data,
                             next);
-            answer.path("orders").forEach(order -> sales.addAll(lines(order)));
+            answer.path("orders").forEach(order -> AmazonOrders.read(order).ifPresent(orders::add));
             next = answer.path("pagination").path("nextToken").asString("");
             if (next.isBlank()) {
                 break;
             }
         }
-        return sales;
-    }
-
-    private static List<ExternalSale> lines(JsonNode order) {
-        JsonNode fulfillment = order.path("fulfillment");
-        if ("AMAZON".equals(fulfillment.path("fulfilledBy").asString(""))) {
-            // Merce gia' nei magazzini di Amazon: non esce da quelli dell'azienda.
-            return List.of();
-        }
-        boolean cancelled =
-                "CANCELLED".equals(fulfillment.path("fulfillmentStatus").asString(""));
-        Instant orderedAt =
-                OffsetDateTime.parse(order.path("createdTime").asString()).toInstant();
-        List<ExternalSale> lines = new ArrayList<>();
-        for (JsonNode line : order.path("orderItems")) {
-            lines.add(new ExternalSale(
-                    order.path("orderId").asString(),
-                    line.path("orderItemId").asString(),
-                    line.path("product").path("sellerSku").asString(""),
-                    line.path("quantityOrdered").asInt(),
-                    orderedAt,
-                    cancelled));
-        }
-        return lines;
+        return orders;
     }
 
     private JsonNode send(

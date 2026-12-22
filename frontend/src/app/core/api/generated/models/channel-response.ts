@@ -13,8 +13,8 @@ export interface ChannelResponse {
   lastError: string | null;
   lastSyncAt: string | null;
   name: string;
+  ordersToComplete: number;
   published: number;
-  saleProblems: number;
   setup?: ChannelSetupDto;
   syncRequested: boolean;
 }

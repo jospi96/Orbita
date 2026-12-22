@@ -123,7 +123,10 @@ final class ChannelHttp {
         int status = e.getStatusCode().value();
         if (login || status == 401 || status == 403) {
             LOG.warn("{} ha rifiutato le credenziali: {}", channel, status);
-            return ChannelException.unavailable(channel + " non ha accettato le credenziali: controlla l'estensione");
+            String message = channel + " non ha accettato le credenziali: controlla l'estensione";
+            return status == 403 && !login
+                    ? ChannelException.forbidden(message)
+                    : ChannelException.unavailable(message);
         }
         if (status == 429 || status >= 500) {
             return ChannelException.unavailable(channel + " non risponde o limita le chiamate: riprovo piu' tardi");
