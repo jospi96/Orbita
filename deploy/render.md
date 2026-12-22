@@ -73,7 +73,8 @@ database senza il profilo.
   aspetta circa un minuto mentre il servizio riparte.
 - 512 MB di RAM: è il minimo per Orbita. La JVM è tarata per starci (`JAVA_OPTS` nel `Dockerfile`:
   heap al 35%, metaspace e cache del codice limitate, 40 thread per le richieste); sotto carico, in
-  prova, resta sotto i 450 MB. Se Render riavvia il servizio per memoria esaurita, passa a un piano con più memoria (`standard`, 2 GB).
+  prova, resta intorno ai 450 MB. Se Render riavvia il servizio per memoria esaurita, passa a un
+  piano con più memoria (`standard`, 2 GB).
 - Il piano gratuito **blocca le porte SMTP** 25, 465 e 587: le email ai clienti richiedono un piano a
   pagamento oppure un fornitore che accetta la posta su un'altra porta (per esempio la 2525).
 - Il database gratuito **scade dopo 30 giorni** e poi viene cancellato: per dati veri passa a un
