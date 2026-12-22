@@ -379,7 +379,7 @@ class BookingServiceImpl implements BookingService {
         ZoneId zone = location.zone();
         BookingRules rules = rules(location.id());
         List<TimeWindow> opening = location.openingHours().stream()
-                .filter(hours -> hours.dayOfWeek() == date.getDayOfWeek())
+                .filter(hours -> location.active() && hours.dayOfWeek() == date.getDayOfWeek())
                 .map(hours -> new TimeWindow(hours.opensAt(), hours.closesAt()))
                 .toList();
         List<TimeWindow> shiftWindows =

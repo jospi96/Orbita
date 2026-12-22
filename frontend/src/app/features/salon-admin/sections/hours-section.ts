@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LocationResponse, OpeningHoursDto } from '@core/api/generated/models';
 import { SediService } from '@core/api/generated/services';
@@ -26,18 +34,9 @@ type WeekPlan = Record<DayOfWeek, Band[]>;
       @if (notice(); as message) {
         <app-alert tone="success">{{ message }}</app-alert>
       }
-      @if (locations().length > 1) {
-        <label class="field">
-          Sede
-          <select [ngModel]="locationId()" (ngModelChange)="pick($event)">
-            @for (l of locations(); track l.id) {
-              <option [value]="l.id">{{ l.name }}</option>
-            }
-          </select>
-        </label>
-      }
       @if (plan(); as week) {
         <form class="card stack" (ngSubmit)="save(week)">
+          <h2>Orari di {{ location().name }}</h2>
           @for (d of days; track d.code) {
             <div class="day">
               <strong>{{ d.label }}</strong>
@@ -121,31 +120,18 @@ type WeekPlan = Record<DayOfWeek, Band[]>;
 export class HoursSection {
   private readonly api = inject(SediService);
 
+  readonly location = input.required<LocationResponse>();
+  readonly saved = output<LocationResponse>();
+
   protected readonly days = WEEK_DAYS;
-  protected readonly locations = signal<LocationResponse[]>([]);
-  protected readonly locationId = signal<string | null>(null);
-  protected readonly plan = signal<WeekPlan | null>(null);
+  protected readonly plan = linkedSignal<WeekPlan>(() => toPlan(this.location().openingHours));
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly notice = signal<string | null>(null);
-
-  constructor() {
-    this.api.locationList().subscribe({
-      next: (list) => {
-        this.locations.set(list);
-        if (list.length) {
-          this.pick(list[0].id);
-        }
-      },
-      error: (e: unknown) => this.error.set(problemMessage(e)),
-    });
-  }
-
-  protected pick(id: string): void {
-    const location = this.locations().find((l) => l.id === id);
-    this.locationId.set(id);
-    this.plan.set(location ? toPlan(location.openingHours) : null);
-  }
+  /** Si azzera passando a un'altra sede. */
+  protected readonly notice = linkedSignal<string, string | null>({
+    source: () => this.location().id,
+    computation: () => null,
+  });
 
   protected addBand(week: WeekPlan, day: DayOfWeek): void {
     const last = week[day].at(-1);
@@ -162,10 +148,7 @@ export class HoursSection {
   }
 
   protected save(week: WeekPlan): void {
-    const id = this.locationId();
-    if (!id) {
-      return;
-    }
+    const id = this.location().id;
     const openingHours: OpeningHoursDto[] = WEEK_DAYS.flatMap((d) =>
       week[d.code].map((b) => ({ dayOfWeek: d.code, opensAt: b.opensAt, closesAt: b.closesAt })),
     );
@@ -175,8 +158,7 @@ export class HoursSection {
     this.api.locationUpdateOpeningHours({ id, body: { openingHours } }).subscribe({
       next: (saved) => {
         this.busy.set(false);
-        this.locations.update((list) => list.map((l) => (l.id === saved.id ? saved : l)));
-        this.plan.set(toPlan(saved.openingHours));
+        this.saved.emit(saved);
         this.notice.set('Orari salvati.');
       },
       error: (e: unknown) => {

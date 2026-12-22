@@ -15,6 +15,18 @@ describe('problemMessage', () => {
     expect(problemCode(error)).toBe('AGENDA_SLOT_TAKEN');
   });
 
+  it('reads the detail of calls without a response body, where it arrives as text', () => {
+    const error = new HttpErrorResponse({
+      status: 409,
+      error: '{"detail": "Ha ancora appuntamenti futuri", "code": "AGENDA_X"}',
+    });
+    expect(problemMessage(error)).toBe('Ha ancora appuntamenti futuri');
+    expect(problemCode(error)).toBe('AGENDA_X');
+    expect(problemMessage(new HttpErrorResponse({ status: 500, error: '<html>' }))).toContain(
+      'riprova',
+    );
+  });
+
   it('explains when the server cannot be reached', () => {
     expect(problemMessage(new HttpErrorResponse({ status: 0 }))).toContain('non raggiungibile');
     // Backend spento o in riavvio dietro il proxy di sviluppo.

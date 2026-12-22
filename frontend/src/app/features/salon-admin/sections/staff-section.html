@@ -89,15 +89,14 @@
         }
       </tbody>
     </table>
-    <form class="row add" (ngSubmit)="create()">
-      <label class="field">
-        Nuovo operatore
-        <input name="newName" required maxlength="80" [(ngModel)]="newName" />
-      </label>
-      <button class="btn btn--primary" type="submit" [disabled]="busy() || !newName.trim()">
-        Aggiungi
-      </button>
-    </form>
+    <p class="muted add">
+      @if (canManageUsers) {
+        Per aggiungere una persona allo staff crea il suo utente dalla sezione
+        <a routerLink="/utenti">Utenti</a>.
+      } @else {
+        Le persone nuove le aggiunge l’amministratore, dalla sezione Utenti.
+      }
+    </p>
   </div>
 
   @if (skills().length && operators().length) {

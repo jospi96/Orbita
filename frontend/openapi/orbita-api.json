@@ -1301,6 +1301,18 @@
         "required" : [ "name", "phases", "price" ],
         "type" : "object"
       },
+      "CreateStaffMemberRequest" : {
+        "properties" : {
+          "staff" : {
+            "$ref" : "#/components/schemas/StaffProfileRequest"
+          },
+          "user" : {
+            "$ref" : "#/components/schemas/CreateUserRequest"
+          }
+        },
+        "required" : [ "staff", "user" ],
+        "type" : "object"
+      },
       "CreateSuperAdminRequest" : {
         "properties" : {
           "displayName" : {
@@ -2350,6 +2362,9 @@
       },
       "LocationResponse" : {
         "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
           "address" : {
             "type" : [ "string", "null" ]
           },
@@ -2370,7 +2385,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "address", "id", "name", "openingHours", "timeZone" ],
+        "required" : [ "active", "address", "id", "name", "openingHours", "timeZone" ],
         "type" : "object"
       },
       "LoginRequest" : {
@@ -7180,6 +7195,48 @@
         "required" : [ "status" ],
         "type" : "object"
       },
+      "StaffProfileRequest" : {
+        "properties" : {
+          "bookableOnline" : {
+            "type" : "boolean"
+          },
+          "color" : {
+            "pattern" : "#[0-9a-fA-F]{6}",
+            "type" : "string"
+          },
+          "displayName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "locationIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "operatorId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "shiftsFromOpeningHours" : {
+            "type" : "boolean"
+          },
+          "skillIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "locationIds" ],
+        "type" : "object"
+      },
       "StockGapRequest" : {
         "properties" : {
           "unload" : {
@@ -8058,6 +8115,22 @@
             "type" : "object"
           }
         },
+        "type" : "object"
+      },
+      "UpdateLocationRequest" : {
+        "properties" : {
+          "address" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
         "type" : "object"
       },
       "UpdateMemberRequest" : {
@@ -10193,6 +10266,120 @@
         },
         "summary" : "Crea una competenza",
         "tags" : [ "Agenda - Catalogo" ]
+      }
+    },
+    "/api/v1/agenda/staff-members" : {
+      "post" : {
+        "operationId" : "staffMemberCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateStaffMemberRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemberResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea un utente e il suo operatore in agenda",
+        "tags" : [ "Agenda - Utenti in agenda" ]
+      }
+    },
+    "/api/v1/agenda/staff-members/{userId}" : {
+      "delete" : {
+        "operationId" : "staffMemberRemove",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Toglie un utente dall'agenda, se non ha appuntamenti futuri",
+        "tags" : [ "Agenda - Utenti in agenda" ]
+      },
+      "put" : {
+        "operationId" : "staffMemberSave",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StaffProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OperatorResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mette un utente in agenda o ne cambia sedi, competenze e colore",
+        "tags" : [ "Agenda - Utenti in agenda" ]
       }
     },
     "/api/v1/appearance" : {
@@ -14814,6 +15001,14 @@
       "get" : {
         "operationId" : "locationList",
         "parameters" : [ {
+          "in" : "query",
+          "name" : "includeInactive",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
           "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
           "in" : "header",
           "name" : "X-Tenant-ID",
@@ -14838,7 +15033,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Elenca le sedi del tenant",
+        "summary" : "Elenca le sedi aperte; con includeInactive anche quelle chiuse",
         "tags" : [ "Sedi" ]
       },
       "post" : {
@@ -14914,6 +15109,88 @@
         },
         "summary" : "Dettaglio di una sede",
         "tags" : [ "Sedi" ]
+      },
+      "put" : {
+        "operationId" : "locationUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateLocationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LocationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica nome e indirizzo della sede",
+        "tags" : [ "Sedi" ]
+      }
+    },
+    "/api/v1/locations/{id}/close" : {
+      "post" : {
+        "operationId" : "locationClose",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LocationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Chiude la sede: non si prenota piu', ma i suoi dati restano",
+        "tags" : [ "Sedi" ]
       }
     },
     "/api/v1/locations/{id}/opening-hours" : {
@@ -14960,6 +15237,43 @@
           }
         },
         "summary" : "Sostituisce gli orari di apertura della sede",
+        "tags" : [ "Sedi" ]
+      }
+    },
+    "/api/v1/locations/{id}/reopen" : {
+      "post" : {
+        "operationId" : "locationReopen",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LocationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Riapre una sede chiusa",
         "tags" : [ "Sedi" ]
       }
     },
