@@ -113,6 +113,16 @@ qualche appuntamento e fattura aggiunti a mano.
 - **Contratti nazionali**: Metalmeccanica industria e Commercio già compilati, da correggere o affiancare con
   altri. I minimi hanno una data di decorrenza: un avviso elenca chi è sotto oggi o lo sarà al prossimo aumento.
 
+### Consulenza
+
+- **Offerte**: righe a ore, a giornate, a canone o a corpo, con la persona proposta. Partono via email in PDF con
+  un link segreto da cui il cliente accetta o rifiuta senza account; ogni modifica annulla il link finché non la rimandi.
+- **Commesse**: nascono dall'offerta accettata, o a mano, con persone assegnate, tariffe, periodo e budget.
+- **Clienti**: aziende con dati per la fattura, condizioni di pagamento e referenti.
+
+Il modulo accende anche Gestione personale, da cui prende le persone. Il permesso `CONSULTING_MANAGE` mostra le
+tariffe ma non gli stipendi; lo hanno Amministratore, Manager e Responsabile di commessa.
+
 ### Marketing e integrazioni
 
 - **Marketing**: newsletter con iscrizione confermata, promemoria dei carrelli abbandonati e recensioni da approvare.
@@ -184,6 +194,7 @@ backend/src/main/java/it/orbita/
   billing/       MODULO fatture, note di credito, corrispettivi, invio allo SDI tramite estensione
   report/        MODULO statistiche, margini, esportazioni CSV ed Excel, invio periodico via email
   workforce/     MODULO gestione personale: persone, contratti nazionali, stipendi e costo del lavoro
+  consulting/    MODULO consulenza: aziende clienti, offerte con risposta dal link, commesse
   marketing/     MODULO iscritti, newsletter, promemoria dei carrelli abbandonati
   integration/   MODULO API pubblica con chiavi, webhook
   marketplace/   MODULO cataloghi per Google e Meta, inserzioni su eBay e Amazon
@@ -302,7 +313,7 @@ Apri http://localhost:4200 e accedi con uno degli account demo:
 | `admin@salone-demo.it` | `Demo-admin-2026` | amministratore del Salone Demo |
 | `anna@salone-demo.it` | `Demo-staff-2026` | operatrice del Salone Demo |
 | `admin@negozio-demo.it` | `Demo-admin-2026` | amministratore del Negozio Demo (e-commerce) |
-| `admin@consulenza-demo.it` | `Demo-admin-2026` | amministratore della Consulenza Demo (gestione personale) |
+| `admin@consulenza-demo.it` | `Demo-admin-2026` | amministratore della Consulenza Demo (gestione personale, offerte e commesse) |
 | `giulia@clienti-demo.example` | `Demo-cliente-2026` | cliente del Salone Demo e del Negozio Demo, dalle pagine per i clienti |
 
 Dopo il login dello staff la pagina **Prenota** usa il salone dell'account. Un cliente senza
@@ -358,7 +369,7 @@ In produzione servono queste variabili:
 | `ORBITA_SUPERADMIN_EMAIL`, `ORBITA_SUPERADMIN_PASSWORD` | super admin creato al primo avvio, se non ne esiste uno |
 | `ORBITA_SMTP_HOST`, `ORBITA_SMTP_PORT`, `ORBITA_SMTP_USERNAME`, `ORBITA_SMTP_PASSWORD` | server di posta per le email ai clienti del negozio (porta predefinita 587 con STARTTLS); senza host le email si scrivono solo nel log |
 | `ORBITA_MAIL_FROM` | mittente delle email, obbligatorio se c'è il server di posta |
-| `ORBITA_SHOP_BASE_URL` | indirizzo dell'app per i link nelle email dei negozi senza un dominio proprio |
+| `ORBITA_SHOP_BASE_URL` | indirizzo dell'app per i link nelle email delle offerte e dei negozi senza un dominio proprio |
 | `ORBITA_ASSISTANT_API_KEY` | chiave del servizio che dà le risposte automatiche nella chat; senza, risponde solo lo staff |
 | `ORBITA_ASSISTANT_BASE_URL`, `ORBITA_ASSISTANT_MODEL` | altro servizio compatibile con l'API di OpenAI (predefiniti: Groq e `openai/gpt-oss-20b`) |
 | `ORBITA_REQUIRE_HTTPS` | `true` in produzione: le richieste HTTP vengono rimandate su HTTPS (con HSTS) |

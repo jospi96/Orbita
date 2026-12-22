@@ -57,6 +57,12 @@ public final class ApiPaths {
     /** Gestione personale: persone, contratti e costo del lavoro. */
     public static final String WORKFORCE = API_V1 + "/workforce";
 
+    /** Consulenza: aziende clienti, offerte e commesse. */
+    public static final String CONSULTING = API_V1 + "/consulting";
+
+    /** Offerta aperta dal cliente con il link segreto. */
+    public static final String PUBLIC_OFFERS = "/api/public/offers";
+
     public static final String MEDIA = API_V1 + "/media";
 
     private ApiPaths() {}

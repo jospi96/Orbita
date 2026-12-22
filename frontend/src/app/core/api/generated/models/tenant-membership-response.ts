@@ -12,6 +12,7 @@ export interface TenantMembershipResponse {
     | 'WAREHOUSE_KEEPER'
     | 'ACCOUNTANT'
     | 'HUMAN_RESOURCES'
+    | 'PROJECT_LEAD'
   >;
   tenantId: string;
 }

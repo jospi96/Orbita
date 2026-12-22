@@ -88,7 +88,7 @@ class WorkforceIntegrationTest {
     void createCompany() {
         TenantResponse tenant =
                 tenants.create(new CreateTenantRequest("Consulenza " + UUID.randomUUID(), Sector.CONSULTING, Set.of()));
-        assertThat(tenant.modules()).containsExactly(ModuleCode.PERSONNEL);
+        assertThat(tenant.modules()).containsExactlyInAnyOrder(ModuleCode.PERSONNEL, ModuleCode.CONSULTING);
         company = tenant.id();
         hr = TestTokens.staffOf(company, "PERSONNEL_MANAGE", "SALARIES_MANAGE");
     }

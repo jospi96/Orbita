@@ -72,7 +72,7 @@ springdoc:
     path: /swagger-ui.html
   paths-to-match: /api/**
   # API pubblica e cataloghi hanno la loro guida (docs/ecommerce/api-pubblica.md): il client del frontend non li usa.
-  paths-to-exclude: /api/public/**
+  paths-to-exclude: /api/public/v1/**, /api/public/feeds/**
 
 orbita:
   media:

@@ -22,6 +22,7 @@ import it.orbita.billing.entity.DocumentLine;
 import it.orbita.billing.entity.Recipient;
 import it.orbita.billing.entity.Seller;
 import it.orbita.billing.entity.VatSummary;
+import it.orbita.shared.util.LatinText;
 
 /**
  * File XML della fattura elettronica tra privati (formato FPR12). Gli elementi seguono l'ordine del

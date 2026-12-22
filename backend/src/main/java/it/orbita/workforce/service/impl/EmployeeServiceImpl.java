@@ -23,6 +23,7 @@ import it.orbita.workforce.dao.EmploymentContractRepository;
 import it.orbita.workforce.dto.AccountOption;
 import it.orbita.workforce.dto.EmployeeRequest;
 import it.orbita.workforce.dto.EmployeeResponse;
+import it.orbita.workforce.dto.EmployeeSummary;
 import it.orbita.workforce.entity.Employee;
 import it.orbita.workforce.exception.WorkforceErrorCode;
 import it.orbita.workforce.service.EmployeeService;
@@ -53,6 +54,13 @@ class EmployeeServiceImpl implements EmployeeService {
     public List<EmployeeResponse> list() {
         return employees.findAllByOrderByLastNameAscFirstNameAsc().stream()
                 .map(EmployeeServiceImpl::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<EmployeeSummary> directory() {
+        return employees.findAllByOrderByLastNameAscFirstNameAsc().stream()
+                .map(e -> new EmployeeSummary(e.getId(), e.fullName(), e.getJobTitle(), e.getSkills(), e.isActive()))
                 .toList();
     }
 

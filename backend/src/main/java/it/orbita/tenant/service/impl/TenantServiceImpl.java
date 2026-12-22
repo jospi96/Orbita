@@ -103,7 +103,7 @@ class TenantServiceImpl implements TenantService, TenantStatus {
         Tenant tenant = tenant(id);
         tenant.replaceModules(request.modules());
         events.publishEvent(new ActivityRecorded(
-                "TENANT_MODULES_CHANGED", "Moduli di " + tenant.getName() + ": " + request.modules(), id));
+                "TENANT_MODULES_CHANGED", "Moduli di " + tenant.getName() + ": " + tenant.getModules(), id));
         return mapper.toResponse(tenant);
     }
 
