@@ -566,6 +566,75 @@
         "required" : [ "channel", "customerId", "endsAt", "forced", "id", "lines", "locationId", "operatorId", "rejectableUntil", "rejectionReason", "startsAt", "status" ],
         "type" : "object"
       },
+      "AssignedEquipmentResponse" : {
+        "properties" : {
+          "assignedBy" : {
+            "type" : "string"
+          },
+          "assignedOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "confirmedOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "dueBack" : {
+            "type" : "boolean"
+          },
+          "employeeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "HARDWARE", "LICENSE", "OTHER" ],
+            "type" : "string"
+          },
+          "leavesOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "outcome" : {
+            "enum" : [ "RETURNED", "DAMAGED", "LOST" ],
+            "type" : [ "string", "null" ]
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "renewsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "returnNote" : {
+            "type" : [ "string", "null" ]
+          },
+          "returnedOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "returnedTo" : {
+            "type" : [ "string", "null" ]
+          },
+          "serial" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "assignedBy", "assignedOn", "confirmedOn", "dueBack", "employeeId", "employeeName", "id", "kind", "leavesOn", "name", "note", "outcome", "reference", "renewsOn", "returnNote", "returnedOn", "returnedTo", "serial" ],
+        "type" : "object"
+      },
       "AssistantCheckResponse" : {
         "properties" : {
           "problem" : {
@@ -2168,7 +2237,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -3014,6 +3083,193 @@
         "required" : [ "active", "email", "firstName", "id", "jobTitle", "kind", "lastName", "managerId", "notes", "phone", "skills", "taxCode", "userId", "vatNumber" ],
         "type" : "object"
       },
+      "EmployeeSummary" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "jobTitle" : {
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "skills" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "active", "id", "jobTitle", "name", "skills" ],
+        "type" : "object"
+      },
+      "EquipmentCancelRequest" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "EquipmentCatalogRequest" : {
+        "properties" : {
+          "variantIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "variantIds" ],
+        "type" : "object"
+      },
+      "EquipmentDecisionRequest" : {
+        "properties" : {
+          "approved" : {
+            "type" : "boolean"
+          },
+          "estimatedCost" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "approved" ],
+        "type" : "object"
+      },
+      "EquipmentOption" : {
+        "properties" : {
+          "available" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "HARDWARE", "LICENSE", "OTHER" ],
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "available", "id", "kind", "name" ],
+        "type" : "object"
+      },
+      "EquipmentOverview" : {
+        "properties" : {
+          "equipment" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AssignedEquipmentResponse"
+            },
+            "type" : "array"
+          },
+          "toDeliver" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EquipmentRequestResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "equipment", "toDeliver" ],
+        "type" : "object"
+      },
+      "EquipmentRequestResponse" : {
+        "properties" : {
+          "approvedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "askedOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "decidable" : {
+            "type" : "boolean"
+          },
+          "decidedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "employeeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "estimatedCost" : {
+            "type" : [ "number", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "HARDWARE", "LICENSE", "OTHER" ],
+            "type" : "string"
+          },
+          "licenseId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "motive" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "ready" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "PENDING", "ESCALATED", "APPROVED", "DELIVERED", "REJECTED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "supplyNote" : {
+            "type" : [ "string", "null" ]
+          },
+          "urgency" : {
+            "enum" : [ "LOW", "NORMAL", "HIGH" ],
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "approvedBy", "askedOn", "decidable", "decidedBy", "employeeId", "employeeName", "estimatedCost", "id", "kind", "licenseId", "motive", "name", "ready", "reason", "status", "supplyNote", "urgency", "variantId" ],
+        "type" : "object"
+      },
+      "EquipmentSettingsDto" : {
+        "properties" : {
+          "approvalLimit" : {
+            "minimum" : 0,
+            "type" : [ "number", "null" ]
+          },
+          "renewalNoticeDays" : {
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "approvalLimit", "renewalNoticeDays" ],
+        "type" : "object"
+      },
       "ExchangeRateResponse" : {
         "properties" : {
           "currency" : {
@@ -3115,6 +3371,61 @@
           }
         },
         "required" : [ "attributes", "price" ],
+        "type" : "object"
+      },
+      "GiveBackRequest" : {
+        "properties" : {
+          "note" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "outcome" : {
+            "enum" : [ "RETURNED", "DAMAGED", "LOST" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "outcome" ],
+        "type" : "object"
+      },
+      "HandoverRequest" : {
+        "properties" : {
+          "description" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "employeeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "licenseId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "note" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "requestId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "serial" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "serialId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "HoursAnswerRequest" : {
@@ -3797,6 +4108,38 @@
         "required" : [ "error", "externalId", "price", "quantity", "sku", "status", "syncedAt", "title", "variantId" ],
         "type" : "object"
       },
+      "LoanStock" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "cost" : {
+            "type" : [ "number", "null" ]
+          },
+          "free" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "physical" : {
+            "type" : "boolean"
+          },
+          "trackSerials" : {
+            "type" : "boolean"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "code", "cost", "free", "name", "physical", "trackSerials", "variantId" ],
+        "type" : "object"
+      },
       "LocationResponse" : {
         "properties" : {
           "active" : {
@@ -4181,7 +4524,7 @@
             "type" : "array"
           },
           "type" : {
-            "enum" : [ "RECEIPT", "SALE", "RETURN", "ADJUSTMENT", "TRANSFER_OUT", "TRANSFER_IN" ],
+            "enum" : [ "RECEIPT", "SALE", "RETURN", "ADJUSTMENT", "TRANSFER_OUT", "TRANSFER_IN", "ASSIGNMENT", "ASSIGNMENT_RETURN" ],
             "type" : "string"
           },
           "unitCost" : {
@@ -4227,7 +4570,7 @@
             "type" : "string"
           },
           "type" : {
-            "enum" : [ "RECEIPT", "SALE", "RETURN", "ADJUSTMENT", "TRANSFER_OUT", "TRANSFER_IN" ],
+            "enum" : [ "RECEIPT", "SALE", "RETURN", "ADJUSTMENT", "TRANSFER_OUT", "TRANSFER_IN", "ASSIGNMENT", "ASSIGNMENT_RETURN" ],
             "type" : "string"
           },
           "unitCost" : {
@@ -4290,6 +4633,56 @@
           }
         },
         "required" : [ "cancellableUntil", "endsAt", "id", "locationName", "operatorName", "services", "startsAt", "status", "timeZone" ],
+        "type" : "object"
+      },
+      "MyEquipment" : {
+        "properties" : {
+          "equipment" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AssignedEquipmentResponse"
+            },
+            "type" : "array"
+          },
+          "requests" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EquipmentRequestResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "equipment", "requests" ],
+        "type" : "object"
+      },
+      "NewEquipmentRequest" : {
+        "properties" : {
+          "description" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "estimatedCost" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "licenseId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "motive" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "urgency" : {
+            "enum" : [ "LOW", "NORMAL", "HIGH" ],
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "motive", "urgency" ],
         "type" : "object"
       },
       "NewVariantRequest" : {
@@ -6196,7 +6589,7 @@
         "properties" : {
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -6232,7 +6625,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "minItems" : 1,
@@ -6264,7 +6657,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -8144,7 +8537,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -8305,7 +8698,7 @@
             "type" : "string"
           },
           "status" : {
-            "enum" : [ "IN_STOCK", "SOLD" ],
+            "enum" : [ "IN_STOCK", "SOLD", "ASSIGNED", "RETIRED" ],
             "type" : "string"
           },
           "warehouseId" : {
@@ -9357,6 +9750,102 @@
           }
         },
         "required" : [ "active", "categoryId", "id", "name" ],
+        "type" : "object"
+      },
+      "SoftwareLicenseRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "renewalMonths" : {
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "renewsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "seatCost" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "seats" : {
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "supplier" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "name", "renewalMonths", "seats" ],
+        "type" : "object"
+      },
+      "SoftwareLicenseResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "free" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "renewalDue" : {
+            "type" : "boolean"
+          },
+          "renewalMonths" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "renewsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "requested" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "seatCost" : {
+            "type" : [ "number", "null" ]
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "supplier" : {
+            "type" : [ "string", "null" ]
+          },
+          "used" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "active", "free", "id", "name", "note", "renewalDue", "renewalMonths", "renewsOn", "requested", "seatCost", "seats", "supplier", "used" ],
         "type" : "object"
       },
       "SpecialOrderResponse" : {
@@ -28375,6 +28864,570 @@
         "tags" : [ "Personale" ]
       }
     },
+    "/api/v1/workforce/equipment" : {
+      "get" : {
+        "operationId" : "equipmentOverview",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipmentOverview"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Richieste da consegnare e dotazioni in uso o restituite negli ultimi sei mesi",
+        "tags" : [ "Personale - Dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/equipment/assignments" : {
+      "post" : {
+        "operationId" : "equipmentHandOver",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HandoverRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignedEquipmentResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Consegna una dotazione, per una richiesta o a una persona scelta",
+        "tags" : [ "Personale - Dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/equipment/assignments/{id}/return" : {
+      "post" : {
+        "operationId" : "equipmentGiveBack",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GiveBackRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignedEquipmentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Registra la restituzione, il guasto o la perdita",
+        "tags" : [ "Personale - Dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/equipment/catalog" : {
+      "get" : {
+        "operationId" : "equipmentCatalog",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LoanStock"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Articoli che le persone possono chiedere",
+        "tags" : [ "Personale - Dotazioni" ]
+      },
+      "put" : {
+        "operationId" : "equipmentUpdateCatalog",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EquipmentCatalogRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LoanStock"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sceglie gli articoli che le persone possono chiedere",
+        "tags" : [ "Personale - Dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/equipment/items" : {
+      "get" : {
+        "operationId" : "equipmentSearchItems",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LoanStock"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cerca gli articoli fisici del catalogo",
+        "tags" : [ "Personale - Dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/equipment/items/{variantId}/serials" : {
+      "get" : {
+        "operationId" : "equipmentFreeSerials",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "variantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SerialResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Numeri di serie in magazzino di un articolo",
+        "tags" : [ "Personale - Dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/equipment/licenses" : {
+      "get" : {
+        "operationId" : "equipmentLicenses",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SoftwareLicenseResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Licenze con i posti e i rinnovi",
+        "tags" : [ "Personale - Dotazioni" ]
+      },
+      "post" : {
+        "operationId" : "equipmentCreateLicense",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SoftwareLicenseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SoftwareLicenseResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Aggiunge una licenza",
+        "tags" : [ "Personale - Dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/equipment/licenses/{id}" : {
+      "put" : {
+        "operationId" : "equipmentUpdateLicense",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SoftwareLicenseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SoftwareLicenseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica una licenza",
+        "tags" : [ "Personale - Dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/equipment/licenses/{id}/renew" : {
+      "post" : {
+        "operationId" : "equipmentRenewLicense",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SoftwareLicenseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Segna il rinnovo e sposta avanti la scadenza",
+        "tags" : [ "Personale - Dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/equipment/people" : {
+      "get" : {
+        "operationId" : "equipmentPeople",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EmployeeSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Persone attive a cui consegnare",
+        "tags" : [ "Personale - Dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/equipment/requests/{id}/cancel" : {
+      "post" : {
+        "operationId" : "equipmentCancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EquipmentCancelRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipmentRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Chiude una richiesta approvata che non si puo' soddisfare",
+        "tags" : [ "Personale - Dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/equipment/settings" : {
+      "get" : {
+        "operationId" : "equipmentSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipmentSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Limite di spesa e preavviso dei rinnovi",
+        "tags" : [ "Personale - Dotazioni" ]
+      },
+      "put" : {
+        "operationId" : "equipmentUpdateSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EquipmentSettingsDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipmentSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia il limite di spesa e il preavviso dei rinnovi",
+        "tags" : [ "Personale - Dotazioni" ]
+      }
+    },
     "/api/v1/workforce/leave-accounts" : {
       "get" : {
         "operationId" : "leaveAccountAccounts",
@@ -28555,6 +29608,180 @@
         },
         "summary" : "Ritira una mia assenza",
         "tags" : [ "Personale - Area personale" ]
+      }
+    },
+    "/api/v1/workforce/my-equipment" : {
+      "get" : {
+        "operationId" : "myEquipmentMine",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyEquipment"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Le proprie richieste e quello che si ha in uso",
+        "tags" : [ "Personale - Le mie dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/my-equipment/options" : {
+      "get" : {
+        "operationId" : "myEquipmentOptions",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EquipmentOption"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Articoli e licenze che si possono chiedere",
+        "tags" : [ "Personale - Le mie dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/my-equipment/requests" : {
+      "post" : {
+        "operationId" : "myEquipmentRequest",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewEquipmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipmentRequestResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Chiede una dotazione",
+        "tags" : [ "Personale - Le mie dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/my-equipment/requests/{id}/withdraw" : {
+      "post" : {
+        "operationId" : "myEquipmentWithdraw",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipmentRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ritira una richiesta non ancora consegnata",
+        "tags" : [ "Personale - Le mie dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/my-equipment/{id}/confirm" : {
+      "post" : {
+        "operationId" : "myEquipmentConfirm",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignedEquipmentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Conferma di avere ricevuto una dotazione",
+        "tags" : [ "Personale - Le mie dotazioni" ]
       }
     },
     "/api/v1/workforce/pay/alerts" : {
@@ -28816,6 +30043,85 @@
         },
         "summary" : "Approva o rifiuta una richiesta",
         "tags" : [ "Personale - Approvazioni" ]
+      }
+    },
+    "/api/v1/workforce/team-equipment-requests" : {
+      "get" : {
+        "operationId" : "teamEquipmentToDecide",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EquipmentRequestResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Richieste in attesa di risposta",
+        "tags" : [ "Personale - Approvazione delle dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/team-equipment-requests/{id}/decision" : {
+      "post" : {
+        "operationId" : "teamEquipmentDecide",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EquipmentDecisionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipmentRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Approva o rifiuta una richiesta",
+        "tags" : [ "Personale - Approvazione delle dotazioni" ]
       }
     }
   },

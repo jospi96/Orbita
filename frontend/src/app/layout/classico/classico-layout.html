@@ -27,8 +27,13 @@
     }
     @if (servicesOnly()) {
       <a routerLink="/ecommerce/fatturazione" routerLinkActive="active">Fatturazione</a>
+      @if (session.can('PRODUCTS_MANAGE')) {
+        <a routerLink="/ecommerce/catalogo" routerLinkActive="active">Catalogo</a>
+      }
     } @else if (session.canAny(ecommercePermissions)) {
-      <a routerLink="/ecommerce" routerLinkActive="active">E-commerce</a>
+      <a routerLink="/ecommerce" routerLinkActive="active">{{
+        sales() ? 'E-commerce' : 'Catalogo'
+      }}</a>
     }
     @if (session.can('INVENTORY_MANAGE')) {
       <a routerLink="/magazzino" routerLinkActive="active">Magazzino</a>
@@ -36,11 +41,14 @@
     @if (session.canAny(consultingPermissions)) {
       <a routerLink="/consulenza" routerLinkActive="active">Consulenza</a>
     }
-    @if (session.can('TIMESHEET_OWN') || session.can('ABSENCES_OWN')) {
+    @if (session.canAny(areaPermissions)) {
       <a routerLink="/area" routerLinkActive="active">Area personale</a>
     }
-    @if (session.can('TEAM_APPROVE') || session.can('PERSONNEL_MANAGE')) {
+    @if (session.canAny(approvalPermissions)) {
       <a routerLink="/approvazioni" routerLinkActive="active">Approvazioni</a>
+    }
+    @if (session.can('EQUIPMENT_MANAGE')) {
+      <a routerLink="/dotazioni" routerLinkActive="active">Dotazioni</a>
     }
     @if (session.can('PERSONNEL_MANAGE')) {
       <a routerLink="/personale" routerLinkActive="active">Personale</a>

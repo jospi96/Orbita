@@ -7,7 +7,15 @@ export interface MovementRequest {
   note?: string;
   quantity?: number;
   serials?: Array<string>;
-  type: 'RECEIPT' | 'SALE' | 'RETURN' | 'ADJUSTMENT' | 'TRANSFER_OUT' | 'TRANSFER_IN';
+  type:
+    | 'RECEIPT'
+    | 'SALE'
+    | 'RETURN'
+    | 'ADJUSTMENT'
+    | 'TRANSFER_OUT'
+    | 'TRANSFER_IN'
+    | 'ASSIGNMENT'
+    | 'ASSIGNMENT_RETURN';
   unitCost?: number;
   variantId: string;
   warehouseId: string;

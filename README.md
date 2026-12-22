@@ -116,6 +116,13 @@ qualche appuntamento e fattura aggiunti a mano.
 - **Ferie e permessi**: ognuno vede il proprio saldo e manda la richiesta, il suo responsabile risponde. Le ore
   maturano ogni mese secondo il contratto; saldo iniziale, giorni di lavoro e chiusure si impostano per azienda.
   Per la malattia si tiene solo il numero di protocollo del certificato.
+- **Hardware e licenze**: dall'area personale si chiede un articolo, una licenza o qualcosa descritto a parole. Risponde
+  il responsabile; sopra un importo, che si imposta, serve anche chi ha `EQUIPMENT_AUTHORIZE` (l'amministratore).
+- **Dotazioni**: una richiesta approvata mette da parte il pezzo in magazzino o, se manca, prepara la bozza d'ordine
+  al fornitore. Il magazziniere consegna, con il numero di serie, e ritira; la persona conferma di avere ricevuto.
+  Per le licenze si vedono posti liberi e rinnovi vicini. Chi lascia l'azienda compare fra quelli da cui ritirare.
+
+Per questo catalogo e magazzino si aprono anche alle aziende con la sola Gestione personale, senza negozio online.
 
 ### Consulenza
 
@@ -334,6 +341,7 @@ Apri http://localhost:4200 e accedi con uno degli account demo:
 | `elena@consulenza-demo.it` | `Demo-staff-2026` | responsabile di commessa della Consulenza Demo |
 | `davide@consulenza-demo.it` | `Demo-staff-2026` | consulente della Consulenza Demo |
 | `paola@consulenza-demo.it` | `Demo-staff-2026` | contabile della Consulenza Demo |
+| `marco@consulenza-demo.it` | `Demo-staff-2026` | magazziniere della Consulenza Demo (consegna hardware e licenze) |
 | `giulia@clienti-demo.example` | `Demo-cliente-2026` | cliente del Salone Demo e del Negozio Demo, dalle pagine per i clienti |
 
 Dopo il login dello staff la pagina **Prenota** usa il salone dell'account. Un cliente senza

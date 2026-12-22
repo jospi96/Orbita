@@ -19,6 +19,7 @@ import {
   SHOP_PERMISSIONS,
   billsServicesOnly,
   canManageSalon,
+  worksOnSales,
 } from '@core/auth/home-path';
 import { ThemeService } from '@core/theme/theme.service';
 import { LayoutRouteData } from '@layout/layout-route-data';
@@ -67,7 +68,7 @@ export class ProfessionaleLayout {
         ],
       },
       {
-        label: 'E-commerce',
+        label: worksOnSales(session) && !servicesOnly ? 'E-commerce' : 'Catalogo e magazzino',
         links: [
           {
             path: '/ecommerce/negozio',
@@ -147,6 +148,12 @@ export class ProfessionaleLayout {
             label: 'Approvazioni',
             icon: 'check',
             allowed: session.canAny(APPROVAL_PERMISSIONS),
+          },
+          {
+            path: '/dotazioni',
+            label: 'Dotazioni',
+            icon: 'laptop',
+            allowed: session.can('EQUIPMENT_MANAGE'),
           },
           {
             path: '/personale',

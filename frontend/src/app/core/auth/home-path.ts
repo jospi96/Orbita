@@ -33,19 +33,37 @@ export const CONSULTING_PERMISSIONS: readonly Permission[] = [
 ];
 
 /**
+ * Vero per chi lavora sulla vendita. Il catalogo da solo non basta: chi usa Gestione personale lo ha
+ * per descrivere le dotazioni, anche senza negozio.
+ */
+export function worksOnSales(session: Pick<AuthSession, 'can'>): boolean {
+  return ECOMMERCE_PERMISSIONS.some((p) => p !== 'PRODUCTS_MANAGE' && session.can(p));
+}
+
+/**
  * Vero per chi fattura solo le prestazioni della Consulenza: in un'azienda senza negozio non servono
  * ordini, corrispettivi e catalogo.
  */
 export function billsServicesOnly(session: Pick<AuthSession, 'can'>): boolean {
   return (
     session.can('CONSULTING_BILLING') &&
-    !ECOMMERCE_PERMISSIONS.some((p) => p !== 'INVOICES_READ' && session.can(p))
+    !ECOMMERCE_PERMISSIONS.some(
+      (p) => p !== 'INVOICES_READ' && p !== 'PRODUCTS_MANAGE' && session.can(p),
+    )
   );
 }
-/** Area personale: ore, ferie e permessi di chi ha fatto l'accesso. */
-export const AREA_PERMISSIONS: readonly Permission[] = ['TIMESHEET_OWN', 'ABSENCES_OWN'];
-/** Ore e assenze a cui rispondere. */
-export const APPROVAL_PERMISSIONS: readonly Permission[] = ['TEAM_APPROVE', 'PERSONNEL_MANAGE'];
+/** Area personale: ore, ferie, permessi e dotazioni di chi ha fatto l'accesso. */
+export const AREA_PERMISSIONS: readonly Permission[] = [
+  'TIMESHEET_OWN',
+  'ABSENCES_OWN',
+  'EQUIPMENT_OWN',
+];
+/** Ore, assenze e richieste a cui rispondere. */
+export const APPROVAL_PERMISSIONS: readonly Permission[] = [
+  'TEAM_APPROVE',
+  'PERSONNEL_MANAGE',
+  'EQUIPMENT_AUTHORIZE',
+];
 
 /** Prima pagina della sezione E-commerce che l'utente puo' aprire: negozio, catalogo, fatturazione, report, marketing o integrazioni. */
 export function ecommerceHome(session: AuthSession): string {
@@ -78,17 +96,23 @@ export function homePath(session: AuthSession): string {
   if (billsServicesOnly(session)) {
     return '/consulenza';
   }
-  if (session.canAny(ECOMMERCE_PERMISSIONS)) {
+  if (worksOnSales(session)) {
     return ecommerceHome(session);
-  }
-  if (session.can('INVENTORY_MANAGE')) {
-    return '/magazzino';
   }
   if (session.canAny(CONSULTING_PERMISSIONS)) {
     return '/consulenza';
   }
   if (session.can('PERSONNEL_MANAGE')) {
     return '/personale';
+  }
+  if (session.can('PRODUCTS_MANAGE')) {
+    return '/ecommerce/catalogo';
+  }
+  if (session.can('INVENTORY_MANAGE')) {
+    return '/magazzino';
+  }
+  if (session.can('EQUIPMENT_MANAGE')) {
+    return '/dotazioni';
   }
   if (canManageSalon(session)) {
     return '/gestione';

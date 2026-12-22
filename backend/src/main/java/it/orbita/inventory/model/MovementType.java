@@ -13,5 +13,9 @@ public enum MovementType {
     /** Uscita verso un altro magazzino. */
     TRANSFER_OUT,
     /** Entrata da un altro magazzino. */
-    TRANSFER_IN
+    TRANSFER_IN,
+    /** Consegna di un pezzo a una persona dell'azienda, che lo restituira'. */
+    ASSIGNMENT,
+    /** Rientro di un pezzo che era in uso a una persona. */
+    ASSIGNMENT_RETURN
 }

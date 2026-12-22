@@ -40,6 +40,8 @@ public enum SystemRole {
             Permission.PERSONNEL_MANAGE,
             Permission.ABSENCES_OWN,
             Permission.TEAM_APPROVE,
+            Permission.EQUIPMENT_OWN,
+            Permission.EQUIPMENT_MANAGE,
             Permission.CONSULTING_MANAGE,
             Permission.CONSULTING_BILLING,
             Permission.TIMESHEET_OWN)),
@@ -68,7 +70,7 @@ public enum SystemRole {
             Permission.REPORTS_VIEW)),
     /** Ordini, resi, preventivi e assistenza, senza toccare catalogo e configurazione. */
     ORDER_CLERK(EnumSet.of(Permission.ORDERS_MANAGE, Permission.QUOTES_MANAGE, Permission.SUPPORT_MANAGE)),
-    WAREHOUSE_KEEPER(EnumSet.of(Permission.INVENTORY_MANAGE)),
+    WAREHOUSE_KEEPER(EnumSet.of(Permission.INVENTORY_MANAGE, Permission.EQUIPMENT_MANAGE)),
     /** Fatture, corrispettivi e report. */
     ACCOUNTANT(EnumSet.of(
             Permission.INVOICES_MANAGE,
@@ -80,12 +82,17 @@ public enum SystemRole {
             Permission.PERSONNEL_MANAGE,
             Permission.SALARIES_MANAGE,
             Permission.ABSENCES_OWN,
+            Permission.EQUIPMENT_OWN,
             Permission.TIMESHEET_OWN)),
     /** Offerte, commesse e approvazioni del proprio gruppo: vede le tariffe, non gli stipendi. */
     PROJECT_LEAD(EnumSet.of(
-            Permission.CONSULTING_LEAD, Permission.TEAM_APPROVE, Permission.ABSENCES_OWN, Permission.TIMESHEET_OWN)),
-    /** Solo la propria area: ore, ferie e permessi. */
-    CONSULTANT(EnumSet.of(Permission.ABSENCES_OWN, Permission.TIMESHEET_OWN));
+            Permission.CONSULTING_LEAD,
+            Permission.TEAM_APPROVE,
+            Permission.ABSENCES_OWN,
+            Permission.EQUIPMENT_OWN,
+            Permission.TIMESHEET_OWN)),
+    /** Solo la propria area: ore, ferie, permessi e dotazioni. */
+    CONSULTANT(EnumSet.of(Permission.ABSENCES_OWN, Permission.EQUIPMENT_OWN, Permission.TIMESHEET_OWN));
 
     private final Set<Permission> permissions;
 

@@ -11,10 +11,13 @@ import { filter, map, startWith } from 'rxjs';
 import { AuthSession } from '@core/auth/auth-session';
 import {
   AGENDA_PERMISSIONS,
+  APPROVAL_PERMISSIONS,
+  AREA_PERMISSIONS,
   CONSULTING_PERMISSIONS,
   ECOMMERCE_PERMISSIONS,
   billsServicesOnly,
   canManageSalon as salonAdminAllowed,
+  worksOnSales,
 } from '@core/auth/home-path';
 import { ThemeService } from '@core/theme/theme.service';
 import { LayoutRouteData } from '@layout/layout-route-data';
@@ -40,6 +43,10 @@ export class ClassicoLayout {
 
   /** Catalogo e negozio online stanno insieme sotto "E-commerce". */
   protected readonly ecommercePermissions = ECOMMERCE_PERMISSIONS;
+  protected readonly areaPermissions = AREA_PERMISSIONS;
+  protected readonly approvalPermissions = APPROVAL_PERMISSIONS;
+  /** Senza negozio il catalogo serve solo a descrivere le dotazioni. */
+  protected readonly sales = () => worksOnSales(this.session);
   protected readonly consultingPermissions = CONSULTING_PERMISSIONS;
   /** Chi fattura solo consulenza non ha una sezione E-commerce: gli basta la fatturazione. */
   protected readonly servicesOnly = () => billsServicesOnly(this.session);

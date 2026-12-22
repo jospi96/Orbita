@@ -165,7 +165,22 @@ export const PERMISSION_LABELS: Record<
   TEAM_APPROVE: {
     area: 'Personale',
     label: 'Approvazioni del gruppo',
-    hint: 'Rispondere a ore e assenze di chi dipende da sé.',
+    hint: 'Rispondere a ore, assenze e richieste di hardware e licenze di chi dipende da sé.',
+  },
+  EQUIPMENT_OWN: {
+    area: 'Personale',
+    label: 'Le proprie dotazioni',
+    hint: 'Chiedere hardware e licenze e vedere quello che si ha in uso.',
+  },
+  EQUIPMENT_MANAGE: {
+    area: 'Personale',
+    label: 'Consegna delle dotazioni',
+    hint: 'Consegnare e ritirare hardware e licenze, gestire posti e rinnovi.',
+  },
+  EQUIPMENT_AUTHORIZE: {
+    area: 'Personale',
+    label: 'Secondo via libera alle spese',
+    hint: 'Rispondere alle richieste sopra il limite di spesa e cambiare il limite.',
   },
   CONSULTING_MANAGE: {
     area: 'Consulenza',
@@ -218,14 +233,17 @@ export const ROLE_LABELS: Record<SystemRole, { label: string; hint: string }> = 
     hint: 'Negozio, catalogo, magazzino, report e assistenza.',
   },
   ORDER_CLERK: { label: 'Addetto ordini', hint: 'Ordini, resi, preventivi e assistenza.' },
-  WAREHOUSE_KEEPER: { label: 'Magazziniere', hint: 'Giacenze, movimenti e fornitori.' },
+  WAREHOUSE_KEEPER: { label: 'Magazziniere', hint: 'Giacenze, movimenti, fornitori e dotazioni.' },
   ACCOUNTANT: { label: 'Contabile', hint: 'Fatture, corrispettivi e report.' },
   HUMAN_RESOURCES: { label: 'Risorse umane', hint: 'Persone, contratti e stipendi.' },
   PROJECT_LEAD: {
     label: 'Responsabile di commessa',
     hint: 'Offerte, commesse e approvazioni del proprio gruppo, senza stipendi.',
   },
-  CONSULTANT: { label: 'Consulente', hint: 'Solo la propria area: ore, ferie e permessi.' },
+  CONSULTANT: {
+    label: 'Consulente',
+    hint: 'Solo la propria area: ore, ferie, permessi e dotazioni.',
+  },
 };
 
 /** Nomi dei profili di un utente, predefiniti e personalizzati, per gli elenchi. */

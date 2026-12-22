@@ -70,5 +70,8 @@ export { PersonaleContrattiNazionaliService } from './services/personale-contrat
 export { PersonaleFerieECalendarioService } from './services/personale-ferie-e-calendario.service';
 export { PersonaleService } from './services/personale.service';
 export { PersonaleStipendiService } from './services/personale-stipendi.service';
+export { PersonaleDotazioniService } from './services/personale-dotazioni.service';
 export { PersonaleAreaPersonaleService } from './services/personale-area-personale.service';
+export { PersonaleLeMieDotazioniService } from './services/personale-le-mie-dotazioni.service';
 export { PersonaleApprovazioniService } from './services/personale-approvazioni.service';
+export { PersonaleApprovazioneDelleDotazioniService } from './services/personale-approvazione-delle-dotazioni.service';
