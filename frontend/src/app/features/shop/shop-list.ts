@@ -108,12 +108,16 @@ const PAGE_SIZE = 12;
         </div>
       </aside>
       <section>
-        <p class="muted">{{ shop.t('{0} prodotti', total()) }}</p>
+        @if (products()) {
+          <p class="muted">{{ shop.t('{0} prodotti', total()) }}</p>
+        }
         <div class="grid">
           @for (p of products(); track p.id) {
             <app-shop-card [product]="p" />
           } @empty {
-            <p class="muted">{{ shop.t('Nessun prodotto trovato.') }}</p>
+            @if (products()) {
+              <p class="muted">{{ shop.t('Nessun prodotto trovato.') }}</p>
+            }
           }
         </div>
         @if (pages() > 1) {
@@ -210,7 +214,8 @@ export class ShopList {
   protected readonly page = signal(0);
   /** Su telefono i filtri partono chiusi, per vedere subito i prodotti. */
   protected readonly filtersOpen = signal(false);
-  protected readonly products = signal<ShopProduct[]>([]);
+  /** Nullo finché il server non risponde. */
+  protected readonly products = signal<ShopProduct[] | null>(null);
   protected readonly total = signal(0);
   protected readonly filters = signal<PublicFilters | null>(null);
   protected readonly error = signal<string | null>(null);
