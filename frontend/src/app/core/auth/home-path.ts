@@ -8,24 +8,39 @@ export const AGENDA_PERMISSIONS: readonly Permission[] = [
   'AGENDA_EDIT_OWN',
 ];
 
-/** Sezione E-commerce: catalogo (prodotti ed estensioni), negozio online, fatturazione e report. */
+/** Sezione E-commerce: catalogo (prodotti ed estensioni), negozio online, fatturazione, report, marketing e integrazioni. */
 export const CATALOG_PERMISSIONS: readonly Permission[] = ['PRODUCTS_MANAGE', 'EXTENSIONS_MANAGE'];
+/** Schede del negozio online: ognuna ha il suo permesso, ne basta uno per aprire la pagina. */
+export const SHOP_PERMISSIONS: readonly Permission[] = [
+  'ORDERS_MANAGE',
+  'QUOTES_MANAGE',
+  'DISCOUNTS_MANAGE',
+  'STOREFRONT_MANAGE',
+];
 export const ECOMMERCE_PERMISSIONS: readonly Permission[] = [
   ...CATALOG_PERMISSIONS,
-  'STOREFRONT_MANAGE',
+  ...SHOP_PERMISSIONS,
   'INVOICES_READ',
   'REPORTS_VIEW',
+  'MARKETING_MANAGE',
+  'INTEGRATIONS_MANAGE',
 ];
 
-/** Prima pagina della sezione E-commerce che l'utente puo' aprire: negozio, catalogo, fatturazione o report. */
+/** Prima pagina della sezione E-commerce che l'utente puo' aprire: negozio, catalogo, fatturazione, report, marketing o integrazioni. */
 export function ecommerceHome(session: AuthSession): string {
-  if (session.can('STOREFRONT_MANAGE')) {
+  if (session.canAny(SHOP_PERMISSIONS)) {
     return '/ecommerce/negozio';
   }
   if (session.canAny(CATALOG_PERMISSIONS)) {
     return '/ecommerce/catalogo';
   }
-  return session.can('INVOICES_READ') ? '/ecommerce/fatturazione' : '/ecommerce/report';
+  if (session.can('INVOICES_READ')) {
+    return '/ecommerce/fatturazione';
+  }
+  if (session.can('REPORTS_VIEW')) {
+    return '/ecommerce/report';
+  }
+  return session.can('MARKETING_MANAGE') ? '/ecommerce/marketing' : '/ecommerce/integrazioni';
 }
 
 /**
@@ -45,17 +60,19 @@ export function homePath(session: AuthSession): string {
   if (session.can('INVENTORY_MANAGE')) {
     return '/magazzino';
   }
-  return canManageSalon(session) ? '/gestione' : '/prenota';
+  if (canManageSalon(session)) {
+    return '/gestione';
+  }
+  return session.can('USERS_MANAGE') ? '/utenti' : '/account';
 }
 
-/**
- * Gestione salone (servizi, staff, orari): serve l'agenda. LOCATIONS_CONFIGURE da solo non basta,
- * perche' lo ha anche l'amministratore di un negozio.
- */
+/** Permessi della gestione salone (servizi, staff, orari): esistono solo con il modulo Agenda. */
+const SALON_PERMISSIONS: readonly Permission[] = [
+  'CATALOG_CONFIGURE',
+  'STAFF_MANAGE',
+  'LOCATIONS_CONFIGURE',
+];
+
 export function canManageSalon(session: AuthSession): boolean {
-  return (
-    session.superAdmin() ||
-    (session.canAny(AGENDA_PERMISSIONS) &&
-      session.canAny(['CATALOG_CONFIGURE', 'STAFF_MANAGE', 'LOCATIONS_CONFIGURE']))
-  );
+  return session.superAdmin() || session.canAny(SALON_PERMISSIONS);
 }

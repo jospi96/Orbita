@@ -17,7 +17,7 @@ import { DOCUMENT_TYPE_LABELS, SDI_STATUS_LABELS } from '@shared/util/billing-la
 import { Downloads } from '@shared/util/download';
 import { formatDate, formatDateTime, formatMoney } from '@shared/util/format';
 import { Observable } from 'rxjs';
-import { cleanRecipient, RecipientForm } from './recipient-form';
+import { cleanRecipient, RecipientForm } from '@shared/components/recipient-form/recipient-form';
 
 type Outcome = Exclude<DocumentResponse['sdiStatus'], 'READY' | 'SENT'>;
 

@@ -49,6 +49,17 @@ class PreAuthorizeAuthoritiesTest {
         assertThat(unknown).isEmpty();
     }
 
+    /** Un permesso proposto nei profili ma che nessun endpoint controlla darebbe una falsa sicurezza. */
+    @Test
+    void everyPermissionOfferedInProfilesIsChecked() {
+        String all = String.join(" ", expressions());
+        assertThat(Stream.of(Permission.values()).filter(Permission::assignable))
+                .allSatisfy(permission -> assertThat(all).contains("'" + permission.name() + "'"));
+        assertThat(Stream.of(Permission.values()).filter(permission -> !permission.assignable()))
+                .as("ora sono controllati: toglierli da NOT_IN_USE")
+                .allSatisfy(permission -> assertThat(all).doesNotContain("'" + permission.name() + "'"));
+    }
+
     private static List<String> expressions() {
         List<String> expressions = new ArrayList<>();
         new ClassFileImporter()

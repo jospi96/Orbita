@@ -24,4 +24,6 @@ public record OrderSummaryResponse(
         DeliveryMethod deliveryMethod,
         boolean invoiceRequested,
         boolean paid,
-        OrderChannel channel) {}
+        OrderChannel channel,
+        @Nullable MarketplaceInfo marketplace,
+        boolean toComplete) {}

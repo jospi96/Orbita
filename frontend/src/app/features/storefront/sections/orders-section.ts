@@ -1,6 +1,15 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import {
+  MarketplaceOption,
   OrderPageResponse,
   OrderSummaryResponse,
   PickingListResponse,
@@ -18,6 +27,8 @@ import { PickingList } from './picking-list';
 
 type Status = OrderSummaryResponse['status'];
 
+const CHANNELS: readonly OrderSummaryResponse['channel'][] = ['SHOP', 'QUOTE', 'MARKETPLACE'];
+
 /** Ordini del negozio: elenco filtrabile, dettaglio con le azioni e lista di prelievo. */
 @Component({
   selector: 'app-orders-section',
@@ -30,13 +41,38 @@ type Status = OrderSummaryResponse['status'];
         <app-alert>{{ message }}</app-alert>
       }
       <form class="filters" (ngSubmit)="load(0)">
-        <input name="q" placeholder="Numero, email o cognome" [(ngModel)]="q" />
-        <select name="status" [(ngModel)]="status" (ngModelChange)="load(0)">
+        <input name="q" placeholder="Numero, email o cognome" aria-label="Cerca" [(ngModel)]="q" />
+        <select name="status" aria-label="Stato" [(ngModel)]="status" (ngModelChange)="load(0)">
           <option value="">Tutti gli stati</option>
           @for (s of statuses; track s) {
             <option [value]="s">{{ label(s) }}</option>
           }
         </select>
+        <select name="origin" aria-label="Origine" [(ngModel)]="origin" (ngModelChange)="load(0)">
+          <option value="">Tutte le origini</option>
+          <option value="SHOP">Negozio online</option>
+          <option value="QUOTE">Preventivi</option>
+          @if (marketplaces().length) {
+            <option value="MARKETPLACE">Tutti i marketplace</option>
+          }
+          @for (m of marketplaces(); track m.code) {
+            <option [value]="m.code">{{ m.name }}</option>
+          }
+        </select>
+        @if (marketplaces().length) {
+          <label class="check">
+            <input
+              type="checkbox"
+              name="toComplete"
+              [(ngModel)]="toComplete"
+              (ngModelChange)="load(0)"
+            />
+            Da completare
+            @if (waiting()) {
+              ({{ waiting() }})
+            }
+          </label>
+        }
         <button class="btn btn--ghost" type="submit">Cerca</button>
         <button class="btn btn--ghost" type="button" (click)="loadPicking()">
           Lista di prelievo
@@ -64,15 +100,26 @@ type Status = OrderSummaryResponse['status'];
                 @if (o.channel === 'QUOTE') {
                   <span class="badge">Preventivo</span>
                 }
+                @if (o.marketplace; as m) {
+                  <span class="badge">{{ m.name }}</span>
+                  <br /><span class="muted">{{ m.orderId }}</span>
+                }
               </td>
               <td>{{ date(o.placedAt) }}</td>
               <td>
-                {{ o.customerName }}<br /><span class="muted">{{ o.email }}</span>
+                {{ o.customerName || 'Cliente non comunicato' }}<br /><span class="muted">{{
+                  o.email
+                }}</span>
               </td>
               <td>{{ money(o.total, o.currency) }}</td>
               <td>{{ o.paymentMethod }}</td>
               <td>
-                <span [class]="badges[o.status]">{{ o.statusName ?? label(o.status) }}</span>
+                @if (!(o.toComplete && o.status === 'PENDING_PAYMENT')) {
+                  <span [class]="badges[o.status]">{{ o.statusName ?? label(o.status) }}</span>
+                }
+                @if (o.toComplete) {
+                  <span class="badge badge--warning">Da completare</span>
+                }
                 @if (!o.paid && o.status !== 'PENDING_PAYMENT' && o.status !== 'CANCELLED') {
                   <span class="badge badge--warning">Da incassare</span>
                 }
@@ -117,12 +164,18 @@ type Status = OrderSummaryResponse['status'];
       <app-order-detail
         class="detail"
         [orderId]="id"
-        (changed)="load(page()?.page ?? 0)"
+        (changed)="reload()"
         (closed)="selected.set(null)"
       />
     }
   `,
   styles: `
+    td .badge {
+      margin-right: 0.3rem;
+    }
+    td strong {
+      margin-right: 0.4rem;
+    }
     .filters {
       display: flex;
       gap: 0.6rem;
@@ -162,11 +215,25 @@ export class OrdersSection implements OnInit {
   protected readonly statuses = Object.keys(ORDER_STATUS_LABELS) as Status[];
   protected readonly money = formatMoney;
   protected readonly date = formatDateTime;
+  protected readonly marketplaces = signal<MarketplaceOption[]>([]);
+  /** Ordini dei marketplace a cui manca qualcosa. */
+  protected readonly waiting = computed(() =>
+    this.marketplaces().reduce((sum, m) => sum + m.toComplete, 0),
+  );
   protected q = '';
+  /** Canale, oppure codice di un marketplace: da Integrazioni si arriva con uno gia' scelto. */
+  protected origin = inject(ActivatedRoute).snapshot.queryParamMap.get('marketplace') ?? '';
+  protected toComplete = false;
   protected status: Status | '' = '';
 
   ngOnInit(): void {
     this.load(0);
+    this.loadMarketplaces();
+  }
+
+  protected reload(): void {
+    this.load(this.page()?.page ?? 0);
+    this.loadMarketplaces();
   }
 
   protected label(status: Status): string {
@@ -174,10 +241,14 @@ export class OrdersSection implements OnInit {
   }
 
   protected load(page: number): void {
+    const channel = CHANNELS.find((c) => c === this.origin);
     this.api
       .shopOrderAdminOrders({
         q: this.q || undefined,
         status: this.status || undefined,
+        channel,
+        marketplace: channel ? undefined : this.origin || undefined,
+        toComplete: this.toComplete || undefined,
         page,
         size: 20,
       })
@@ -185,6 +256,13 @@ export class OrdersSection implements OnInit {
         next: (result) => this.page.set(result),
         error: (e: unknown) => this.error.set(problemMessage(e)),
       });
+  }
+
+  private loadMarketplaces(): void {
+    this.fulfillment.shopFulfillmentMarketplaces().subscribe({
+      next: (found) => this.marketplaces.set(found),
+      error: (e: unknown) => this.error.set(problemMessage(e)),
+    });
   }
 
   /** Merce da prelevare per tutti gli ordini pagati o in preparazione. */

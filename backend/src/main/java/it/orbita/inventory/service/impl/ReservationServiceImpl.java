@@ -91,6 +91,7 @@ class ReservationServiceImpl implements ReservationService {
         wanted.forEach((variantId, quantity) -> lines.addAll(allocate(snapshots.get(variantId), quantity, online)));
         StockReservation saved = reservations.save(new StockReservation(reference, expiresAt, lines));
         snapshots.values().forEach(ledger::warnIfLow);
+        wanted.keySet().forEach(ledger::changed);
         return saved;
     }
 
@@ -145,6 +146,10 @@ class ReservationServiceImpl implements ReservationService {
         StockReservation reservation = find(id);
         requireActive(reservation);
         reservation.release();
+        reservation.getLines().stream()
+                .map(ReservationLine::getVariantId)
+                .distinct()
+                .forEach(ledger::changed);
         return toResponse(reservation);
     }
 

@@ -168,7 +168,8 @@ class NotificationServiceImpl implements NotificationService {
                     recipient(notification),
                     notification.getSubject(),
                     notification.getBody(),
-                    attachment(notification)));
+                    attachment(notification),
+                    html(notification)));
             notification.markSent(now);
         } catch (RuntimeException ex) {
             log.warn("Invio della notifica {} fallito", notification.getId(), ex);
@@ -181,6 +182,11 @@ class NotificationServiceImpl implements NotificationService {
         return attachment == null
                 ? null
                 : new OutgoingMessage.File(attachment.getName(), attachment.getMediaType(), attachment.getContent());
+    }
+
+    private static OutgoingMessage.@Nullable Html html(Notification notification) {
+        String content = notification.getHtml();
+        return content == null ? null : new OutgoingMessage.Html(content, notification.getUnsubscribeUrl());
     }
 
     private OutgoingMessage.Recipient recipient(Notification notification) {

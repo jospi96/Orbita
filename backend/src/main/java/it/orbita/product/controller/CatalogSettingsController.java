@@ -31,6 +31,7 @@ class CatalogSettingsController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyAuthority('PRODUCTS_MANAGE', 'STOREFRONT_MANAGE')")
     @Operation(summary = "Lingue del catalogo")
     CatalogSettingsResponse get() {
         return settings.get();

@@ -28,6 +28,9 @@ public interface StockService {
     /** Situazione per variante, con la ricerca del catalogo; {@code page} parte da 0. */
     StockPageResponse overview(@Nullable String query, int page, int size);
 
+    /** Situazione di una sola variante. */
+    StockRowResponse row(UUID variantId);
+
     InventorySummaryResponse summary();
 
     /** Costo medio ponderato in euro delle varianti che ne hanno uno. */

@@ -63,17 +63,24 @@ public final class ShopScenario {
                 tenant,
                 "PRODUCTS_MANAGE",
                 "STOREFRONT_MANAGE",
+                "ORDERS_MANAGE",
+                "QUOTES_MANAGE",
+                "DISCOUNTS_MANAGE",
                 "EXTENSIONS_MANAGE",
                 "INVENTORY_MANAGE",
                 "INVOICES_READ",
                 "INVOICES_MANAGE",
-                "REPORTS_VIEW");
+                "REPORTS_VIEW",
+                "MARKETING_MANAGE",
+                "INTEGRATIONS_MANAGE");
     }
 
     /** Maglietta da 20 euro (30 pezzi), spedizione in Italia a 5,90, un punto di ritiro, bonifico e contrassegno. */
     public static ShopScenario create(MockMvc mvc, JsonMapper json, TenantService tenants) throws Exception {
         UUID tenant = tenants.create(new CreateTenantRequest(
-                        "Negozio " + UUID.randomUUID(), Sector.RETAIL, Set.of(ModuleCode.ECOMMERCE)))
+                        "Negozio " + UUID.randomUUID(),
+                        Sector.RETAIL,
+                        Set.of(ModuleCode.ECOMMERCE, ModuleCode.MARKETING)))
                 .id();
         ShopScenario shop = new ShopScenario(mvc, json, tenant);
         shop.staff(put(CATALOG + "/settings"), "{\"defaultLanguage\":\"it\",\"languages\":[\"it\"]}")

@@ -15,17 +15,20 @@ import {
   NegozioOnlineEvasioneEResiService,
   NegozioOnlineOrdiniESpedizioniService,
 } from '@core/api/generated/services';
+import { AuthSession } from '@core/auth/auth-session';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { formatDateTime, formatMoney } from '@shared/util/format';
 import { ORDER_STATUS_LABELS } from '@shared/util/order-status';
 import { RETURN_STATUS_LABELS } from '@shared/util/return-status';
 import { Observable, switchMap } from 'rxjs';
+import { OrderBilling } from './order-billing';
+import { OrderCompletion } from './order-completion';
 
 /** Dettaglio di un ordine: dati, avanzamento, spedizione, numeri di serie, rimborsi e storico. */
 @Component({
   selector: 'app-order-detail',
-  imports: [FormsModule, Alert],
+  imports: [FormsModule, Alert, OrderBilling, OrderCompletion],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (error(); as message) {
@@ -40,8 +43,21 @@ import { Observable, switchMap } from 'rxjs';
             Chiudi
           </button>
         </div>
+        @if (o.marketplace; as m) {
+          <p>
+            <span class="badge">{{ m.name }}</span> Ordine {{ m.orderId }} su {{ m.name }}. Al
+            cliente scrive {{ m.name }}; spedizioni e annullamenti fatti lì arrivano qui da soli,
+            non il contrario.
+            @if (m.code === 'MARKETPLACE_AMAZON') {
+              I rimborsi fatti su Amazon vanno registrati anche qui.
+            }
+          </p>
+        }
         <p>
-          {{ o.firstName }} {{ o.lastName }} · {{ o.email }}
+          {{ (o.firstName + ' ' + o.lastName).trim() || 'Cliente non comunicato' }}
+          @if (o.email) {
+            · {{ o.email }}
+          }
           @if (o.phone) {
             · {{ o.phone }}
           }
@@ -100,9 +116,8 @@ import { Observable, switchMap } from 'rxjs';
         </table>
         @if (o.shippingAddress; as a) {
           <p>
-            Spedire a: {{ a.line }}, {{ a.postalCode }} {{ a.city }} {{ a.province }} ({{
-              a.country
-            }})
+            Spedire a: {{ a.line || 'indirizzo non comunicato' }}, {{ a.postalCode }} {{ a.city }}
+            {{ a.province }} ({{ a.country }})
           </p>
         }
         @if (o.invoice; as inv) {
@@ -125,6 +140,8 @@ import { Observable, switchMap } from 'rxjs';
             · incassato il {{ date(o.paidAt) }}
           } @else if (o.paymentDueAt) {
             · da ricevere entro il {{ date(o.paymentDueAt) }}, poi l'ordine si annulla da solo
+          } @else if (o.marketplace) {
+            · {{ d.gaps?.paid ? 'incassato da ' + o.marketplace.name : 'non ancora confermato' }}
           } @else if (d.awaitingCollection) {
             · da incassare alla consegna
           }
@@ -145,7 +162,7 @@ import { Observable, switchMap } from 'rxjs';
         }
 
         <div class="actions">
-          @if (o.status === 'PENDING_PAYMENT') {
+          @if (o.status === 'PENDING_PAYMENT' && d.gaps?.billable !== false) {
             <button class="btn btn--primary" type="button" [disabled]="busy()" (click)="markPaid()">
               Pagamento ricevuto
             </button>
@@ -211,6 +228,13 @@ import { Observable, switchMap } from 'rxjs';
           </p>
         }
       </div>
+
+      @if (o.marketplace && o.status !== 'CANCELLED') {
+        <app-order-completion [management]="d" (completed)="completed($event)" />
+      }
+      @if (o.paidAt && seesInvoices) {
+        <app-order-billing [order]="o" />
+      }
 
       @if (canShip()) {
         <form class="card stack" (ngSubmit)="ship()">
@@ -382,6 +406,7 @@ import { Observable, switchMap } from 'rxjs';
 export class OrderDetail {
   private readonly orders = inject(NegozioOnlineOrdiniESpedizioniService);
   private readonly api = inject(NegozioOnlineEvasioneEResiService);
+  protected readonly seesInvoices = inject(AuthSession).can('INVOICES_READ');
 
   readonly orderId = input.required<string>();
   readonly closed = output();
@@ -423,6 +448,10 @@ export class OrderDetail {
   protected readonly statusLabel = computed(() => {
     const d = this.data();
     const custom = d?.customStatuses.find((s) => s.id === d.customStatusId);
+    // Il marketplace ha già incassato: ciò che manca sono i dati, non il pagamento.
+    if (d?.gaps?.paid && !d.gaps.billable) {
+      return 'Da completare';
+    }
     return custom?.name ?? (d ? ORDER_STATUS_LABELS[d.order.status] : '');
   });
 
@@ -443,6 +472,12 @@ export class OrderDetail {
 
   protected returnLabel(status: OrderManagementResponse['returns'][number]['status']): string {
     return RETURN_STATUS_LABELS[status];
+  }
+
+  /** I dati mancanti sono stati salvati: l'ordine puo' essere andato avanti da solo. */
+  protected completed(data: OrderManagementResponse): void {
+    this.data.set(data);
+    this.changed.emit();
   }
 
   protected markPaid(): void {

@@ -55,6 +55,8 @@ import it.orbita.agenda.service.scheduling.SlotFinder.TimeWindow;
 import it.orbita.customer.dto.CustomerContact;
 import it.orbita.customer.service.CustomerService;
 import it.orbita.shared.exception.BusinessRuleException;
+import it.orbita.shared.exception.CommonErrorCode;
+import it.orbita.shared.exception.OrbitaException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.util.TimeUtils;
 import it.orbita.tenant.dto.LocationResponse;
@@ -232,6 +234,20 @@ class BookingServiceImpl implements BookingService {
                                     .toList());
                 })
                 .toList();
+    }
+
+    @Override
+    public void requireOwnAppointment(UUID appointmentId, UUID userId) {
+        requireOwnOperator(find(appointmentId).getOperatorId(), userId);
+    }
+
+    @Override
+    public void requireOwnOperator(UUID operatorId, UUID userId) {
+        if (operators.findByUserId(userId).stream()
+                .noneMatch(operator -> operator.getId().equals(operatorId))) {
+            throw new OrbitaException(
+                    CommonErrorCode.ACCESS_DENIED, "Puoi lavorare solo sugli appuntamenti della tua agenda");
+        }
     }
 
     @Override

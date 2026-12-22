@@ -21,6 +21,9 @@
     @if (canManageSalon()) {
       <a routerLink="/gestione" routerLinkActive="active">Gestione</a>
     }
+    @if (session.can('USERS_MANAGE')) {
+      <a routerLink="/utenti" routerLinkActive="active">Utenti</a>
+    }
     @if (session.superAdmin()) {
       <a routerLink="/impostazioni" routerLinkActive="active">Impostazioni</a>
     }
@@ -30,7 +33,7 @@
       <app-tenant-switcher />
     }
     @if (session.user(); as user) {
-      <span class="user">{{ user.displayName }}</span>
+      <a class="user" routerLink="/account" title="Il mio account">{{ user.displayName }}</a>
       <button type="button" class="btn btn--ghost" (click)="logout()">Esci</button>
     } @else {
       <a routerLink="/login" routerLinkActive="active">Accedi</a>

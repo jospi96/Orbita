@@ -5,5 +5,16 @@ export interface CreateUserRequest {
   displayName: string;
   email: string;
   password?: string;
-  roles: Array<'ADMIN' | 'MANAGER' | 'OPERATOR'>;
+  phone?: string;
+  profileIds?: Array<string>;
+  roles?: Array<
+    | 'ADMIN'
+    | 'MANAGER'
+    | 'OPERATOR'
+    | 'RECEPTIONIST'
+    | 'SHOP_MANAGER'
+    | 'ORDER_CLERK'
+    | 'WAREHOUSE_KEEPER'
+    | 'ACCOUNTANT'
+  >;
 }

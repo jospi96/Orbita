@@ -29,7 +29,7 @@ import it.orbita.shared.web.ApiPaths;
 @RestController
 @RequestMapping(ApiPaths.SHOP_ADMIN)
 @Tag(name = "Negozio online - Sconti")
-@PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
+@PreAuthorize("hasAuthority('DISCOUNTS_MANAGE')")
 class DiscountAdminController {
 
     private final DiscountAdminService discounts;

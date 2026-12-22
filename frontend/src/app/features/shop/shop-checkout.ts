@@ -25,6 +25,7 @@ import { savePaymentAction } from './online-payment';
 import { ShopAccountState } from './shop-account.state';
 import { ShopAddressFields } from './shop-address-fields';
 import { ShopInvoiceFields } from './shop-invoice-fields';
+import { ShopNewsletterState } from './shop-newsletter.state';
 import { ShopState } from './shop.state';
 
 /**
@@ -62,7 +63,13 @@ import { ShopState } from './shop.state';
               </p>
             }
             <label class="field"
-              >Email <input name="email" type="email" required [(ngModel)]="email"
+              >Email
+              <input
+                name="email"
+                type="email"
+                required
+                [(ngModel)]="email"
+                (change)="updateReminder()"
             /></label>
             <div class="row">
               <label class="field"
@@ -93,6 +100,23 @@ import { ShopState } from './shop.state';
                     [(ngModel)]="password"
                 /></label>
               }
+            }
+            @if (emails.info().cartReminders && !account.loggedIn()) {
+              <label class="choice">
+                <input
+                  type="checkbox"
+                  name="cartReminder"
+                  [(ngModel)]="cartReminder"
+                  (change)="updateReminder()"
+                />
+                Se non completo l'ordine ricordamelo via email
+              </label>
+            }
+            @if (emails.info().newsletter) {
+              <label class="choice">
+                <input type="checkbox" name="wantsNewsletter" [(ngModel)]="wantsNewsletter" />
+                Voglio ricevere novità e offerte via email
+              </label>
             }
           </fieldset>
 
@@ -368,6 +392,7 @@ import { ShopState } from './shop.state';
 export class ShopCheckoutPage implements OnInit {
   protected readonly shop = inject(ShopState);
   protected readonly account = inject(ShopAccountState);
+  protected readonly emails = inject(ShopNewsletterState);
   private readonly api = inject(NegozioOnlineService);
   private readonly router = inject(Router);
 
@@ -386,6 +411,8 @@ export class ShopCheckoutPage implements OnInit {
 
   protected email = '';
   protected wantsAccount = false;
+  protected cartReminder = false;
+  protected wantsNewsletter = false;
   protected password = '';
   protected firstName = '';
   protected lastName = '';
@@ -431,6 +458,11 @@ export class ShopCheckoutPage implements OnInit {
   }
 
   ngOnInit(): void {
+    const code = this.shop.savedCode();
+    if (code) {
+      this.discountInput = code;
+      this.discountCode.set(code);
+    }
     this.start();
   }
 
@@ -499,6 +531,27 @@ export class ShopCheckoutPage implements OnInit {
     this.refreshQuote();
   }
 
+  /** Tiene aggiornata l'email del promemoria; senza consenso non se ne salva nessuna. */
+  protected updateReminder(): void {
+    const token = this.checkout()?.cart.token;
+    if (!token || !this.emails.info().cartReminders) {
+      return;
+    }
+    const email = this.email.trim();
+    const allowed = this.cartReminder && email.includes('@');
+    this.api
+      .publicShopSetContact({
+        token,
+        body: {
+          allowed,
+          email: allowed ? email : undefined,
+          firstName: this.firstName || undefined,
+        },
+      })
+      // Il promemoria e' un servizio in piu': se non riesce il pagamento va avanti.
+      .subscribe({ error: () => undefined });
+  }
+
   protected place(): void {
     const c = this.checkout();
     const quote = this.quote();
@@ -545,6 +598,17 @@ export class ShopCheckoutPage implements OnInit {
       next: (order) => {
         this.busy.set(false);
         this.shop.reloadCart();
+        if (this.wantsNewsletter) {
+          this.emails
+            .subscribe({
+              email: this.email,
+              firstName: this.firstName,
+              language: this.shop.language() ?? undefined,
+              fromCheckout: true,
+              consent: true,
+            })
+            .subscribe({ error: () => undefined });
+        }
         const action = order.paymentAction ?? {};
         if (action['provider'] === 'paypal' && action['redirectUrl']) {
           // Il cliente approva su PayPal e torna sulla pagina dell'ordine.

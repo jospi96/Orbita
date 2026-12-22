@@ -8,6 +8,7 @@ import { Observable, of, switchMap, tap } from 'rxjs';
 const LANGUAGE_KEY = 'orbita.shop.language';
 const CURRENCY_KEY = 'orbita.shop.currency';
 const CART_KEY = 'orbita.shop.cart';
+const CODE_KEY = 'orbita.shop.code';
 
 /**
  * Stato del negozio online: insegna del dominio, lingua e valuta scelte dal cliente e carrello.
@@ -76,6 +77,17 @@ export class ShopState {
   useCart(token: string): void {
     localStorage.setItem(CART_KEY, token);
     this.loadCart();
+  }
+
+  /** Codice sconto arrivato con un link: il checkout lo applica da solo in questa visita. */
+  rememberCode(code: string | null): void {
+    if (code) {
+      sessionStorage.setItem(CODE_KEY, code);
+    }
+  }
+
+  savedCode(): string | null {
+    return sessionStorage.getItem(CODE_KEY);
   }
 
   /** Dopo l'uscita dall'account si riparte con un carrello vuoto. */

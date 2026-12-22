@@ -14,6 +14,8 @@ import { NegozioOnlineService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { Icon } from '@shared/ui/icon/icon';
+import { Stars } from '@shared/ui/stars/stars';
+import { ShopReviews } from './shop-reviews';
 import { ShopState } from './shop.state';
 
 const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
@@ -26,7 +28,7 @@ const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
 /** Scheda prodotto: foto, scelta delle opzioni (taglia, colore...), disponibilita' e carrello. */
 @Component({
   selector: 'app-shop-product',
-  imports: [FormsModule, RouterLink, Alert, Icon],
+  imports: [FormsModule, RouterLink, Alert, Icon, ShopReviews, Stars],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (error(); as message) {
@@ -66,6 +68,14 @@ const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
               <div class="muted">{{ p.brand }}</div>
             }
             <h1>{{ p.title }}</h1>
+            @if (p.rating) {
+              <div>
+                <app-stars [rating]="p.rating" />
+                <span class="muted"
+                  >{{ p.reviewCount }} {{ p.reviewCount === 1 ? 'recensione' : 'recensioni' }}</span
+                >
+              </div>
+            }
           </div>
           <div class="price">{{ price() }}</div>
           @for (attr of attributes(); track attr.id) {
@@ -110,6 +120,9 @@ const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
           }
         </div>
       </div>
+      @if (p.reviewCount) {
+        <app-shop-reviews [code]="p.code" [rating]="p.rating" />
+      }
     }
   `,
   styles: `

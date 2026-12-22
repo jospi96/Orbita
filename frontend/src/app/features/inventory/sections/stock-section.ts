@@ -357,12 +357,10 @@ export class StockSection {
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
   /**
-   * Pubblicazione online dal magazzino: solo se l'azienda ha l'e-commerce attivo
-   * (STOREFRONT_MANAGE esiste solo con il modulo) e l'utente puo' modificare i prodotti.
+   * Pubblicazione online dal magazzino: solo chi puo' modificare i prodotti, permesso che esiste solo
+   * con il modulo e-commerce attivo.
    */
-  protected readonly canPublish = computed(
-    () => this.session.can('STOREFRONT_MANAGE') && this.session.can('PRODUCTS_MANAGE'),
-  );
+  protected readonly canPublish = computed(() => this.session.can('PRODUCTS_MANAGE'));
   protected readonly columns = computed(
     () => this.warehouses().length + (this.canPublish() ? 7 : 6),
   );

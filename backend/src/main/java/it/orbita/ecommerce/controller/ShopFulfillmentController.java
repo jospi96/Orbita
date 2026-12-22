@@ -25,6 +25,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import it.orbita.ecommerce.dto.CustomOrderStatusDto;
 import it.orbita.ecommerce.dto.CustomStatusChangeRequest;
+import it.orbita.ecommerce.dto.MarketplaceOption;
+import it.orbita.ecommerce.dto.MarketplaceOrderCompletion;
+import it.orbita.ecommerce.dto.OrderArticle;
 import it.orbita.ecommerce.dto.OrderManagementResponse;
 import it.orbita.ecommerce.dto.OrderNoteRequest;
 import it.orbita.ecommerce.dto.OrderSettingsDto;
@@ -37,8 +40,10 @@ import it.orbita.ecommerce.dto.SerialSwapRequest;
 import it.orbita.ecommerce.dto.ShipmentRequest;
 import it.orbita.ecommerce.dto.ShopReturnPageResponse;
 import it.orbita.ecommerce.dto.ShopReturnResponse;
+import it.orbita.ecommerce.dto.StockGapRequest;
 import it.orbita.ecommerce.dto.VatRuleDto;
 import it.orbita.ecommerce.model.ReturnStatus;
+import it.orbita.ecommerce.service.MarketplaceOrderService;
 import it.orbita.ecommerce.service.OrderFulfillmentService;
 import it.orbita.ecommerce.service.OrderRefundService;
 import it.orbita.ecommerce.service.OrderSettingsService;
@@ -50,7 +55,7 @@ import it.orbita.shared.web.ApiPaths;
 @RestController
 @RequestMapping(ApiPaths.SHOP_ADMIN)
 @Tag(name = "Negozio online - Evasione e resi")
-@PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
+@PreAuthorize("hasAuthority('ORDERS_MANAGE')")
 class ShopFulfillmentController {
 
     private final OrderFulfillmentService fulfillment;
@@ -58,13 +63,16 @@ class ShopFulfillmentController {
     private final ShopReturnService returns;
     private final OrderSettingsService settings;
     private final VatRuleService vatRules;
+    private final MarketplaceOrderService marketplaceOrders;
 
     ShopFulfillmentController(
             OrderFulfillmentService fulfillment,
             OrderRefundService refunds,
             ShopReturnService returns,
             OrderSettingsService settings,
-            VatRuleService vatRules) {
+            VatRuleService vatRules,
+            MarketplaceOrderService marketplaceOrders) {
+        this.marketplaceOrders = marketplaceOrders;
         this.vatRules = vatRules;
         this.fulfillment = fulfillment;
         this.refunds = refunds;
@@ -88,6 +96,32 @@ class ShopFulfillmentController {
     @Operation(summary = "Aggiunge un collo spedito, con corriere e tracking, e avvisa il cliente")
     OrderManagementResponse ship(@PathVariable UUID id, @Valid @RequestBody ShipmentRequest request) {
         return fulfillment.ship(id, request);
+    }
+
+    @GetMapping("/orders/marketplaces")
+    @Operation(summary = "Marketplace da cui sono arrivati ordini, con quanti sono da completare")
+    List<MarketplaceOption> marketplaces() {
+        return marketplaceOrders.marketplaces();
+    }
+
+    @GetMapping("/orders/articles")
+    @Operation(summary = "Prodotti da abbinare a un articolo venduto su un marketplace")
+    List<OrderArticle> orderArticles(@RequestParam String q) {
+        return marketplaceOrders.articles(q);
+    }
+
+    @PutMapping("/orders/{id}/marketplace-data")
+    @Operation(summary = "Aggiunge i dati che il marketplace non ha comunicato: cliente, indirizzo, prezzi, fattura")
+    OrderManagementResponse completeMarketplaceOrder(
+            @PathVariable UUID id, @Valid @RequestBody MarketplaceOrderCompletion request) {
+        return marketplaceOrders.complete(id, request);
+    }
+
+    @PostMapping("/orders/{id}/marketplace-stock")
+    @Operation(summary = "Riprova lo scarico della merce di un marketplace, o lo segna come gia' sistemato")
+    OrderManagementResponse resolveMarketplaceStock(
+            @PathVariable UUID id, @Valid @RequestBody StockGapRequest request) {
+        return marketplaceOrders.resolveStock(id, request.unload());
     }
 
     @PutMapping("/orders/{id}/custom-status")
@@ -149,36 +183,42 @@ class ShopFulfillmentController {
     }
 
     @GetMapping("/order-settings")
+    @PreAuthorize("hasAnyAuthority('STOREFRONT_MANAGE', 'ORDERS_MANAGE')")
     @Operation(summary = "Regole di resi, account e avvisi")
     OrderSettingsDto settings() {
         return settings.get();
     }
 
     @PutMapping("/order-settings")
+    @PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
     @Operation(summary = "Cambia le regole di resi, account e avvisi")
     OrderSettingsDto updateSettings(@Valid @RequestBody OrderSettingsDto request) {
         return settings.update(request);
     }
 
     @GetMapping("/vat-rules")
+    @PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
     @Operation(summary = "Regole IVA per paese di destinazione")
     List<VatRuleDto> vatRules() {
         return vatRules.list();
     }
 
     @PutMapping("/vat-rules")
+    @PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
     @Operation(summary = "Sostituisce le regole IVA; gli ordini gia' fatti non cambiano")
     List<VatRuleDto> updateVatRules(@RequestBody @Size(max = 250) List<@Valid VatRuleDto> request) {
         return vatRules.replace(request);
     }
 
     @GetMapping("/order-statuses")
+    @PreAuthorize("hasAnyAuthority('STOREFRONT_MANAGE', 'ORDERS_MANAGE')")
     @Operation(summary = "Stati aggiunti dall'azienda")
     List<CustomOrderStatusDto> statuses() {
         return settings.statuses();
     }
 
     @PostMapping("/order-statuses")
+    @PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Aggiunge uno stato dentro uno stato base")
     CustomOrderStatusDto createStatus(@Valid @RequestBody CustomOrderStatusDto request) {
@@ -186,12 +226,14 @@ class ShopFulfillmentController {
     }
 
     @PutMapping("/order-statuses/{id}")
+    @PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
     @Operation(summary = "Modifica uno stato dell'azienda")
     CustomOrderStatusDto updateStatus(@PathVariable UUID id, @Valid @RequestBody CustomOrderStatusDto request) {
         return settings.updateStatus(id, request);
     }
 
     @DeleteMapping("/order-statuses/{id}")
+    @PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Elimina uno stato mai usato")
     void deleteStatus(@PathVariable UUID id) {

@@ -17,6 +17,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -50,6 +51,7 @@ import it.orbita.product.entity.Product;
 import it.orbita.product.entity.ProductAttribute;
 import it.orbita.product.entity.ProductTranslation;
 import it.orbita.product.entity.ProductVariant;
+import it.orbita.product.event.ProductChanged;
 import it.orbita.product.exception.ProductErrorCode;
 import it.orbita.product.mapper.ProductMapper;
 import it.orbita.product.model.ProductStatus;
@@ -58,6 +60,7 @@ import it.orbita.product.service.ProductService;
 import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
+import it.orbita.shared.tenancy.TenantContext;
 import it.orbita.shared.util.Strings;
 
 /**
@@ -81,6 +84,7 @@ class ProductServiceImpl implements ProductService {
     private final CatalogSettingsService settings;
     private final ActivityLog activities;
     private final ProductMapper mapper;
+    private final ApplicationEventPublisher events;
 
     ProductServiceImpl(
             ProductRepository products,
@@ -91,7 +95,8 @@ class ProductServiceImpl implements ProductService {
             ProductCategoryRepository categories,
             CatalogSettingsService settings,
             ProductMapper mapper,
-            ActivityLog activities) {
+            ActivityLog activities,
+            ApplicationEventPublisher events) {
         this.products = products;
         this.variants = variants;
         this.brands = brands;
@@ -101,6 +106,7 @@ class ProductServiceImpl implements ProductService {
         this.settings = settings;
         this.mapper = mapper;
         this.activities = activities;
+        this.events = events;
     }
 
     @Override
@@ -156,7 +162,7 @@ class ProductServiceImpl implements ProductService {
             variant.update(product.getCode(), request.barcode(), request.price(), true);
             variants.save(variant);
         }
-        activities.record("PRODUCT_CREATED", "Prodotto " + product.getCode() + " creato");
+        changed(product, "PRODUCT_CREATED", "Prodotto " + product.getCode() + " creato");
         return toResponse(product);
     }
 
@@ -179,7 +185,7 @@ class ProductServiceImpl implements ProductService {
                 request.deliveryExtension());
         product.replaceTranslations(translations);
         product.replaceCategories(request.categoryIdsOrEmpty());
-        activities.record("PRODUCT_CHANGED", "Prodotto " + product.getCode() + " modificato");
+        changed(product, "PRODUCT_CHANGED", "Prodotto " + product.getCode() + " modificato");
         return toResponse(product);
     }
 
@@ -193,8 +199,10 @@ class ProductServiceImpl implements ProductService {
                     ProductErrorCode.NOT_PUBLISHABLE, "Per metterlo in vendita serve almeno una variante attiva");
         }
         product.changeStatus(request.status());
-        activities.record(
-                "PRODUCT_STATUS_CHANGED", "Prodotto " + product.getCode() + " " + statusName(request.status()));
+        changed(
+                product,
+                "PRODUCT_STATUS_CHANGED",
+                "Prodotto " + product.getCode() + " " + statusName(request.status()));
         return toResponse(product);
     }
 
@@ -234,7 +242,7 @@ class ProductServiceImpl implements ProductService {
                 variants.save(new ProductVariant(product.getId(), product.getBrandId(), code, request.price(), ids));
             }
         }
-        activities.record("PRODUCT_CHANGED", "Varianti del prodotto " + product.getCode() + " generate");
+        changed(product, "PRODUCT_CHANGED", "Varianti del prodotto " + product.getCode() + " generate");
         return toResponse(product);
     }
 
@@ -279,7 +287,7 @@ class ProductServiceImpl implements ProductService {
         variant.update(request.code().trim(), request.barcode(), request.price(), true);
         variant.setWeightGrams(request.weightGrams());
         variants.save(variant);
-        activities.record("PRODUCT_CHANGED", "Variante " + variant.getCode() + " aggiunta a " + product.getCode());
+        changed(product, "PRODUCT_CHANGED", "Variante " + variant.getCode() + " aggiunta a " + product.getCode());
         return toVariantResponse(variant, valuesById(variant.getValueIds()), attributeOrder(product));
     }
 
@@ -293,7 +301,8 @@ class ProductServiceImpl implements ProductService {
         requireUniqueVariantCode(variant.getBrandId(), request.code().trim(), variantId);
         variant.update(request.code().trim(), request.barcode(), request.price(), request.active());
         variant.setWeightGrams(request.weightGrams());
-        activities.record(
+        changed(
+                product,
                 "PRODUCT_CHANGED",
                 "Variante " + variant.getCode() + " modificata, prezzo "
                         + variant.getPrice().toPlainString());
@@ -301,6 +310,12 @@ class ProductServiceImpl implements ProductService {
     }
 
     // --- regole -------------------------------------------------------------------------------
+
+    /** Annota la modifica e avvisa gli altri moduli (webhook e marketplace). */
+    private void changed(Product product, String action, String summary) {
+        activities.record(action, summary);
+        events.publishEvent(new ProductChanged(TenantContext.require(), product.getId()));
+    }
 
     private Product find(UUID id) {
         return products.findById(id).orElseThrow(() -> new ResourceNotFoundException("Prodotto", id));

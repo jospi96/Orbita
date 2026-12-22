@@ -2,6 +2,7 @@ package it.orbita.ecommerce.service;
 
 import java.util.UUID;
 
+import it.orbita.ecommerce.dto.CartContactRequest;
 import it.orbita.ecommerce.dto.CartCreateRequest;
 import it.orbita.ecommerce.dto.CartPreferencesRequest;
 import it.orbita.ecommerce.dto.ShopCart;
@@ -17,6 +18,9 @@ public interface ShopCartService {
     ShopCart setLine(String domain, String token, UUID variantId, int quantity);
 
     ShopCart setPreferences(String domain, String token, CartPreferencesRequest request);
+
+    /** L'ospite lascia (o toglie) l'email a cui ricordargli il carrello, dopo averlo accettato al checkout. */
+    void setContact(String domain, String token, CartContactRequest request, String clientIp);
 
     /** Cancella i carrelli scaduti di tutte le aziende; restituisce quanti ne ha tolti. */
     long deleteExpired();

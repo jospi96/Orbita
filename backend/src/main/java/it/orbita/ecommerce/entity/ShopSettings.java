@@ -62,6 +62,17 @@ public class ShopSettings extends TenantScopedEntity {
     @Column(name = "notify_whatsapp", nullable = false)
     private boolean notifyWhatsapp;
 
+    @Column(name = "reviews_enabled", nullable = false)
+    private boolean reviewsEnabled = true;
+
+    /** Se vero una recensione si vede solo dopo l'approvazione dell'azienda. */
+    @Column(name = "reviews_moderated", nullable = false)
+    private boolean reviewsModerated = true;
+
+    /** Giorni dopo la consegna in cui invitare il cliente a recensire; nullo = nessun invito. */
+    @Column(name = "review_request_days")
+    private @Nullable Integer reviewRequestDays;
+
     /** Numero del prossimo ordine (W-00001...): la versione dell'entita' evita doppioni concorrenti. */
     public String nextOrderNumber() {
         orderCounter++;
@@ -107,6 +118,24 @@ public class ShopSettings extends TenantScopedEntity {
         this.notifyEmail = email;
         this.notifySms = sms;
         this.notifyWhatsapp = whatsapp;
+    }
+
+    public void updateReviews(boolean enabled, boolean moderated, @Nullable Integer requestDays) {
+        this.reviewsEnabled = enabled;
+        this.reviewsModerated = moderated;
+        this.reviewRequestDays = requestDays;
+    }
+
+    public boolean isReviewsEnabled() {
+        return reviewsEnabled;
+    }
+
+    public boolean isReviewsModerated() {
+        return reviewsModerated;
+    }
+
+    public @Nullable Integer getReviewRequestDays() {
+        return reviewRequestDays;
     }
 
     public boolean isReturnsEnabled() {

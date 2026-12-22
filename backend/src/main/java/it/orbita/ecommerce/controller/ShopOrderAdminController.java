@@ -23,11 +23,13 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import it.orbita.ecommerce.dto.OrderPageResponse;
+import it.orbita.ecommerce.dto.OrderQuery;
 import it.orbita.ecommerce.dto.OrderResponse;
 import it.orbita.ecommerce.dto.PickupPointRequest;
 import it.orbita.ecommerce.dto.PickupPointResponse;
 import it.orbita.ecommerce.dto.ShippingZoneRequest;
 import it.orbita.ecommerce.dto.ShippingZoneResponse;
+import it.orbita.ecommerce.model.OrderChannel;
 import it.orbita.ecommerce.model.OrderStatus;
 import it.orbita.ecommerce.service.OrderAdminService;
 import it.orbita.ecommerce.service.ShippingAdminService;
@@ -102,28 +104,35 @@ class ShopOrderAdminController {
     }
 
     @GetMapping("/orders")
-    @Operation(summary = "Ordini dal piu' recente, filtrabili per stato e per numero, email o cognome")
+    @PreAuthorize("hasAuthority('ORDERS_MANAGE')")
+    @Operation(summary = "Ordini dal piu' recente, filtrabili per stato, origine e per numero, email o cognome")
     OrderPageResponse orders(
             @RequestParam(required = false) @Nullable OrderStatus status,
             @RequestParam(required = false) @Nullable String q,
+            @RequestParam(required = false) @Nullable OrderChannel channel,
+            @RequestParam(required = false) @Nullable String marketplace,
+            @RequestParam(defaultValue = "false") boolean toComplete,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return orders.search(status, q, page, size);
+        return orders.search(new OrderQuery(status, q, channel, marketplace, toComplete), page, size);
     }
 
     @GetMapping("/orders/{id}")
+    @PreAuthorize("hasAuthority('ORDERS_MANAGE')")
     @Operation(summary = "Dettaglio di un ordine")
     OrderResponse order(@PathVariable UUID id) {
         return orders.get(id);
     }
 
     @PostMapping("/orders/{id}/payment")
+    @PreAuthorize("hasAuthority('ORDERS_MANAGE')")
     @Operation(summary = "Segna come arrivato il pagamento (es. bonifico): la merce prenotata si scarica")
     OrderResponse markPaid(@PathVariable UUID id) {
         return orders.markPaid(id);
     }
 
     @PostMapping("/orders/{id}/cancel")
+    @PreAuthorize("hasAuthority('ORDERS_MANAGE')")
     @Operation(summary = "Annulla un ordine non ancora partito: la merce torna disponibile e l'incassato si rimborsa")
     OrderResponse cancel(@PathVariable UUID id) {
         return orders.cancel(id);

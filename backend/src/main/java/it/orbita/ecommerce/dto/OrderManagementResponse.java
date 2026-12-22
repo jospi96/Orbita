@@ -13,6 +13,7 @@ import org.jspecify.annotations.Nullable;
  * @param automaticRefund se il rimborso passa dal provider del pagamento; altrimenti si fa a mano
  * @param awaitingCollection se manca ancora l'incasso
  * @param customStatuses stati dell'azienda che valgono per lo stato attuale
+ * @param gaps dati mancanti, solo per gli ordini dei marketplace
  */
 public record OrderManagementResponse(
         OrderResponse order,
@@ -24,4 +25,5 @@ public record OrderManagementResponse(
         List<OrderHistoryResponse> history,
         List<OrderRefundResponse> refunds,
         List<ShopReturnResponse> returns,
-        List<OrderSerialResponse> serials) {}
+        List<OrderSerialResponse> serials,
+        @Nullable OrderGapsResponse gaps) {}

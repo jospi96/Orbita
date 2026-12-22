@@ -10,6 +10,8 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { authChangePassword } from '../fn/accesso/auth-change-password';
+import { AuthChangePassword$Params } from '../fn/accesso/auth-change-password';
 import { authLogin } from '../fn/accesso/auth-login';
 import { AuthLogin$Params } from '../fn/accesso/auth-login';
 import { authLogout } from '../fn/accesso/auth-logout';
@@ -137,6 +139,45 @@ export class AccessoService extends BaseService {
     return resp.pipe(
       map((r: StrictHttpResponse<CurrentUserResponse>): CurrentUserResponse => r.body),
     );
+  }
+
+  /** Path part for operation `authChangePassword()` */
+  static readonly AuthChangePasswordPath = '/api/v1/auth/password';
+
+  /**
+   * Cambia la propria password, chiude le altre sessioni e restituisce token nuovi.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `authChangePassword()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  authChangePassword$Response(
+    params: AuthChangePassword$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<TokenResponse>> {
+    const obs = authChangePassword(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Cambia la propria password, chiude le altre sessioni e restituisce token nuovi.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `authChangePassword$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  authChangePassword(
+    params: AuthChangePassword$Params,
+    context?: HttpContext,
+  ): Observable<TokenResponse> {
+    const resp = this.authChangePassword$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<TokenResponse>): TokenResponse => r.body));
   }
 
   /** Path part for operation `authRefresh()` */

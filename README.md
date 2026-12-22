@@ -1,8 +1,113 @@
 # Orbita
 
-CRM SaaS multi-tenant e multi-settore. Il primo modulo è l'**Agenda** per saloni di parrucchieri; altri settori (officine, e-commerce...) arriveranno come moduli.
-Analisi funzionale: [Analisi funzionale CRM modulare – Modulo Agenda](https://claude.ai/artifact/JZ7aZqSuhfqCeULexaM6Es).
-E-commerce: [decisioni funzionali](docs/ecommerce/README.md) e [ADR 0002](docs/adr/0002-moduli-ecommerce.md).
+Gestionale web multi-azienda e modulare. Oggi copre due mestieri: l'**agenda** dei saloni di parrucchieri
+e l'**e-commerce** di un'azienda, dal catalogo al negozio online, fino a magazzino, fatture e statistiche.
+Ogni azienda vede solo i propri dati e i moduli che ha attivi.
+
+![Statistiche del negozio](docs/screenshots/report.png)
+
+Documenti: [analisi funzionale dell'agenda](https://claude.ai/artifact/JZ7aZqSuhfqCeULexaM6Es),
+[decisioni sull'e-commerce](docs/ecommerce/README.md), [ADR 0002](docs/adr/0002-moduli-ecommerce.md),
+[deploy su Render](deploy/render.md).
+
+Le schermate mostrano i dati di esempio del profilo `demo` ([avvio in locale](#avvio-in-locale)), con
+qualche appuntamento e fattura aggiunti a mano.
+
+## Funzionalità
+
+### Agenda e prenotazioni
+
+- **Agenda**: vista giorno con una colonna per operatore e vista settimana. Dal banco si crea un
+  appuntamento, si riconferma, si disdice, si segna chi non si è presentato, si rifiuta entro la finestra
+  prevista e si sposta, anche forzando l'orario con il permesso `BOOKING_FORCE`. Chi ha solo
+  `AGENDA_EDIT_OWN` vede i propri appuntamenti.
+- **Prenota**: il cliente prenota online, senza account, scegliendo servizi, operatore e orario, con i
+  colori, il logo e la copertina del salone.
+- **Gestione**: servizi divisi in fasi (il colore, per esempio, lascia libero l'operatore durante la posa),
+  categorie e competenze, staff con turni e priorità di proposta, orari delle sedi.
+
+| Agenda del giorno | Prenotazione online |
+| --- | --- |
+| ![Agenda del giorno](docs/screenshots/agenda.png) | ![Prenotazione online](docs/screenshots/prenota.png) |
+
+### Negozio online
+
+- Vetrina pubblica sotto `/shop` con menu, più lingue e valute, ricerca, varianti e carrello salvato.
+  Un'azienda può avere più insegne, ognuna con i suoi domini.
+- Acquisto da ospite o con un account, anche con Google. Spedizione a zone o ritiro in sede.
+- Pagamento con carta (Stripe), PayPal, bonifico o alla consegna. Codici sconto e regole automatiche.
+- Il cliente segue l'ordine da un link, chiede un reso, scarica la copia della fattura e recensisce i prodotti
+  comprati.
+
+| Home del negozio | Scheda prodotto con varianti |
+| --- | --- |
+| ![Home del negozio](docs/screenshots/vetrina.png) | ![Scheda prodotto con varianti](docs/screenshots/prodotto.png) |
+
+### Catalogo e magazzino
+
+- **Catalogo**: prodotti fisici e virtuali, varianti da attributi (taglia, colore), marchi, categorie,
+  foto, traduzioni e import da CSV con anteprima. Le estensioni si attivano qui.
+- **Magazzino**: giacenze su più magazzini, movimenti al costo medio ponderato, soglie di riordino,
+  lotti, scadenze e numeri di serie.
+- **Fornitori**: il riordino suggerisce le quantità dalle vendite; gli ordini ai fornitori si scaricano in
+  CSV nel formato di ognuno e si caricano anche in più consegne.
+
+| Catalogo prodotti | Giacenze e sotto scorta |
+| --- | --- |
+| ![Catalogo prodotti](docs/screenshots/catalogo.png) | ![Giacenze e sotto scorta](docs/screenshots/magazzino.png) |
+
+### Ordini e preventivi
+
+- **Ordini**: stati di base più quelli dell'azienda, lista di prelievo, spedizioni in più colli, annulli, resi
+  con approvazione e rimborsi totali o parziali.
+- **Preventivi**: prezzo, sconto e spedizione riga per riga, anche per articoli fuori catalogo. Il cliente
+  compra dal link che riceve e può chiedere una proroga.
+
+| Elenco ordini | Preventivo con riga libera |
+| --- | --- |
+| ![Elenco ordini](docs/screenshots/ordini.png) | ![Preventivo con riga libera](docs/screenshots/preventivo.png) |
+
+### Fatture e report
+
+- **Fatturazione**: fatture su richiesta o con partita IVA, note di credito, registro dei corrispettivi,
+  IVA per paese, file XML e invio allo SDI tramite estensione (Aruba). Export per il commercialista.
+- **Report**: vendite per periodo, prodotto, categoria, marchio, canale e paese; margini; valore del magazzino,
+  prodotti fermi, sotto scorta e lotti in scadenza. Ogni report si scarica in Excel o CSV e si può
+  ricevere via email ogni giorno, settimana o mese.
+- **Registro attività**: chi ha fatto cosa nel back office.
+
+![Fatture](docs/screenshots/fatturazione.png)
+
+### Marketing e integrazioni
+
+- **Marketing**: newsletter con iscrizione confermata, promemoria dei carrelli abbandonati e recensioni da approvare.
+- **Integrazioni**: [API pubblica e webhook](docs/ecommerce/api-pubblica.md), cataloghi per Google Shopping e Meta,
+  inserzioni su eBay e Amazon con giacenze allineate. Ogni azienda attiva solo quello che le serve.
+
+| Newsletter | Marketplace e cataloghi |
+| --- | --- |
+| ![Newsletter](docs/screenshots/marketing.png) | ![Marketplace e cataloghi](docs/screenshots/integrazioni.png) |
+
+### Piattaforma
+
+- **Impostazioni** (super admin): aspetto con anteprima dal vivo, logo, favicon e copertina; saloni e
+  aziende; template di settore; parametri globali; registro attività.
+- Due template grafici, Professionale e Classico, con colori, carattere e bordi modificabili.
+- **Utenti e profili**: ogni azienda crea e modifica i suoi utenti, sceglie tra i profili predefiniti o ne
+  crea di propri scegliendo i permessi; il super admin vede e gestisce tutti gli account
+  ([dettagli](#accesso-e-permessi)).
+
+| Aspetto e template | Servizi del salone |
+| --- | --- |
+| ![Aspetto e template](docs/screenshots/impostazioni.png) | ![Servizi del salone](docs/screenshots/gestione.png) |
+
+### Cosa manca o va ancora provato
+
+- Le email partono solo con un server SMTP configurato; SMS e WhatsApp non hanno ancora un fornitore.
+- Da provare con account veri: Stripe, PayPal, Aruba, accesso con Google, un server SMTP, Google Shopping,
+  Meta, eBay e Amazon.
+- I file XML delle fatture non sono stati validati con lo schema ufficiale. Regole IVA e corrispettivi vanno
+  confermati con un commercialista.
 
 ## Stack
 
@@ -29,7 +134,7 @@ backend/src/main/java/it/orbita/
     util/          PhoneNumbers, TimeUtils, Strings
     web/           GlobalExceptionHandler (RFC 9457), ApiPaths
   tenant/        CORE  tenant, settore, moduli attivi, sedi e orari
-  identity/      CORE  account, appartenenza ai tenant, ruoli e permessi (service in fase 2)
+  identity/      CORE  account, appartenenza ai tenant, profili e permessi
   customer/      CORE  clienti finali, consensi, no-show
   notification/  CORE  notifiche programmate dagli eventi dei moduli
   appearance/    CORE  tema per piattaforma e salone, template grafico, immagini caricate
@@ -41,6 +146,9 @@ backend/src/main/java/it/orbita/
   ecommerce/     MODULO vetrina, carrello, checkout, ordini, resi, account cliente, regole IVA
   billing/       MODULO fatture, note di credito, corrispettivi, invio allo SDI tramite estensione
   report/        MODULO statistiche, margini, esportazioni CSV ed Excel, invio periodico via email
+  marketing/     MODULO iscritti, newsletter, promemoria dei carrelli abbandonati
+  integration/   MODULO API pubblica con chiavi, webhook
+  marketplace/   MODULO cataloghi per Google e Meta, inserzioni su eBay e Amazon
   demo/          dati di esempio (solo profilo "demo")
 ```
 
@@ -98,7 +206,8 @@ frontend/src/app/
   shared/        componenti e funzioni riusabili (app-alert, app-modal, app-icon, giorni della settimana)
   layout/        template grafici: registro, host e una cartella per template (professionale/, classico/)
   features/      una cartella per area, caricata in lazy con il suo <feature>.routes.ts:
-                 booking, login, agenda, salon-admin, settings
+                 booking, login, agenda, salon-admin, settings, catalog, inventory,
+                 storefront, billing, reports, users, account, shop (negozio pubblico)
 ```
 
 #### Tema e template
@@ -170,8 +279,17 @@ Senza Docker: `backend\\run-local.cmd` avvia PostgreSQL embedded e i dati demo.
   refresh token usato; se ne arriva uno già usato, il backend revoca tutte le sessioni dell'utente.
 - Il salone arriva dal token. Il super admin sceglie il salone con l'header `X-Tenant-ID`; le
   chiamate anonime della prenotazione online devono indicarlo, altrimenti ricevono 400.
-- I ruoli (`ADMIN`, `MANAGER`, `OPERATOR`) sono insiemi di permessi (`Permission`). I controller li
-  controllano con `@PreAuthorize`; `PreAuthorizeAuthoritiesTest` fallisce se un permesso è scritto male.
+- Un profilo è un insieme di permessi (`Permission`). Quelli predefiniti stanno in `SystemRole` e sono uguali
+  ovunque; quelli personalizzati (`AccessProfile`) appartengono all'azienda. Un utente può averne più d'uno.
+  I controller controllano i permessi con `@PreAuthorize`; `PreAuthorizeAuthoritiesTest` fallisce se un
+  permesso è scritto male o se un permesso proposto nei profili non è controllato da nessuna API.
+- Utenti e profili si gestiscono con `USERS_MANAGE`, ma nessuno può dare permessi che non ha, toccare chi ne
+  ha di più o cambiare i propri profili. L'ultimo amministratore attivo non si può togliere.
+- L'account è unico per tutta la piattaforma. Se una persona lavora in più aziende, ciascuna decide solo i
+  profili e l'accesso da sé: email e password le cambiano la persona o il super admin.
+- Un cambio di profilo o una sospensione vale dal rinnovo del token, quindi entro 15 minuti.
+- Con la sola "propria agenda" (`AGENDA_EDIT_OWN`) si lavora solo sugli appuntamenti dell'operatore
+  collegato all'account, anche chiamando direttamente le API.
 - Pubbliche senza login: sedi, servizi, operatori e orari liberi, identificazione del cliente,
   prenotazione online (canale diverso da `STAFF`, senza forzatura), tema in uso e immagini.
 - Solo super admin: `/api/v1/platform/**` (saloni, sospensione, moduli attivi) e `/api/v1/admin/**`
@@ -183,16 +301,7 @@ Senza Docker: `backend\\run-local.cmd` avvia PostgreSQL embedded e i dati demo.
 - Le credenziali viaggiano in chiaro nel corpo della richiesta, come in ogni login web: le protegge
   l'HTTPS. Le richieste di login e di creazione utente non stampano la password nei log.
 
-## Pagine
-
-- **Prenota**: prenotazione online con i colori, il logo e la copertina del salone.
-- **Agenda**: vista giorno con una colonna per operatore e vista settimana; nuovo appuntamento dal
-  banco (canale `STAFF`), riconferma, disdetta, non presentato, rifiuto entro la finestra e
-  spostamento, anche forzato con `BOOKING_FORCE`. Chi ha solo `AGENDA_EDIT_OWN` vede i propri.
-- **Gestione**: servizi con le fasi, categorie e competenze, staff (priorità di proposta, colore,
-  account collegato, matrice delle competenze, turni) e orari delle sedi.
-- **Impostazioni** (super admin): aspetto con anteprima dal vivo e caricamento di logo, favicon e
-  copertina; saloni; template di settore; parametri globali; registro attività.
+## Configurazione
 
 In produzione servono queste variabili:
 
@@ -238,7 +347,7 @@ cd frontend; npm run lint; npm run format:check; npm test
 
 - Accesso dei clienti con OTP sul telefono, per disdire e riconfermare da soli.
 - Archiviazione delle immagini su storage a oggetti (S3 o compatibile) dietro `MediaStorage`.
-- Invio reale delle notifiche: email (SMTP) e bot Telegram.
+- Invio reale delle notifiche su SMS, WhatsApp e Telegram.
 - Appuntamenti ricorrenti e lista d'attesa lato API.
 
 ## Flusso di lavoro
