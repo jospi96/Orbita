@@ -1,5 +1,6 @@
 import { EcommerceNav } from '@shared/components/ecommerce-nav/ecommerce-nav';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthSession } from '@core/auth/auth-session';
 import { Permission } from '@core/auth/auth.models';
 import { DiscountCodesSection } from './sections/discount-codes-section';
@@ -60,7 +61,7 @@ type Tab =
             type="button"
             role="tab"
             [attr.aria-selected]="tab() === t.id"
-            (click)="tab.set(t.id)"
+            (click)="open(t.id)"
           >
             {{ t.label }}
           </button>
@@ -107,6 +108,8 @@ type Tab =
 })
 export class StorefrontPage {
   private readonly session = inject(AuthSession);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly allTabs: readonly { id: Tab; label: string; permission: Permission }[] = [
     { id: 'ordini', label: 'Ordini', permission: 'ORDERS_MANAGE' },
     { id: 'preventivi', label: 'Preventivi', permission: 'QUOTES_MANAGE' },
@@ -125,4 +128,16 @@ export class StorefrontPage {
     this.allTabs.filter((t) => this.session.can(t.permission)),
   );
   protected readonly tab = signal<Tab>(this.tabs()[0]?.id ?? 'ordini');
+
+  /** Cambia scheda e chiude l'ordine aperto: la scheda Ordini riparte sempre dalla lista. */
+  protected open(tab: Tab): void {
+    this.tab.set(tab);
+    if (this.route.snapshot.queryParamMap.has('ordine')) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { ordine: null },
+        queryParamsHandling: 'merge',
+      });
+    }
+  }
 }
