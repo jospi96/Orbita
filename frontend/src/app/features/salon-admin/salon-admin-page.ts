@@ -1,17 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { AuthSession } from '@core/auth/auth-session';
 import { Permission } from '@core/auth/auth.models';
-import { HoursSection } from './sections/hours-section';
+import { LocationsSection } from './sections/locations-section';
 import { ServicesSection } from './sections/services-section';
 import { SkillsSection } from './sections/skills-section';
 import { StaffSection } from './sections/staff-section';
 
-type Tab = 'servizi' | 'competenze' | 'staff' | 'orari';
+type Tab = 'servizi' | 'competenze' | 'staff' | 'sedi';
 
-/** Amministrazione del salone: catalogo, competenze, staff e orari delle sedi. */
+/** Amministrazione del salone: catalogo, competenze, staff, sedi e orari. */
 @Component({
   selector: 'app-salon-admin-page',
-  imports: [ServicesSection, SkillsSection, StaffSection, HoursSection],
+  imports: [ServicesSection, SkillsSection, StaffSection, LocationsSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
@@ -40,8 +41,8 @@ type Tab = 'servizi' | 'competenze' | 'staff' | 'orari';
         @case ('staff') {
           <app-staff-section />
         }
-        @case ('orari') {
-          <app-hours-section />
+        @case ('sedi') {
+          <app-locations-section />
         }
       }
     </section>
@@ -53,11 +54,15 @@ export class SalonAdminPage {
     { id: 'servizi', label: 'Servizi', permission: 'CATALOG_CONFIGURE' },
     { id: 'competenze', label: 'Categorie e competenze', permission: 'CATALOG_CONFIGURE' },
     { id: 'staff', label: 'Staff', permission: 'STAFF_MANAGE' },
-    { id: 'orari', label: 'Orari della sede', permission: 'LOCATIONS_CONFIGURE' },
+    { id: 'sedi', label: 'Sedi e orari', permission: 'LOCATIONS_CONFIGURE' },
   ];
 
   protected readonly tabs = computed(() =>
     this.allTabs.filter((t) => this.session.can(t.permission)),
   );
-  protected readonly tab = signal<Tab>(this.tabs()[0]?.id ?? 'servizi');
+  /** Una pagina può aprire direttamente una scheda, per esempio `?scheda=sedi`. */
+  private readonly requested = inject(ActivatedRoute).snapshot.queryParamMap.get('scheda');
+  protected readonly tab = signal<Tab>(
+    (this.tabs().find((t) => t.id === this.requested) ?? this.tabs()[0])?.id ?? 'servizi',
+  );
 }

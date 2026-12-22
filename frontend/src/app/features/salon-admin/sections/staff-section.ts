@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Observable, Subscription, catchError, forkJoin, of } from 'rxjs';
 import {
   LocationResponse,
@@ -14,6 +15,7 @@ import {
   SediService,
   UtentiDelSaloneService,
 } from '@core/api/generated/services';
+import { AuthSession } from '@core/auth/auth-session';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { operatorColor } from '@shared/util/operator-colors';
@@ -36,7 +38,7 @@ interface OperatorDraft {
  */
 @Component({
   selector: 'app-staff-section',
-  imports: [FormsModule, Alert],
+  imports: [FormsModule, RouterLink, Alert],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './staff-section.html',
   styleUrl: './staff-section.scss',
@@ -67,7 +69,8 @@ export class StaffSection {
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
 
-  protected newName = '';
+  /** Lo staff nuovo nasce come utente, nella sezione Utenti. */
+  protected readonly canManageUsers = inject(AuthSession).can('USERS_MANAGE');
   protected shiftDraft: {
     dayOfWeek: DayOfWeek;
     locationId: string;
@@ -94,20 +97,6 @@ export class StaffSection {
       },
       error: (e: unknown) => this.error.set(problemMessage(e)),
     });
-  }
-
-  protected create(): void {
-    const locationIds = this.locations().map((l) => l.id);
-    const priority = this.operators().length + 1;
-    this.run(
-      this.api.staffCreate({ body: { displayName: this.newName.trim(), locationIds, priority } }),
-      (created) => {
-        this.newName = '';
-        this.operators.update((list) => [...list, toDraft(created, list.length)]);
-        this.skillsByOperator.update((map) => ({ ...map, [created.id]: created.skillIds }));
-        this.notice.set(`${created.displayName} aggiunto allo staff.`);
-      },
-    );
   }
 
   protected save(draft: OperatorDraft): void {

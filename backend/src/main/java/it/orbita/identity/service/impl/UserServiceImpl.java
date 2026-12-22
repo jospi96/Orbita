@@ -13,6 +13,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -29,6 +30,7 @@ import it.orbita.identity.dto.UpdateMemberRequest;
 import it.orbita.identity.entity.AccessProfile;
 import it.orbita.identity.entity.Membership;
 import it.orbita.identity.entity.UserAccount;
+import it.orbita.identity.event.MemberRemoved;
 import it.orbita.identity.exception.IdentityErrorCode;
 import it.orbita.identity.model.Permission;
 import it.orbita.identity.model.SystemRole;
@@ -60,6 +62,7 @@ class UserServiceImpl implements UserService {
     private final GrantServiceImpl grants;
     private final SessionServiceImpl sessions;
     private final ActivityLog activity;
+    private final ApplicationEventPublisher events;
 
     UserServiceImpl(
             UserAccountRepository users,
@@ -70,7 +73,8 @@ class UserServiceImpl implements UserService {
             AccessProfileRepository profiles,
             GrantServiceImpl grants,
             SessionServiceImpl sessions,
-            ActivityLog activity) {
+            ActivityLog activity,
+            ApplicationEventPublisher events) {
         this.users = users;
         this.memberships = memberships;
         this.passwords = passwords;
@@ -80,6 +84,7 @@ class UserServiceImpl implements UserService {
         this.grants = grants;
         this.sessions = sessions;
         this.activity = activity;
+        this.events = events;
     }
 
     @Override
@@ -185,7 +190,10 @@ class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void removeMember(UUID userId) {
-        memberships.delete(removable(userId));
+        Membership leaving = removable(userId);
+        // Prima della cancellazione: chi ascolta puo' ancora trovare il membro.
+        events.publishEvent(new MemberRemoved(TenantContext.require(), userId));
+        memberships.delete(leaving);
         activity.record(
                 "USER_REMOVED", "Utente %s rimosso".formatted(account(userId).getDisplayName()));
     }

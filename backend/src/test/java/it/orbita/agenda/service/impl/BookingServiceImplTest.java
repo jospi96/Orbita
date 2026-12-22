@@ -133,6 +133,7 @@ class BookingServiceImplTest {
                         "Centro",
                         null,
                         "Europe/Rome",
+                        true,
                         List.of(new OpeningHoursDto(DayOfWeek.TUESDAY, LocalTime.of(9, 0), LocalTime.of(19, 0)))));
         lenient().when(rules.forLocation(any())).thenReturn(new BookingRules());
         lenient().when(services.findAllById(Set.of(cut.getId()))).thenReturn(List.of(cut));

@@ -24,7 +24,11 @@ qualche appuntamento e fattura aggiunti a mano.
 - **Prenota**: il cliente prenota online, senza account, scegliendo servizi, operatore e orario, con i
   colori, il logo e la copertina del salone.
 - **Gestione**: servizi divisi in fasi (il colore, per esempio, lascia libero l'operatore durante la posa),
-  categorie e competenze, staff con turni e priorità di proposta, orari delle sedi.
+  categorie e competenze, turni e priorità di proposta dello staff, sedi con i loro orari. L'admin del
+  salone aggiunge, modifica e chiude da solo le sedi; una sede con appuntamenti futuri non si chiude.
+- **Staff**: si aggiunge da Utenti. Con «Lavora in agenda» l'utente nasce già operatore, con sedi,
+  competenze e turni uguali agli orari della sede. Chi era in agenda senza account ci resta e si può
+  collegare a un utente.
 
 | Agenda del giorno | Prenotazione online |
 | --- | --- |
@@ -288,6 +292,9 @@ Senza Docker: `backend\\run-local.cmd` avvia PostgreSQL embedded e i dati demo.
 - L'account è unico per tutta la piattaforma. Se una persona lavora in più aziende, ciascuna decide solo i
   profili e l'accesso da sé: email e password le cambiano la persona o il super admin.
 - Un cambio di profilo o una sospensione vale dal rinnovo del token, quindi entro 15 minuti.
+- Mettere un utente in agenda (`/api/v1/agenda/staff-members`) richiede `USERS_MANAGE` e `STAFF_MANAGE`; le
+  sedi richiedono `LOCATIONS_CONFIGURE`. Chi viene rimosso dagli utenti esce anche dall'agenda; se ha
+  appuntamenti futuri ci resta per poterli spostare, ma non è più prenotabile online.
 - Con la sola "propria agenda" (`AGENDA_EDIT_OWN`) si lavora solo sugli appuntamenti dell'operatore
   collegato all'account, anche chiamando direttamente le API.
 - Pubbliche senza login: sedi, servizi, operatori e orari liberi, identificazione del cliente,
