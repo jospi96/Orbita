@@ -21,6 +21,7 @@ import it.orbita.agenda.event.AppointmentCancelled;
 import it.orbita.agenda.event.AppointmentRejected;
 import it.orbita.agenda.event.AppointmentRescheduled;
 import it.orbita.customer.dto.CustomerContact;
+import it.orbita.customer.event.CustomerMessageRequested;
 import it.orbita.customer.model.ContactChannel;
 import it.orbita.customer.service.CustomerService;
 import it.orbita.ecommerce.event.ShopMessageRequested;
@@ -174,6 +175,20 @@ class NotificationServiceImpl implements NotificationService {
                         event.body(),
                         clock.instant()));
             }
+        }
+    }
+
+    @Override
+    public void queueCustomerMessage(CustomerMessageRequested event) {
+        if (channelEnabled(ContactChannel.EMAIL)) {
+            notifications.save(Notification.direct(
+                    event.tenantId(),
+                    event.referenceId(),
+                    ContactChannel.EMAIL,
+                    new Notification.Recipient(event.recipientName(), event.email(), null),
+                    event.subject(),
+                    event.body(),
+                    clock.instant()));
         }
     }
 

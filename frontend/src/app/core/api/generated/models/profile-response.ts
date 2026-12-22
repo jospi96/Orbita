@@ -22,6 +22,7 @@ export interface ProfileResponse {
     | 'ABSENCES_REQUEST'
     | 'CUSTOMERS_MANAGE'
     | 'CUSTOMERS_READ'
+    | 'SUPPORT_MANAGE'
     | 'PRODUCTS_MANAGE'
     | 'EXTENSIONS_MANAGE'
     | 'INVENTORY_MANAGE'

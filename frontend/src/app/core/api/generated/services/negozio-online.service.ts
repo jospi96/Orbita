@@ -14,6 +14,8 @@ import { CheckoutQuote } from '../models/checkout-quote';
 import { CheckoutResponse } from '../models/checkout-response';
 import { OrderResponse } from '../models/order-response';
 import { PublicFilters } from '../models/public-filters';
+import { publicShopCancelOrder } from '../fn/negozio-online/public-shop-cancel-order';
+import { PublicShopCancelOrder$Params } from '../fn/negozio-online/public-shop-cancel-order';
 import { publicShopCart } from '../fn/negozio-online/public-shop-cart';
 import { PublicShopCart$Params } from '../fn/negozio-online/public-shop-cart';
 import { publicShopConfirmPayment } from '../fn/negozio-online/public-shop-confirm-payment';
@@ -482,6 +484,45 @@ export class NegozioOnlineService extends BaseService {
     context?: HttpContext,
   ): Observable<OrderResponse> {
     const resp = this.publicShopOrder$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<OrderResponse>): OrderResponse => r.body));
+  }
+
+  /** Path part for operation `publicShopCancelOrder()` */
+  static readonly PublicShopCancelOrderPath = '/api/v1/shop/orders/{token}/cancel';
+
+  /**
+   * Il cliente annulla un ordine non spedito, entro il tempo concesso dall'azienda.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `publicShopCancelOrder()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  publicShopCancelOrder$Response(
+    params: PublicShopCancelOrder$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<OrderResponse>> {
+    const obs = publicShopCancelOrder(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Il cliente annulla un ordine non spedito, entro il tempo concesso dall'azienda.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `publicShopCancelOrder$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  publicShopCancelOrder(
+    params: PublicShopCancelOrder$Params,
+    context?: HttpContext,
+  ): Observable<OrderResponse> {
+    const resp = this.publicShopCancelOrder$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<OrderResponse>): OrderResponse => r.body));
   }
 

@@ -16,6 +16,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import it.orbita.customer.exception.CustomerErrorCode;
 import it.orbita.ecommerce.dao.CartRepository;
 import it.orbita.ecommerce.dto.CartContactRequest;
 import it.orbita.ecommerce.dto.CartCreateRequest;
@@ -138,7 +139,7 @@ class ShopCartServiceImpl implements ShopCartService {
         }
         if (contactAttempts.waitFor(clientIp, MAX_CONTACTS_PER_HOUR).isPositive()) {
             throw new BusinessRuleException(
-                    EcommerceErrorCode.ACCOUNT_TOO_MANY_ATTEMPTS, "Troppe richieste: riprova piu' tardi");
+                    CustomerErrorCode.ACCOUNT_TOO_MANY_ATTEMPTS, "Troppe richieste: riprova piu' tardi");
         }
         contactAttempts.record(clientIp);
         cart.allowReminders(email.toLowerCase(Locale.ROOT), Strings.trimToNull(request.firstName()));

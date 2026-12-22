@@ -26,6 +26,7 @@ import {
   loadStripe,
 } from './online-payment';
 import { ShopDocuments } from './shop-documents';
+import { ShopOrderCancel } from './shop-order-cancel';
 import { ShopOrderReviews } from './shop-order-reviews';
 import { ShopReturns } from './shop-returns';
 import { ShopText } from './shop-texts';
@@ -42,7 +43,7 @@ const PAYMENT_INFO_LABELS: Record<string, ShopText> = {
 /** Ordine dell'ospite, raggiunto con il link segreto: stato, istruzioni di pagamento e riepilogo. */
 @Component({
   selector: 'app-shop-order',
-  imports: [RouterLink, Alert, ShopDocuments, ShopOrderReviews, ShopReturns],
+  imports: [RouterLink, Alert, ShopDocuments, ShopOrderCancel, ShopOrderReviews, ShopReturns],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (error(); as message) {
@@ -202,12 +203,22 @@ const PAYMENT_INFO_LABELS: Record<string, ShopText> = {
           <p class="muted">{{ shop.t('Fattura richiesta a nome di {0}.', o.invoice.name) }}</p>
         }
       </div>
+      @if (o.cancellableUntil) {
+        <app-shop-order-cancel [order]="o" (cancelled)="show($event)" />
+      }
       @if (o.paidAt) {
         <app-shop-documents [token]="o.token" />
       }
       @if (o.status === 'SHIPPED' || o.status === 'DELIVERED' || o.status === 'REFUNDED') {
         <app-shop-order-reviews [token]="token()" />
         <app-shop-returns [token]="o.token" />
+      }
+      @if (shop.storefront()?.accountsEnabled) {
+        <p>
+          <a [routerLink]="[shop.base, 'account']" [queryParams]="{ order: o.token }">{{
+            shop.t('Chiedi assistenza')
+          }}</a>
+        </p>
       }
       <p class="muted">{{ shop.t('Conserva questo link per seguire il tuo ordine.') }}</p>
     }
@@ -328,7 +339,7 @@ export class ShopOrderPage {
     });
   }
 
-  private show(order: OrderResponse): void {
+  protected show(order: OrderResponse): void {
     if (order.status !== 'PENDING_PAYMENT') {
       forgetPaymentAction(order.token);
       this.action.set(null);

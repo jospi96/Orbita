@@ -18,6 +18,14 @@
           in quel caso riceverai un avviso.
         </p>
       }
+      <p>
+        @if (account()) {
+          <a routerLink="/prenota/account">Vedi i tuoi appuntamenti</a>
+        } @else {
+          <a routerLink="/prenota/account">Entra nell'area cliente</a> per vedere o disdire i tuoi
+          appuntamenti.
+        }
+      </p>
     </div>
   } @else if (loaded() && services().length === 0) {
     <app-alert tone="info">

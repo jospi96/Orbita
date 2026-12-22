@@ -11,5 +11,10 @@ public enum OrderStatus {
     READY_FOR_PICKUP,
     DELIVERED,
     CANCELLED,
-    REFUNDED
+    REFUNDED;
+
+    /** Vero finche' la merce e' ancora dell'azienda: solo allora l'ordine si puo' annullare. */
+    public boolean isBeforeShipping() {
+        return this == PENDING_PAYMENT || this == PAID || this == PROCESSING || this == READY_FOR_PICKUP;
+    }
 }

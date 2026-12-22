@@ -57,8 +57,18 @@
   <header class="public-bar">
     <ng-container [ngTemplateOutlet]="brand" />
     <nav aria-label="Navigazione principale">
-      <a routerLink="/prenota" routerLinkActive="active">Prenota</a>
-      <a routerLink="/login" routerLinkActive="active">Accedi</a>
+      <a
+        routerLink="/prenota"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{
+          paths: 'exact',
+          queryParams: 'ignored',
+          matrixParams: 'ignored',
+          fragment: 'ignored',
+        }"
+        >Prenota</a
+      ><a routerLink="/prenota/account" routerLinkActive="active">Area cliente</a>
+      <a routerLink="/login" routerLinkActive="active">Staff</a>
     </nav>
   </header>
 }

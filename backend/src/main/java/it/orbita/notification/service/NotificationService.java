@@ -4,6 +4,7 @@ import it.orbita.agenda.event.AppointmentBooked;
 import it.orbita.agenda.event.AppointmentCancelled;
 import it.orbita.agenda.event.AppointmentRejected;
 import it.orbita.agenda.event.AppointmentRescheduled;
+import it.orbita.customer.event.CustomerMessageRequested;
 import it.orbita.ecommerce.event.ShopMessageRequested;
 
 /** Programmazione e invio delle notifiche ai clienti finali. */
@@ -23,6 +24,9 @@ public interface NotificationService {
 
     /** Mette in coda, un canale alla volta, un messaggio gia' scritto dal negozio online. */
     void queueShopMessage(ShopMessageRequested event);
+
+    /** Mette in coda un'email gia' scritta dell'area cliente. */
+    void queueCustomerMessage(CustomerMessageRequested event);
 
     /**
      * Invia le notifiche scadute.

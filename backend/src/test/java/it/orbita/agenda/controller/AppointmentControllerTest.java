@@ -19,6 +19,7 @@ import it.orbita.agenda.exception.AgendaErrorCode;
 import it.orbita.agenda.model.AppointmentStatus;
 import it.orbita.agenda.model.BookingChannel;
 import it.orbita.agenda.service.BookingService;
+import it.orbita.customer.service.CustomerAccountService;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.CommonErrorCode;
 import it.orbita.shared.exception.OrbitaException;
@@ -51,6 +52,9 @@ class AppointmentControllerTest {
 
     @MockitoBean
     BookingService booking;
+
+    @MockitoBean
+    CustomerAccountService customers;
 
     private final UUID id = UUID.randomUUID();
     private final UUID customer = UUID.randomUUID();

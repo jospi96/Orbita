@@ -54,11 +54,19 @@ export class BookingService {
     return this.bookingApi.bookingSlots({ locationId, operatorId, date, serviceIds, online: true });
   }
 
-  /** Riconosce il cliente (o lo registra) e prenota a suo nome dal canale web. */
-  book(customer: CustomerForm, choice: BookingChoice): Observable<AppointmentResponse> {
+  /**
+   * Riconosce il cliente (o lo registra) e prenota a suo nome dal canale web. Con la sessione del suo
+   * account l'appuntamento compare subito nell'area cliente.
+   */
+  book(
+    customer: CustomerForm,
+    choice: BookingChoice,
+    session?: string,
+  ): Observable<AppointmentResponse> {
     return this.customersApi.customerIdentify({ body: customer }).pipe(
       switchMap(({ id }) =>
         this.appointmentsApi.appointmentBook({
+          'X-Shop-Account': session,
           body: { ...choice, customerId: id, channel: 'WEB', force: false },
         }),
       ),

@@ -11,6 +11,7 @@ import { AppointmentResponse } from '../../models/appointment-response';
 import { BookAppointmentRequest } from '../../models/book-appointment-request';
 
 export interface AppointmentBook$Params {
+  'X-Shop-Account'?: string | null;
   body: BookAppointmentRequest;
 }
 
@@ -22,6 +23,7 @@ export function appointmentBook(
 ): Observable<StrictHttpResponse<AppointmentResponse>> {
   const rb = new RequestBuilder(rootUrl, appointmentBook.PATH, 'post');
   if (params) {
+    rb.header('X-Shop-Account', params['X-Shop-Account'], {});
     rb.body(params.body, 'application/json');
   }
 

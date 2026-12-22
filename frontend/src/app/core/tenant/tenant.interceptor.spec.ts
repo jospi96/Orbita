@@ -40,5 +40,8 @@ describe('tenantInterceptor', () => {
     TestBed.inject(AuthSession).login('anna@salone.it', 'segreta-123').subscribe();
     http.expectOne('/api/v1/auth/login').flush(tokenResponse());
     expect(headerOn('/api/v1/locations')).toBeNull();
+    // L'area cliente non manda il token dello staff: il salone va detto.
+    TestBed.inject(TenantStore).set('salone-2');
+    expect(headerOn('/api/v1/customer-area/account')).toBe('salone-2');
   });
 });

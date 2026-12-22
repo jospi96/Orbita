@@ -138,6 +138,16 @@ export class ShopState {
     }).format(price.amount);
   }
 
+  /** Data e ora nella lingua del negozio, es. "22 dic 2026, 15:04"; vuoto se non c'e'. */
+  moment(iso: string | null): string {
+    return iso
+      ? new Intl.DateTimeFormat(this.language() ?? 'it', {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }).format(new Date(iso))
+      : '';
+  }
+
   private remember(language: string | null, currency: string | null): void {
     this.language.set(language);
     this.currency.set(currency);

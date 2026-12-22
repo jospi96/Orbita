@@ -1,4 +1,4 @@
-package it.orbita.ecommerce.model;
+package it.orbita.customer.model;
 
 /** A cosa serve un segreto dell'account cliente. */
 public enum AccountTokenPurpose {

@@ -1,7 +1,14 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription, finalize } from 'rxjs';
 import {
   AppointmentResponse,
@@ -10,11 +17,13 @@ import {
   OperatorProposalResponse,
   ServiceResponse,
 } from '@core/api/generated/models';
+import { AuthSession } from '@core/auth/auth-session';
 import { problemCode, problemMessage } from '@core/errors/problem-message';
 import { TenantStore } from '@core/tenant/tenant.store';
 import { ThemeService } from '@core/theme/theme.service';
 import { Alert } from '@shared/ui/alert/alert';
 import { BookingService, CustomerForm } from './booking.service';
+import { CustomerAccountState, useSalonOfLink } from './customer-account.state';
 
 /**
  * Prenotazione online del cliente finale:
@@ -22,7 +31,7 @@ import { BookingService, CustomerForm } from './booking.service';
  */
 @Component({
   selector: 'app-booking-page',
-  imports: [FormsModule, CurrencyPipe, DatePipe, Alert],
+  imports: [FormsModule, RouterLink, CurrencyPipe, DatePipe, Alert],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './booking-page.html',
   styleUrl: './booking-page.scss',
@@ -30,6 +39,8 @@ import { BookingService, CustomerForm } from './booking.service';
 export class BookingPage {
   private readonly api = inject(BookingService);
   protected readonly theme = inject(ThemeService);
+  private readonly state = inject(CustomerAccountState);
+  private readonly staff = inject(AuthSession);
 
   protected readonly locations = signal<LocationResponse[]>([]);
   protected readonly services = signal<ServiceResponse[]>([]);
@@ -47,6 +58,11 @@ export class BookingPage {
   /** Il link non porta a un salone: niente da scegliere. */
   protected readonly unavailable = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  /** Cliente entrato nel suo account; lo staff che prenota da qui lo fa per altri. */
+  protected readonly account = computed(() =>
+    this.staff.loggedIn() ? null : this.state.account(),
+  );
 
   protected customer: CustomerForm = {
     firstName: '',
@@ -74,16 +90,27 @@ export class BookingPage {
   );
 
   constructor() {
-    const salon = inject(ActivatedRoute).snapshot.queryParamMap.get('salone');
     const tenants = inject(TenantStore);
-    if (salon) {
-      tenants.set(salon);
-    }
-    if (!tenants.tenantId()) {
+    if (!useSalonOfLink(inject(ActivatedRoute), tenants)) {
       this.error.set('Link di prenotazione incompleto: chiedi al salone il suo link.');
       this.unavailable.set(true);
       return;
     }
+    if (!this.staff.loggedIn()) {
+      this.state.restore();
+    }
+    effect(() => {
+      const account = this.account();
+      if (account) {
+        this.customer = {
+          ...this.customer,
+          firstName: this.customer.firstName || account.firstName,
+          lastName: this.customer.lastName || account.lastName,
+          phone: this.customer.phone || (account.phone ?? ''),
+          email: this.customer.email || account.email,
+        };
+      }
+    });
     this.api.locations().subscribe({
       next: (locations) => {
         this.locations.set(locations);
@@ -178,12 +205,11 @@ export class BookingPage {
     this.error.set(null);
     this.submitting.set(true);
     this.api
-      .book(this.customer, {
-        locationId,
-        operatorId: op.id,
-        startsAt,
-        serviceIds: [...this.selected()],
-      })
+      .book(
+        this.customer,
+        { locationId, operatorId: op.id, startsAt, serviceIds: [...this.selected()] },
+        this.account() ? (this.state.token() ?? undefined) : undefined,
+      )
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({ next: (a) => this.booked.set(a), error: (e: unknown) => this.fail(e) });
   }

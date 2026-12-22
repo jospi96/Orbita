@@ -1,4 +1,4 @@
-package it.orbita.ecommerce.dao;
+package it.orbita.customer.dao;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -6,12 +6,12 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import it.orbita.ecommerce.entity.ShopAccountToken;
-import it.orbita.ecommerce.model.AccountTokenPurpose;
+import it.orbita.customer.entity.CustomerAccountToken;
+import it.orbita.customer.model.AccountTokenPurpose;
 
-public interface ShopAccountTokenRepository extends JpaRepository<ShopAccountToken, UUID> {
+public interface CustomerAccountTokenRepository extends JpaRepository<CustomerAccountToken, UUID> {
 
-    Optional<ShopAccountToken> findByTokenHash(String tokenHash);
+    Optional<CustomerAccountToken> findByTokenHash(String tokenHash);
 
     void deleteByAccountId(UUID accountId);
 

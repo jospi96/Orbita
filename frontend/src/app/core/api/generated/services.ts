@@ -21,6 +21,10 @@ export { CatalogoVetrinaService } from './services/catalogo-vetrina.service';
 export { CatalogoImportCsvService } from './services/catalogo-import-csv.service';
 export { CatalogoProdottiService } from './services/catalogo-prodotti.service';
 export { CatalogoLingueService } from './services/catalogo-lingue.service';
+export { AreaClienteAccountService } from './services/area-cliente-account.service';
+export { AreaClienteAppuntamentiService } from './services/area-cliente-appuntamenti.service';
+export { AreaClienteOrdiniService } from './services/area-cliente-ordini.service';
+export { AreaClienteAssistenzaService } from './services/area-cliente-assistenza.service';
 export { ClientiService } from './services/clienti.service';
 export { EstensioniService } from './services/estensioni.service';
 export { IntegrazioniService } from './services/integrazioni.service';
@@ -50,4 +54,5 @@ export { NegozioOnlineNewsletterService } from './services/negozio-online-newsle
 export { NegozioDocumentiDellOrdineService } from './services/negozio-documenti-dell-ordine.service';
 export { NegozioOnlineRecensioniDeiClientiService } from './services/negozio-online-recensioni-dei-clienti.service';
 export { VetrinaPubblicaPreventiviService } from './services/vetrina-pubblica-preventivi.service';
+export { AssistenzaService } from './services/assistenza.service';
 export { UtentiDelSaloneService } from './services/utenti-del-salone.service';

@@ -12,6 +12,8 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import it.orbita.customer.dto.CustomerIdentity;
+import it.orbita.customer.service.CustomerAccountService;
 import it.orbita.ecommerce.dao.CartRepository;
 import it.orbita.ecommerce.dao.ShopOrderRepository;
 import it.orbita.ecommerce.dto.AddressDto;
@@ -27,7 +29,6 @@ import it.orbita.ecommerce.entity.Cart;
 import it.orbita.ecommerce.entity.InvoiceDetails;
 import it.orbita.ecommerce.entity.OrderTotals;
 import it.orbita.ecommerce.entity.ShippingZone;
-import it.orbita.ecommerce.entity.ShopAccount;
 import it.orbita.ecommerce.entity.ShopOrder;
 import it.orbita.ecommerce.entity.Storefront;
 import it.orbita.ecommerce.exception.EcommerceErrorCode;
@@ -65,7 +66,7 @@ class CheckoutServiceImpl implements CheckoutService {
     private final ShopOrderRepository orders;
     private final OrderPlacementServiceImpl placement;
     private final OrderViewServiceImpl views;
-    private final ShopAccountTokenServiceImpl accounts;
+    private final CustomerAccountService accounts;
     private final Clock clock;
 
     CheckoutServiceImpl(
@@ -77,7 +78,7 @@ class CheckoutServiceImpl implements CheckoutService {
             ShopOrderRepository orders,
             OrderPlacementServiceImpl placement,
             OrderViewServiceImpl views,
-            ShopAccountTokenServiceImpl accounts,
+            CustomerAccountService accounts,
             Clock clock) {
         this.carts = carts;
         this.cartViews = cartViews;
@@ -221,7 +222,7 @@ class CheckoutServiceImpl implements CheckoutService {
                 items.stream().map(item -> item.toLine(result.vatPolicy())).toList()));
         order.splitVat(result.vat());
         order.useDiscountCode(result.discounts().code());
-        accounts.account(accountSession).map(ShopAccount::getId).ifPresent(order::assignTo);
+        accounts.find(accountSession).map(CustomerIdentity::id).ifPresent(order::assignTo);
         Map<String, String> action =
                 placement.startPayment(order, result.payment(), reservation.id(), storefront, returnUrl, now);
         cart.empty(now);
