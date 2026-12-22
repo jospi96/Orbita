@@ -26,6 +26,8 @@ public interface ExpenseReportRepository extends JpaRepository<ExpenseReport, UU
             + " or r.reimbursedOn >= :since order by r.endsOn desc, r.createdAt desc")
     List<ExpenseReport> findPayable(@Param("since") LocalDate since);
 
+    List<ExpenseReport> findByReimbursedOnBetween(LocalDate from, LocalDate to);
+
     List<ExpenseReport> findByTargetIdInAndStatusInOrderByEndsOn(
             Collection<UUID> targets, Collection<ExpenseStatus> statuses);
 

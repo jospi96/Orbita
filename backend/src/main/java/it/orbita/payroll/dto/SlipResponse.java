@@ -7,12 +7,21 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
-/** Cedolino di una persona in un mese. */
+import it.orbita.payroll.model.SlipKind;
+
+/**
+ * Cedolino di una persona in un mese.
+ *
+ * @param extraHours ore oltre l'orario, da pagare o meno come straordinario
+ * @param nextDues addizionali da trattenere l'anno dopo, nel cedolino che fa il conguaglio
+ * @param severanceFund TFR accantonato in tutto a fine anno, nel cedolino che fa il conguaglio
+ */
 public record SlipResponse(
         UUID employeeId,
         String employeeName,
         @Nullable String taxCode,
         LocalDate month,
+        SlipKind kind,
         String agreementName,
         String level,
         BigDecimal partTimePercent,
@@ -23,5 +32,8 @@ public record SlipResponse(
         BigDecimal permitHours,
         List<SlipLineResponse> lines,
         SlipTotals totals,
+        @Nullable LocalDuesDto nextDues,
+        @Nullable BigDecimal severanceFund,
+        BigDecimal extraHours,
         List<PayEntryResponse> entries,
         List<String> warnings) {}

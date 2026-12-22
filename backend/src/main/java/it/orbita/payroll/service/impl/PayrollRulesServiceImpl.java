@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -15,6 +16,7 @@ import it.orbita.payroll.dao.TaxRulesRepository;
 import it.orbita.payroll.entity.AgreementRules;
 import it.orbita.payroll.entity.Bracket;
 import it.orbita.payroll.entity.TaxRules;
+import it.orbita.payroll.model.AgreementRule;
 import it.orbita.payroll.model.TaxRule;
 
 /** Trova le regole che valgono in un mese. */
@@ -24,6 +26,8 @@ class PayrollRulesServiceImpl {
 
     /** Da quando valgono le regole iniziali del programma. */
     static final LocalDate INITIAL = LocalDate.of(2026, 1, 1);
+
+    private static final BigDecimal FULL_PAY = new BigDecimal(100);
 
     private final TaxRulesRepository taxRules;
     private final AgreementRulesRepository agreementRules;
@@ -42,8 +46,17 @@ class PayrollRulesServiceImpl {
                 .orElseGet(() -> all.isEmpty() ? initial() : all.getLast());
     }
 
-    AgreementRules agreementRules(UUID agreementId) {
-        return agreementRules.findByAgreementId(agreementId).orElseGet(() -> new AgreementRules(agreementId));
+    /** Regole salvate; altrimenti quelle iniziali, adattate al contratto. */
+    AgreementRules agreementRules(UUID agreementId, String name) {
+        return agreementRules.findByAgreementId(agreementId).orElseGet(() -> {
+            AgreementRules rules = new AgreementRules(agreementId);
+            if (name.toLowerCase(Locale.ITALIAN).contains("metalmeccanic")) {
+                // Agli impiegati dell'industria la malattia la paga l'azienda, non l'INPS.
+                rules.update(
+                        Map.of(AgreementRule.SICK_INPS, BigDecimal.ZERO, AgreementRule.SICK_EARLY_PERCENT, FULL_PAY));
+            }
+            return rules;
+        });
     }
 
     static TaxRules initial() {

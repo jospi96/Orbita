@@ -10,6 +10,7 @@ import { RequestBuilder } from '../../request-builder';
 export interface PayslipPdf$Params {
   month: string;
   employeeId: string;
+  kind?: 'ORDINARY' | 'THIRTEENTH' | 'FOURTEENTH';
 }
 
 export function payslipPdf(
@@ -22,6 +23,7 @@ export function payslipPdf(
   if (params) {
     rb.path('month', params.month, {});
     rb.path('employeeId', params.employeeId, {});
+    rb.query('kind', params.kind, {});
   }
 
   return http.request(rb.build({ responseType: 'blob', accept: 'application/pdf', context })).pipe(

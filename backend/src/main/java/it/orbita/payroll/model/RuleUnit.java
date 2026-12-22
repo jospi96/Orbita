@@ -5,5 +5,8 @@ public enum RuleUnit {
     EURO,
     PERCENT,
     NUMBER,
-    MONTH
+    MONTH,
+    DAYS,
+    /** 1 = sì, 0 = no. */
+    YES_NO
 }

@@ -126,7 +126,9 @@ qualche appuntamento e fattura aggiunti a mano.
   riaddebitare entrano nella proposta di fattura del cliente, e tutte le spese approvate pesano sui margini.
 - **Cedolini** (`PAYROLL_MANAGE`, sezione a parte): dal contratto e dalle presenze del mese al netto, con contributi,
   IRPEF, detrazioni, bonus, addizionali e TFR. Aliquote, scaglioni e soglie hanno una decorrenza e si correggono dalle
-  pagine, come le voci di paga e le regole di ogni contratto nazionale. Partono dai valori del 2026. Per ora sono
+  pagine, come le voci di paga e le regole di ogni contratto nazionale. Partono dai valori del 2026. Malattia e
+  maternità dividono la paga fra INPS e azienda; tredicesima e quattordicesima hanno un cedolino a parte; dicembre fa
+  il conguaglio dell'anno, e l'ultimo mese di chi smette paga ratei, ferie non godute e TFR. Per ora sono
   cedolini di prova, senza valore ufficiale: vanno confrontati con le paghe attuali.
 - **Presenze**: ore previste, lavorate e assenze di ogni dipendente in un mese, in totale o giorno per giorno, da mandare in
   Excel o CSV a chi fa le paghe. Le ore arrivano da chi le raccoglie (`WorkedHoursSource`); chi non le scrive risulta

@@ -138,7 +138,8 @@ class PayrollSetupServiceImpl implements PayrollSetupService {
     @Override
     public List<AgreementRulesResponse> agreementRules() {
         return agreements.list().stream()
-                .map(agreement -> toResponse(agreement.id(), agreement.name(), rules.agreementRules(agreement.id())))
+                .map(agreement -> toResponse(
+                        agreement.id(), agreement.name(), rules.agreementRules(agreement.id(), agreement.name())))
                 .toList();
     }
 
@@ -149,7 +150,7 @@ class PayrollSetupServiceImpl implements PayrollSetupService {
                 .filter(candidate -> candidate.id().equals(agreementId))
                 .findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException("Contratto nazionale", agreementId));
-        AgreementRules target = rules.agreementRules(agreementId);
+        AgreementRules target = rules.agreementRules(agreementId, agreement.name());
         target.update(request.amounts());
         activities.record(ACTIVITY, "Regole dei cedolini di " + agreement.name() + " modificate");
         return toResponse(agreementId, agreement.name(), agreementRules.save(target));

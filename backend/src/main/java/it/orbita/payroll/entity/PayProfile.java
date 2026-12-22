@@ -39,6 +39,10 @@ public class PayProfile extends TenantScopedEntity {
     @Column(nullable = false)
     private boolean bonuses = true;
 
+    /** Contratto a termine: nell'anno ha un minimo di detrazione piu' alto. */
+    @Column(name = "fixed_term", nullable = false)
+    private boolean fixedTerm;
+
     protected PayProfile() {}
 
     public PayProfile(UUID employeeId) {
@@ -50,12 +54,14 @@ public class PayProfile extends TenantScopedEntity {
             @Nullable String newTown,
             BigDecimal income,
             BigDecimal deductions,
-            boolean wantsBonuses) {
+            boolean wantsBonuses,
+            boolean hasFixedTerm) {
         region = Strings.trimToNull(newRegion);
         town = Strings.trimToNull(newTown);
         otherIncome = income;
         otherDeductions = deductions;
         bonuses = wantsBonuses;
+        fixedTerm = hasFixedTerm;
     }
 
     public UUID getEmployeeId() {
@@ -76,6 +82,10 @@ public class PayProfile extends TenantScopedEntity {
 
     public BigDecimal getOtherDeductions() {
         return otherDeductions;
+    }
+
+    public boolean isFixedTerm() {
+        return fixedTerm;
     }
 
     public boolean isBonuses() {

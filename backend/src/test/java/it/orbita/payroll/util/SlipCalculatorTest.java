@@ -6,6 +6,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import it.orbita.payroll.entity.Bracket;
@@ -17,8 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Conti fatti a mano con le regole del 2026. */
 class SlipCalculatorTest {
 
-    private static final SlipCalculator.Local NO_LOCAL =
-            new SlipCalculator.Local(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
     private static final SlipCalculator.Shares SHARES =
             new SlipCalculator.Shares(new BigDecimal("9.19"), new BigDecimal("30"), BigDecimal.ZERO);
 
@@ -69,6 +68,40 @@ class SlipCalculatorTest {
     }
 
     @Test
+    void theSettlementMakesTheYearExact() {
+        // Undici mesi da 2.500 e la tredicesima, poi dicembre con il conguaglio.
+        BigDecimal income = new BigDecimal("29513.25");
+        YearPosition before = YearPosition.ZERO;
+        for (int days : List.of(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 0)) {
+            before = before.plus(
+                    calculate(new BigDecimal(2500), income, days, null).position());
+        }
+        SlipCalculator.Slip december = calculate(new BigDecimal(2500), income, 31, before);
+        YearPosition year = before.plus(december.position());
+        assertThat(year.taxable()).isEqualByComparingTo("29513.25");
+        // 28.000 x 23% + 1.513,25 x 33% = 6.939,37; detrazioni 1.778,59 + 65 + 1.000.
+        assertThat(year.taxPaid()).isEqualByComparingTo("4095.78");
+        assertThat(year.exemptSum()).isEqualByComparingTo("0");
+        assertThat(year.days()).isEqualTo(365);
+    }
+
+    @Test
+    void bonusesPaidWithTheWrongForecastGoBack() {
+        YearPosition before = new YearPosition(
+                new BigDecimal(30000),
+                BigDecimal.ZERO,
+                new BigDecimal(27000),
+                new BigDecimal(4000),
+                new BigDecimal(300),
+                new BigDecimal(200),
+                BigDecimal.ZERO,
+                334);
+        SlipCalculator.Slip slip = calculate(new BigDecimal(1000), new BigDecimal(11000), 31, before);
+        assertThat(before.plus(slip.position()).exemptSum()).isEqualByComparingTo("0");
+        assertThat(before.plus(slip.position()).bonus()).isEqualByComparingTo("0");
+    }
+
+    @Test
     void bracketsAndDeductionsFollowTheIncome() {
         assertThat(tables.incomeTax(new BigDecimal("60000"))).isEqualByComparingTo("18000");
         assertThat(tables.workDeduction(new BigDecimal("15000"))).isEqualByComparingTo("1955");
@@ -85,12 +118,18 @@ class SlipCalculatorTest {
     private SlipCalculator.Slip slip(String monthly, String yearly) {
         BigDecimal pay = new BigDecimal(monthly);
         BigDecimal income = new BigDecimal(yearly);
+        return calculate(pay, income, 30, null);
+    }
+
+    private SlipCalculator.Slip calculate(BigDecimal pay, BigDecimal income, int days, @Nullable YearPosition before) {
         return SlipCalculator.calculate(
-                tables,
                 List.of(SlipCalculator.Line.pay("Retribuzione", new BigDecimal(26), pay, pay)),
-                new SlipCalculator.Person(30, income, income, BigDecimal.ZERO, BigDecimal.ZERO, true),
-                SHARES,
-                NO_LOCAL);
+                new SlipCalculator.Situation(
+                        tables,
+                        new SlipCalculator.Person(days, income, income, BigDecimal.ZERO, BigDecimal.ZERO, true, false),
+                        SHARES,
+                        SlipCalculator.Local.NONE,
+                        before));
     }
 
     private record SlipTotalsView(SlipCalculator.Slip slip) {

@@ -8,17 +8,18 @@ import it.orbita.payroll.dto.PayEntryRequest;
 import it.orbita.payroll.dto.PayProfileDto;
 import it.orbita.payroll.dto.SlipResponse;
 import it.orbita.payroll.dto.SlipSummary;
+import it.orbita.payroll.model.SlipKind;
 import it.orbita.shared.table.TableFile;
 
 /** Cedolini di un mese, calcolati ogni volta con i dati di adesso. */
 public interface PayslipService {
 
-    /** Dipendenti con un contratto nel mese, in ordine di cognome. */
+    /** Cedolini di chi ha un contratto nel mese, in ordine di cognome. */
     List<SlipSummary> month(LocalDate month);
 
-    SlipResponse slip(LocalDate month, UUID employeeId);
+    SlipResponse slip(LocalDate month, UUID employeeId, SlipKind kind);
 
-    TableFile pdf(LocalDate month, UUID employeeId);
+    TableFile pdf(LocalDate month, UUID employeeId, SlipKind kind);
 
     SlipResponse addEntry(LocalDate month, UUID employeeId, PayEntryRequest request);
 

@@ -29,6 +29,13 @@ public final class MonthPay {
         this.terms = List.copyOf(terms);
     }
 
+    /** Contratti che toccano un mese. */
+    public static List<PayTerms> during(YearMonth month, List<PayTerms> contracts) {
+        return contracts.stream()
+                .filter(contract -> contract.overlaps(month.atDay(1), month.atEndOfMonth()))
+                .toList();
+    }
+
     /** Contratto con cui finisce il mese: da' la paga oraria e i dati in testa al cedolino. */
     public PayTerms current() {
         return terms.getLast();

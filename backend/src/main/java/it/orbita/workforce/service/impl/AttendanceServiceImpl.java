@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -67,6 +68,7 @@ class AttendanceServiceImpl implements AttendanceService {
         labels.put(LeaveType.VACATION, "Ferie");
         labels.put(LeaveType.PERMIT, "Permessi");
         labels.put(LeaveType.SICKNESS, "Malattia");
+        labels.put(LeaveType.MATERNITY, "Maternità");
         labels.put(LeaveType.UNPAID, "Non retribuite");
         labels.put(LeaveType.OTHER, "Altre assenze");
         return labels;
@@ -120,10 +122,29 @@ class AttendanceServiceImpl implements AttendanceService {
                             present,
                             absent,
                             schedule.calendar().holidayOn(day).orElse(null),
-                            employed);
+                            employed,
+                            absent.containsKey(LeaveType.SICKNESS) ? sicknessDay(away, day) : 0);
                 })
                 .toList();
         return new Attendance(person.getId(), person.fullName(), person.getTaxCode(), origin, days);
+    }
+
+    /** Quale giorno di malattia e', da 1: periodi attaccati contano come uno solo. */
+    private static int sicknessDay(List<Leave> away, LocalDate day) {
+        LocalDate start = day;
+        boolean moved = true;
+        while (moved) {
+            LocalDate from = start;
+            LocalDate earlier = away.stream()
+                    .filter(leave -> leave.getType() == LeaveType.SICKNESS)
+                    .filter(leave -> leave.covers(from) || leave.getEndsOn().equals(from.minusDays(1)))
+                    .map(Leave::getStartsOn)
+                    .min(LocalDate::compareTo)
+                    .orElse(from);
+            moved = earlier.isBefore(from);
+            start = earlier.isBefore(from) ? earlier : from;
+        }
+        return (int) ChronoUnit.DAYS.between(start, day) + 1;
     }
 
     @Override

@@ -8,10 +8,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
@@ -249,6 +251,19 @@ class AbsenceServiceImpl implements AbsenceService {
         accounts.save(account);
         activities.record("LEAVE_ACCOUNT_CHANGED", "Saldo ferie e permessi di " + person.fullName() + " modificato");
         return toAccount(person);
+    }
+
+    @Override
+    public BigDecimal unusedHours(UUID employeeId, LocalDate lastDay) {
+        Schedule schedule = calendars.of(employeeId);
+        List<Leave> all = absences.findByEmployeeIdOrderByStartsOnDesc(employeeId);
+        LeaveAccount account = balances.account(employeeId, schedule, lastDay);
+        LocalDate next = lastDay.withDayOfMonth(1).plusMonths(1);
+        return Stream.of(LeaveType.VACATION, LeaveType.PERMIT)
+                .map(type -> balances.balance(type, account, schedule, all, next))
+                .filter(Objects::nonNull)
+                .map(LeaveBalance::available)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @Override

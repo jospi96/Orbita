@@ -1,7 +1,10 @@
 package it.orbita.workforce.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import it.orbita.workforce.dto.DecisionRequest;
@@ -48,6 +51,9 @@ public interface ExpenseService {
     ExpenseSettingsDto settings();
 
     ExpenseSettingsDto updateSettings(ExpenseSettingsDto request);
+
+    /** Parte da tassare in busta paga delle note rimborsate in un periodo, per persona. */
+    Map<UUID, BigDecimal> taxedReimbursements(LocalDate from, LocalDate to);
 
     /** Note spese approvate o rimborsate su questi lavori. */
     List<TargetExpense> onTargets(Collection<UUID> targets);

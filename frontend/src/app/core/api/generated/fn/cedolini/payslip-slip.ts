@@ -12,6 +12,7 @@ import { SlipResponse } from '../../models/slip-response';
 export interface PayslipSlip$Params {
   month: string;
   employeeId: string;
+  kind?: 'ORDINARY' | 'THIRTEENTH' | 'FOURTEENTH';
 }
 
 export function payslipSlip(
@@ -24,6 +25,7 @@ export function payslipSlip(
   if (params) {
     rb.path('month', params.month, {});
     rb.path('employeeId', params.employeeId, {});
+    rb.query('kind', params.kind, {});
   }
 
   return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(

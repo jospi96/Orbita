@@ -1,5 +1,7 @@
 package it.orbita.workforce.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -36,6 +38,9 @@ public interface AbsenceService {
 
     /** Saldi delle persone attive. */
     List<LeaveAccountResponse> accounts();
+
+    /** Ore di ferie e permessi maturate e non godute da chi smette di lavorare in un giorno. */
+    BigDecimal unusedHours(UUID employeeId, LocalDate lastDay);
 
     LeaveAccountResponse updateAccount(UUID employeeId, LeaveAccountRequest request);
 
