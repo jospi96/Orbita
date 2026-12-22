@@ -477,14 +477,14 @@ class TimesheetIntegrationTest {
                 .andExpect(jsonPath("$.rows[0][2]").value("176.00"))
                 .andExpect(jsonPath("$.rows[0][3]").value("160.00"))
                 .andExpect(jsonPath("$.rows[0][7]").value("16.00"))
-                .andExpect(jsonPath("$.rows[0][11]").value("Calendario"));
+                .andExpect(jsonPath("$.rows[0][12]").value("Calendario"));
 
         approve(hours(work, 5, "9"));
         call(get(march), manager, null)
                 .andExpect(jsonPath("$.rows[0][3]").value("45.00"))
                 // Un'ora in piu' nei 5 giorni; gli altri 15 lavorabili non sono giustificati.
                 .andExpect(jsonPath("$.rows[0][4]").value("5.00"))
-                .andExpect(jsonPath("$.rows[0][10]").value("120.00"));
+                .andExpect(jsonPath("$.rows[0][11]").value("120.00"));
         String days = mvc.perform(get(WORKFORCE + "/attendance/2027-03-01/export?view=DAYS&format=CSV")
                         .with(manager))
                 .andExpect(status().isOk())

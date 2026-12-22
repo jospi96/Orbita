@@ -14,6 +14,7 @@ import it.orbita.workforce.model.LeaveType;
  * @param expected ore previste da contratto e calendario
  * @param absences ore di assenza approvate, per motivo
  * @param employed falso se quel giorno la persona non ha un contratto
+ * @param sicknessDay quale giorno di malattia e', da 1; zero se non e' malato
  */
 public record AttendanceDay(
         LocalDate day,
@@ -21,7 +22,8 @@ public record AttendanceDay(
         BigDecimal worked,
         Map<LeaveType, BigDecimal> absences,
         @Nullable String holiday,
-        boolean employed) {
+        boolean employed,
+        int sicknessDay) {
 
     public BigDecimal absent() {
         return absences.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);

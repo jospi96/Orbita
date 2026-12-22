@@ -7,6 +7,8 @@ const UNITS: Record<RuleAmount['unit'], string> = {
   PERCENT: ' (%)',
   NUMBER: '',
   MONTH: '',
+  DAYS: ' (giorni)',
+  YES_NO: '',
 };
 
 /** Campi numerici delle regole; testo e unità arrivano dal server. */
@@ -17,17 +19,27 @@ const UNITS: Record<RuleAmount['unit'], string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (a of amounts(); track a.code) {
-      <label class="field">
-        {{ a.label }}{{ units[a.unit] }}
-        <input
-          type="number"
-          min="0"
-          step="0.0001"
-          required
-          [name]="a.code"
-          [(ngModel)]="a.amount"
-        />
-      </label>
+      @if (a.unit === 'YES_NO') {
+        <label class="field">
+          {{ a.label }}
+          <select [name]="a.code" [(ngModel)]="a.amount">
+            <option [ngValue]="1">Sì</option>
+            <option [ngValue]="0">No</option>
+          </select>
+        </label>
+      } @else {
+        <label class="field">
+          {{ a.label }}{{ units[a.unit] }}
+          <input
+            type="number"
+            min="0"
+            step="0.0001"
+            required
+            [name]="a.code"
+            [(ngModel)]="a.amount"
+          />
+        </label>
+      }
     }
   `,
   styles: `

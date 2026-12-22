@@ -7,5 +7,5 @@ export interface AbsenceRequest {
   hours?: number;
   note?: string;
   startsOn: string;
-  type: 'VACATION' | 'PERMIT' | 'SICKNESS' | 'UNPAID' | 'OTHER';
+  type: 'VACATION' | 'PERMIT' | 'SICKNESS' | 'MATERNITY' | 'UNPAID' | 'OTHER';
 }

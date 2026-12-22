@@ -27,7 +27,7 @@
             "type" : "string"
           },
           "type" : {
-            "enum" : [ "VACATION", "PERMIT", "SICKNESS", "UNPAID", "OTHER" ],
+            "enum" : [ "VACATION", "PERMIT", "SICKNESS", "MATERNITY", "UNPAID", "OTHER" ],
             "type" : "string"
           }
         },
@@ -81,7 +81,7 @@
             "type" : "number"
           },
           "type" : {
-            "enum" : [ "VACATION", "PERMIT", "SICKNESS", "UNPAID", "OTHER" ],
+            "enum" : [ "VACATION", "PERMIT", "SICKNESS", "MATERNITY", "UNPAID", "OTHER" ],
             "type" : "string"
           }
         },
@@ -6348,6 +6348,12 @@
           "dues" : {
             "$ref" : "#/components/schemas/LocalDuesDto"
           },
+          "fixedTerm" : {
+            "type" : "boolean"
+          },
+          "opening" : {
+            "$ref" : "#/components/schemas/YearOpeningDto"
+          },
           "otherDeductions" : {
             "minimum" : 0,
             "type" : "number"
@@ -6367,7 +6373,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "bonuses", "dues", "otherDeductions", "otherIncome", "region", "town" ],
+        "required" : [ "bonuses", "dues", "fixedTerm", "opening", "otherDeductions", "otherIncome", "region", "town" ],
         "type" : "object"
       },
       "PaySheetResponse" : {
@@ -9093,7 +9099,7 @@
             "type" : "string"
           },
           "unit" : {
-            "enum" : [ "EURO", "PERCENT", "NUMBER", "MONTH" ],
+            "enum" : [ "EURO", "PERCENT", "NUMBER", "MONTH", "DAYS", "YES_NO" ],
             "type" : "string"
           }
         },
@@ -10341,8 +10347,15 @@
             },
             "type" : "array"
           },
+          "extraHours" : {
+            "type" : "number"
+          },
           "hourlyPay" : {
             "type" : "number"
+          },
+          "kind" : {
+            "enum" : [ "ORDINARY", "THIRTEENTH", "FOURTEENTH" ],
+            "type" : "string"
           },
           "level" : {
             "type" : "string"
@@ -10360,11 +10373,17 @@
           "monthlyPay" : {
             "type" : "number"
           },
+          "nextDues" : {
+            "$ref" : "#/components/schemas/LocalDuesDto"
+          },
           "partTimePercent" : {
             "type" : "number"
           },
           "permitHours" : {
             "type" : "number"
+          },
+          "severanceFund" : {
+            "type" : [ "number", "null" ]
           },
           "taxCode" : {
             "type" : [ "string", "null" ]
@@ -10385,7 +10404,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "agreementName", "employeeId", "employeeName", "entries", "hourlyPay", "level", "lines", "month", "monthlyPay", "partTimePercent", "permitHours", "taxCode", "totals", "vacationHours", "warnings", "workedHours" ],
+        "required" : [ "agreementName", "employeeId", "employeeName", "entries", "extraHours", "hourlyPay", "kind", "level", "lines", "month", "monthlyPay", "partTimePercent", "permitHours", "severanceFund", "taxCode", "totals", "vacationHours", "warnings", "workedHours" ],
         "type" : "object"
       },
       "SlipSummary" : {
@@ -10400,6 +10419,10 @@
           "employeeName" : {
             "type" : "string"
           },
+          "kind" : {
+            "enum" : [ "ORDINARY", "THIRTEENTH", "FOURTEENTH" ],
+            "type" : "string"
+          },
           "totals" : {
             "$ref" : "#/components/schemas/SlipTotals"
           },
@@ -10410,7 +10433,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "agreementName", "employeeId", "employeeName", "totals", "warnings" ],
+        "required" : [ "agreementName", "employeeId", "employeeName", "kind", "totals", "warnings" ],
         "type" : "object"
       },
       "SlipTotals" : {
@@ -12472,7 +12495,7 @@
       "WorkDay" : {
         "properties" : {
           "absence" : {
-            "enum" : [ "VACATION", "PERMIT", "SICKNESS", "UNPAID", "OTHER" ],
+            "enum" : [ "VACATION", "PERMIT", "SICKNESS", "MATERNITY", "UNPAID", "OTHER" ],
             "type" : [ "string", "null" ]
           },
           "absenceHours" : {
@@ -12558,6 +12581,56 @@
           }
         },
         "required" : [ "id", "label" ],
+        "type" : "object"
+      },
+      "YearOpeningDto" : {
+        "properties" : {
+          "bonus" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "contributionBase" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "days" : {
+            "format" : "int32",
+            "maximum" : 366,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "exemptSum" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "extraContribution" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "fromMonth" : {
+            "format" : "int32",
+            "maximum" : 12,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "severance" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "severanceFund" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "taxPaid" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "taxable" : {
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "bonus", "contributionBase", "days", "exemptSum", "extraContribution", "fromMonth", "severance", "severanceFund", "taxPaid", "taxable" ],
         "type" : "object"
       }
     },
@@ -23150,6 +23223,15 @@
             "type" : "string"
           }
         }, {
+          "in" : "query",
+          "name" : "kind",
+          "required" : false,
+          "schema" : {
+            "default" : "ORDINARY",
+            "enum" : [ "ORDINARY", "THIRTEENTH", "FOURTEENTH" ],
+            "type" : "string"
+          }
+        }, {
           "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
           "in" : "header",
           "name" : "X-Tenant-ID",
@@ -23300,6 +23382,15 @@
           "required" : true,
           "schema" : {
             "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "kind",
+          "required" : false,
+          "schema" : {
+            "default" : "ORDINARY",
+            "enum" : [ "ORDINARY", "THIRTEENTH", "FOURTEENTH" ],
             "type" : "string"
           }
         }, {

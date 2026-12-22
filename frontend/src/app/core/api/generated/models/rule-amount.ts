@@ -5,5 +5,5 @@ export interface RuleAmount {
   amount: number;
   code: string;
   label: string;
-  unit: 'EURO' | 'PERCENT' | 'NUMBER' | 'MONTH';
+  unit: 'EURO' | 'PERCENT' | 'NUMBER' | 'MONTH' | 'DAYS' | 'YES_NO';
 }

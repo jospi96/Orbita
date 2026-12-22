@@ -9,6 +9,8 @@ import java.math.BigDecimal;
 public enum TaxRule {
     EXTRA_CONTRIBUTION_THRESHOLD("Contributo aggiuntivo: retribuzione mensile da cui parte", RuleUnit.EURO, "4685"),
     EXTRA_CONTRIBUTION_PERCENT("Contributo aggiuntivo a carico del dipendente", RuleUnit.PERCENT, "1"),
+    EXTRA_CONTRIBUTION_YEAR("Contributo aggiuntivo: retribuzione annua da cui parte", RuleUnit.EURO, "56224"),
+    CONTRIBUTION_CEILING("Massimale annuo dei contributi (solo avviso)", RuleUnit.EURO, "122295"),
     DAILY_MINIMUM("Minimale giornaliero di retribuzione", RuleUnit.EURO, "58.13"),
 
     LOW_INCOME("Detrazione da lavoro: prima soglia di reddito", RuleUnit.EURO, "15000"),
@@ -17,6 +19,8 @@ public enum TaxRule {
     LOW_DEDUCTION("Detrazione da lavoro fino alla prima soglia", RuleUnit.EURO, "1955"),
     MIDDLE_DEDUCTION("Detrazione da lavoro alla seconda soglia", RuleUnit.EURO, "1910"),
     MIDDLE_DEDUCTION_EXTRA("Detrazione da lavoro: parte che cala fra le due soglie", RuleUnit.EURO, "1190"),
+    MIN_DEDUCTION("Detrazione da lavoro minima nell'anno", RuleUnit.EURO, "690"),
+    FIXED_TERM_MIN_DEDUCTION("Detrazione minima con un contratto a termine", RuleUnit.EURO, "1380"),
     BOOST("Aumento della detrazione da lavoro", RuleUnit.EURO, "65"),
     BOOST_FROM("Aumento della detrazione: reddito oltre", RuleUnit.EURO, "25000"),
     BOOST_TO("Aumento della detrazione: reddito fino a", RuleUnit.EURO, "35000"),
@@ -30,8 +34,17 @@ public enum TaxRule {
     RELIEF_FULL_TO("Ulteriore detrazione intera fino a", RuleUnit.EURO, "32000"),
     RELIEF_TO("Ulteriore detrazione: si azzera a", RuleUnit.EURO, "40000"),
 
+    SICK_WAITING_DAYS("Malattia: primi giorni senza indennità INPS", RuleUnit.DAYS, "3"),
+    SICK_EARLY_DAYS("Malattia: ultimo giorno con la prima percentuale INPS", RuleUnit.DAYS, "20"),
+    SICK_LAST_DAY("Malattia: ultimo giorno con l'indennità INPS", RuleUnit.DAYS, "180"),
+    SICK_EARLY_PERCENT("Malattia: prima percentuale INPS", RuleUnit.PERCENT, "50"),
+    SICK_LATE_PERCENT("Malattia: seconda percentuale INPS", RuleUnit.PERCENT, "66.66"),
+    MATERNITY_PERCENT("Maternità obbligatoria: indennità INPS", RuleUnit.PERCENT, "80"),
+
     SEVERANCE_DIVISOR("Divisore del TFR", RuleUnit.NUMBER, "13.5"),
-    SEVERANCE_CONTRIBUTION("Contributo tolto dal TFR, sull'imponibile previdenziale", RuleUnit.PERCENT, "0.5");
+    SEVERANCE_CONTRIBUTION("Contributo tolto dal TFR, sull'imponibile previdenziale", RuleUnit.PERCENT, "0.5"),
+    SEVERANCE_REVALUATION("Rivalutazione annua del TFR (1,5% più il 75% dell'inflazione)", RuleUnit.PERCENT, "1.5"),
+    SEVERANCE_REVALUATION_TAX("Imposta sulla rivalutazione del TFR", RuleUnit.PERCENT, "17");
 
     private final String label;
     private final RuleUnit unit;

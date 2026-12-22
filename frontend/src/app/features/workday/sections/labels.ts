@@ -9,6 +9,7 @@ export const LEAVE_TYPES: readonly { code: LeaveType; label: string }[] = [
   { code: 'VACATION', label: 'Ferie' },
   { code: 'PERMIT', label: 'Permesso' },
   { code: 'SICKNESS', label: 'Malattia' },
+  { code: 'MATERNITY', label: 'Maternità o paternità' },
   { code: 'UNPAID', label: 'Permesso non retribuito' },
   { code: 'OTHER', label: 'Altro' },
 ];

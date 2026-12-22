@@ -6,6 +6,7 @@ import { Alert } from '@shared/ui/alert/alert';
 import { Modal } from '@shared/ui/modal/modal';
 import { formatMoney, formatMonth } from '@shared/util/format';
 import { monthToClose } from '@shared/util/months';
+import { kindSuffix } from './kinds';
 import { ProfileForm } from './profile-form';
 import { SlipDetail } from './slip-detail';
 
@@ -42,10 +43,10 @@ import { SlipDetail } from './slip-detail';
               </tr>
             </thead>
             <tbody>
-              @for (s of slips(); track s.employeeId) {
+              @for (s of slips(); track s.employeeId + s.kind) {
                 <tr>
                   <td>
-                    {{ s.employeeName }}
+                    {{ s.employeeName }}{{ kindSuffix(s.kind) }}
                     <small class="muted">{{ s.agreementName }}</small>
                     @for (w of s.warnings; track w) {
                       <small class="warning">{{ w }}</small>
@@ -60,13 +61,15 @@ import { SlipDetail } from './slip-detail';
                   <td class="num">{{ money(s.totals.companyCost) }}</td>
                   <td class="actions">
                     <button class="btn btn--small" type="button" (click)="open.set(s)">Apri</button>
-                    <button
-                      class="btn btn--ghost btn--small"
-                      type="button"
-                      (click)="profile.set(s)"
-                    >
-                      Dati fiscali
-                    </button>
+                    @if (s.kind === 'ORDINARY') {
+                      <button
+                        class="btn btn--ghost btn--small"
+                        type="button"
+                        (click)="profile.set(s)"
+                      >
+                        Dati fiscali
+                      </button>
+                    }
                   </td>
                 </tr>
               } @empty {
@@ -97,8 +100,11 @@ import { SlipDetail } from './slip-detail';
       </div>
     </div>
     @if (open(); as s) {
-      <app-modal [label]="s.employeeName + ', ' + monthLabel()" (closed)="close()">
-        <app-slip-detail [month]="day()" [employeeId]="s.employeeId" />
+      <app-modal
+        [label]="s.employeeName + ', ' + monthLabel() + kindSuffix(s.kind)"
+        (closed)="close()"
+      >
+        <app-slip-detail [month]="day()" [employeeId]="s.employeeId" [kind]="s.kind" />
       </app-modal>
     }
     @if (profile(); as s) {
@@ -134,6 +140,7 @@ export class SlipsSection {
   private readonly api = inject(CedoliniService);
 
   protected readonly money = formatMoney;
+  protected readonly kindSuffix = kindSuffix;
   protected readonly month = signal(monthToClose(new Date()));
   protected readonly slips = signal<SlipSummary[]>([]);
   protected readonly open = signal<SlipSummary | null>(null);

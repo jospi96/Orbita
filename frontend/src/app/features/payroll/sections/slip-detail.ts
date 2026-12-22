@@ -20,6 +20,7 @@ import { Alert } from '@shared/ui/alert/alert';
 import { Downloads } from '@shared/util/download';
 import { formatMoney, formatNumber } from '@shared/util/format';
 import { Observable } from 'rxjs';
+import { SlipKind } from './kinds';
 
 const SECTIONS: readonly { code: SlipLineResponse['section']; label: string }[] = [
   { code: 'EARNINGS', label: 'Competenze' },
@@ -89,50 +90,72 @@ const SECTIONS: readonly { code: SlipLineResponse['section']; label: string }[] 
           {{ money(s.totals.taxable) }}, TFR maturato {{ money(s.totals.severance) }}, costo per
           l’azienda {{ money(s.totals.companyCost) }}.
         </p>
+        @if (s.nextDues; as d) {
+          <p class="muted">
+            Addizionali da trattenere l’anno prossimo: regionale {{ money(d.region) }}, comunale
+            {{ money(d.town) }}, acconto comunale {{ money(d.townAdvance) }}. TFR accantonato a fine
+            anno {{ money(s.severanceFund ?? 0) }}.
+          </p>
+        }
         <div class="row">
           <button class="btn" type="button" (click)="download()">Scarica PDF</button>
         </div>
-        <h3>Voci del mese</h3>
-        @for (x of s.entries; track x.id) {
-          <div class="entry">
-            <span>
-              {{ x.itemName }}{{ x.note ? ', ' + x.note : '' }}:
-              {{ x.quantity === null ? money(x.amount ?? 0) : number(x.quantity) + ' ore' }}
-            </span>
-            <button
-              class="btn btn--ghost btn--small"
-              type="button"
-              [disabled]="busy()"
-              (click)="remove(x)"
-            >
-              Togli
+        @if (s.kind === 'ORDINARY') {
+          <h3>Voci del mese</h3>
+          @if (s.extraHours > 0) {
+            <p class="muted">
+              Ci sono {{ number(s.extraHours) }} ore oltre l’orario: per pagarle scegli una voce di
+              straordinario.
+            </p>
+          }
+          @for (x of s.entries; track x.id) {
+            <div class="entry">
+              <span>
+                {{ x.itemName }}{{ x.note ? ', ' + x.note : '' }}:
+                {{ x.quantity === null ? money(x.amount ?? 0) : number(x.quantity) + ' ore' }}
+              </span>
+              <button
+                class="btn btn--ghost btn--small"
+                type="button"
+                [disabled]="busy()"
+                (click)="remove(x)"
+              >
+                Togli
+              </button>
+            </div>
+          } @empty {
+            <p class="muted">Nessuna voce aggiunta.</p>
+          }
+          <form class="grid" #f="ngForm" (ngSubmit)="add(f)">
+            <label class="field">
+              Voce
+              <select name="item" required [ngModel]="itemId()" (ngModelChange)="choose($event)">
+                <option value="" disabled>Scegli</option>
+                @for (i of items(); track i.id) {
+                  <option [value]="i.id">{{ i.name }}</option>
+                }
+              </select>
+            </label>
+            <label class="field">
+              {{ hourly() ? 'Ore' : 'Importo (€)' }}
+              <input
+                name="value"
+                type="number"
+                min="0.01"
+                step="0.01"
+                required
+                [(ngModel)]="value"
+              />
+            </label>
+            <label class="field">
+              Nota
+              <input name="note" maxlength="200" [(ngModel)]="note" />
+            </label>
+            <button class="btn btn--primary" type="submit" [disabled]="busy() || f.invalid">
+              Aggiungi
             </button>
-          </div>
-        } @empty {
-          <p class="muted">Nessuna voce aggiunta.</p>
+          </form>
         }
-        <form class="grid" #f="ngForm" (ngSubmit)="add(f)">
-          <label class="field">
-            Voce
-            <select name="item" required [ngModel]="itemId()" (ngModelChange)="itemId.set($event)">
-              <option value="" disabled>Scegli</option>
-              @for (i of items(); track i.id) {
-                <option [value]="i.id">{{ i.name }}</option>
-              }
-            </select>
-          </label>
-          <label class="field">
-            {{ hourly() ? 'Ore' : 'Importo (€)' }}
-            <input name="value" type="number" min="0.01" step="0.01" required [(ngModel)]="value" />
-          </label>
-          <label class="field">
-            Nota
-            <input name="note" maxlength="200" [(ngModel)]="note" />
-          </label>
-          <button class="btn btn--primary" type="submit" [disabled]="busy() || f.invalid">
-            Aggiungi
-          </button>
-        </form>
       }
     </div>
   `,
@@ -176,6 +199,8 @@ export class SlipDetail implements OnInit {
   readonly month = input.required<string>();
   readonly employeeId = input.required<string>();
 
+  readonly kind = input<SlipKind>('ORDINARY');
+
   protected readonly money = formatMoney;
   protected readonly number = formatNumber;
   protected readonly slip = signal<SlipResponse | null>(null);
@@ -198,11 +223,20 @@ export class SlipDetail implements OnInit {
   });
 
   ngOnInit(): void {
-    this.run(this.api.payslipSlip(this.key()));
+    this.run(this.api.payslipSlip({ ...this.key(), kind: this.kind() }));
     this.setup.payrollSetupItems().subscribe({
       next: (items) => this.items.set(items.filter((i) => i.active)),
       error: (e: unknown) => this.error.set(problemMessage(e)),
     });
+  }
+
+  /** Per lo straordinario propone le ore oltre l'orario del mese. */
+  protected choose(itemId: string): void {
+    this.itemId.set(itemId);
+    const extra = this.slip()?.extraHours ?? 0;
+    if (this.hourly() && extra > 0 && this.value() === null) {
+      this.value.set(extra);
+    }
   }
 
   protected add(form: NgForm): void {
@@ -226,7 +260,9 @@ export class SlipDetail implements OnInit {
 
   protected download(): void {
     this.downloads
-      .save(`/api/v1/payroll/months/${this.month()}/slips/${this.employeeId()}/pdf`)
+      .save(
+        `/api/v1/payroll/months/${this.month()}/slips/${this.employeeId()}/pdf?kind=${this.kind()}`,
+      )
       .subscribe({ error: (e: unknown) => this.error.set(problemMessage(e)) });
   }
 

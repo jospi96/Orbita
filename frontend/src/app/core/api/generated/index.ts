@@ -424,6 +424,7 @@ export type { WorkDay } from './models/work-day';
 export type { WorkShiftRequest } from './models/work-shift-request';
 export type { WorkShiftResponse } from './models/work-shift-response';
 export type { WorkTarget } from './models/work-target';
+export type { YearOpeningDto } from './models/year-opening-dto';
 export { BaseService } from './base-service';
 export { OreDalLinkService } from './services/ore-dal-link.service';
 export { OffertaDalLinkService } from './services/offerta-dal-link.service';

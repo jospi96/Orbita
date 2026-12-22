@@ -71,6 +71,10 @@ import { Alert } from '@shared/ui/alert/alert';
           <input name="bonuses" type="checkbox" [(ngModel)]="p.bonuses" />
           Riconosci in busta la somma esente e il trattamento integrativo
         </label>
+        <label class="check">
+          <input name="fixedTerm" type="checkbox" [(ngModel)]="p.fixedTerm" />
+          Contratto a termine (ha una detrazione minima più alta)
+        </label>
         <fieldset>
           <legend>Addizionali da trattenere nel {{ year() }}</legend>
           <div class="grid-2">
@@ -82,10 +86,44 @@ import { Alert } from '@shared/ui/alert/alert';
                   min="0"
                   step="0.01"
                   required
-                  [name]="d.key"
+                  [name]="'due-' + d.key"
                   [(ngModel)]="p.dues[d.key]"
                 />
                 <small>{{ d.hint }}</small>
+              </label>
+            }
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Prima di Orbita, nel {{ year() }}</legend>
+          <p class="muted">
+            Se le paghe dei primi mesi le ha fatte un altro programma, scrivi qui i totali: servono
+            al conguaglio di fine anno.
+          </p>
+          <div class="grid-2">
+            <label class="field">
+              Primo mese calcolato da Orbita (1–12)
+              <input
+                name="fromMonth"
+                type="number"
+                min="1"
+                max="12"
+                step="1"
+                required
+                [(ngModel)]="p.opening.fromMonth"
+              />
+            </label>
+            @for (o of opening; track o.key) {
+              <label class="field">
+                {{ o.label }}
+                <input
+                  type="number"
+                  min="0"
+                  required
+                  [step]="o.key === 'days' ? 1 : 0.01"
+                  [name]="'opening-' + o.key"
+                  [(ngModel)]="p.opening[o.key]"
+                />
               </label>
             }
           </div>
@@ -99,6 +137,9 @@ import { Alert } from '@shared/ui/alert/alert';
     }
   `,
   styles: `
+    fieldset p {
+      margin: 0 0 0.75rem;
+    }
     fieldset {
       margin: 0;
       padding: 0.75rem 1rem 1rem;
@@ -135,6 +176,17 @@ export class ProfileForm implements OnInit {
       label: 'Comunale, acconto (€)',
       hint: 'In 9 rate, da marzo a novembre.',
     },
+  ] as const;
+  protected readonly opening = [
+    { key: 'contributionBase', label: 'Imponibile dei contributi (€)' },
+    { key: 'extraContribution', label: 'Contributo aggiuntivo 1% trattenuto (€)' },
+    { key: 'taxable', label: 'Imponibile IRPEF (€)' },
+    { key: 'taxPaid', label: 'IRPEF trattenuta (€)' },
+    { key: 'exemptSum', label: 'Somma esente pagata (€)' },
+    { key: 'bonus', label: 'Trattamento integrativo pagato (€)' },
+    { key: 'days', label: 'Giorni di detrazione usati' },
+    { key: 'severance', label: 'TFR maturato in quei mesi (€)' },
+    { key: 'severanceFund', label: 'TFR accantonato fino al 31 dicembre prima (€)' },
   ] as const;
   protected readonly profile = signal<PayProfileDto | null>(null);
   private readonly taxes = signal<LocalTaxResponse[]>([]);

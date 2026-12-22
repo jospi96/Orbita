@@ -419,3 +419,4 @@ export type { WorkDay } from './models/work-day';
 export type { WorkShiftRequest } from './models/work-shift-request';
 export type { WorkShiftResponse } from './models/work-shift-response';
 export type { WorkTarget } from './models/work-target';
+export type { YearOpeningDto } from './models/year-opening-dto';

@@ -6,6 +6,7 @@ export interface SlipSummary {
   agreementName: string;
   employeeId: string;
   employeeName: string;
+  kind: 'ORDINARY' | 'THIRTEENTH' | 'FOURTEENTH';
   totals: SlipTotals;
   warnings: Array<string>;
 }

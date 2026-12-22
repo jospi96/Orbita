@@ -330,6 +330,12 @@ class ExpenseServiceImpl implements ExpenseService {
     }
 
     @Override
+    public Map<UUID, BigDecimal> taxedReimbursements(LocalDate from, LocalDate to) {
+        return reports.findByReimbursedOnBetween(from, to).stream()
+                .collect(Collectors.toMap(ExpenseReport::getEmployeeId, ExpenseReport::getTaxable, BigDecimal::add));
+    }
+
+    @Override
     public List<TargetExpense> onTargets(Collection<UUID> ids) {
         if (ids.isEmpty()) {
             return List.of();

@@ -16,5 +16,5 @@ export interface AbsenceResponse {
   startsOn: string;
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
   totalHours: number;
-  type: 'VACATION' | 'PERMIT' | 'SICKNESS' | 'UNPAID' | 'OTHER';
+  type: 'VACATION' | 'PERMIT' | 'SICKNESS' | 'MATERNITY' | 'UNPAID' | 'OTHER';
 }

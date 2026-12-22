@@ -8,6 +8,7 @@ function slip(name: string, net: number, warnings: string[] = []): SlipSummary {
   return {
     employeeId: name,
     employeeName: name,
+    kind: 'ORDINARY',
     agreementName: 'Commercio',
     warnings,
     totals: {

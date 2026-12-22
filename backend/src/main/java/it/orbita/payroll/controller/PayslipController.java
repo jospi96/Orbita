@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -25,6 +26,7 @@ import it.orbita.payroll.dto.PayEntryRequest;
 import it.orbita.payroll.dto.PayProfileDto;
 import it.orbita.payroll.dto.SlipResponse;
 import it.orbita.payroll.dto.SlipSummary;
+import it.orbita.payroll.model.SlipKind;
 import it.orbita.payroll.service.PayslipService;
 import it.orbita.shared.web.ApiPaths;
 import it.orbita.shared.web.FileResponses;
@@ -50,14 +52,20 @@ class PayslipController {
 
     @GetMapping("/months/{month}/slips/{employeeId}")
     @Operation(summary = "Cedolino di una persona")
-    SlipResponse slip(@PathVariable LocalDate month, @PathVariable UUID employeeId) {
-        return service.slip(month, employeeId);
+    SlipResponse slip(
+            @PathVariable LocalDate month,
+            @PathVariable UUID employeeId,
+            @RequestParam(defaultValue = "ORDINARY") SlipKind kind) {
+        return service.slip(month, employeeId, kind);
     }
 
     @GetMapping(value = "/months/{month}/slips/{employeeId}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
     @Operation(summary = "Cedolino di una persona in PDF")
-    ResponseEntity<byte[]> pdf(@PathVariable LocalDate month, @PathVariable UUID employeeId) {
-        return FileResponses.attachment(service.pdf(month, employeeId));
+    ResponseEntity<byte[]> pdf(
+            @PathVariable LocalDate month,
+            @PathVariable UUID employeeId,
+            @RequestParam(defaultValue = "ORDINARY") SlipKind kind) {
+        return FileResponses.attachment(service.pdf(month, employeeId, kind));
     }
 
     @PostMapping("/months/{month}/slips/{employeeId}/entries")

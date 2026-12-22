@@ -22,4 +22,6 @@ public record PayProfileDto(
         BigDecimal otherDeductions,
 
         boolean bonuses,
-        @NotNull @Valid LocalDuesDto dues) {}
+        boolean fixedTerm,
+        @NotNull @Valid LocalDuesDto dues,
+        @NotNull @Valid YearOpeningDto opening) {}

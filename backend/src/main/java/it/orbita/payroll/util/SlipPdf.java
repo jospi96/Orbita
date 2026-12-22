@@ -7,6 +7,7 @@ import java.util.Locale;
 import it.orbita.payroll.dto.SlipLineResponse;
 import it.orbita.payroll.dto.SlipResponse;
 import it.orbita.payroll.dto.SlipTotals;
+import it.orbita.payroll.model.SlipKind;
 import it.orbita.shared.util.PdfSheet;
 
 /** Cedolino in PDF. */
@@ -33,7 +34,12 @@ public final class SlipPdf {
 
     private void render(String company) throws IOException {
         sheet.leftBold(company, MARGIN, 13);
-        sheet.rightBold("Cedolino di " + MONTH.format(slip.month()), RIGHT, 13);
+        sheet.rightBold(
+                slip.kind() == SlipKind.ORDINARY
+                        ? "Cedolino di " + MONTH.format(slip.month())
+                        : slip.kind().label() + ", " + MONTH.format(slip.month()),
+                RIGHT,
+                13);
         sheet.space(1);
         sheet.paragraph("Prova senza valore ufficiale: serve a confrontare i conti con le paghe attuali.", TEXT);
         sheet.space(1);
