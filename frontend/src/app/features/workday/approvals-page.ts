@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { AuthSession } from '@core/auth/auth-session';
 import { TeamEquipment } from './sections/team-equipment';
+import { TeamExpenses } from './sections/team-expenses';
 import { TeamHours } from './sections/team-hours';
 import { TeamLeave } from './sections/team-leave';
 
-/** Ore, assenze e richieste di dotazioni a cui rispondere, in una pagina sola. */
+/** Ore, assenze, note spese e richieste di dotazioni a cui rispondere, in una pagina sola. */
 @Component({
   selector: 'app-approvals-page',
-  imports: [TeamHours, TeamLeave, TeamEquipment],
+  imports: [TeamHours, TeamLeave, TeamExpenses, TeamEquipment],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page page--wide">
@@ -17,6 +18,7 @@ import { TeamLeave } from './sections/team-leave';
       <div class="stack">
         @if (team) {
           <app-team-leave />
+          <app-team-expenses />
         }
         <app-team-equipment />
         @if (team) {

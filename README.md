@@ -121,6 +121,9 @@ qualche appuntamento e fattura aggiunti a mano.
 - **Dotazioni**: una richiesta approvata mette da parte il pezzo in magazzino o, se manca, prepara la bozza d'ordine
   al fornitore. Il magazziniere consegna, con il numero di serie, e ritira; la persona conferma di avere ricevuto.
   Per le licenze si vedono posti liberi e rinnovi vicini. Chi lascia l'azienda compare fra quelli da cui ritirare.
+- **Note spese**: dall'area personale si scrivono trasferte e spese, con ricevute e chilometri. Risponde il responsabile;
+  chi ha `EXPENSES_MANAGE` segna i rimborsi e decide indennità, chilometri e limiti esenti. Le voci indicate come da
+  riaddebitare entrano nella proposta di fattura del cliente, e tutte le spese approvate pesano sui margini.
 - **Presenze**: ore previste, lavorate e assenze di ogni dipendente in un mese, in totale o giorno per giorno, da mandare in
   Excel o CSV a chi fa le paghe. Le ore arrivano da chi le raccoglie (`WorkedHoursSource`); chi non le scrive risulta
   presente come da calendario.

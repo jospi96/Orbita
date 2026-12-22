@@ -73,7 +73,9 @@ export { PersonaleFerieECalendarioService } from './services/personale-ferie-e-c
 export { PersonaleService } from './services/personale.service';
 export { PersonaleStipendiService } from './services/personale-stipendi.service';
 export { PersonaleDotazioniService } from './services/personale-dotazioni.service';
+export { PersonaleNoteSpeseService } from './services/personale-note-spese.service';
 export { PersonaleAreaPersonaleService } from './services/personale-area-personale.service';
 export { PersonaleLeMieDotazioniService } from './services/personale-le-mie-dotazioni.service';
+export { PersonaleLeMieNoteSpeseService } from './services/personale-le-mie-note-spese.service';
 export { PersonaleApprovazioniService } from './services/personale-approvazioni.service';
 export { PersonaleApprovazioneDelleDotazioniService } from './services/personale-approvazione-delle-dotazioni.service';

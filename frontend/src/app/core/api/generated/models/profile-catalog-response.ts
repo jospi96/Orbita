@@ -39,6 +39,8 @@ export interface ProfileCatalogResponse {
     | 'EQUIPMENT_OWN'
     | 'EQUIPMENT_MANAGE'
     | 'EQUIPMENT_AUTHORIZE'
+    | 'EXPENSES_OWN'
+    | 'EXPENSES_MANAGE'
     | 'CONSULTING_MANAGE'
     | 'CONSULTING_LEAD'
     | 'CONSULTING_BILLING'

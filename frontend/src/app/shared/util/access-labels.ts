@@ -165,7 +165,17 @@ export const PERMISSION_LABELS: Record<
   TEAM_APPROVE: {
     area: 'Personale',
     label: 'Approvazioni del gruppo',
-    hint: 'Rispondere a ore, assenze e richieste di hardware e licenze di chi dipende da sé.',
+    hint: 'Rispondere a ore, assenze, note spese e richieste di hardware e licenze di chi dipende da sé.',
+  },
+  EXPENSES_OWN: {
+    area: 'Personale',
+    label: 'Le proprie note spese',
+    hint: 'Scrivere trasferte e note spese, con le ricevute, e mandarle al responsabile.',
+  },
+  EXPENSES_MANAGE: {
+    area: 'Personale',
+    label: 'Rimborso delle note spese',
+    hint: 'Segnare i rimborsi delle note approvate e decidere indennità e chilometri.',
   },
   EQUIPMENT_OWN: {
     area: 'Personale',
@@ -234,7 +244,7 @@ export const ROLE_LABELS: Record<SystemRole, { label: string; hint: string }> = 
   },
   ORDER_CLERK: { label: 'Addetto ordini', hint: 'Ordini, resi, preventivi e assistenza.' },
   WAREHOUSE_KEEPER: { label: 'Magazziniere', hint: 'Giacenze, movimenti, fornitori e dotazioni.' },
-  ACCOUNTANT: { label: 'Contabile', hint: 'Fatture, corrispettivi e report.' },
+  ACCOUNTANT: { label: 'Contabile', hint: 'Fatture, corrispettivi, rimborsi e report.' },
   HUMAN_RESOURCES: { label: 'Risorse umane', hint: 'Persone, contratti e stipendi.' },
   PROJECT_LEAD: {
     label: 'Responsabile di commessa',
@@ -242,7 +252,7 @@ export const ROLE_LABELS: Record<SystemRole, { label: string; hint: string }> = 
   },
   CONSULTANT: {
     label: 'Consulente',
-    hint: 'Solo la propria area: ore, ferie, permessi e dotazioni.',
+    hint: 'Solo la propria area: ore, ferie, note spese e dotazioni.',
   },
 };
 

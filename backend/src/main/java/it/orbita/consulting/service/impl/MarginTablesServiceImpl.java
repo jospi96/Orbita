@@ -50,6 +50,7 @@ class MarginTablesServiceImpl {
     private final ConsultingScopeServiceImpl scope;
     private final ConsultantServiceImpl consultants;
     private final PayService pay;
+    private final ProjectExpenseServiceImpl expenses;
 
     MarginTablesServiceImpl(
             ProjectRepository projects,
@@ -60,7 +61,8 @@ class MarginTablesServiceImpl {
             ConsultingSettingsServiceImpl settings,
             ConsultingScopeServiceImpl scope,
             ConsultantServiceImpl consultants,
-            PayService pay) {
+            PayService pay,
+            ProjectExpenseServiceImpl expenses) {
         this.projects = projects;
         this.clients = clients;
         this.timesheets = timesheets;
@@ -70,6 +72,7 @@ class MarginTablesServiceImpl {
         this.scope = scope;
         this.consultants = consultants;
         this.pay = pay;
+        this.expenses = expenses;
     }
 
     /** Ricavo di una riga di commessa nel periodo. */
@@ -94,6 +97,10 @@ class MarginTablesServiceImpl {
                         .work(work.getHours(), true, costs.on(work.getEmployeeId(), work.getDayOn()));
             }
         }
+        for (ProjectExpenseServiceImpl.Rebill spent : spent(months, visible)) {
+            of(totals, spent.project().getId())
+                    .spend(spent.expense().total(), spent.expense().rebillable());
+        }
         Map<UUID, String> companies =
                 clients.findAll().stream().collect(Collectors.toMap(ClientCompany::getId, ClientCompany::getName));
         TableBuilder table = new TableBuilder(ConsultingReportType.MARGIN_BY_PROJECT.title(), months.label())
@@ -102,6 +109,7 @@ class MarginTablesServiceImpl {
                 .hours("Ore")
                 .money("Ricavi")
                 .money("Costo")
+                .money("di cui spese")
                 .money("Margine")
                 .percent("Margine %");
         MarginTotals all = new MarginTotals();
@@ -117,10 +125,19 @@ class MarginTablesServiceImpl {
                     sum.billableHours(),
                     sum.revenue(),
                     sum.cost(),
+                    sum.expenses(),
                     sum.margin(),
                     sum.marginPercent());
         }
-        table.totals("Totale", null, all.billableHours(), all.revenue(), all.cost(), all.margin(), all.marginPercent());
+        table.totals(
+                "Totale",
+                null,
+                all.billableHours(),
+                all.revenue(),
+                all.cost(),
+                all.expenses(),
+                all.margin(),
+                all.marginPercent());
         notes(table, costs);
         return table.build();
     }
@@ -150,12 +167,20 @@ class MarginTablesServiceImpl {
                                 costs.on(work.getEmployeeId(), work.getDayOn()));
             }
         }
+        for (ProjectExpenseServiceImpl.Rebill spent : spent(months, visible)) {
+            UUID person = spent.expense().employeeId();
+            if (seen.includesPerson(person)) {
+                of(totals, names.get(person))
+                        .spend(spent.expense().total(), spent.expense().rebillable());
+            }
+        }
         TableBuilder table = new TableBuilder(ConsultingReportType.MARGIN_BY_CONSULTANT.title(), months.label())
                 .text("Consulente")
                 .hours("Ore su commesse")
                 .hours("Ore interne")
                 .money("Ricavi")
                 .money("Costo")
+                .money("di cui spese")
                 .money("Margine")
                 .percent("Margine %");
         MarginTotals all = new MarginTotals();
@@ -173,6 +198,7 @@ class MarginTablesServiceImpl {
                 all.internalHours(),
                 all.revenue(),
                 all.cost(),
+                all.expenses(),
                 all.margin(),
                 all.marginPercent());
         notes(table, costs);
@@ -187,6 +213,7 @@ class MarginTablesServiceImpl {
                 sum.internalHours(),
                 sum.revenue(),
                 sum.cost(),
+                sum.expenses(),
                 sum.margin(),
                 sum.marginPercent());
     }
@@ -200,6 +227,13 @@ class MarginTablesServiceImpl {
             table.note("Senza un contratto nei giorni lavorati, quindi senza margine: "
                     + costs.missing.stream().map(names::get).sorted().collect(Collectors.joining(", ")) + ".");
         }
+    }
+
+    /** Note spese approvate, nel mese in cui finiscono. */
+    private List<ProjectExpenseServiceImpl.Rebill> spent(MonthRange months, List<Project> visible) {
+        return expenses.approved(visible).stream()
+                .filter(spent -> months.includes(spent.expense().endsOn()))
+                .toList();
     }
 
     private List<Project> visibleProjects() {

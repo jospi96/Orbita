@@ -68,9 +68,20 @@ public class ClientInvoice extends TenantScopedEntity {
     @OrderColumn(name = "position")
     private List<InvoicedWork> works = new ArrayList<>();
 
+    @ElementCollection
+    @CollectionTable(name = "consulting_invoice_expense", joinColumns = @JoinColumn(name = "invoice_id"))
+    @OrderColumn(name = "position")
+    private List<InvoicedExpense> expenses = new ArrayList<>();
+
     protected ClientInvoice() {}
 
-    public ClientInvoice(UUID clientId, LocalDate month, LocalDate dueOn, Document document, List<InvoicedWork> works) {
+    public ClientInvoice(
+            UUID clientId,
+            LocalDate month,
+            LocalDate dueOn,
+            Document document,
+            List<InvoicedWork> works,
+            List<InvoicedExpense> expenses) {
         this.clientId = clientId;
         this.month = month;
         this.dueOn = dueOn;
@@ -80,6 +91,7 @@ public class ClientInvoice extends TenantScopedEntity {
         this.taxable = document.taxable();
         this.total = document.total();
         this.works.addAll(works);
+        this.expenses.addAll(expenses);
     }
 
     /** Dati del documento emesso. */

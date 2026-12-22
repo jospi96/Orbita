@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { AuthSession } from '@core/auth/auth-session';
 import { AgreementsSection } from './sections/agreements-section';
 import { AttendanceSection } from './sections/attendance-section';
 import { CostSettingsSection } from './sections/cost-settings-section';
 import { EmployeesSection } from './sections/employees-section';
+import { ExpensesSection } from './sections/expenses-section';
 import { LeaveAccountsSection } from './sections/leave-accounts-section';
 
-type Tab = 'persone' | 'ferie' | 'presenze' | 'contratti' | 'costo';
+type Tab = 'persone' | 'ferie' | 'presenze' | 'spese' | 'contratti' | 'costo';
 
 /** Gestione personale: persone, contratti nazionali e parametri del costo del lavoro. */
 @Component({
@@ -15,6 +16,7 @@ type Tab = 'persone' | 'ferie' | 'presenze' | 'contratti' | 'costo';
     EmployeesSection,
     LeaveAccountsSection,
     AttendanceSection,
+    ExpensesSection,
     AgreementsSection,
     CostSettingsSection,
   ],
@@ -46,6 +48,9 @@ type Tab = 'persone' | 'ferie' | 'presenze' | 'contratti' | 'costo';
         @case ('presenze') {
           <app-attendance-section />
         }
+        @case ('spese') {
+          <app-expenses-section />
+        }
         @case ('contratti') {
           <app-agreements-section />
         }
@@ -61,11 +66,17 @@ export class PersonnelPage {
 
   /** Stipendi, contratti nazionali e costi hanno un permesso a parte. */
   protected readonly salaries = computed(() => this.session.can('SALARIES_MANAGE'));
-  protected readonly tab = signal<Tab>('persone');
   protected readonly tabs = computed<readonly { id: Tab; label: string }[]>(() => [
-    { id: 'persone', label: 'Persone' },
-    { id: 'ferie', label: 'Ferie e calendario' },
-    { id: 'presenze', label: 'Presenze' },
+    ...(this.session.can('PERSONNEL_MANAGE')
+      ? ([
+          { id: 'persone', label: 'Persone' },
+          { id: 'ferie', label: 'Ferie e calendario' },
+          { id: 'presenze', label: 'Presenze' },
+        ] as const)
+      : []),
+    ...(this.session.can('EXPENSES_MANAGE')
+      ? ([{ id: 'spese', label: 'Note spese' }] as const)
+      : []),
     ...(this.salaries()
       ? ([
           { id: 'contratti', label: 'Contratti nazionali' },
@@ -73,4 +84,6 @@ export class PersonnelPage {
         ] as const)
       : []),
   ]);
+  /** Chi segue solo i rimborsi trova aperte le note spese. */
+  protected readonly tab = linkedSignal<Tab>(() => this.tabs()[0]?.id ?? 'persone');
 }

@@ -40,6 +40,10 @@ public interface ClientInvoiceRepository extends JpaRepository<ClientInvoice, UU
             + " w.rate as rate from ClientInvoice i join i.works w where i.creditedOn is null")
     List<Amount> invoicedAmounts();
 
+    /** Note spese riaddebitate e non stornate. */
+    @Query("select e.reportId from ClientInvoice i join i.expenses e where i.creditedOn is null")
+    List<UUID> chargedExpenses();
+
     interface Amount extends Work {
         /** Mese fino a cui si e' fatturato. */
         LocalDate getInvoiceMonth();

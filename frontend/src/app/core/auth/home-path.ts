@@ -56,8 +56,11 @@ export function billsServicesOnly(session: Pick<AuthSession, 'can'>): boolean {
 export const AREA_PERMISSIONS: readonly Permission[] = [
   'TIMESHEET_OWN',
   'ABSENCES_OWN',
+  'EXPENSES_OWN',
   'EQUIPMENT_OWN',
 ];
+/** Persone, oppure solo i rimborsi delle note spese. */
+export const PERSONNEL_PERMISSIONS: readonly Permission[] = ['PERSONNEL_MANAGE', 'EXPENSES_MANAGE'];
 /** Ore, assenze e richieste a cui rispondere. */
 export const APPROVAL_PERMISSIONS: readonly Permission[] = [
   'TEAM_APPROVE',
@@ -102,7 +105,7 @@ export function homePath(session: AuthSession): string {
   if (session.canAny(CONSULTING_PERMISSIONS)) {
     return '/consulenza';
   }
-  if (session.can('PERSONNEL_MANAGE')) {
+  if (session.canAny(PERSONNEL_PERMISSIONS)) {
     return '/personale';
   }
   if (session.can('PRODUCTS_MANAGE')) {

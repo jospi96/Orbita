@@ -420,7 +420,7 @@ class TimesheetIntegrationTest {
                 .andExpect(jsonPath("$.rows[0][2]").value("32.00"))
                 .andExpect(jsonPath("$.rows[0][3]").value("1600.00"))
                 .andExpect(jsonPath("$.rows[0][4]").value(cost.toPlainString()))
-                .andExpect(jsonPath("$.totals[5]")
+                .andExpect(jsonPath("$.totals[6]")
                         .value(new BigDecimal("1600.00").subtract(cost).toPlainString()));
         call(get(CONSULTING + "/reports/MARGIN_BY_CONSULTANT?from=2027-01-01&to=2027-02-01"), boss, null)
                 .andExpect(jsonPath("$.rows.length()").value(0));
