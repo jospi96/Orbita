@@ -9,6 +9,7 @@ export { AgendaAppuntamentiService } from './services/agenda-appuntamenti.servic
 export { AgendaPrenotazioneService } from './services/agenda-prenotazione.service';
 export { AgendaCatalogoService } from './services/agenda-catalogo.service';
 export { AgendaStaffService } from './services/agenda-staff.service';
+export { AgendaUtentiInAgendaService } from './services/agenda-utenti-in-agenda.service';
 export { AspettoService } from './services/aspetto.service';
 export { AccessoService } from './services/accesso.service';
 export { FatturazioneService } from './services/fatturazione.service';

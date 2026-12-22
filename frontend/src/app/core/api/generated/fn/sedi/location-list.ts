@@ -9,7 +9,9 @@ import { RequestBuilder } from '../../request-builder';
 
 import { LocationResponse } from '../../models/location-response';
 
-export interface LocationList$Params {}
+export interface LocationList$Params {
+  includeInactive?: boolean;
+}
 
 export function locationList(
   http: HttpClient,
@@ -19,6 +21,7 @@ export function locationList(
 ): Observable<StrictHttpResponse<Array<LocationResponse>>> {
   const rb = new RequestBuilder(rootUrl, locationList.PATH, 'get');
   if (params) {
+    rb.query('includeInactive', params.includeInactive, {});
   }
 
   return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(

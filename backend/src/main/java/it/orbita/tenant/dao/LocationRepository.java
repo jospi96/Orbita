@@ -9,5 +9,7 @@ import it.orbita.tenant.entity.Location;
 
 public interface LocationRepository extends JpaRepository<Location, UUID> {
 
+    List<Location> findByActiveTrueOrderByNameAsc();
+
     List<Location> findAllByOrderByNameAsc();
 }

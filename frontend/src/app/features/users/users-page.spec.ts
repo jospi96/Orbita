@@ -1,7 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MemberResponse, ProfileCatalogResponse } from '@core/api/generated/models';
+import { provideRouter } from '@angular/router';
+import {
+  LocationResponse,
+  MemberResponse,
+  OperatorResponse,
+  ProfileCatalogResponse,
+} from '@core/api/generated/models';
 import { UsersPage } from './users-page';
 
 const ADMIN: MemberResponse = {
@@ -40,6 +46,27 @@ const CATALOG: ProfileCatalogResponse = {
   permissions: ['ORDERS_MANAGE', 'QUOTES_MANAGE', 'USERS_MANAGE'],
 };
 
+const CENTRO: LocationResponse = {
+  id: 'l1',
+  name: 'Centro',
+  address: null,
+  timeZone: 'Europe/Rome',
+  active: true,
+  openingHours: [],
+};
+const CARLA: OperatorResponse = {
+  id: 'o1',
+  displayName: 'Carla',
+  priority: 1,
+  bookableOnline: true,
+  active: true,
+  locationIds: ['l1'],
+  categoryIds: [],
+  skillIds: [],
+  color: null,
+  userId: null,
+};
+
 describe('UsersPage', () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<UsersPage>;
@@ -48,7 +75,7 @@ describe('UsersPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [UsersPage],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(UsersPage);
@@ -114,6 +141,48 @@ describe('UsersPage', () => {
     request.flush({ ...CATALOG.profiles[0], id: 'p2', name: 'Commerciale' });
     await flushLists();
   });
+
+  it('creates a user who works in the agenda in one step', async () => {
+    click('Rimuovi');
+    await fixture.whenStable();
+    click('Conferma');
+    http.expectOne((r) => r.method === 'DELETE').flush(null);
+    http.expectOne((r) => r.url.endsWith('/users')).flush([ADMIN]);
+    // L'elenco dei permessi dice che l'azienda ha l'agenda.
+    http
+      .expectOne((r) => r.url.endsWith('/profiles'))
+      .flush({ ...CATALOG, permissions: ['USERS_MANAGE', 'STAFF_MANAGE'] });
+    http.expectOne((r) => r.url.endsWith('/agenda/operators')).flush([CARLA]);
+    http.expectOne((r) => r.url.endsWith('/locations')).flush([CENTRO]);
+    http.expectOne((r) => r.url.endsWith('/skills')).flush([]);
+    await fixture.whenStable();
+    expect(root.textContent).toContain('In agenda senza un account: Carla.');
+
+    click('Nuovo utente');
+    await fixture.whenStable();
+    fill('name', 'Bea Prova');
+    fill('email', 'bea@salone.it');
+    const password = root.querySelector<HTMLInputElement>('app-password-input input')!;
+    password.value = 'Password-di-prova-1';
+    password.dispatchEvent(new Event('input'));
+    root.querySelector<HTMLInputElement>('input[name=profile-ADMIN]')!.click();
+    root.querySelector<HTMLInputElement>('input[name=inAgenda]')!.click();
+    await fixture.whenStable();
+    click('Crea utente');
+    const request = http.expectOne((r) => r.url.endsWith('/agenda/staff-members'));
+    expect(request.request.body).toMatchObject({
+      user: { displayName: 'Bea Prova', roles: ['ADMIN'] },
+      staff: { locationIds: ['l1'], shiftsFromOpeningHours: true },
+    });
+    request.flush(CLERK);
+    await flushLists();
+  });
+
+  function fill(name: string, value: string): void {
+    const field = root.querySelector<HTMLInputElement>(`input[name=${name}]`)!;
+    field.value = value;
+    field.dispatchEvent(new Event('input'));
+  }
 
   async function flushLists(): Promise<void> {
     http.expectOne((r) => r.url.endsWith('/users')).flush([ADMIN, CLERK]);

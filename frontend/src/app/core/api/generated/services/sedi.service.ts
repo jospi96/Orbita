@@ -10,13 +10,19 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { locationClose } from '../fn/sedi/location-close';
+import { LocationClose$Params } from '../fn/sedi/location-close';
 import { locationCreate } from '../fn/sedi/location-create';
 import { LocationCreate$Params } from '../fn/sedi/location-create';
 import { locationGet } from '../fn/sedi/location-get';
 import { LocationGet$Params } from '../fn/sedi/location-get';
 import { locationList } from '../fn/sedi/location-list';
 import { LocationList$Params } from '../fn/sedi/location-list';
+import { locationReopen } from '../fn/sedi/location-reopen';
+import { LocationReopen$Params } from '../fn/sedi/location-reopen';
 import { LocationResponse } from '../models/location-response';
+import { locationUpdate } from '../fn/sedi/location-update';
+import { LocationUpdate$Params } from '../fn/sedi/location-update';
 import { locationUpdateOpeningHours } from '../fn/sedi/location-update-opening-hours';
 import { LocationUpdateOpeningHours$Params } from '../fn/sedi/location-update-opening-hours';
 
@@ -30,7 +36,7 @@ export class SediService extends BaseService {
   static readonly LocationListPath = '/api/v1/locations';
 
   /**
-   * Elenca le sedi del tenant.
+   * Elenca le sedi aperte; con includeInactive anche quelle chiuse.
    *
    *
    *
@@ -48,7 +54,7 @@ export class SediService extends BaseService {
   }
 
   /**
-   * Elenca le sedi del tenant.
+   * Elenca le sedi aperte; con includeInactive anche quelle chiuse.
    *
    *
    *
@@ -142,6 +148,81 @@ export class SediService extends BaseService {
     return resp.pipe(map((r: StrictHttpResponse<LocationResponse>): LocationResponse => r.body));
   }
 
+  /** Path part for operation `locationUpdate()` */
+  static readonly LocationUpdatePath = '/api/v1/locations/{id}';
+
+  /**
+   * Modifica nome e indirizzo della sede.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `locationUpdate()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  locationUpdate$Response(
+    params: LocationUpdate$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<LocationResponse>> {
+    const obs = locationUpdate(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Modifica nome e indirizzo della sede.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `locationUpdate$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  locationUpdate(
+    params: LocationUpdate$Params,
+    context?: HttpContext,
+  ): Observable<LocationResponse> {
+    const resp = this.locationUpdate$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<LocationResponse>): LocationResponse => r.body));
+  }
+
+  /** Path part for operation `locationClose()` */
+  static readonly LocationClosePath = '/api/v1/locations/{id}/close';
+
+  /**
+   * Chiude la sede: non si prenota piu', ma i suoi dati restano.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `locationClose()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  locationClose$Response(
+    params: LocationClose$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<LocationResponse>> {
+    const obs = locationClose(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Chiude la sede: non si prenota piu', ma i suoi dati restano.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `locationClose$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  locationClose(params: LocationClose$Params, context?: HttpContext): Observable<LocationResponse> {
+    const resp = this.locationClose$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<LocationResponse>): LocationResponse => r.body));
+  }
+
   /** Path part for operation `locationUpdateOpeningHours()` */
   static readonly LocationUpdateOpeningHoursPath = '/api/v1/locations/{id}/opening-hours';
 
@@ -178,6 +259,45 @@ export class SediService extends BaseService {
     context?: HttpContext,
   ): Observable<LocationResponse> {
     const resp = this.locationUpdateOpeningHours$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<LocationResponse>): LocationResponse => r.body));
+  }
+
+  /** Path part for operation `locationReopen()` */
+  static readonly LocationReopenPath = '/api/v1/locations/{id}/reopen';
+
+  /**
+   * Riapre una sede chiusa.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `locationReopen()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  locationReopen$Response(
+    params: LocationReopen$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<LocationResponse>> {
+    const obs = locationReopen(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Riapre una sede chiusa.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `locationReopen$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  locationReopen(
+    params: LocationReopen$Params,
+    context?: HttpContext,
+  ): Observable<LocationResponse> {
+    const resp = this.locationReopen$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<LocationResponse>): LocationResponse => r.body));
   }
 }

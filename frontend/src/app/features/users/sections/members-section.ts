@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { Observable } from 'rxjs';
 import { MemberResponse, ProfileCatalogResponse } from '@core/api/generated/models';
 import { UtentiDelSaloneService } from '@core/api/generated/services';
@@ -6,13 +14,15 @@ import { AuthSession } from '@core/auth/auth-session';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { accessNames } from '@shared/util/access-labels';
+import { AgendaContext, operatorOf } from './agenda-staff';
+import { MemberAgenda } from './member-agenda';
 import { MemberEditor } from './member-editor';
 import { MemberPassword } from './member-password';
 
 /** Utenti dell'azienda: elenco, aggiunta, modifica, sospensione e rimozione. */
 @Component({
   selector: 'app-members-section',
-  imports: [Alert, MemberEditor, MemberPassword],
+  imports: [Alert, MemberAgenda, MemberEditor, MemberPassword],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
@@ -34,6 +44,9 @@ import { MemberPassword } from './member-password';
             <tr>
               <th scope="col">Utente</th>
               <th scope="col">Profili</th>
+              @if (agenda()) {
+                <th scope="col">Agenda</th>
+              }
               <th scope="col">Stato</th>
               <th scope="col"><span class="visually-hidden">Azioni</span></th>
             </tr>
@@ -55,6 +68,15 @@ import { MemberPassword } from './member-password';
                     }
                   </div>
                 </td>
+                @if (agenda()) {
+                  <td>
+                    @if (workplaces().get(m.userId); as places) {
+                      {{ places }}
+                    } @else {
+                      <span class="muted">No</span>
+                    }
+                  </td>
+                }
                 <td>
                   @if (m.active) {
                     <span class="badge badge--success">Attivo</span>
@@ -63,6 +85,11 @@ import { MemberPassword } from './member-password';
                   }
                 </td>
                 <td class="actions">
+                  @if (agenda()) {
+                    <button class="btn btn--ghost btn--small" type="button" (click)="openAgenda(m)">
+                      Agenda
+                    </button>
+                  }
                   @if (m.manageable) {
                     <button class="btn btn--ghost btn--small" type="button" (click)="edit(m)">
                       Modifica
@@ -114,20 +141,37 @@ import { MemberPassword } from './member-password';
               </tr>
             } @empty {
               <tr>
-                <td colspan="4" class="muted">Nessun utente.</td>
+                <td colspan="5" class="muted">Nessun utente.</td>
               </tr>
             }
           </tbody>
         </table>
       </div>
+      @if (withoutAccount(); as names) {
+        <p class="muted note">
+          In agenda senza un account: {{ names }}. Per dare loro un accesso crea l’utente, spunta
+          «Lavora in agenda» e scegli l’operatore.
+        </p>
+      }
     </div>
     @if (editing(); as target) {
       <app-member-editor
         [member]="target.member"
         [catalog]="catalog()"
+        [agenda]="agenda()"
         (saved)="onSaved($event)"
         (closed)="editing.set(null)"
       />
+    }
+    @if (agenda(); as context) {
+      @if (agendaOf(); as member) {
+        <app-member-agenda
+          [member]="member"
+          [agenda]="context"
+          (saved)="onAgenda($event)"
+          (closed)="agendaOf.set(null)"
+        />
+      }
     }
     @if (passwordOf(); as member) {
       <app-member-password
@@ -145,6 +189,7 @@ import { MemberPassword } from './member-password';
       justify-content: space-between;
       align-items: center;
     }
+    .note,
     .head p {
       margin: 0;
     }
@@ -167,16 +212,41 @@ export class MembersSection {
 
   readonly members = input.required<MemberResponse[]>();
   readonly catalog = input.required<ProfileCatalogResponse>();
+  readonly agenda = input<AgendaContext | null>(null);
   /** Utenti o profili cambiati: la pagina ricarica gli elenchi. */
   readonly changed = output<void>();
 
   /** Utente aperto nell'editor; `member` nullo per uno nuovo. */
   protected readonly editing = signal<{ member: MemberResponse | null } | null>(null);
   protected readonly passwordOf = signal<MemberResponse | null>(null);
+  protected readonly agendaOf = signal<MemberResponse | null>(null);
   protected readonly removing = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
+
+  /** Le sedi di chi lavora in agenda, per utente. */
+  protected readonly workplaces = computed(() => {
+    const agenda = this.agenda();
+    const places = new Map<string, string>();
+    for (const member of agenda ? this.members() : []) {
+      const operator = operatorOf(agenda!, member.userId);
+      if (operator?.active) {
+        const names = agenda!.locations
+          .filter((l) => operator.locationIds.includes(l.id))
+          .map((l) => l.name);
+        places.set(member.userId, names.join(', ') || 'Nessuna sede aperta');
+      }
+    }
+    return places;
+  });
+  /** Operatori attivi che non sono utenti, per esempio quelli inseriti prima. */
+  protected readonly withoutAccount = computed(() =>
+    (this.agenda()?.operators ?? [])
+      .filter((o) => o.active && !o.userId)
+      .map((o) => o.displayName)
+      .join(', '),
+  );
 
   protected isSelf(member: MemberResponse): boolean {
     return member.userId === this.session.user()?.id;
@@ -197,6 +267,17 @@ export class MembersSection {
   protected onSaved(member: MemberResponse): void {
     this.editing.set(null);
     this.notice.set(`${member.displayName} salvato.`);
+    this.changed.emit();
+  }
+
+  protected openAgenda(member: MemberResponse): void {
+    this.clearMessages();
+    this.agendaOf.set(member);
+  }
+
+  protected onAgenda(message: string): void {
+    this.agendaOf.set(null);
+    this.notice.set(message);
     this.changed.emit();
   }
 
@@ -221,7 +302,10 @@ export class MembersSection {
   protected remove(member: MemberResponse): void {
     this.run(
       this.api.userRemove({ userId: member.userId }),
-      `${member.displayName} non fa più parte dell’azienda.`,
+      `${member.displayName} non fa più parte dell’azienda.` +
+        (this.workplaces().has(member.userId)
+          ? ' Se ha appuntamenti futuri resta in agenda finché non li sposti, ma i clienti non possono più prenotarlo.'
+          : ''),
     );
   }
 
