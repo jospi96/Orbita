@@ -68,7 +68,8 @@ public final class ShopScenario {
                 "INVOICES_READ",
                 "INVOICES_MANAGE",
                 "REPORTS_VIEW",
-                "MARKETING_MANAGE");
+                "MARKETING_MANAGE",
+                "INTEGRATIONS_MANAGE");
     }
 
     /** Maglietta da 20 euro (30 pezzi), spedizione in Italia a 5,90, un punto di ritiro, bonifico e contrassegno. */

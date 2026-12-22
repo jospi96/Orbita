@@ -33,6 +33,18 @@ public final class ApiPaths {
     /** Newsletter, iscritti e carrelli abbandonati. */
     public static final String MARKETING = API_V1 + "/marketing";
 
+    /** Chiavi dell'API pubblica e webhook. */
+    public static final String INTEGRATIONS = API_V1 + "/integrations";
+
+    /** Marketplace e cataloghi esterni. */
+    public static final String MARKETPLACE = API_V1 + "/marketplace";
+
+    /** Chiamate degli altri programmi con una chiave dell'azienda: non passa dal token dello staff. */
+    public static final String PUBLIC_API = "/api/public/v1";
+
+    /** Cataloghi letti da Google e Meta, a un indirizzo segreto. */
+    public static final String FEEDS = "/api/public/feeds";
+
     /** Registro attivita' dell'azienda corrente. */
     public static final String ACTIVITY = API_V1 + "/activity";
 

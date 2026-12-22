@@ -36,7 +36,9 @@ public enum Permission {
     /** Statistiche, report di vendita e margini, esportazioni e invii programmati. */
     REPORTS_VIEW(ModuleCode.ECOMMERCE),
     /** Newsletter, iscritti e promemoria dei carrelli abbandonati. */
-    MARKETING_MANAGE(ModuleCode.MARKETING);
+    MARKETING_MANAGE(ModuleCode.MARKETING),
+    /** API pubblica, webhook, marketplace e cataloghi esterni. */
+    INTEGRATIONS_MANAGE(ModuleCode.ECOMMERCE);
 
     /** Moduli che rendono disponibile il permesso; vuoto = sempre disponibile. */
     private final Set<ModuleCode> modules;

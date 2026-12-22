@@ -26,6 +26,7 @@ import it.orbita.inventory.entity.StockLevel;
 import it.orbita.inventory.entity.StockMovement;
 import it.orbita.inventory.entity.StockPolicy;
 import it.orbita.inventory.entity.Warehouse;
+import it.orbita.inventory.event.StockChanged;
 import it.orbita.inventory.event.StockLow;
 import it.orbita.inventory.model.MovementType;
 import it.orbita.product.dto.VariantSummary;
@@ -201,7 +202,16 @@ class StockLedgerServiceImpl {
         levels.save(level);
         StockMovement movement =
                 movements.save(new StockMovement(warehouseId, variantId, type, delta, unitCost, reference, note));
+        if (type != MovementType.TRANSFER_OUT) {
+            // Un trasferimento sono due movimenti: basta avvisare una volta.
+            changed(variantId);
+        }
         return movement;
+    }
+
+    /** Avvisa gli altri moduli che la merce libera di una variante e' cambiata. */
+    void changed(UUID variantId) {
+        events.publishEvent(new StockChanged(TenantContext.require(), variantId));
     }
 
     /**
