@@ -2,6 +2,8 @@ package it.orbita.ecommerce.service.impl;
 
 import java.math.BigDecimal;
 import java.text.NumberFormat;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -22,6 +24,7 @@ import it.orbita.ecommerce.dao.ShopSettingsRepository;
 import it.orbita.ecommerce.dao.StorefrontDomainRepository;
 import it.orbita.ecommerce.dao.StorefrontRepository;
 import it.orbita.ecommerce.entity.OrderCustomer;
+import it.orbita.ecommerce.entity.Quote;
 import it.orbita.ecommerce.entity.ShopAccount;
 import it.orbita.ecommerce.entity.ShopOrder;
 import it.orbita.ecommerce.entity.ShopSettings;
@@ -66,16 +69,7 @@ class ShopMessageServiceImpl {
      */
     void order(ShopOrder order, String key, String... details) {
         ShopSettings current = settings.findFirstByOrderByCreatedAtAsc().orElseGet(ShopSettings::new);
-        Set<ContactChannel> channels = EnumSet.noneOf(ContactChannel.class);
-        if (current.isNotifyEmail()) {
-            channels.add(ContactChannel.EMAIL);
-        }
-        if (current.isNotifySms()) {
-            channels.add(ContactChannel.SMS);
-        }
-        if (current.isNotifyWhatsapp()) {
-            channels.add(ContactChannel.WHATSAPP);
-        }
+        Set<ContactChannel> channels = channels(current);
         if (channels.isEmpty()) {
             return;
         }
@@ -95,6 +89,89 @@ class ShopMessageServiceImpl {
                 texts.getString(key + ".subject").formatted(order.getNumber()),
                 paragraphs,
                 order.getStorefrontId());
+    }
+
+    /** Manda il link del preventivo: sempre via email, e sugli altri canali scelti dall'azienda. */
+    void quote(Quote quote) {
+        Optional<String> url = quoteUrl(quote);
+        if (url.isEmpty()) {
+            return; // senza dominio l'operatore copia il link dal gestionale
+        }
+        ShopSettings current = settings.findFirstByOrderByCreatedAtAsc().orElseGet(ShopSettings::new);
+        Set<ContactChannel> channels = channels(current);
+        channels.add(ContactChannel.EMAIL);
+        ResourceBundle texts = texts(quote.getLanguage());
+        Locale locale = Locale.of(quote.getLanguage());
+        List<String> paragraphs = new ArrayList<>();
+        paragraphs.add(texts.getString("quote.sent.body").formatted(quote.getNumber()));
+        if (quote.getCustomerMessage() != null) {
+            paragraphs.add(quote.getCustomerMessage());
+        }
+        paragraphs.add(texts.getString("quote.sent.terms")
+                .formatted(
+                        amount(
+                                quote.getLanguage(),
+                                quote.getCurrency(),
+                                quote.getSubtotal().add(quote.getShipping())),
+                        quote.getValidUntil()
+                                .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
+                                        .withLocale(locale))));
+        paragraphs.add(texts.getString("quote.sent.link").formatted(url.get()));
+        OrderCustomer customer = quote.getCustomer();
+        publish(
+                quote.getId(),
+                new Recipient(customer.getFirstName(), customer.getEmail(), customer.getPhone()),
+                channels,
+                texts,
+                texts.getString("quote.sent.subject").formatted(quote.getNumber()),
+                paragraphs,
+                quote.getStorefrontId());
+    }
+
+    /** Avvisa l'azienda, all'email dell'insegna, di quello che ha fatto il cliente. */
+    void quoteNotice(Quote quote, String key, @Nullable String note) {
+        Storefront storefront = storefronts.findById(quote.getStorefrontId()).orElseThrow();
+        if (storefront.getEmail() == null) {
+            return;
+        }
+        ResourceBundle texts = texts(storefront.getDefaultLanguage());
+        OrderCustomer customer = quote.getCustomer();
+        List<String> paragraphs = new ArrayList<>();
+        paragraphs.add(texts.getString(key + ".body")
+                .formatted(
+                        customer.getFirstName() + " " + customer.getLastName(),
+                        customer.getEmail(),
+                        quote.getNumber()));
+        if (note != null) {
+            paragraphs.add(note);
+        }
+        publish(
+                quote.getId(),
+                new Recipient(storefront.getName(), storefront.getEmail(), null),
+                Set.of(ContactChannel.EMAIL),
+                texts,
+                texts.getString(key + ".subject").formatted(quote.getNumber()),
+                paragraphs,
+                storefront.getId());
+    }
+
+    /** Link del preventivo; vuoto se l'insegna non ha un dominio. */
+    Optional<String> quoteUrl(Quote quote) {
+        return link(quote.getStorefrontId(), "/quote/" + quote.getToken());
+    }
+
+    private static Set<ContactChannel> channels(ShopSettings current) {
+        Set<ContactChannel> channels = EnumSet.noneOf(ContactChannel.class);
+        if (current.isNotifyEmail()) {
+            channels.add(ContactChannel.EMAIL);
+        }
+        if (current.isNotifySms()) {
+            channels.add(ContactChannel.SMS);
+        }
+        if (current.isNotifyWhatsapp()) {
+            channels.add(ContactChannel.WHATSAPP);
+        }
+        return channels;
     }
 
     /**
@@ -127,9 +204,13 @@ class ShopMessageServiceImpl {
 
     /** "12,90 EUR": importo leggibile nella lingua dell'ordine. */
     static String amount(ShopOrder order, BigDecimal amount) {
-        NumberFormat format = NumberFormat.getNumberInstance(Locale.of(order.getLanguage()));
+        return amount(order.getLanguage(), order.getCurrency(), amount);
+    }
+
+    private static String amount(String language, String currency, BigDecimal amount) {
+        NumberFormat format = NumberFormat.getNumberInstance(Locale.of(language));
         format.setMinimumFractionDigits(2);
-        return format.format(amount) + " " + order.getCurrency();
+        return format.format(amount) + " " + currency;
     }
 
     private record Recipient(

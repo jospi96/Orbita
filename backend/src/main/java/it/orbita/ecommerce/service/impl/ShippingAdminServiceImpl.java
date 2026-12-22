@@ -24,6 +24,7 @@ import it.orbita.ecommerce.exception.EcommerceErrorCode;
 import it.orbita.ecommerce.service.ShippingAdminService;
 import it.orbita.inventory.dto.WarehouseResponse;
 import it.orbita.inventory.service.WarehouseService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 
@@ -35,12 +36,17 @@ class ShippingAdminServiceImpl implements ShippingAdminService {
     private final ShippingZoneRepository zones;
     private final PickupPointRepository pickupPoints;
     private final WarehouseService warehouses;
+    private final ActivityLog activities;
 
     ShippingAdminServiceImpl(
-            ShippingZoneRepository zones, PickupPointRepository pickupPoints, WarehouseService warehouses) {
+            ShippingZoneRepository zones,
+            PickupPointRepository pickupPoints,
+            WarehouseService warehouses,
+            ActivityLog activities) {
         this.zones = zones;
         this.pickupPoints = pickupPoints;
         this.warehouses = warehouses;
+        this.activities = activities;
     }
 
     // --- zone ----------------------------------------------------------------------------------
@@ -61,6 +67,7 @@ class ShippingAdminServiceImpl implements ShippingAdminService {
         ShippingZone zone = new ShippingZone(
                 request.name(), request.position(), request.allOtherCountries(), request.active(), request.countries());
         zone.replaceRates(rates(zone, request.rates()));
+        activities.record("SHIPPING_CHANGED", "Zona di spedizione " + request.name() + " creata");
         return toResponse(zones.save(zone));
     }
 
@@ -74,13 +81,16 @@ class ShippingAdminServiceImpl implements ShippingAdminService {
         zone.update(
                 request.name(), request.position(), request.allOtherCountries(), request.active(), request.countries());
         zone.replaceRates(rates(zone, request.rates()));
+        activities.record("SHIPPING_CHANGED", "Zona di spedizione " + request.name() + " modificata");
         return toResponse(zone);
     }
 
     @Override
     @Transactional
     public void deleteZone(UUID id) {
-        zones.delete(findZone(id));
+        ShippingZone zone = findZone(id);
+        zones.delete(zone);
+        activities.record("SHIPPING_CHANGED", "Zona di spedizione " + zone.getName() + " eliminata");
     }
 
     /** Aggiorna le tariffe esistenti (stesso id) e crea le nuove: chi sta pagando non perde la tariffa scelta. */
@@ -167,6 +177,7 @@ class ShippingAdminServiceImpl implements ShippingAdminService {
                 request.fee(),
                 request.position(),
                 request.active()));
+        activities.record("SHIPPING_CHANGED", "Punto di ritiro " + request.name() + " creato");
         return toResponse(point, names);
     }
 
@@ -187,14 +198,17 @@ class ShippingAdminServiceImpl implements ShippingAdminService {
                 request.fee(),
                 request.position(),
                 request.active());
+        activities.record("SHIPPING_CHANGED", "Punto di ritiro " + request.name() + " modificato");
         return toResponse(point, names);
     }
 
     @Override
     @Transactional
     public void deletePickupPoint(UUID id) {
-        pickupPoints.delete(
-                pickupPoints.findById(id).orElseThrow(() -> new ResourceNotFoundException("Punto di ritiro", id)));
+        PickupPoint point =
+                pickupPoints.findById(id).orElseThrow(() -> new ResourceNotFoundException("Punto di ritiro", id));
+        pickupPoints.delete(point);
+        activities.record("SHIPPING_CHANGED", "Punto di ritiro " + point.getName() + " eliminato");
     }
 
     private Map<UUID, String> requireWarehouse(UUID warehouseId) {

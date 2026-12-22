@@ -17,6 +17,7 @@ import it.orbita.ecommerce.dao.ShopOrderRepository;
 import it.orbita.ecommerce.dto.OrderHistoryResponse;
 import it.orbita.ecommerce.dto.OrderManagementResponse;
 import it.orbita.ecommerce.dto.OrderRefundResponse;
+import it.orbita.ecommerce.dto.OrderStep;
 import it.orbita.ecommerce.dto.OrderStepRequest;
 import it.orbita.ecommerce.dto.PickingListResponse;
 import it.orbita.ecommerce.dto.SerialSwapRequest;
@@ -29,6 +30,7 @@ import it.orbita.ecommerce.exception.EcommerceErrorCode;
 import it.orbita.ecommerce.model.OrderStatus;
 import it.orbita.ecommerce.service.OrderFulfillmentService;
 import it.orbita.inventory.service.StockService;
+import it.orbita.shared.activity.ActivityRecorded;
 import it.orbita.shared.exception.InvalidStateException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.util.Strings;
@@ -105,6 +107,10 @@ class OrderFulfillmentServiceImpl implements OrderFulfillmentService {
             }
             default -> throw new IllegalArgumentException("Passo sconosciuto: " + request.step());
         }
+        events.publishEvent(new ActivityRecorded(
+                "ORDER_ADVANCED",
+                "Ordine " + order.getNumber() + ": " + stepName(request.step()),
+                order.getTenantId()));
         return toResponse(order);
     }
 
@@ -132,6 +138,8 @@ class OrderFulfillmentServiceImpl implements OrderFulfillmentService {
                         ? ""
                         : ShopMessageServiceImpl.text(order, "order.shipped.tracking", parcel.getTrackingNumber()),
                 parcel.getTrackingUrl() == null ? "" : parcel.getTrackingUrl());
+        events.publishEvent(
+                new ActivityRecorded("ORDER_SHIPPED", "Ordine " + order.getNumber() + " spedito", order.getTenantId()));
         return toResponse(order);
     }
 
@@ -145,6 +153,11 @@ class OrderFulfillmentServiceImpl implements OrderFulfillmentService {
                         .filter(CustomOrderStatus::isActive)
                         .orElseThrow(() -> new ResourceNotFoundException("Stato", statusId));
         order.applyCustomStatus(status, clock.instant());
+        events.publishEvent(new ActivityRecorded(
+                "ORDER_STATUS_CHANGED",
+                "Ordine " + order.getNumber() + ": stato personalizzato "
+                        + (status == null ? "tolto" : status.getName()),
+                order.getTenantId()));
         return toResponse(order);
     }
 
@@ -166,6 +179,11 @@ class OrderFulfillmentServiceImpl implements OrderFulfillmentService {
         }
         stock.swapSoldSerial(order.getNumber(), request.variantId(), request.current(), request.replacement());
         order.addNote("Pezzo " + request.current() + " cambiato con " + request.replacement(), clock.instant());
+        events.publishEvent(new ActivityRecorded(
+                "ORDER_SERIAL_CHANGED",
+                "Ordine " + order.getNumber() + ": pezzo " + request.current() + " cambiato con "
+                        + request.replacement(),
+                order.getTenantId()));
         return toResponse(order);
     }
 
@@ -210,5 +228,13 @@ class OrderFulfillmentServiceImpl implements OrderFulfillmentService {
                         .toList(),
                 returns.ofOrder(order),
                 picking.serials(order, TO_PREPARE.contains(order.getStatus())));
+    }
+
+    private static String stepName(OrderStep step) {
+        return switch (step) {
+            case START_PROCESSING -> "in preparazione";
+            case READY_FOR_PICKUP -> "pronto per il ritiro";
+            case DELIVERED -> "consegnato";
+        };
     }
 }

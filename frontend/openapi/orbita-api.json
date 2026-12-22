@@ -856,7 +856,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW" ],
               "type" : "string"
             },
             "type" : "array",
@@ -967,6 +967,69 @@
           }
         },
         "required" : [ "firstName", "id", "lastName", "onlineBookingBlocked", "registered" ],
+        "type" : "object"
+      },
+      "DashboardResponse" : {
+        "properties" : {
+          "brands" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SalesSlice"
+            },
+            "type" : "array"
+          },
+          "categories" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SalesSlice"
+            },
+            "type" : "array"
+          },
+          "channels" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SalesSlice"
+            },
+            "type" : "array"
+          },
+          "countries" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SalesSlice"
+            },
+            "type" : "array"
+          },
+          "current" : {
+            "$ref" : "#/components/schemas/PeriodTotals"
+          },
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "granularity" : {
+            "enum" : [ "DAY", "WEEK", "MONTH" ],
+            "type" : "string"
+          },
+          "previous" : {
+            "$ref" : "#/components/schemas/PeriodTotals"
+          },
+          "products" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SalesSlice"
+            },
+            "type" : "array"
+          },
+          "series" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SalesPoint"
+            },
+            "type" : "array"
+          },
+          "stock" : {
+            "$ref" : "#/components/schemas/StockTotals"
+          },
+          "to" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "brands", "categories", "channels", "countries", "current", "from", "granularity", "previous", "products", "series", "stock", "to" ],
         "type" : "object"
       },
       "DiscountCodeDto" : {
@@ -2183,7 +2246,7 @@
           },
           "variantId" : {
             "format" : "uuid",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "vatRate" : {
             "type" : "number"
@@ -2554,6 +2617,10 @@
       },
       "OrderSummaryResponse" : {
         "properties" : {
+          "channel" : {
+            "enum" : [ "SHOP", "QUOTE" ],
+            "type" : "string"
+          },
           "currency" : {
             "type" : "string"
           },
@@ -2598,7 +2665,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "currency", "customerName", "deliveryMethod", "email", "id", "invoiceRequested", "number", "paid", "paymentMethod", "placedAt", "status", "statusName", "total" ],
+        "required" : [ "channel", "currency", "customerName", "deliveryMethod", "email", "id", "invoiceRequested", "number", "paid", "paymentMethod", "placedAt", "status", "statusName", "total" ],
         "type" : "object"
       },
       "PaymentOption" : {
@@ -2624,6 +2691,32 @@
           }
         },
         "required" : [ "code", "deliveryMethods", "description", "fee", "name" ],
+        "type" : "object"
+      },
+      "PeriodTotals" : {
+        "properties" : {
+          "averageOrder" : {
+            "type" : "number"
+          },
+          "margin" : {
+            "type" : "number"
+          },
+          "marginPercent" : {
+            "type" : [ "number", "null" ]
+          },
+          "orders" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pieces" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sales" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "averageOrder", "margin", "marginPercent", "orders", "pieces", "sales" ],
         "type" : "object"
       },
       "PickingLine" : {
@@ -2659,6 +2752,12 @@
       },
       "PickingListResponse" : {
         "properties" : {
+          "offStock" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PickingLine"
+            },
+            "type" : "array"
+          },
           "orders" : {
             "items" : {
               "type" : "string"
@@ -2672,7 +2771,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "orders", "warehouses" ],
+        "required" : [ "offStock", "orders", "warehouses" ],
         "type" : "object"
       },
       "PickingWarehouse" : {
@@ -3319,6 +3418,131 @@
         "required" : [ "attribute", "attributeId", "value", "valueId" ],
         "type" : "object"
       },
+      "PublicQuoteLine" : {
+        "properties" : {
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
+          "discountPercent" : {
+            "type" : "number"
+          },
+          "label" : {
+            "type" : [ "string", "null" ]
+          },
+          "lineTotal" : {
+            "type" : "number"
+          },
+          "listPrice" : {
+            "type" : "number"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "shipping" : {
+            "type" : "number"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "unitPrice" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "code", "discountPercent", "label", "lineTotal", "listPrice", "quantity", "shipping", "title", "unitPrice" ],
+        "type" : "object"
+      },
+      "PublicQuoteResponse" : {
+        "properties" : {
+          "allCountries" : {
+            "type" : "boolean"
+          },
+          "countries" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "expired" : {
+            "type" : "boolean"
+          },
+          "extensionAsked" : {
+            "type" : "boolean"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PublicQuoteLine"
+            },
+            "type" : "array"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "needsDelivery" : {
+            "type" : "boolean"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "orderToken" : {
+            "type" : [ "string", "null" ]
+          },
+          "paymentMethods" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PaymentOption"
+            },
+            "type" : "array"
+          },
+          "paymentMode" : {
+            "enum" : [ "PAY_NOW", "ACCEPT_FIRST" ],
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "pickupPoints" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PickupOption"
+            },
+            "type" : "array"
+          },
+          "revision" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "shipping" : {
+            "type" : "number"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "SENT", "ACCEPTED", "ORDERED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "subtotal" : {
+            "type" : "number"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "validUntil" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "allCountries", "countries", "currency", "email", "expired", "extensionAsked", "firstName", "lastName", "lines", "message", "needsDelivery", "number", "orderToken", "paymentMethods", "paymentMode", "phone", "pickupPoints", "revision", "shipping", "status", "subtotal", "total", "validUntil" ],
+        "type" : "object"
+      },
       "PurchaseOrderLineRequest" : {
         "properties" : {
           "quantity" : {
@@ -3467,6 +3691,438 @@
           }
         },
         "required" : [ "createdAt", "expectedOn", "id", "lines", "note", "number", "status", "supplierEmail", "supplierId", "supplierName", "total", "warehouseId", "warehouseName" ],
+        "type" : "object"
+      },
+      "QuoteAcceptRequest" : {
+        "properties" : {
+          "revision" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "QuoteArticle" : {
+        "properties" : {
+          "available" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "averageCost" : {
+            "type" : [ "number", "null" ]
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "physical" : {
+            "type" : "boolean"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vatRate" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "available", "averageCost", "code", "label", "physical", "price", "title", "variantId", "vatRate" ],
+        "type" : "object"
+      },
+      "QuoteExtensionRequest" : {
+        "properties" : {
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "QuoteLineRequest" : {
+        "properties" : {
+          "code" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "discountPercent" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "label" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "listPrice" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "physical" : {
+            "type" : "boolean"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "maximum" : 99999,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "shipping" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "title" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "toOrder" : {
+            "type" : "boolean"
+          },
+          "unitCost" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vatRate" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "discountPercent", "listPrice", "shipping", "title", "vatRate" ],
+        "type" : "object"
+      },
+      "QuoteLineResponse" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "discountPercent" : {
+            "type" : "number"
+          },
+          "label" : {
+            "type" : [ "string", "null" ]
+          },
+          "lineTotal" : {
+            "type" : "number"
+          },
+          "listPrice" : {
+            "type" : "number"
+          },
+          "physical" : {
+            "type" : "boolean"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "shipping" : {
+            "type" : "number"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "toOrder" : {
+            "type" : "boolean"
+          },
+          "unitCost" : {
+            "type" : [ "number", "null" ]
+          },
+          "unitPrice" : {
+            "type" : "number"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "vatRate" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "code", "discountPercent", "label", "lineTotal", "listPrice", "physical", "quantity", "shipping", "title", "toOrder", "unitCost", "unitPrice", "variantId", "vatRate" ],
+        "type" : "object"
+      },
+      "QuoteOrderRequest" : {
+        "properties" : {
+          "order" : {
+            "$ref" : "#/components/schemas/PlaceOrderRequest"
+          },
+          "revision" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "order" ],
+        "type" : "object"
+      },
+      "QuotePageResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/QuoteSummaryResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
+      "QuoteRequest" : {
+        "properties" : {
+          "currency" : {
+            "maxLength" : 3,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "customerMessage" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "firstName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "internalNote" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "language" : {
+            "maxLength" : 2,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "lastName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/QuoteLineRequest"
+            },
+            "maxItems" : 200,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "paymentMode" : {
+            "enum" : [ "PAY_NOW", "ACCEPT_FIRST" ],
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "storefrontId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "validUntil" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "currency", "email", "firstName", "language", "lastName", "lines", "paymentMode", "storefrontId", "validUntil" ],
+        "type" : "object"
+      },
+      "QuoteResponse" : {
+        "properties" : {
+          "acceptedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "customerMessage" : {
+            "type" : [ "string", "null" ]
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "expired" : {
+            "type" : "boolean"
+          },
+          "extensionAskedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "extensionNote" : {
+            "type" : [ "string", "null" ]
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "internalNote" : {
+            "type" : [ "string", "null" ]
+          },
+          "issuedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/QuoteLineResponse"
+            },
+            "type" : "array"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "orderId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "orderNumber" : {
+            "type" : [ "string", "null" ]
+          },
+          "paymentMode" : {
+            "enum" : [ "PAY_NOW", "ACCEPT_FIRST" ],
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "shipping" : {
+            "type" : "number"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "SENT", "ACCEPTED", "ORDERED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "storefrontId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "subtotal" : {
+            "type" : "number"
+          },
+          "token" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "url" : {
+            "type" : [ "string", "null" ]
+          },
+          "validUntil" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "acceptedAt", "currency", "customerMessage", "email", "expired", "extensionAskedAt", "extensionNote", "firstName", "id", "internalNote", "issuedAt", "language", "lastName", "lines", "number", "orderId", "orderNumber", "paymentMode", "phone", "sentAt", "shipping", "status", "storefrontId", "subtotal", "token", "total", "url", "validUntil" ],
+        "type" : "object"
+      },
+      "QuoteSettingsDto" : {
+        "properties" : {
+          "paymentMode" : {
+            "enum" : [ "PAY_NOW", "ACCEPT_FIRST" ],
+            "type" : "string"
+          },
+          "validDays" : {
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "paymentMode", "validDays" ],
+        "type" : "object"
+      },
+      "QuoteSummaryResponse" : {
+        "properties" : {
+          "currency" : {
+            "type" : "string"
+          },
+          "customerName" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "expired" : {
+            "type" : "boolean"
+          },
+          "extensionAsked" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "issuedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "orderNumber" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "SENT", "ACCEPTED", "ORDERED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "validUntil" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "currency", "customerName", "email", "expired", "extensionAsked", "id", "issuedAt", "number", "orderNumber", "status", "total", "validUntil" ],
         "type" : "object"
       },
       "ReceiptDayResponse" : {
@@ -3653,9 +4309,15 @@
           "safetyDays" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "specialOrders" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SpecialOrderResponse"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "periodDays", "rows", "safetyDays" ],
+        "required" : [ "periodDays", "rows", "safetyDays", "specialOrders" ],
         "type" : "object"
       },
       "ReorderRow" : {
@@ -3715,6 +4377,139 @@
           }
         },
         "required" : [ "available", "coverageDays", "dailySales", "incoming", "label", "leadTimeDays", "purchasePrice", "reorderThreshold", "suggested", "supplierCode", "supplierId", "supplierName", "title", "variantCode", "variantId" ],
+        "type" : "object"
+      },
+      "ReportColumn" : {
+        "properties" : {
+          "kind" : {
+            "enum" : [ "TEXT", "INTEGER", "MONEY", "PERCENT", "DATE" ],
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "label" ],
+        "type" : "object"
+      },
+      "ReportScheduleRequest" : {
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "format" : {
+            "enum" : [ "CSV", "XLSX" ],
+            "type" : "string"
+          },
+          "frequency" : {
+            "enum" : [ "DAILY", "WEEKLY", "MONTHLY" ],
+            "type" : "string"
+          },
+          "recipients" : {
+            "items" : {
+              "format" : "email",
+              "maxLength" : 90,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "type" : {
+            "enum" : [ "SALES_BY_PERIOD", "SALES_BY_PRODUCT", "SALES_BY_CATEGORY", "SALES_BY_BRAND", "SALES_BY_CHANNEL", "SALES_BY_COUNTRY", "MARGIN_BY_PRODUCT", "MARGIN_BY_ORDER", "STOCK_VALUE", "STALE_PRODUCTS", "LOW_STOCK", "EXPIRING_LOTS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "format", "frequency", "recipients", "type" ],
+        "type" : "object"
+      },
+      "ReportScheduleResponse" : {
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "format" : {
+            "enum" : [ "CSV", "XLSX" ],
+            "type" : "string"
+          },
+          "frequency" : {
+            "enum" : [ "DAILY", "WEEKLY", "MONTHLY" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastError" : {
+            "type" : [ "string", "null" ]
+          },
+          "lastRunAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "nextRunOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "recipients" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "SALES_BY_PERIOD", "SALES_BY_PRODUCT", "SALES_BY_CATEGORY", "SALES_BY_BRAND", "SALES_BY_CHANNEL", "SALES_BY_COUNTRY", "MARGIN_BY_PRODUCT", "MARGIN_BY_ORDER", "STOCK_VALUE", "STALE_PRODUCTS", "LOW_STOCK", "EXPIRING_LOTS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "enabled", "format", "frequency", "id", "lastError", "lastRunAt", "nextRunOn", "recipients", "title", "type" ],
+        "type" : "object"
+      },
+      "ReportTable" : {
+        "properties" : {
+          "columns" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReportColumn"
+            },
+            "type" : "array"
+          },
+          "notes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "rows" : {
+            "items" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "type" : "array"
+          },
+          "subtitle" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "totals" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "type" : {
+            "enum" : [ "SALES_BY_PERIOD", "SALES_BY_PRODUCT", "SALES_BY_CATEGORY", "SALES_BY_BRAND", "SALES_BY_CHANNEL", "SALES_BY_COUNTRY", "MARGIN_BY_PRODUCT", "MARGIN_BY_ORDER", "STOCK_VALUE", "STALE_PRODUCTS", "LOW_STOCK", "EXPIRING_LOTS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "columns", "notes", "rows", "subtitle", "title", "totals", "type" ],
         "type" : "object"
       },
       "RescheduleAppointmentRequest" : {
@@ -3849,6 +4644,42 @@
           }
         },
         "required" : [ "label", "orderLine", "quantity", "title" ],
+        "type" : "object"
+      },
+      "SalesPoint" : {
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "orders" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sales" : {
+            "type" : "number"
+          },
+          "start" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "label", "orders", "sales", "start" ],
+        "type" : "object"
+      },
+      "SalesSlice" : {
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "pieces" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sales" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "label", "pieces", "sales" ],
         "type" : "object"
       },
       "SdiOutcomeRequest" : {
@@ -4921,6 +5752,54 @@
         "required" : [ "active", "categoryId", "id", "name" ],
         "type" : "object"
       },
+      "SpecialOrderResponse" : {
+        "properties" : {
+          "askedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "orderedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "OPEN", "ORDERED" ],
+            "type" : "string"
+          },
+          "unitCost" : {
+            "type" : [ "number", "null" ]
+          }
+        },
+        "required" : [ "askedAt", "code", "description", "id", "orderedAt", "quantity", "reference", "status", "unitCost" ],
+        "type" : "object"
+      },
+      "SpecialOrderStatusRequest" : {
+        "properties" : {
+          "status" : {
+            "enum" : [ "OPEN", "ORDERED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "status" ],
+        "type" : "object"
+      },
       "StockPageResponse" : {
         "properties" : {
           "items" : {
@@ -5068,6 +5947,30 @@
           }
         },
         "required" : [ "allowBackorder", "availableOnline", "averageCost", "label", "low", "onHand", "productCode", "productId", "productStatus", "productType", "reorderThreshold", "reserved", "title", "trackExpiry", "trackLots", "trackSerials", "trackStock", "value", "variantCode", "variantId", "warehouses" ],
+        "type" : "object"
+      },
+      "StockTotals" : {
+        "properties" : {
+          "expiringLots" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lowStock" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "staleProducts" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "staleValue" : {
+            "type" : "number"
+          },
+          "value" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "expiringLots", "lowStock", "staleProducts", "staleValue", "value" ],
         "type" : "object"
       },
       "StorefrontRequest" : {
@@ -6140,6 +7043,47 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/activity" : {
+      "get" : {
+        "operationId" : "activityLatest",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 100,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ActivityResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Operazioni piu' recenti nel back office dell'azienda",
+        "tags" : [ "Registro attivita'" ]
+      }
+    },
     "/api/v1/admin/activity" : {
       "get" : {
         "operationId" : "platformSettingsActivity",
@@ -10984,6 +11928,53 @@
         "tags" : [ "Magazzino - Riordino" ]
       }
     },
+    "/api/v1/inventory/reorder/special-orders/{id}" : {
+      "put" : {
+        "operationId" : "reorderChangeSpecialOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SpecialOrderStatusRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SpecialOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Segna un articolo fuori magazzino come ordinato, o lo rimette tra quelli da ordinare",
+        "tags" : [ "Magazzino - Riordino" ]
+      }
+    },
     "/api/v1/inventory/serials" : {
       "get" : {
         "operationId" : "stockSerials",
@@ -12107,6 +13098,379 @@
         },
         "summary" : "Aggiunge un membro al salone indicato",
         "tags" : [ "Piattaforma - Tenant" ]
+      }
+    },
+    "/api/v1/reports/dashboard" : {
+      "get" : {
+        "operationId" : "reportDashboard",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DashboardResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Totali, andamento e classifiche del periodo, con il confronto col periodo prima",
+        "tags" : [ "Report" ]
+      }
+    },
+    "/api/v1/reports/schedules" : {
+      "get" : {
+        "operationId" : "reportScheduleList",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReportScheduleResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Invii programmati dell'azienda",
+        "tags" : [ "Report - Invii programmati" ]
+      },
+      "post" : {
+        "operationId" : "reportScheduleCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportScheduleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportScheduleResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Programma l'invio di un report",
+        "tags" : [ "Report - Invii programmati" ]
+      }
+    },
+    "/api/v1/reports/schedules/{id}" : {
+      "delete" : {
+        "operationId" : "reportScheduleDelete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina un invio",
+        "tags" : [ "Report - Invii programmati" ]
+      },
+      "put" : {
+        "operationId" : "reportScheduleUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportScheduleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportScheduleResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica o sospende un invio",
+        "tags" : [ "Report - Invii programmati" ]
+      }
+    },
+    "/api/v1/reports/schedules/{id}/run" : {
+      "post" : {
+        "operationId" : "reportScheduleSendNow",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportScheduleResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Manda subito il report dell'ultimo periodo completo",
+        "tags" : [ "Report - Invii programmati" ]
+      }
+    },
+    "/api/v1/reports/tables/{type}" : {
+      "get" : {
+        "operationId" : "reportTable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "SALES_BY_PERIOD", "SALES_BY_PRODUCT", "SALES_BY_CATEGORY", "SALES_BY_BRAND", "SALES_BY_CHANNEL", "SALES_BY_COUNTRY", "MARGIN_BY_PRODUCT", "MARGIN_BY_ORDER", "STOCK_VALUE", "STALE_PRODUCTS", "LOW_STOCK", "EXPIRING_LOTS" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "granularity",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "DAY", "WEEK", "MONTH" ],
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "days",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportTable"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Un report come tabella",
+        "tags" : [ "Report" ]
+      }
+    },
+    "/api/v1/reports/tables/{type}/export" : {
+      "get" : {
+        "operationId" : "reportExport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "SALES_BY_PERIOD", "SALES_BY_PRODUCT", "SALES_BY_CATEGORY", "SALES_BY_BRAND", "SALES_BY_CHANNEL", "SALES_BY_COUNTRY", "MARGIN_BY_PRODUCT", "MARGIN_BY_ORDER", "STOCK_VALUE", "STALE_PRODUCTS", "LOW_STOCK", "EXPIRING_LOTS" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CSV", "XLSX" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "granularity",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "DAY", "WEEK", "MONTH" ],
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "days",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lo stesso report in CSV o Excel",
+        "tags" : [ "Report" ]
       }
     },
     "/api/v1/shop-admin/discount-codes" : {
@@ -13314,6 +14678,374 @@
         },
         "summary" : "Modifica un punto di ritiro",
         "tags" : [ "Negozio online - Ordini e spedizioni" ]
+      }
+    },
+    "/api/v1/shop-admin/quotes" : {
+      "get" : {
+        "operationId" : "quoteAdminList",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "DRAFT", "SENT", "ACCEPTED", "ORDERED", "CANCELLED" ],
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuotePageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Preventivi, prima quelli con una proroga da valutare; filtri per stato e testo",
+        "tags" : [ "Negozio online - Preventivi" ]
+      },
+      "post" : {
+        "operationId" : "quoteAdminCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuoteResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea un preventivo in bozza",
+        "tags" : [ "Negozio online - Preventivi" ]
+      }
+    },
+    "/api/v1/shop-admin/quotes/articles" : {
+      "get" : {
+        "operationId" : "quoteAdminArticles",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "currency",
+          "required" : false,
+          "schema" : {
+            "default" : "EUR",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/QuoteArticle"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Articoli del catalogo da mettere in un preventivo, anche non pubblicati",
+        "tags" : [ "Negozio online - Preventivi" ]
+      }
+    },
+    "/api/v1/shop-admin/quotes/settings" : {
+      "get" : {
+        "operationId" : "quoteAdminSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuoteSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Valori proposti per i preventivi nuovi",
+        "tags" : [ "Negozio online - Preventivi" ]
+      },
+      "put" : {
+        "operationId" : "quoteAdminUpdateSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuoteSettingsDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuoteSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia i valori proposti per i preventivi nuovi",
+        "tags" : [ "Negozio online - Preventivi" ]
+      }
+    },
+    "/api/v1/shop-admin/quotes/{id}" : {
+      "get" : {
+        "operationId" : "quoteAdminGet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Dettaglio di un preventivo",
+        "tags" : [ "Negozio online - Preventivi" ]
+      },
+      "put" : {
+        "operationId" : "quoteAdminUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica un preventivo e lo riporta in bozza, da rimandare al cliente",
+        "tags" : [ "Negozio online - Preventivi" ]
+      }
+    },
+    "/api/v1/shop-admin/quotes/{id}/cancel" : {
+      "post" : {
+        "operationId" : "quoteAdminCancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Annulla un preventivo: il link non vale piu'",
+        "tags" : [ "Negozio online - Preventivi" ]
+      }
+    },
+    "/api/v1/shop-admin/quotes/{id}/send" : {
+      "post" : {
+        "operationId" : "quoteAdminSend",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Manda al cliente l'email con il link di acquisto",
+        "tags" : [ "Negozio online - Preventivi" ]
       }
     },
     "/api/v1/shop-admin/returns" : {
@@ -15521,6 +17253,233 @@
         },
         "summary" : "Scheda prodotto con varianti, prezzi e disponibilita'",
         "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/quotes/{token}" : {
+      "get" : {
+        "operationId" : "publicQuoteGet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicQuoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Preventivo con le scelte per comprarlo",
+        "tags" : [ "Vetrina pubblica - Preventivi" ]
+      }
+    },
+    "/api/v1/shop/quotes/{token}/accept" : {
+      "post" : {
+        "operationId" : "publicQuoteAccept",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuoteAcceptRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicQuoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Accetta il preventivo, da pagare in un secondo momento",
+        "tags" : [ "Vetrina pubblica - Preventivi" ]
+      }
+    },
+    "/api/v1/shop/quotes/{token}/extension" : {
+      "post" : {
+        "operationId" : "publicQuoteAskExtension",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuoteExtensionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicQuoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Chiede all'azienda di prorogare la validita'",
+        "tags" : [ "Vetrina pubblica - Preventivi" ]
+      }
+    },
+    "/api/v1/shop/quotes/{token}/orders" : {
+      "post" : {
+        "operationId" : "publicQuoteOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuoteOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Compra il preventivo: crea l'ordine e avvia il pagamento",
+        "tags" : [ "Vetrina pubblica - Preventivi" ]
+      }
+    },
+    "/api/v1/shop/quotes/{token}/summary" : {
+      "post" : {
+        "operationId" : "publicQuoteSummary",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CheckoutQuoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CheckoutQuote"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Totale e IVA per la consegna e il pagamento scelti",
+        "tags" : [ "Vetrina pubblica - Preventivi" ]
       }
     },
     "/api/v1/shop/storefront" : {

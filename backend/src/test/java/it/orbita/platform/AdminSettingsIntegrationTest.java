@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -50,6 +51,9 @@ class AdminSettingsIntegrationTest {
 
     @Autowired
     TenantService tenants;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     private UUID salon;
 
@@ -153,6 +157,8 @@ class AdminSettingsIntegrationTest {
     void modulesSectorsAndGlobalSettingsAreForTheSuperAdmin() throws Exception {
         mvc.perform(get("/api/v1/admin/settings").with(TestTokens.staff("USERS_MANAGE")))
                 .andExpect(status().isForbidden());
+        // Altri test, con un orologio fisso nel futuro, riempiono lo stesso registro e coprirebbero la voce cercata.
+        jdbc.update("delete from activity_entry");
 
         mvc.perform(put("/api/v1/platform/tenants/{id}/modules", salon)
                         .with(TestTokens.superAdmin())
@@ -175,7 +181,6 @@ class AdminSettingsIntegrationTest {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.rejectionWindowMinutes").value(60));
-        // Altri test (con un orologio fisso nel futuro) scrivono nello stesso registro: basta che ci sia.
         mvc.perform(get("/api/v1/admin/activity").with(TestTokens.superAdmin()))
                 .andExpect(jsonPath("$[*].action", hasItem("SETTINGS_CHANGED")));
 

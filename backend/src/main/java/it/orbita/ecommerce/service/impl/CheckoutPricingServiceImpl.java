@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 
 import it.orbita.ecommerce.dao.PickupPointRepository;
 import it.orbita.ecommerce.dao.ShippingZoneRepository;
+import it.orbita.ecommerce.dto.PaymentOption;
+import it.orbita.ecommerce.dto.PickupOption;
 import it.orbita.ecommerce.dto.ShippingOption;
 import it.orbita.ecommerce.dto.ShopPrice;
 import it.orbita.ecommerce.entity.Cart;
@@ -189,6 +191,46 @@ class CheckoutPricingServiceImpl {
             extensions.configuration(method.code()).ifPresent(config -> active.put(method, config));
         }
         return active;
+    }
+
+    /** Paesi elencati dalle zone di spedizione. */
+    static List<String> countries(List<ShippingZone> zones) {
+        return zones.stream()
+                .flatMap(zone -> zone.getCountries().stream())
+                .distinct()
+                .sorted()
+                .toList();
+    }
+
+    List<PickupOption> pickupOptions(String currency) {
+        return activePickupPoints().stream()
+                .map(point -> new PickupOption(
+                        point.getId(),
+                        point.getName(),
+                        point.getAddress(),
+                        point.getOpeningHours(),
+                        support.price(point.getFee(), currency)))
+                .toList();
+    }
+
+    /** Metodi di pagamento da proporre, con il supplemento nella valuta della vendita. */
+    List<PaymentOption> paymentOptions(String currency, boolean needsDelivery) {
+        List<DeliveryMethod> deliveries =
+                needsDelivery ? List.of(DeliveryMethod.SHIPPING, DeliveryMethod.PICKUP) : List.of(DeliveryMethod.NONE);
+        List<PaymentOption> options = new ArrayList<>();
+        activePayments().forEach((method, config) -> {
+            List<DeliveryMethod> supported =
+                    deliveries.stream().filter(method::supports).toList();
+            if (!supported.isEmpty()) {
+                options.add(new PaymentOption(
+                        method.code(),
+                        method.displayName(),
+                        method.description(),
+                        support.price(method.fee(config), currency),
+                        supported));
+            }
+        });
+        return options;
     }
 
     Map<String, String> configuration(PaymentMethod method) {

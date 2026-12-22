@@ -41,6 +41,7 @@ export const routes: Routes = [
             path: 'fatturazione',
             loadChildren: () => import('@features/billing/billing.routes'),
           },
+          { path: 'report', loadChildren: () => import('@features/reports/reports.routes') },
         ],
       },
       // Indirizzi di prima della sezione E-commerce.

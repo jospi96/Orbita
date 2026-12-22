@@ -61,6 +61,9 @@ type Status = OrderSummaryResponse['status'];
                 @if (o.invoiceRequested) {
                   <span class="badge">Fattura</span>
                 }
+                @if (o.channel === 'QUOTE') {
+                  <span class="badge">Preventivo</span>
+                }
               </td>
               <td>{{ date(o.placedAt) }}</td>
               <td>

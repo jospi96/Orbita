@@ -9,6 +9,6 @@ export interface OrderLineResponse {
   title: string;
   unitPrice: number;
   variantCode: string;
-  variantId: string;
+  variantId: string | null;
   vatRate: number;
 }

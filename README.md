@@ -40,6 +40,7 @@ backend/src/main/java/it/orbita/
   inventory/     MODULO magazzino: magazzini, giacenze, movimenti, prenotazioni, fornitori e riordino
   ecommerce/     MODULO vetrina, carrello, checkout, ordini, resi, account cliente, regole IVA
   billing/       MODULO fatture, note di credito, corrispettivi, invio allo SDI tramite estensione
+  report/        MODULO statistiche, margini, esportazioni CSV ed Excel, invio periodico via email
   demo/          dati di esempio (solo profilo "demo")
 ```
 

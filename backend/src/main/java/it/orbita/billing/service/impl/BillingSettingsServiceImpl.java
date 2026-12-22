@@ -24,6 +24,7 @@ import it.orbita.billing.entity.Seller;
 import it.orbita.billing.exception.BillingErrorCode;
 import it.orbita.billing.model.DocumentType;
 import it.orbita.billing.service.BillingSettingsService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.util.Strings;
@@ -37,6 +38,7 @@ class BillingSettingsServiceImpl implements BillingSettingsService {
     private final DocumentSeriesRepository series;
     private final BillingDocumentRepository documents;
     private final SdiProviderServiceImpl providers;
+    private final ActivityLog activities;
     private final Clock clock;
 
     BillingSettingsServiceImpl(
@@ -44,11 +46,13 @@ class BillingSettingsServiceImpl implements BillingSettingsService {
             DocumentSeriesRepository series,
             BillingDocumentRepository documents,
             SdiProviderServiceImpl providers,
+            ActivityLog activities,
             Clock clock) {
         this.settings = settings;
         this.series = series;
         this.documents = documents;
         this.providers = providers;
+        this.activities = activities;
         this.clock = clock;
     }
 
@@ -78,6 +82,7 @@ class BillingSettingsServiceImpl implements BillingSettingsService {
                 .ifPresentOrElse(
                         current -> current.update(seller, rules), () -> create(new BillingSettings(seller, rules)));
         settings.flush();
+        activities.record("BILLING_SETTINGS_CHANGED", "Dati di fatturazione modificati");
         return get();
     }
 
@@ -104,6 +109,7 @@ class BillingSettingsServiceImpl implements BillingSettingsService {
         int year = today().getYear();
         DocumentSeries created = new DocumentSeries(request.name().trim(), request.type(), request.pattern(), year);
         apply(created, request, year);
+        activities.record("BILLING_SETTINGS_CHANGED", "Sezionale " + request.name() + " creato");
         return toResponse(series.save(created));
     }
 
@@ -126,6 +132,7 @@ class BillingSettingsServiceImpl implements BillingSettingsService {
             throw invalidSeries("Il prossimo numero non puo' tornare indietro: ci sono gia' documenti emessi");
         }
         apply(current, request, year);
+        activities.record("BILLING_SETTINGS_CHANGED", "Sezionale " + request.name() + " modificato");
         return toResponse(current);
     }
 
@@ -140,6 +147,7 @@ class BillingSettingsServiceImpl implements BillingSettingsService {
             requireAnotherDefault(current);
         }
         series.delete(current);
+        activities.record("BILLING_SETTINGS_CHANGED", "Sezionale " + current.getName() + " eliminato");
     }
 
     private static void apply(DocumentSeries target, SeriesRequest request, int year) {

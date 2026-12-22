@@ -158,6 +158,40 @@ class BillingIntegrationTest {
     }
 
     @Test
+    void aFreeLineOfAQuoteGoesInTheInvoiceWithItsDescriptionAndRate() throws Exception {
+        String quotes = ShopScenario.ADMIN + "/quotes";
+        JsonNode quote = shop.read(shop.staff(post(quotes), """
+                {"storefrontId":"%s","language":"it","currency":"EUR","email":"anna@example.com",
+                 "firstName":"Anna","lastName":"Rossi","validUntil":"%s","paymentMode":"PAY_NOW",
+                 "lines":[{"title":"Tavolo su misura","quantity":1,"listPrice":110,"discountPercent":0,
+                           "shipping":0,"vatRate":10,"physical":true,"toOrder":true}]}
+                """.formatted(
+                                shop.storefront,
+                                LocalDate.ofInstant(clock.instant(), ZoneId.of("Europe/Rome"))
+                                        .plusDays(5)))
+                .andExpect(status().isCreated()));
+        shop.staff(post(quotes + "/" + quote.get("id").asString() + "/send"), "")
+                .andExpect(status().isOk());
+        JsonNode order = shop.read(shop.customer(
+                        post(ShopScenario.SHOP + "/quotes/" + quote.get("token").asString() + "/orders"),
+                        """
+                        {"revision":1,"order":{"email":"anna@example.com","firstName":"Anna","lastName":"Rossi",
+                         "deliveryMethod":"SHIPPING","termsAccepted":true,"paymentMethod":"PAYMENT_BANK_TRANSFER",
+                         "shippingAddress":{"line":"Via Po 1","postalCode":"10100","city":"Torino","province":"TO",
+                                            "country":"IT"}%s}}
+                        """.formatted(PRIVATE_INVOICE))
+                .andExpect(status().isCreated()));
+        shop.staff(post(ShopScenario.ADMIN + "/orders/" + order.get("id").asString() + "/payment"), "")
+                .andExpect(status().isOk());
+
+        eventually(() -> documents().andExpect(jsonPath("$.total").value(1)));
+        String xml = text(BILLING + "/documents/" + document(0).get("id").asString() + "/xml");
+        assertThat(xml)
+                .contains("<Descrizione>Tavolo su misura</Descrizione>", "<AliquotaIVA>10.00</AliquotaIVA>")
+                .doesNotContain("<CodiceArticolo>");
+    }
+
+    @Test
     void theCustomerDownloadsTheCourtesyCopyFromTheOrderPage() throws Exception {
         JsonNode order = shop.paidOrder("anna@example.com", 1, PRIVATE_INVOICE);
         String url = SHOP + "/orders/" + order.get("token").asString() + "/documents";

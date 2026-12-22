@@ -5,6 +5,8 @@ import java.util.UUID;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
+import org.jspecify.annotations.Nullable;
+
 import it.orbita.shared.exception.DomainValidationException;
 
 /** Pezzi di una riga d'ordine che il cliente rende. */
@@ -15,8 +17,8 @@ public class ReturnLine {
     @Column(name = "order_line", nullable = false)
     private int orderLine;
 
-    @Column(name = "variant_id", nullable = false)
-    private UUID variantId;
+    @Column(name = "variant_id")
+    private @Nullable UUID variantId;
 
     @Column(nullable = false)
     private int quantity;
@@ -27,7 +29,7 @@ public class ReturnLine {
 
     protected ReturnLine() {}
 
-    public ReturnLine(int orderLine, UUID variantId, int quantity) {
+    public ReturnLine(int orderLine, @Nullable UUID variantId, int quantity) {
         this.orderLine = orderLine;
         this.variantId = variantId;
         this.quantity = quantity;
@@ -44,7 +46,7 @@ public class ReturnLine {
         return orderLine;
     }
 
-    public UUID getVariantId() {
+    public @Nullable UUID getVariantId() {
         return variantId;
     }
 

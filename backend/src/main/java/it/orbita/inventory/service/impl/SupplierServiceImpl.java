@@ -30,6 +30,7 @@ import it.orbita.inventory.model.OrderExportField;
 import it.orbita.inventory.service.SupplierService;
 import it.orbita.product.dto.VariantSummary;
 import it.orbita.product.service.VariantLookupService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.DomainValidationException;
 import it.orbita.shared.exception.ResourceNotFoundException;
@@ -42,11 +43,17 @@ class SupplierServiceImpl implements SupplierService {
     private final SupplierRepository suppliers;
     private final SupplierItemRepository items;
     private final VariantLookupService variants;
+    private final ActivityLog activities;
 
-    SupplierServiceImpl(SupplierRepository suppliers, SupplierItemRepository items, VariantLookupService variants) {
+    SupplierServiceImpl(
+            SupplierRepository suppliers,
+            SupplierItemRepository items,
+            VariantLookupService variants,
+            ActivityLog activities) {
         this.suppliers = suppliers;
         this.items = items;
         this.variants = variants;
+        this.activities = activities;
     }
 
     @Override
@@ -62,6 +69,7 @@ class SupplierServiceImpl implements SupplierService {
         requireUniqueName(request.name(), null);
         Supplier supplier = new Supplier(request.name());
         apply(supplier, request);
+        activities.record("SUPPLIER_CHANGED", "Fornitore " + request.name() + " creato");
         return toResponse(suppliers.save(supplier));
     }
 
@@ -71,6 +79,7 @@ class SupplierServiceImpl implements SupplierService {
         Supplier supplier = find(id);
         requireUniqueName(request.name(), id);
         apply(supplier, request);
+        activities.record("SUPPLIER_CHANGED", "Fornitore " + request.name() + " modificato");
         return toResponse(supplier);
     }
 

@@ -1,5 +1,6 @@
 package it.orbita.inventory.service;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,9 @@ public interface StockService {
     StockPageResponse overview(@Nullable String query, int page, int size);
 
     InventorySummaryResponse summary();
+
+    /** Costo medio ponderato in euro delle varianti che ne hanno uno. */
+    Map<UUID, BigDecimal> averageCosts(Collection<UUID> variantIds);
 
     MovementPageResponse movements(@Nullable UUID variantId, @Nullable UUID warehouseId, int page, int size);
 

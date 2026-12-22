@@ -27,6 +27,19 @@ function row(code: string, supplierId: string | null, supplierName: string | nul
 const REPORT: ReorderResponse = {
   periodDays: 30,
   safetyDays: 7,
+  specialOrders: [
+    {
+      id: 'so1',
+      reference: 'W-00001',
+      code: null,
+      description: 'Tavolo su misura',
+      quantity: 2,
+      unitCost: 60,
+      status: 'OPEN',
+      askedAt: '2027-02-01T10:00:00Z',
+      orderedAt: null,
+    },
+  ],
   rows: [
     row('TAZZA', 's1', 'Ceramiche Rossi'),
     row('PIATTO', 's1', 'Ceramiche Rossi'),
@@ -61,9 +74,16 @@ describe('ReorderSection', () => {
     const root = fixture.nativeElement as HTMLElement;
 
     expect(Array.from(root.querySelectorAll('h2')).map((h) => h.textContent?.trim())).toEqual([
+      'Articoli da ordinare per una vendita',
       'Ceramiche Rossi',
       'Senza fornitore',
     ]);
+    [...root.querySelectorAll('button')]
+      .find((b) => b.textContent?.includes('Segna ordinato'))!
+      .click();
+    const special = http.expectOne((r) => r.url.endsWith('/reorder/special-orders/so1'));
+    expect(special.request.body).toEqual({ status: 'ORDERED' });
+    special.flush({ ...REPORT.specialOrders[0], status: 'ORDERED' });
     const create = Array.from(root.querySelectorAll('button')).filter(
       (b) => b.textContent?.trim() === 'Crea ordine',
     );

@@ -49,12 +49,39 @@ class OrderPickingServiceImpl {
                 result.add(new PickingListResponse.PickingWarehouse(name, byWarehouse.get(id)));
             }
         });
-        return new PickingListResponse(orders.stream().map(ShopOrder::getNumber).toList(), result);
+        return new PickingListResponse(
+                orders.stream().map(ShopOrder::getNumber).toList(),
+                result,
+                orders.stream()
+                        .flatMap(order -> order.getLines().stream()
+                                .filter(line -> line.getVariantId() == null)
+                                .map(line -> toLine(order, line, line.getQuantity(), List.of())))
+                        .toList());
+    }
+
+    private static Map<UUID, OrderLine> stockLines(ShopOrder order) {
+        return ShopSupportServiceImpl.indexBy(
+                order.getLines().stream()
+                        .filter(line -> line.getVariantId() != null)
+                        .toList(),
+                OrderLine::getVariantId);
+    }
+
+    private static PickingListResponse.PickingLine toLine(
+            ShopOrder order, OrderLine line, int quantity, List<String> serials) {
+        return new PickingListResponse.PickingLine(
+                order.getNumber(),
+                line.getProductCode(),
+                line.getVariantCode(),
+                line.getTitle(),
+                line.getLabel(),
+                quantity,
+                serials);
     }
 
     /** I prodotti senza giacenza (virtuali o illimitati) non hanno un magazzino e non si prelevano. */
     private void collect(ShopOrder order, Map<UUID, List<PickingListResponse.PickingLine>> byWarehouse) {
-        Map<UUID, OrderLine> lines = ShopSupportServiceImpl.indexBy(order.getLines(), OrderLine::getVariantId);
+        Map<UUID, OrderLine> lines = stockLines(order);
         Map<UUID, List<SerialResponse>> serials = stock.soldSerials(order.getNumber());
         for (ReservationAllocation allocation :
                 reservations.get(order.getReservationId()).allocations()) {
@@ -64,12 +91,9 @@ class OrderPickingServiceImpl {
             }
             byWarehouse
                     .computeIfAbsent(allocation.warehouseId(), id -> new ArrayList<>())
-                    .add(new PickingListResponse.PickingLine(
-                            order.getNumber(),
-                            line.getProductCode(),
-                            line.getVariantCode(),
-                            line.getTitle(),
-                            line.getLabel(),
+                    .add(toLine(
+                            order,
+                            line,
                             allocation.quantity(),
                             serials.getOrDefault(allocation.variantId(), List.of()).stream()
                                     .filter(serial -> allocation.warehouseId().equals(serial.warehouseId()))
@@ -80,7 +104,7 @@ class OrderPickingServiceImpl {
 
     /** Pezzi con numero di serie usciti con l'ordine; {@code withAlternatives} aggiunge quelli con cui scambiarli. */
     List<OrderSerialResponse> serials(ShopOrder order, boolean withAlternatives) {
-        Map<UUID, OrderLine> lines = ShopSupportServiceImpl.indexBy(order.getLines(), OrderLine::getVariantId);
+        Map<UUID, OrderLine> lines = stockLines(order);
         List<OrderSerialResponse> result = new ArrayList<>();
         stock.soldSerials(order.getNumber()).forEach((variantId, sold) -> {
             List<SerialResponse> available = withAlternatives

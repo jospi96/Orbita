@@ -1,5 +1,8 @@
 package it.orbita.product.dto;
 
+import java.math.BigDecimal;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
@@ -14,6 +17,8 @@ import it.orbita.product.model.ProductType;
  * @param title titolo del prodotto nella lingua predefinita del catalogo
  * @param label valori degli attributi, es. "M / Rosso"; vuoto per la variante predefinita
  * @param productStatus stato del prodotto (bozza, in vendita localmente, pubblicato online)
+ * @param price prezzo di vendita in euro, IVA inclusa
+ * @param fixedPrices prezzi fissati a mano nelle altre valute
  */
 public record VariantSummary(
         UUID id,
@@ -25,4 +30,9 @@ public record VariantSummary(
         String label,
         @Nullable String barcode,
         boolean active,
-        ProductStatus productStatus) {}
+        ProductStatus productStatus,
+        BigDecimal price,
+        Map<String, BigDecimal> fixedPrices,
+        BigDecimal vatRate,
+        @Nullable UUID brandId,
+        Set<UUID> categoryIds) {}
