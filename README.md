@@ -65,6 +65,7 @@ qualche appuntamento e fattura aggiunti a mano.
 - Un assistente automatico può rispondere alle domande standard con sedi, orari, servizi, spedizioni, resi e le
   informazioni scritte in **Assistenza**. Quello che non sa resta allo staff, e il cliente può sempre chiedere
   una persona. Al servizio esterno non arrivano nome ed email. Senza `ORBITA_ASSISTANT_API_KEY` è spento.
+  Il pulsante **Prova l'assistente** dice se il servizio risponde o cosa non va.
 - Ogni messaggio dei clienti arriva per email agli amministratori dell'azienda, o all'indirizzo scelto in
   **Assistenza**.
 

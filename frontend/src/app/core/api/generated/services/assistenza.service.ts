@@ -10,6 +10,7 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { AssistantCheckResponse } from '../models/assistant-check-response';
 import { supportAnswer } from '../fn/assistenza/support-answer';
 import { SupportAnswer$Params } from '../fn/assistenza/support-answer';
 import { supportClose } from '../fn/assistenza/support-close';
@@ -22,6 +23,8 @@ import { SupportReopen$Params } from '../fn/assistenza/support-reopen';
 import { SupportRequestResponse } from '../models/support-request-response';
 import { supportSearch } from '../fn/assistenza/support-search';
 import { SupportSearch$Params } from '../fn/assistenza/support-search';
+import { supportSettingsCheckAssistant } from '../fn/assistenza/support-settings-check-assistant';
+import { SupportSettingsCheckAssistant$Params } from '../fn/assistenza/support-settings-check-assistant';
 import { supportSettingsGet } from '../fn/assistenza/support-settings-get';
 import { SupportSettingsGet$Params } from '../fn/assistenza/support-settings-get';
 import { SupportSettingsResponse } from '../models/support-settings-response';
@@ -315,6 +318,47 @@ export class AssistenzaService extends BaseService {
     const resp = this.supportSettingsUpdate$Response(params, context);
     return resp.pipe(
       map((r: StrictHttpResponse<SupportSettingsResponse>): SupportSettingsResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `supportSettingsCheckAssistant()` */
+  static readonly SupportSettingsCheckAssistantPath = '/api/v1/support/settings/assistant-check';
+
+  /**
+   * Prova il collegamento con l'assistente automatico e dice cosa non va.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `supportSettingsCheckAssistant()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  supportSettingsCheckAssistant$Response(
+    params?: SupportSettingsCheckAssistant$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<AssistantCheckResponse>> {
+    const obs = supportSettingsCheckAssistant(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Prova il collegamento con l'assistente automatico e dice cosa non va.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `supportSettingsCheckAssistant$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  supportSettingsCheckAssistant(
+    params?: SupportSettingsCheckAssistant$Params,
+    context?: HttpContext,
+  ): Observable<AssistantCheckResponse> {
+    const resp = this.supportSettingsCheckAssistant$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<AssistantCheckResponse>): AssistantCheckResponse => r.body),
     );
   }
 }

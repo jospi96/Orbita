@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { SupportSettingsResponse } from '@core/api/generated/models';
+import { AssistantCheckResponse, SupportSettingsResponse } from '@core/api/generated/models';
 import { AssistenzaService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
@@ -65,7 +65,20 @@ import { Alert } from '@shared/ui/alert/alert';
             Le risposte automatiche sono spente.
           }
           <button class="btn btn--small btn--ghost" type="button" (click)="edit(s)">Cambia</button>
+          <button
+            class="btn btn--small btn--ghost"
+            type="button"
+            [disabled]="busy()"
+            (click)="check()"
+          >
+            Prova l'assistente
+          </button>
         </p>
+        @if (checked(); as result) {
+          <app-alert [tone]="result.problem ? 'error' : 'success'">{{
+            result.problem ?? "L'assistente automatico risponde."
+          }}</app-alert>
+        }
       }
     }
   `,
@@ -92,6 +105,7 @@ export class SupportRecipients {
   protected readonly editing = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly checked = signal<AssistantCheckResponse | null>(null);
   protected email = '';
   protected assistantEnabled = true;
   protected assistantNotes = '';
@@ -105,6 +119,22 @@ export class SupportRecipients {
     this.assistantEnabled = settings.assistantEnabled;
     this.assistantNotes = settings.assistantNotes ?? '';
     this.editing.set(true);
+  }
+
+  protected check(): void {
+    this.busy.set(true);
+    this.error.set(null);
+    this.checked.set(null);
+    this.api.supportSettingsCheckAssistant().subscribe({
+      next: (result) => {
+        this.busy.set(false);
+        this.checked.set(result);
+      },
+      error: (e: unknown) => {
+        this.busy.set(false);
+        this.error.set(problemMessage(e));
+      },
+    });
   }
 
   protected save(): void {

@@ -20,6 +20,7 @@ export type { ApiKeyRequest } from './models/api-key-request';
 export type { ApiKeyResponse } from './models/api-key-response';
 export type { AppointmentLineResponse } from './models/appointment-line-response';
 export type { AppointmentResponse } from './models/appointment-response';
+export type { AssistantCheckResponse } from './models/assistant-check-response';
 export type { Attribute } from './models/attribute';
 export type { AttributeSelection } from './models/attribute-selection';
 export type { AttributeValueRequest } from './models/attribute-value-request';
@@ -1187,6 +1188,8 @@ export type { SupportSettingsGet$Params as SupportSettingsGet$Params } from './f
 export { supportSettingsGet as supportSettingsGet } from './fn/assistenza/support-settings-get';
 export type { SupportSettingsUpdate$Params as SupportSettingsUpdate$Params } from './fn/assistenza/support-settings-update';
 export { supportSettingsUpdate as supportSettingsUpdate } from './fn/assistenza/support-settings-update';
+export type { SupportSettingsCheckAssistant$Params as SupportSettingsCheckAssistant$Params } from './fn/assistenza/support-settings-check-assistant';
+export { supportSettingsCheckAssistant as supportSettingsCheckAssistant } from './fn/assistenza/support-settings-check-assistant';
 export type { UserList$Params as UserList$Params } from './fn/utenti-del-salone/user-list';
 export { userList as userList } from './fn/utenti-del-salone/user-list';
 export type { UserAdd$Params as UserAdd$Params } from './fn/utenti-del-salone/user-add';

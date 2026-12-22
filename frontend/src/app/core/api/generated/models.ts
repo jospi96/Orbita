@@ -15,6 +15,7 @@ export type { ApiKeyRequest } from './models/api-key-request';
 export type { ApiKeyResponse } from './models/api-key-response';
 export type { AppointmentLineResponse } from './models/appointment-line-response';
 export type { AppointmentResponse } from './models/appointment-response';
+export type { AssistantCheckResponse } from './models/assistant-check-response';
 export type { Attribute } from './models/attribute';
 export type { AttributeSelection } from './models/attribute-selection';
 export type { AttributeValueRequest } from './models/attribute-value-request';

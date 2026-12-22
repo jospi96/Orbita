@@ -3,10 +3,12 @@ package it.orbita.helpdesk.service.impl;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.helpdesk.assistant.AssistantClient;
 import it.orbita.helpdesk.dao.SupportSettingsRepository;
+import it.orbita.helpdesk.dto.AssistantCheckResponse;
 import it.orbita.helpdesk.dto.SupportSettingsRequest;
 import it.orbita.helpdesk.dto.SupportSettingsResponse;
 import it.orbita.helpdesk.entity.SupportSettings;
@@ -41,6 +43,13 @@ class SupportSettingsServiceImpl implements SupportSettingsService {
         current.sendTo(Strings.trimToNull(request.staffEmail()));
         current.updateAssistant(request.assistantEnabled(), Strings.trimToNull(request.assistantNotes()));
         return toResponse(settings.save(current));
+    }
+
+    /** Senza transazione: la risposta puo' arrivare dopo secondi. */
+    @Override
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public AssistantCheckResponse checkAssistant() {
+        return new AssistantCheckResponse(assistant.problem().orElse(null));
     }
 
     private SupportSettings current() {
