@@ -18,7 +18,7 @@ final class ChannelItems {
                 "MAG",
                 "Maglietta & co",
                 "Cotone <bio>",
-                "https://negozio.example/shop/product/MAG",
+                "https://negozio.example/shop/p/MAG/maglietta",
                 List.of("https://negozio.example/a.png", "https://negozio.example/b.png"),
                 new BigDecimal("20"),
                 "EUR",

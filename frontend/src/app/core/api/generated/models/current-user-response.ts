@@ -30,6 +30,7 @@ export interface CurrentUserResponse {
     | 'INVOICES_READ'
     | 'REPORTS_VIEW'
     | 'MARKETING_MANAGE'
+    | 'INTEGRATIONS_MANAGE'
   >;
   roles: Array<'ADMIN' | 'MANAGER' | 'OPERATOR'>;
   superAdmin: boolean;

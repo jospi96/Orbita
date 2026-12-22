@@ -27,7 +27,9 @@ const SIZE = 20;
         <div class="card">
           <span class="muted">Promemoria negli ultimi 30 giorni</span>
           <strong>{{ p.lastMonth.reminders }}</strong>
-          <span class="muted">per {{ p.lastMonth.carts }} carrelli</span>
+          <span class="muted">{{
+            p.lastMonth.carts === 1 ? 'per un carrello' : 'per ' + p.lastMonth.carts + ' carrelli'
+          }}</span>
         </div>
         <div class="card">
           <span class="muted">Ordini recuperati</span>

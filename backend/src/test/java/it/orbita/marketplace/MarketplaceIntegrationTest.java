@@ -97,7 +97,7 @@ class MarketplaceIntegrationTest {
             assertThat(xml)
                     .contains("<g:title>Maglietta</g:title>")
                     .contains("<g:price>20.00 EUR</g:price>")
-                    .contains("https://" + shop.domain + "/shop/product/TSHIRT")
+                    .contains("https://" + shop.domain + "/shop/p/TSHIRT/")
                     .contains(code.endsWith("META") ? "<g:availability>in stock<" : "<g:availability>in_stock<");
             if (code.endsWith("META")) {
                 assertThat(xml).contains("<g:quantity_to_sell_on_facebook>8<");

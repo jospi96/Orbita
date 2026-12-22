@@ -90,6 +90,12 @@ export class ProfessionaleLayout {
             allowed: session.can('MARKETING_MANAGE'),
           },
           {
+            path: '/ecommerce/integrazioni',
+            label: 'Integrazioni',
+            icon: 'plug',
+            allowed: session.can('INTEGRATIONS_MANAGE'),
+          },
+          {
             path: '/ecommerce/report',
             label: 'Report',
             icon: 'chart',

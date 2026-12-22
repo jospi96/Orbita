@@ -181,3 +181,29 @@ Pagina **E-commerce, Report** (`/ecommerce/report`), permesso `REPORTS_VIEW` (am
 - Registro attività: le operazioni del back office (ordini, resi, rimborsi, preventivi, prodotti, magazzino, fornitori, sconti, spedizioni, fatture, impostazioni) finiscono nel registro della piattaforma. Chi gestisce gli utenti dell'azienda (`USERS_MANAGE`) vede quelle della sua azienda nella scheda "Registro attività".
 
 Limiti noti (E9): le email partono solo con un server SMTP configurato (`ORBITA_SMTP_HOST`), altrimenti si scrivono nel log. Un periodo può durare al massimo tre anni. Un prodotto in più categorie conta in ognuna. Il registro mostra le ultime 500 voci.
+
+## Marketing e recensioni (E10)
+
+Pagina **E-commerce, Marketing** (`/ecommerce/marketing`), permesso `MARKETING_MANAGE` legato al modulo `MARKETING`. Le recensioni stanno nella scheda **Recensioni** del negozio online, permesso `STOREFRONT_MANAGE`.
+
+- Recensioni: può scrivere solo chi ha comprato il prodotto, dalla pagina del suo ordine, una volta spedito. Voto da 1 a 5, titolo e testo facoltativi. Di base si pubblicano dopo l'approvazione (regola modificabile). L'azienda risponde, le toglie dal negozio o le mostra nella home. Volendo, il cliente riceve un invito a recensire dopo un numero di giorni dalla consegna (`orbita.shop.review-request-cron`).
+- Newsletter: ci si iscrive dal fondo pagina del negozio o al checkout, e l'iscrizione vale solo dopo la conferma via email. Ogni messaggio ha il link per disiscriversi. L'azienda scrive il testo, sceglie i prodotti, vede l'anteprima, manda una prova e invia subito o a un orario scelto. Gli iscritti si esportano in CSV.
+- Carrelli abbandonati: uno o due promemoria dopo le ore scelte, con un codice sconto facoltativo. Vanno a chi ha un account verificato o ha spuntato la casella al checkout. Il link riapre il carrello su qualsiasi dispositivo. La pagina mostra ordini e valore recuperati.
+- Gli invii passano dal modulo `notification`, a blocchi (`orbita.marketing.batch-size`, `orbita.marketing.campaign-delay`, `orbita.marketing.cart-delay`).
+
+Limiti noti (E10): le email partono solo con un server SMTP configurato (`ORBITA_SMTP_HOST`), altrimenti si scrivono nel log e risultano comunque inviate; aperture e clic non si misurano. Gli iscritti non si importano da un file. Il testo dei consensi e l'informativa privacy vanno controllati da un consulente prima di attivare newsletter e promemoria.
+
+## Integrazioni (E11)
+
+Pagina **E-commerce, Integrazioni** (`/ecommerce/integrazioni`), permesso `INTEGRATIONS_MANAGE`. È tutto spento finché l'azienda non lo attiva.
+
+- API pubblica e webhook per prodotti, giacenze e ordini: guida in [api-pubblica.md](api-pubblica.md).
+- Google Shopping (`MARKETPLACE_GOOGLE`) e Facebook e Instagram (`MARKETPLACE_META`): Orbita prepara un catalogo a un indirizzo segreto, da incollare in Merchant Center o in Commerce Manager, che lo leggono da soli. L'indirizzo si può cambiare. Usa il dominio dell'insegna, che quindi deve essere configurato.
+- eBay (`MARKETPLACE_EBAY`): pubblica i prodotti come inserzioni. Servono un account sviluppatore, il refresh token del venditore, la sede di spedizione, le regole di vendita e una categoria.
+- Amazon (`MARKETPLACE_AMAZON`): aggiunge un'offerta ai prodotti che Amazon conosce già, trovati dal codice a barre. Non crea schede nuove. Servono un'app SP-API e il refresh token del venditore.
+- Per ogni canale si scelgono insegna, prodotti, categorie e pezzi da tenere da parte per non vendere due volte lo stesso articolo.
+- Con eBay e Amazon prezzi e giacenze si allineano ogni cinque minuti, o subito con "Allinea adesso". Le vendite fatte lì scaricano il magazzino. Gli articoli rifiutati mostrano il motivo e si riprovano dopo sei ore o appena cambiano.
+- Un canale nuovo è un bean che implementa `CatalogFeed` o `ListingChannel`.
+- Eventi nuovi: `ProductChanged`, `StockChanged`.
+
+Limiti noti (E11): Google, Meta, eBay e Amazon non sono stati provati con account veri; i test usano risposte simulate. Gli ordini dei marketplace restano sul canale: in Orbita muovono solo il magazzino, senza ordine né fattura, e un loro reso va ricaricato a mano. Spegnere un canale non chiude le inserzioni: prima vanno tolti i prodotti. La scadenza di una prenotazione e il cambio di una foto arrivano al canale al primo allineamento, non subito. Gestionali e contabilità esterni si collegano tramite API e webhook, senza connettori pronti.

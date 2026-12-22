@@ -70,7 +70,7 @@ class ChannelCatalogServiceImpl {
     List<ChannelItem> items(ChannelSetup setup, Function<VariantSummary, String> skus) {
         UUID storefrontId = Objects.requireNonNull(setup.getStorefrontId());
         String root = links.root(storefrontId).orElse("");
-        String page = links.page(storefrontId, "/product/").orElse("");
+        String page = links.page(storefrontId, "/p/").orElse("");
         List<ShopProduct> products = products(setup, storefrontId);
         List<UUID> ids = products.stream()
                 .flatMap(product -> product.variants().stream())
@@ -91,7 +91,8 @@ class ChannelCatalogServiceImpl {
                             product.code(),
                             product.title(),
                             description(product),
-                            page + UriUtils.encodePathSegment(product.code(), StandardCharsets.UTF_8),
+                            page + UriUtils.encodePathSegment(product.code(), StandardCharsets.UTF_8) + "/"
+                                    + product.slug(),
                             images(product, variant.id(), root),
                             variant.price().amount(),
                             variant.price().currency(),

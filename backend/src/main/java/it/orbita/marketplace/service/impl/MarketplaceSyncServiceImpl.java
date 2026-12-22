@@ -269,7 +269,7 @@ class MarketplaceSyncServiceImpl implements MarketplaceSyncService {
         }
         return refused == 0
                 ? null
-                : refused == 1 ? "Un articolo e' stato rifiutato" : refused + " articoli sono stati rifiutati";
+                : refused == 1 ? "Un articolo è stato rifiutato" : refused + " articoli sono stati rifiutati";
     }
 
     /** @return 1 se il canale ha rifiutato l'articolo, 0 se l'ha accettato */

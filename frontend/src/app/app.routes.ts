@@ -42,6 +42,10 @@ export const routes: Routes = [
             loadChildren: () => import('@features/billing/billing.routes'),
           },
           { path: 'marketing', loadChildren: () => import('@features/marketing/marketing.routes') },
+          {
+            path: 'integrazioni',
+            loadChildren: () => import('@features/integrations/integrations.routes'),
+          },
           { path: 'report', loadChildren: () => import('@features/reports/reports.routes') },
         ],
       },

@@ -22,6 +22,7 @@ export { CatalogoProdottiService } from './services/catalogo-prodotti.service';
 export { CatalogoLingueService } from './services/catalogo-lingue.service';
 export { ClientiService } from './services/clienti.service';
 export { EstensioniService } from './services/estensioni.service';
+export { IntegrazioniService } from './services/integrazioni.service';
 export { MagazzinoGiacenzeService } from './services/magazzino-giacenze.service';
 export { MagazzinoOrdiniAiFornitoriService } from './services/magazzino-ordini-ai-fornitori.service';
 export { MagazzinoRiordinoService } from './services/magazzino-riordino.service';
@@ -30,6 +31,7 @@ export { MagazzinoFornitoriService } from './services/magazzino-fornitori.servic
 export { MagazzinoMagazziniService } from './services/magazzino-magazzini.service';
 export { SediService } from './services/sedi.service';
 export { MarketingService } from './services/marketing.service';
+export { MarketplaceService } from './services/marketplace.service';
 export { PiattaformaTenantService } from './services/piattaforma-tenant.service';
 export { ReportService } from './services/report.service';
 export { ReportInviiProgrammatiService } from './services/report-invii-programmati.service';

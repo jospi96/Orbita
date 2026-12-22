@@ -36,7 +36,8 @@ qualche appuntamento e fattura aggiunti a mano.
   Un'azienda può avere più insegne, ognuna con i suoi domini.
 - Acquisto da ospite o con un account, anche con Google. Spedizione a zone o ritiro in sede.
 - Pagamento con carta (Stripe), PayPal, bonifico o alla consegna. Codici sconto e regole automatiche.
-- Il cliente segue l'ordine da un link, chiede un reso e scarica la copia della fattura.
+- Il cliente segue l'ordine da un link, chiede un reso, scarica la copia della fattura e recensisce i prodotti
+  comprati.
 
 | Home del negozio | Scheda prodotto con varianti |
 | --- | --- |
@@ -77,6 +78,16 @@ qualche appuntamento e fattura aggiunti a mano.
 
 ![Fatture](docs/screenshots/fatturazione.png)
 
+### Marketing e integrazioni
+
+- **Marketing**: newsletter con iscrizione confermata, promemoria dei carrelli abbandonati e recensioni da approvare.
+- **Integrazioni**: [API pubblica e webhook](docs/ecommerce/api-pubblica.md), cataloghi per Google Shopping e Meta,
+  inserzioni su eBay e Amazon con giacenze allineate. Ogni azienda attiva solo quello che le serve.
+
+| Newsletter | Marketplace e cataloghi |
+| --- | --- |
+| ![Newsletter](docs/screenshots/marketing.png) | ![Marketplace e cataloghi](docs/screenshots/integrazioni.png) |
+
 ### Piattaforma
 
 - **Impostazioni** (super admin): aspetto con anteprima dal vivo, logo, favicon e copertina; saloni e
@@ -91,10 +102,10 @@ qualche appuntamento e fattura aggiunti a mano.
 ### Cosa manca o va ancora provato
 
 - Le email partono solo con un server SMTP configurato; SMS e WhatsApp non hanno ancora un fornitore.
-- Da provare con account veri: Stripe, PayPal, Aruba, accesso con Google e un server SMTP.
+- Da provare con account veri: Stripe, PayPal, Aruba, accesso con Google, un server SMTP, Google Shopping,
+  Meta, eBay e Amazon.
 - I file XML delle fatture non sono stati validati con lo schema ufficiale. Regole IVA e corrispettivi vanno
   confermati con un commercialista.
-- Previsti: newsletter e carrelli abbandonati (E10), API pubblica, webhook e marketplace (E11).
 
 ## Stack
 
@@ -133,6 +144,9 @@ backend/src/main/java/it/orbita/
   ecommerce/     MODULO vetrina, carrello, checkout, ordini, resi, account cliente, regole IVA
   billing/       MODULO fatture, note di credito, corrispettivi, invio allo SDI tramite estensione
   report/        MODULO statistiche, margini, esportazioni CSV ed Excel, invio periodico via email
+  marketing/     MODULO iscritti, newsletter, promemoria dei carrelli abbandonati
+  integration/   MODULO API pubblica con chiavi, webhook
+  marketplace/   MODULO cataloghi per Google e Meta, inserzioni su eBay e Amazon
   demo/          dati di esempio (solo profilo "demo")
 ```
 

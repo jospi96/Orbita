@@ -279,7 +279,7 @@ interface Draft {
               [disabled]="busy() || !c.audience"
               (click)="schedule(c)"
             >
-              {{ at ? 'Programma l'invio' : 'Invia adesso' }}
+              {{ at ? 'Programma invio' : 'Invia adesso' }}
             </button>
             <button class="btn btn--ghost" type="button" (click)="sending.set(null)">Chiudi</button>
           </div>
@@ -288,6 +288,11 @@ interface Draft {
     }
   `,
   styles: `
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
     .products {
       border: 1px solid var(--color-border);
       border-radius: var(--radius);

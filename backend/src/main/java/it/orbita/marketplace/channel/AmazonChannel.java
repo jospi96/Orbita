@@ -76,7 +76,7 @@ class AmazonChannel implements ListingChannel {
 
     @Override
     public String description() {
-        return "Aggiunge le tue offerte ai prodotti gia' presenti su Amazon, riconosciuti dal codice a barre,"
+        return "Aggiunge le tue offerte ai prodotti già presenti su Amazon, riconosciuti dal codice a barre,"
                 + " tiene allineati prezzi e giacenze e scarica le vendite spedite da te.";
     }
 
