@@ -13,6 +13,15 @@ function session(...permissions: Permission[]): AuthSession {
 }
 
 describe('homePath', () => {
+  it('opens Consulenza even if the catalogue is there for the equipment', () => {
+    const manager = session('CONSULTING_BILLING', 'INVOICES_READ', 'PRODUCTS_MANAGE');
+    expect(homePath(manager)).toBe('/consulenza');
+    expect(homePath(session('PERSONNEL_MANAGE', 'PRODUCTS_MANAGE', 'INVENTORY_MANAGE'))).toBe(
+      '/personale',
+    );
+    expect(homePath(session('PRODUCTS_MANAGE', 'INVENTORY_MANAGE'))).toBe('/ecommerce/catalogo');
+  });
+
   it('opens Consulenza for who bills only services', () => {
     const accountant = session('CONSULTING_BILLING', 'INVOICES_READ', 'INVOICES_MANAGE');
     expect(homePath(accountant)).toBe('/consulenza');

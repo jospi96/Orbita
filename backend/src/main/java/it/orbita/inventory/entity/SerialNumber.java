@@ -69,6 +69,17 @@ public class SerialNumber extends TenantScopedEntity {
         this.reference = reference;
     }
 
+    /** Consegna a una persona dell'azienda. */
+    public void assign(String reference) {
+        this.status = SerialStatus.ASSIGNED;
+        this.reference = reference;
+    }
+
+    /** Il pezzo in uso e' perso o rotto. */
+    public void retire() {
+        this.status = SerialStatus.RETIRED;
+    }
+
     public void moveTo(UUID warehouseId) {
         this.warehouseId = warehouseId;
     }

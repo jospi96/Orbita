@@ -24,12 +24,15 @@ public enum Permission {
     CUSTOMERS_READ,
     /** Richieste di assistenza dei clienti, dal negozio e dal salone. */
     SUPPORT_MANAGE,
-    /** Catalogo prodotti: marchi, attributi, categorie, prodotti, varianti, import. */
-    PRODUCTS_MANAGE(ModuleCode.ECOMMERCE),
+    /**
+     * Catalogo prodotti: marchi, attributi, categorie, prodotti, varianti, import. Con Gestione personale serve
+     * a descrivere le dotazioni, anche senza negozio.
+     */
+    PRODUCTS_MANAGE(ModuleCode.ECOMMERCE, ModuleCode.PERSONNEL),
     /** Attivazione e configurazione delle estensioni (pagamenti, SDI, marketplace...). */
     EXTENSIONS_MANAGE(ModuleCode.ECOMMERCE),
-    /** Magazzino: magazzini, giacenze, movimenti, fornitori e riordino (serve anche alla cassa). */
-    INVENTORY_MANAGE(ModuleCode.ECOMMERCE, ModuleCode.CASSA),
+    /** Magazzino: magazzini, giacenze, movimenti, fornitori e riordino (serve anche a cassa e dotazioni). */
+    INVENTORY_MANAGE(ModuleCode.ECOMMERCE, ModuleCode.CASSA, ModuleCode.PERSONNEL),
     /** Configurazione del negozio online: insegne, domini, menu, spedizioni, ritiro, stati e regole IVA. */
     STOREFRONT_MANAGE(ModuleCode.ECOMMERCE),
     /** Fatturazione: dati fiscali, sezionali, emissione e invio delle fatture. */
@@ -54,8 +57,14 @@ public enum Permission {
     SALARIES_MANAGE(ModuleCode.PERSONNEL),
     /** Area personale: le proprie ferie e i propri permessi. */
     ABSENCES_OWN(ModuleCode.PERSONNEL),
-    /** Approva ore e assenze di chi dipende da se'. */
+    /** Approva ore, assenze e richieste di dotazioni di chi dipende da se'. */
     TEAM_APPROVE(ModuleCode.PERSONNEL),
+    /** Area personale: le proprie richieste di hardware e licenze e quello che si ha in uso. */
+    EQUIPMENT_OWN(ModuleCode.PERSONNEL),
+    /** Consegna e ritiro delle dotazioni, licenze e articoli che si possono chiedere. */
+    EQUIPMENT_MANAGE(ModuleCode.PERSONNEL),
+    /** Secondo via libera alle richieste sopra il limite di spesa, e il limite stesso. */
+    EQUIPMENT_AUTHORIZE(ModuleCode.PERSONNEL),
     /** Consulenza: aziende clienti, offerte, commesse e tariffe. Non mostra gli stipendi. */
     CONSULTING_MANAGE(ModuleCode.CONSULTING),
     /** Come sopra, ma solo offerte e commesse del proprio gruppo e senza le impostazioni. */

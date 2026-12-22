@@ -53,7 +53,7 @@ import it.orbita.workforce.service.PayService;
 class DemoConsultingLoader implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoConsultingLoader.class);
-    private static final String DEMO_COMPANY = "Consulenza Demo";
+    static final String DEMO_COMPANY = "Consulenza Demo";
 
     private final TenantService tenants;
     private final UserService users;

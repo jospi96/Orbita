@@ -9,7 +9,15 @@ export interface MovementResponse {
   quantity: number;
   reference: string | null;
   title: string;
-  type: 'RECEIPT' | 'SALE' | 'RETURN' | 'ADJUSTMENT' | 'TRANSFER_OUT' | 'TRANSFER_IN';
+  type:
+    | 'RECEIPT'
+    | 'SALE'
+    | 'RETURN'
+    | 'ADJUSTMENT'
+    | 'TRANSFER_OUT'
+    | 'TRANSFER_IN'
+    | 'ASSIGNMENT'
+    | 'ASSIGNMENT_RETURN';
   unitCost: number | null;
   variantCode: string;
   variantId: string;

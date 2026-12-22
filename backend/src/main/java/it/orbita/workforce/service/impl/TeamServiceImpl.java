@@ -91,6 +91,13 @@ class TeamServiceImpl implements TeamService {
         return people;
     }
 
+    /** Vero se la persona e' chi ha fatto l'accesso e ha un responsabile: non puo' decidere per se stessa. */
+    boolean answersToSomeone(UUID employeeId) {
+        return findMe().filter(me -> me.getId().equals(employeeId))
+                .map(Employee::getManagerId)
+                .isPresent();
+    }
+
     private Set<UUID> withReports(UUID root) {
         List<Employee> all = employees.findAll();
         Set<UUID> found = new HashSet<>(Set.of(root));
@@ -139,6 +146,12 @@ class TeamServiceImpl implements TeamService {
                 employees.findById(employeeId).map(Employee::getManagerId).orElse(null);
         String manager = managerId == null ? null : emailOf(managerId);
         send(employeeId, manager == null ? users.adminEmails() : List.of(manager), subject, text);
+    }
+
+    /** Avvisa per email gli amministratori di qualcosa che riguarda una persona. */
+    @Transactional
+    void notifyAdmins(UUID employeeId, String subject, String text) {
+        send(employeeId, users.adminEmails(), subject, text);
     }
 
     @Override

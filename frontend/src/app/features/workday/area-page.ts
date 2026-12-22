@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { AuthSession } from '@core/auth/auth-session';
+import { MyEquipment } from './sections/my-equipment';
 import { MyHours } from './sections/my-hours';
 import { MyLeave } from './sections/my-leave';
 
-type Tab = 'ore' | 'assenze';
+type Tab = 'ore' | 'assenze' | 'dotazioni';
 
-/** Area personale di chi lavora per l'azienda: le proprie ore, le ferie e i permessi. */
+/** Area personale di chi lavora per l'azienda: le proprie ore, le ferie, i permessi e le dotazioni. */
 @Component({
   selector: 'app-area-page',
-  imports: [MyHours, MyLeave],
+  imports: [MyHours, MyLeave, MyEquipment],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page page--wide">
@@ -36,6 +37,9 @@ type Tab = 'ore' | 'assenze';
         @case ('assenze') {
           <app-my-leave />
         }
+        @case ('dotazioni') {
+          <app-my-equipment />
+        }
       }
     </section>
   `,
@@ -47,6 +51,9 @@ export class AreaPage {
     ...(this.session.can('TIMESHEET_OWN') ? [{ id: 'ore', label: 'Le mie ore' } as const] : []),
     ...(this.session.can('ABSENCES_OWN')
       ? [{ id: 'assenze', label: 'Ferie e permessi' } as const]
+      : []),
+    ...(this.session.can('EQUIPMENT_OWN')
+      ? [{ id: 'dotazioni', label: 'Hardware e licenze' } as const]
       : []),
   ];
   protected readonly tab = signal<Tab>(this.tabs[0]?.id ?? 'ore');
