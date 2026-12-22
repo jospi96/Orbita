@@ -124,6 +124,10 @@ qualche appuntamento e fattura aggiunti a mano.
 - **Note spese**: dall'area personale si scrivono trasferte e spese, con ricevute e chilometri. Risponde il responsabile;
   chi ha `EXPENSES_MANAGE` segna i rimborsi e decide indennità, chilometri e limiti esenti. Le voci indicate come da
   riaddebitare entrano nella proposta di fattura del cliente, e tutte le spese approvate pesano sui margini.
+- **Cedolini** (`PAYROLL_MANAGE`, sezione a parte): dal contratto e dalle presenze del mese al netto, con contributi,
+  IRPEF, detrazioni, bonus, addizionali e TFR. Aliquote, scaglioni e soglie hanno una decorrenza e si correggono dalle
+  pagine, come le voci di paga e le regole di ogni contratto nazionale. Partono dai valori del 2026. Per ora sono
+  cedolini di prova, senza valore ufficiale: vanno confrontati con le paghe attuali.
 - **Presenze**: ore previste, lavorate e assenze di ogni dipendente in un mese, in totale o giorno per giorno, da mandare in
   Excel o CSV a chi fa le paghe. Le ore arrivano da chi le raccoglie (`WorkedHoursSource`); chi non le scrive risulta
   presente come da calendario.

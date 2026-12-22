@@ -57,6 +57,9 @@ public final class ApiPaths {
     /** Gestione personale: persone, contratti e costo del lavoro. */
     public static final String WORKFORCE = API_V1 + "/workforce";
 
+    /** Cedolini: regole, voci di paga e calcolo dal lordo al netto. */
+    public static final String PAYROLL = API_V1 + "/payroll";
+
     /** Consulenza: aziende clienti, offerte e commesse. */
     public static final String CONSULTING = API_V1 + "/consulting";
 

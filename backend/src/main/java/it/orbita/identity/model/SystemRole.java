@@ -84,6 +84,7 @@ public enum SystemRole {
     HUMAN_RESOURCES(EnumSet.of(
             Permission.PERSONNEL_MANAGE,
             Permission.SALARIES_MANAGE,
+            Permission.PAYROLL_MANAGE,
             Permission.ABSENCES_OWN,
             Permission.EQUIPMENT_OWN,
             Permission.EXPENSES_OWN,

@@ -55,6 +55,8 @@ public enum Permission {
     PERSONNEL_MANAGE(ModuleCode.PERSONNEL),
     /** Contratti, stipendi, costo del lavoro e contratti nazionali. */
     SALARIES_MANAGE(ModuleCode.PERSONNEL),
+    /** Cedolini: regole, voci di paga e calcolo del mese. */
+    PAYROLL_MANAGE(ModuleCode.PERSONNEL),
     /** Area personale: le proprie ferie e i propri permessi. */
     ABSENCES_OWN(ModuleCode.PERSONNEL),
     /** Approva ore, assenze e richieste di dotazioni di chi dipende da se'. */
@@ -117,6 +119,7 @@ public enum Permission {
             case AGENDA_EDIT_ALL, BOOKING_REJECT -> Set.of(AGENDA_VIEW_ALL);
             case INVOICES_MANAGE, CONSULTING_BILLING -> Set.of(INVOICES_READ);
             case SALARIES_MANAGE -> Set.of(PERSONNEL_MANAGE);
+            case PAYROLL_MANAGE -> Set.of(PERSONNEL_MANAGE, SALARIES_MANAGE);
             default -> Set.of();
         };
     }
