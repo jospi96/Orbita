@@ -48,6 +48,8 @@ export { MagazzinoMagazziniService } from './services/magazzino-magazzini.servic
 export { SediService } from './services/sedi.service';
 export { MarketingService } from './services/marketing.service';
 export { MarketplaceService } from './services/marketplace.service';
+export { CedoliniRegoleService } from './services/cedolini-regole.service';
+export { CedoliniService } from './services/cedolini.service';
 export { PiattaformaTenantService } from './services/piattaforma-tenant.service';
 export { PiattaformaUtentiService } from './services/piattaforma-utenti.service';
 export { ProfiliDiAccessoService } from './services/profili-di-accesso.service';

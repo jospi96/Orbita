@@ -57,6 +57,7 @@ export const routes: Routes = [
         loadChildren: () => import('@features/inventory/inventory.routes'),
       },
       { path: 'personale', loadChildren: () => import('@features/personnel/personnel.routes') },
+      { path: 'cedolini', loadChildren: () => import('@features/payroll/payroll.routes') },
       { path: 'dotazioni', loadChildren: () => import('@features/equipment/equipment.routes') },
       { path: 'consulenza', loadChildren: () => import('@features/consulting/consulting.routes') },
       { path: 'area', loadChildren: () => import('@features/workday/area.routes') },

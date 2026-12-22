@@ -162,6 +162,12 @@ export class ProfessionaleLayout {
             icon: 'badge',
             allowed: session.canAny(PERSONNEL_PERMISSIONS),
           },
+          {
+            path: '/cedolini',
+            label: 'Cedolini',
+            icon: 'receipt',
+            allowed: session.can('PAYROLL_MANAGE'),
+          },
         ],
       },
       {

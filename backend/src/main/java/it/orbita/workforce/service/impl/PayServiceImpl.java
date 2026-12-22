@@ -32,6 +32,7 @@ import it.orbita.workforce.dto.CostSettingsDto;
 import it.orbita.workforce.dto.LaborCost;
 import it.orbita.workforce.dto.PayAlertResponse;
 import it.orbita.workforce.dto.PaySheetResponse;
+import it.orbita.workforce.dto.PayTerms;
 import it.orbita.workforce.entity.AgreementMinimum;
 import it.orbita.workforce.entity.CostSettings;
 import it.orbita.workforce.entity.Employee;
@@ -150,6 +151,35 @@ class PayServiceImpl implements PayService {
                                         contract.getEndsOn(),
                                         cost(contract, byId, parameters).hourlyCost()),
                                 Collectors.toList())));
+    }
+
+    @Override
+    public Map<UUID, List<PayTerms>> terms() {
+        Map<UUID, LaborAgreement> byId =
+                agreements.findAll().stream().collect(Collectors.toMap(LaborAgreement::getId, Function.identity()));
+        return contracts.findAll().stream()
+                .filter(contract -> contract.getAgreementId() != null)
+                .sorted(Comparator.comparing(EmploymentContract::getStartsOn))
+                .collect(Collectors.groupingBy(
+                        EmploymentContract::getEmployeeId,
+                        Collectors.mapping(
+                                contract -> toTerms(contract, byId.get(contract.getAgreementId())),
+                                Collectors.toList())));
+    }
+
+    private static PayTerms toTerms(EmploymentContract contract, LaborAgreement agreement) {
+        return new PayTerms(
+                contract.getStartsOn(),
+                contract.getEndsOn(),
+                agreement.getId(),
+                agreement.getName(),
+                contract.getLevel(),
+                agreement.getTerms().getMonthsPerYear(),
+                agreement.getTerms().getHourlyDivisor(),
+                contract.getPartTimePercent(),
+                contract.getBasePay(),
+                contract.getSeniorityPay(),
+                contract.getSuperminimum());
     }
 
     @Override

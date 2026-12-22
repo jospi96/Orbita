@@ -157,6 +157,11 @@ export const PERMISSION_LABELS: Record<
     label: 'Contratti e stipendi',
     hint: 'Stipendi, costo del lavoro e contratti nazionali.',
   },
+  PAYROLL_MANAGE: {
+    area: 'Personale',
+    label: 'Cedolini',
+    hint: 'Calcolare i cedolini e cambiarne regole, voci di paga e dati fiscali.',
+  },
   ABSENCES_OWN: {
     area: 'Personale',
     label: 'Le proprie ferie e permessi',

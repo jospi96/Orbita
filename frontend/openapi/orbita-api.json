@@ -405,6 +405,37 @@
         "required" : [ "expiresOn", "hourlyDivisor", "id", "leaveHours", "minimums", "monthsPerYear", "name", "notes", "permitHours", "weeklyHours" ],
         "type" : "object"
       },
+      "AgreementRulesRequest" : {
+        "properties" : {
+          "amounts" : {
+            "additionalProperties" : {
+              "type" : "number"
+            },
+            "type" : "object"
+          }
+        },
+        "required" : [ "amounts" ],
+        "type" : "object"
+      },
+      "AgreementRulesResponse" : {
+        "properties" : {
+          "agreementId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "agreementName" : {
+            "type" : "string"
+          },
+          "amounts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RuleAmount"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "agreementId", "agreementName", "amounts" ],
+        "type" : "object"
+      },
       "AgreementTemplate" : {
         "properties" : {
           "agreement" : {
@@ -824,6 +855,21 @@
           }
         },
         "required" : [ "channel", "customerId", "locationId", "operatorId", "serviceIds", "startsAt" ],
+        "type" : "object"
+      },
+      "BracketDto" : {
+        "properties" : {
+          "percent" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "upTo" : {
+            "minimum" : 0.01,
+            "type" : [ "number", "null" ]
+          }
+        },
+        "required" : [ "percent", "upTo" ],
         "type" : "object"
       },
       "Brand" : {
@@ -2237,7 +2283,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -4398,6 +4444,87 @@
         "required" : [ "active", "code", "cost", "free", "name", "physical", "trackSerials", "variantId" ],
         "type" : "object"
       },
+      "LocalDuesDto" : {
+        "properties" : {
+          "region" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "town" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "townAdvance" : {
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "region", "town", "townAdvance" ],
+        "type" : "object"
+      },
+      "LocalTaxRequest" : {
+        "properties" : {
+          "brackets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BracketDto"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "exemptIncome" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "incomeYear" : {
+            "format" : "int32",
+            "maximum" : 2100,
+            "minimum" : 2020,
+            "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "REGION", "TOWN" ],
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "brackets", "exemptIncome", "incomeYear", "kind", "name" ],
+        "type" : "object"
+      },
+      "LocalTaxResponse" : {
+        "properties" : {
+          "brackets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BracketDto"
+            },
+            "type" : "array"
+          },
+          "exemptIncome" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "incomeYear" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "REGION", "TOWN" ],
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "brackets", "exemptIncome", "id", "incomeYear", "kind", "name" ],
+        "type" : "object"
+      },
       "LocationResponse" : {
         "properties" : {
           "active" : {
@@ -6092,6 +6219,157 @@
         "required" : [ "agreementName", "basePay", "employeeId", "employeeName", "from", "level", "minimum", "upcoming" ],
         "type" : "object"
       },
+      "PayEntryRequest" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "note" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "quantity" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          }
+        },
+        "required" : [ "itemId" ],
+        "type" : "object"
+      },
+      "PayEntryResponse" : {
+        "properties" : {
+          "amount" : {
+            "type" : [ "number", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemName" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "quantity" : {
+            "type" : [ "number", "null" ]
+          }
+        },
+        "required" : [ "amount", "id", "itemId", "itemName", "note", "quantity" ],
+        "type" : "object"
+      },
+      "PayItemRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "contributed" : {
+            "type" : "boolean"
+          },
+          "hourlyPercent" : {
+            "maximum" : 999,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "kind" : {
+            "enum" : [ "EARNING", "DEDUCTION" ],
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "severance" : {
+            "type" : "boolean"
+          },
+          "taxed" : {
+            "type" : "boolean"
+          },
+          "unit" : {
+            "enum" : [ "AMOUNT", "HOURS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "name", "unit" ],
+        "type" : "object"
+      },
+      "PayItemResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "contributed" : {
+            "type" : "boolean"
+          },
+          "hourlyPercent" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "EARNING", "DEDUCTION" ],
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "severance" : {
+            "type" : "boolean"
+          },
+          "taxed" : {
+            "type" : "boolean"
+          },
+          "unit" : {
+            "enum" : [ "AMOUNT", "HOURS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "contributed", "hourlyPercent", "id", "kind", "name", "severance", "taxed", "unit" ],
+        "type" : "object"
+      },
+      "PayProfileDto" : {
+        "properties" : {
+          "bonuses" : {
+            "type" : "boolean"
+          },
+          "dues" : {
+            "$ref" : "#/components/schemas/LocalDuesDto"
+          },
+          "otherDeductions" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "otherIncome" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "region" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "town" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "bonuses", "dues", "otherDeductions", "otherIncome", "region", "town" ],
+        "type" : "object"
+      },
       "PaySheetResponse" : {
         "properties" : {
           "contracts" : {
@@ -6868,7 +7146,7 @@
         "properties" : {
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -6904,7 +7182,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "minItems" : 1,
@@ -6936,7 +7214,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -8789,7 +9067,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -8801,6 +9079,25 @@
           }
         },
         "required" : [ "grantable", "members", "permissions", "role" ],
+        "type" : "object"
+      },
+      "RuleAmount" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "unit" : {
+            "enum" : [ "EURO", "PERCENT", "NUMBER", "MONTH" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "code", "label", "unit" ],
         "type" : "object"
       },
       "SalesPoint" : {
@@ -10004,6 +10301,151 @@
         "required" : [ "active", "categoryId", "id", "name" ],
         "type" : "object"
       },
+      "SlipLineResponse" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : [ "number", "null" ]
+          },
+          "rate" : {
+            "type" : [ "number", "null" ]
+          },
+          "section" : {
+            "enum" : [ "EARNINGS", "CONTRIBUTIONS", "TAXES", "OTHER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "label", "quantity", "rate", "section" ],
+        "type" : "object"
+      },
+      "SlipResponse" : {
+        "properties" : {
+          "agreementName" : {
+            "type" : "string"
+          },
+          "employeeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "entries" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PayEntryResponse"
+            },
+            "type" : "array"
+          },
+          "hourlyPay" : {
+            "type" : "number"
+          },
+          "level" : {
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SlipLineResponse"
+            },
+            "type" : "array"
+          },
+          "month" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "monthlyPay" : {
+            "type" : "number"
+          },
+          "partTimePercent" : {
+            "type" : "number"
+          },
+          "permitHours" : {
+            "type" : "number"
+          },
+          "taxCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "totals" : {
+            "$ref" : "#/components/schemas/SlipTotals"
+          },
+          "vacationHours" : {
+            "type" : "number"
+          },
+          "warnings" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "workedHours" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "agreementName", "employeeId", "employeeName", "entries", "hourlyPay", "level", "lines", "month", "monthlyPay", "partTimePercent", "permitHours", "taxCode", "totals", "vacationHours", "warnings", "workedHours" ],
+        "type" : "object"
+      },
+      "SlipSummary" : {
+        "properties" : {
+          "agreementName" : {
+            "type" : "string"
+          },
+          "employeeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "totals" : {
+            "$ref" : "#/components/schemas/SlipTotals"
+          },
+          "warnings" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "agreementName", "employeeId", "employeeName", "totals", "warnings" ],
+        "type" : "object"
+      },
+      "SlipTotals" : {
+        "properties" : {
+          "companyContributions" : {
+            "type" : "number"
+          },
+          "companyCost" : {
+            "type" : "number"
+          },
+          "contributionBase" : {
+            "type" : "number"
+          },
+          "contributions" : {
+            "type" : "number"
+          },
+          "gross" : {
+            "type" : "number"
+          },
+          "net" : {
+            "type" : "number"
+          },
+          "netTax" : {
+            "type" : "number"
+          },
+          "severance" : {
+            "type" : "number"
+          },
+          "taxable" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "companyContributions", "companyCost", "contributionBase", "contributions", "gross", "net", "netTax", "severance", "taxable" ],
+        "type" : "object"
+      },
       "SoftwareLicenseRequest" : {
         "properties" : {
           "active" : {
@@ -10897,6 +11339,70 @@
           }
         },
         "required" : [ "kind", "label" ],
+        "type" : "object"
+      },
+      "TaxRulesRequest" : {
+        "properties" : {
+          "amounts" : {
+            "additionalProperties" : {
+              "type" : "number"
+            },
+            "type" : "object"
+          },
+          "exemptBrackets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BracketDto"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "taxBrackets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BracketDto"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "validFrom" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "amounts", "exemptBrackets", "taxBrackets", "validFrom" ],
+        "type" : "object"
+      },
+      "TaxRulesResponse" : {
+        "properties" : {
+          "amounts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RuleAmount"
+            },
+            "type" : "array"
+          },
+          "exemptBrackets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BracketDto"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "taxBrackets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BracketDto"
+            },
+            "type" : "array"
+          },
+          "validFrom" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "amounts", "exemptBrackets", "id", "taxBrackets", "validFrom" ],
         "type" : "object"
       },
       "TemplateResponse" : {
@@ -22243,6 +22749,826 @@
         },
         "summary" : "Immagine caricata (logo, favicon, copertina)",
         "tags" : [ "Aspetto" ]
+      }
+    },
+    "/api/v1/payroll/agreement-rules" : {
+      "get" : {
+        "operationId" : "payrollSetupAgreementRules",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AgreementRulesResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Regole dei contratti nazionali dell'azienda",
+        "tags" : [ "Cedolini - Regole" ]
+      }
+    },
+    "/api/v1/payroll/agreement-rules/{agreementId}" : {
+      "put" : {
+        "operationId" : "payrollSetupUpdateAgreementRules",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "agreementId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AgreementRulesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgreementRulesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia le regole di un contratto nazionale",
+        "tags" : [ "Cedolini - Regole" ]
+      }
+    },
+    "/api/v1/payroll/items" : {
+      "get" : {
+        "operationId" : "payrollSetupItems",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PayItemResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Voci di paga",
+        "tags" : [ "Cedolini - Regole" ]
+      },
+      "post" : {
+        "operationId" : "payrollSetupCreateItem",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PayItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayItemResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Aggiunge una voce di paga",
+        "tags" : [ "Cedolini - Regole" ]
+      }
+    },
+    "/api/v1/payroll/items/{id}" : {
+      "put" : {
+        "operationId" : "payrollSetupUpdateItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PayItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayItemResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica una voce di paga",
+        "tags" : [ "Cedolini - Regole" ]
+      }
+    },
+    "/api/v1/payroll/local-taxes" : {
+      "get" : {
+        "operationId" : "payrollSetupLocalTaxes",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LocalTaxResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Addizionali regionali e comunali",
+        "tags" : [ "Cedolini - Regole" ]
+      },
+      "post" : {
+        "operationId" : "payrollSetupCreateLocalTax",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LocalTaxRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LocalTaxResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Aggiunge un'addizionale",
+        "tags" : [ "Cedolini - Regole" ]
+      }
+    },
+    "/api/v1/payroll/local-taxes/{id}" : {
+      "delete" : {
+        "operationId" : "payrollSetupDeleteLocalTax",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina un'addizionale",
+        "tags" : [ "Cedolini - Regole" ]
+      },
+      "put" : {
+        "operationId" : "payrollSetupUpdateLocalTax",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LocalTaxRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LocalTaxResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica un'addizionale",
+        "tags" : [ "Cedolini - Regole" ]
+      }
+    },
+    "/api/v1/payroll/months/{month}" : {
+      "get" : {
+        "operationId" : "payslipMonth",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SlipSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cedolini di tutti i dipendenti in un mese",
+        "tags" : [ "Cedolini" ]
+      }
+    },
+    "/api/v1/payroll/months/{month}/slips/{employeeId}" : {
+      "get" : {
+        "operationId" : "payslipSlip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SlipResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cedolino di una persona",
+        "tags" : [ "Cedolini" ]
+      }
+    },
+    "/api/v1/payroll/months/{month}/slips/{employeeId}/entries" : {
+      "post" : {
+        "operationId" : "payslipAddEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PayEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SlipResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Aggiunge una voce al cedolino",
+        "tags" : [ "Cedolini" ]
+      }
+    },
+    "/api/v1/payroll/months/{month}/slips/{employeeId}/entries/{entryId}" : {
+      "delete" : {
+        "operationId" : "payslipDeleteEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "entryId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SlipResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Toglie una voce dal cedolino",
+        "tags" : [ "Cedolini" ]
+      }
+    },
+    "/api/v1/payroll/months/{month}/slips/{employeeId}/pdf" : {
+      "get" : {
+        "operationId" : "payslipPdf",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cedolino di una persona in PDF",
+        "tags" : [ "Cedolini" ]
+      }
+    },
+    "/api/v1/payroll/profiles/{employeeId}/{year}" : {
+      "get" : {
+        "operationId" : "payslipProfile",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "year",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayProfileDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Dati fiscali di una persona per un anno",
+        "tags" : [ "Cedolini" ]
+      },
+      "put" : {
+        "operationId" : "payslipUpdateProfile",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "year",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PayProfileDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayProfileDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia i dati fiscali di una persona",
+        "tags" : [ "Cedolini" ]
+      }
+    },
+    "/api/v1/payroll/tax-rules" : {
+      "get" : {
+        "operationId" : "payrollSetupTaxRules",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TaxRulesResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Regole di contributi e imposte per data",
+        "tags" : [ "Cedolini - Regole" ]
+      },
+      "post" : {
+        "operationId" : "payrollSetupCreateTaxRules",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TaxRulesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaxRulesResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Aggiunge una decorrenza",
+        "tags" : [ "Cedolini - Regole" ]
+      }
+    },
+    "/api/v1/payroll/tax-rules/{id}" : {
+      "delete" : {
+        "operationId" : "payrollSetupDeleteTaxRules",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina una decorrenza",
+        "tags" : [ "Cedolini - Regole" ]
+      },
+      "put" : {
+        "operationId" : "payrollSetupUpdateTaxRules",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TaxRulesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaxRulesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Corregge le regole di una decorrenza",
+        "tags" : [ "Cedolini - Regole" ]
       }
     },
     "/api/v1/platform/tenants" : {
