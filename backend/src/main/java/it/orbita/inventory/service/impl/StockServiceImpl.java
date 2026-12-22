@@ -56,6 +56,7 @@ import it.orbita.inventory.service.impl.StockLedgerServiceImpl.Snapshot;
 import it.orbita.product.dto.VariantPageResponse;
 import it.orbita.product.dto.VariantSummary;
 import it.orbita.product.service.VariantLookupService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 
@@ -76,6 +77,7 @@ class StockServiceImpl implements StockService {
     private final LotServiceImpl lots;
     private final StockLotRepository lotRepository;
     private final SerialNumberRepository serialRepository;
+    private final ActivityLog activities;
     private final Clock clock;
 
     StockServiceImpl(
@@ -89,6 +91,7 @@ class StockServiceImpl implements StockService {
             LotServiceImpl lots,
             StockLotRepository lotRepository,
             SerialNumberRepository serialRepository,
+            ActivityLog activities,
             Clock clock) {
         this.ledger = ledger;
         this.variants = variants;
@@ -100,6 +103,7 @@ class StockServiceImpl implements StockService {
         this.lots = lots;
         this.lotRepository = lotRepository;
         this.serialRepository = serialRepository;
+        this.activities = activities;
         this.clock = clock;
     }
 
@@ -112,6 +116,13 @@ class StockServiceImpl implements StockService {
                 .map(v -> toRow(snapshots.get(v.id()), online))
                 .toList();
         return new StockPageResponse(rows, found.total(), found.page(), found.size());
+    }
+
+    @Override
+    public Map<UUID, BigDecimal> averageCosts(Collection<UUID> variantIds) {
+        return items.findByVariantIdIn(variantIds).stream()
+                .filter(item -> item.getAverageCost() != null)
+                .collect(Collectors.toMap(InventoryItem::getVariantId, InventoryItem::getAverageCost));
     }
 
     @Override
@@ -166,6 +177,10 @@ class StockServiceImpl implements StockService {
         StockMovement movement =
                 ledger.apply(before, warehouse.getId(), request.type(), delta, cost, null, request.note(), tracking);
         ledger.warnIfLow(before);
+        activities.record(
+                "STOCK_MOVED",
+                movementName(request.type()) + " di " + before.variant().code() + " in " + warehouse.getName() + ": "
+                        + (delta > 0 ? "+" : "") + delta);
         return toResponses(List.of(movement)).getFirst();
     }
 
@@ -207,6 +222,10 @@ class StockServiceImpl implements StockService {
                 LotServiceImpl.Tracking.NONE);
         lots.move(before, from.getId(), to.getId(), request.quantity());
         ledger.warnIfLow(before);
+        activities.record(
+                "STOCK_MOVED",
+                "Trasferimento di " + before.variant().code() + " da " + from.getName() + " a " + to.getName() + ": "
+                        + request.quantity());
         return toResponses(List.of(out, in));
     }
 
@@ -436,5 +455,13 @@ class StockServiceImpl implements StockService {
                 p.isTrackLots(),
                 p.isTrackExpiry(),
                 p.isTrackSerials());
+    }
+
+    private static String movementName(MovementType type) {
+        return switch (type) {
+            case RECEIPT -> "Carico";
+            case RETURN -> "Reso";
+            default -> "Rettifica";
+        };
     }
 }

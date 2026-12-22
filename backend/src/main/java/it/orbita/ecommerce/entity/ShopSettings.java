@@ -2,10 +2,13 @@ package it.orbita.ecommerce.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 
 import org.jspecify.annotations.Nullable;
 
+import it.orbita.ecommerce.model.QuotePaymentMode;
 import it.orbita.shared.entity.TenantScopedEntity;
 
 /** Impostazioni del negozio comuni a tutte le insegne dell'azienda: numerazioni, resi, account e avvisi. */
@@ -18,6 +21,17 @@ public class ShopSettings extends TenantScopedEntity {
 
     @Column(name = "return_counter", nullable = false)
     private long returnCounter;
+
+    @Column(name = "quote_counter", nullable = false)
+    private long quoteCounter;
+
+    /** Validita' proposta per i preventivi nuovi. */
+    @Column(name = "quote_valid_days", nullable = false)
+    private int quoteValidDays = 30;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "quote_payment_mode", nullable = false, length = 20)
+    private QuotePaymentMode quotePaymentMode = QuotePaymentMode.PAY_NOW;
 
     @Column(name = "returns_enabled", nullable = false)
     private boolean returnsEnabled = true;
@@ -57,6 +71,24 @@ public class ShopSettings extends TenantScopedEntity {
     public String nextReturnNumber() {
         returnCounter++;
         return "R-%05d".formatted(returnCounter);
+    }
+
+    public String nextQuoteNumber() {
+        quoteCounter++;
+        return "P-%05d".formatted(quoteCounter);
+    }
+
+    public void updateQuotes(int validDays, QuotePaymentMode paymentMode) {
+        this.quoteValidDays = validDays;
+        this.quotePaymentMode = paymentMode;
+    }
+
+    public int getQuoteValidDays() {
+        return quoteValidDays;
+    }
+
+    public QuotePaymentMode getQuotePaymentMode() {
+        return quotePaymentMode;
     }
 
     public void updateReturns(boolean enabled, int days, boolean refundShipping, @Nullable String instructions) {

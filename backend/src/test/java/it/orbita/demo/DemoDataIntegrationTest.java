@@ -10,6 +10,7 @@ import org.springframework.test.context.ActiveProfiles;
 import it.orbita.ecommerce.dto.DiscountCodeDto;
 import it.orbita.ecommerce.dto.ShopQuery;
 import it.orbita.ecommerce.service.DiscountAdminService;
+import it.orbita.ecommerce.service.QuoteService;
 import it.orbita.ecommerce.service.ShippingAdminService;
 import it.orbita.ecommerce.service.ShopService;
 import it.orbita.extension.service.ExtensionService;
@@ -19,6 +20,9 @@ import it.orbita.inventory.service.StockService;
 import it.orbita.inventory.service.SupplierService;
 import it.orbita.inventory.service.WarehouseService;
 import it.orbita.product.dto.PublicSearch.PublicSort;
+import it.orbita.report.dto.DashboardResponse;
+import it.orbita.report.dto.ReportQuery;
+import it.orbita.report.service.DashboardService;
 import it.orbita.shared.tenancy.TenantContext;
 import it.orbita.tenant.dto.TenantResponse;
 import it.orbita.tenant.service.TenantService;
@@ -59,6 +63,12 @@ class DemoDataIntegrationTest {
 
     @Autowired
     ExtensionService extensions;
+
+    @Autowired
+    DashboardService dashboards;
+
+    @Autowired
+    QuoteService quotes;
 
     @Test
     void theDemoShopIsReadyForCheckout() {
@@ -120,6 +130,23 @@ class DemoDataIntegrationTest {
                                             24))
                             .items())
                     .isNotEmpty();
+        });
+    }
+
+    @Test
+    void theDemoShopHasPastSalesForTheChartsAndTwoQuotes() {
+        UUID shopId = tenants.findAll().stream()
+                .filter(t -> t.name().equals(DemoShopDataLoader.DEMO_SHOP))
+                .map(TenantResponse::id)
+                .findFirst()
+                .orElseThrow();
+        TenantContext.runAs(shopId, () -> {
+            DashboardResponse month = dashboards.dashboard(new ReportQuery(null, null, null, null));
+            assertThat(month.current().orders()).isGreaterThan(10);
+            assertThat(month.previous().orders()).isGreaterThan(3);
+            assertThat(month.current().margin()).isPositive();
+            assertThat(month.countries()).hasSizeGreaterThan(1);
+            assertThat(quotes.search(null, null, 0, 10).total()).isEqualTo(2);
         });
     }
 }

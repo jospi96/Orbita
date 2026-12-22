@@ -29,7 +29,7 @@ public interface StockLotRepository extends JpaRepository<StockLot, UUID> {
             select l from StockLot l
             where l.quantity > 0
               and (:variantId is null or l.variantId = :variantId)
-              and (:before is null or (l.expiresOn is not null and l.expiresOn <= :before))
+              and (cast(:before as LocalDate) is null or (l.expiresOn is not null and l.expiresOn <= :before))
             order by case when l.expiresOn is null then 1 else 0 end, l.expiresOn, l.lotCode
             """)
     List<StockLot> search(@Param("variantId") @Nullable UUID variantId, @Param("before") @Nullable LocalDate before);

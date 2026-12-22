@@ -10,11 +10,14 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { reorderChangeSpecialOrder } from '../fn/magazzino-riordino/reorder-change-special-order';
+import { ReorderChangeSpecialOrder$Params } from '../fn/magazzino-riordino/reorder-change-special-order';
 import { reorderCsv } from '../fn/magazzino-riordino/reorder-csv';
 import { ReorderCsv$Params } from '../fn/magazzino-riordino/reorder-csv';
 import { reorderReport } from '../fn/magazzino-riordino/reorder-report';
 import { ReorderReport$Params } from '../fn/magazzino-riordino/reorder-report';
 import { ReorderResponse } from '../models/reorder-response';
+import { SpecialOrderResponse } from '../models/special-order-response';
 
 @Injectable({ providedIn: 'root' })
 export class MagazzinoRiordinoService extends BaseService {
@@ -92,5 +95,46 @@ export class MagazzinoRiordinoService extends BaseService {
   reorderCsv(params?: ReorderCsv$Params, context?: HttpContext): Observable<string> {
     const resp = this.reorderCsv$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<string>): string => r.body));
+  }
+
+  /** Path part for operation `reorderChangeSpecialOrder()` */
+  static readonly ReorderChangeSpecialOrderPath = '/api/v1/inventory/reorder/special-orders/{id}';
+
+  /**
+   * Segna un articolo fuori magazzino come ordinato, o lo rimette tra quelli da ordinare.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `reorderChangeSpecialOrder()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  reorderChangeSpecialOrder$Response(
+    params: ReorderChangeSpecialOrder$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<SpecialOrderResponse>> {
+    const obs = reorderChangeSpecialOrder(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Segna un articolo fuori magazzino come ordinato, o lo rimette tra quelli da ordinare.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `reorderChangeSpecialOrder$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  reorderChangeSpecialOrder(
+    params: ReorderChangeSpecialOrder$Params,
+    context?: HttpContext,
+  ): Observable<SpecialOrderResponse> {
+    const resp = this.reorderChangeSpecialOrder$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<SpecialOrderResponse>): SpecialOrderResponse => r.body),
+    );
   }
 }

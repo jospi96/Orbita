@@ -5,8 +5,9 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+/** Riga d'ordine; senza variante e' un articolo fuori catalogo venduto con un preventivo. */
 public record OrderLineResponse(
-        UUID variantId,
+        @Nullable UUID variantId,
         String productCode,
         String variantCode,
         String title,

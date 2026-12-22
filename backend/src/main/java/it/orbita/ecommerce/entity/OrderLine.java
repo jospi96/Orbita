@@ -12,8 +12,9 @@ import org.jspecify.annotations.Nullable;
 @Embeddable
 public class OrderLine {
 
-    @Column(name = "variant_id", nullable = false)
-    private UUID variantId;
+    /** Nullo per le righe libere dei preventivi: articoli che non sono in catalogo. */
+    @Column(name = "variant_id")
+    private @Nullable UUID variantId;
 
     @Column(name = "product_code", nullable = false, length = 64)
     private String productCode;
@@ -39,10 +40,18 @@ public class OrderLine {
     @Column(name = "vat_rate", nullable = false, precision = 5, scale = 2)
     private BigDecimal vatRate;
 
+    /** Riga libera che, pagato l'ordine, diventa un articolo da ordinare. */
+    @Column(name = "to_order", nullable = false)
+    private boolean toOrder;
+
+    /** Costo in euro di un pezzo, se l'azienda l'ha scritto sul preventivo; serve ai margini. */
+    @Column(name = "unit_cost", precision = 12, scale = 4)
+    private @Nullable BigDecimal unitCost;
+
     protected OrderLine() {}
 
     public OrderLine(
-            UUID variantId,
+            @Nullable UUID variantId,
             String productCode,
             String variantCode,
             String title,
@@ -62,7 +71,24 @@ public class OrderLine {
         this.vatRate = vatRate;
     }
 
-    public UUID getVariantId() {
+    /** Riga di un preventivo con quello che serve al magazzino e ai margini. */
+    public OrderLine asQuoted(boolean needsOrder, @Nullable BigDecimal cost) {
+        OrderLine line = new OrderLine(
+                variantId, productCode, variantCode, title, label, quantity, unitPrice, lineTotal, vatRate);
+        line.toOrder = needsOrder;
+        line.unitCost = cost;
+        return line;
+    }
+
+    public boolean isToOrder() {
+        return toOrder;
+    }
+
+    public @Nullable BigDecimal getUnitCost() {
+        return unitCost;
+    }
+
+    public @Nullable UUID getVariantId() {
         return variantId;
     }
 

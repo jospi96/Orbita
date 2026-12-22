@@ -55,6 +55,7 @@ import it.orbita.product.mapper.ProductMapper;
 import it.orbita.product.model.ProductStatus;
 import it.orbita.product.service.CatalogSettingsService;
 import it.orbita.product.service.ProductService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.util.Strings;
@@ -78,6 +79,7 @@ class ProductServiceImpl implements ProductService {
     private final AttributeValueRepository values;
     private final ProductCategoryRepository categories;
     private final CatalogSettingsService settings;
+    private final ActivityLog activities;
     private final ProductMapper mapper;
 
     ProductServiceImpl(
@@ -88,7 +90,8 @@ class ProductServiceImpl implements ProductService {
             AttributeValueRepository values,
             ProductCategoryRepository categories,
             CatalogSettingsService settings,
-            ProductMapper mapper) {
+            ProductMapper mapper,
+            ActivityLog activities) {
         this.products = products;
         this.variants = variants;
         this.brands = brands;
@@ -97,6 +100,7 @@ class ProductServiceImpl implements ProductService {
         this.categories = categories;
         this.settings = settings;
         this.mapper = mapper;
+        this.activities = activities;
     }
 
     @Override
@@ -152,6 +156,7 @@ class ProductServiceImpl implements ProductService {
             variant.update(product.getCode(), request.barcode(), request.price(), true);
             variants.save(variant);
         }
+        activities.record("PRODUCT_CREATED", "Prodotto " + product.getCode() + " creato");
         return toResponse(product);
     }
 
@@ -174,6 +179,7 @@ class ProductServiceImpl implements ProductService {
                 request.deliveryExtension());
         product.replaceTranslations(translations);
         product.replaceCategories(request.categoryIdsOrEmpty());
+        activities.record("PRODUCT_CHANGED", "Prodotto " + product.getCode() + " modificato");
         return toResponse(product);
     }
 
@@ -187,6 +193,8 @@ class ProductServiceImpl implements ProductService {
                     ProductErrorCode.NOT_PUBLISHABLE, "Per metterlo in vendita serve almeno una variante attiva");
         }
         product.changeStatus(request.status());
+        activities.record(
+                "PRODUCT_STATUS_CHANGED", "Prodotto " + product.getCode() + " " + statusName(request.status()));
         return toResponse(product);
     }
 
@@ -226,6 +234,7 @@ class ProductServiceImpl implements ProductService {
                 variants.save(new ProductVariant(product.getId(), product.getBrandId(), code, request.price(), ids));
             }
         }
+        activities.record("PRODUCT_CHANGED", "Varianti del prodotto " + product.getCode() + " generate");
         return toResponse(product);
     }
 
@@ -270,6 +279,7 @@ class ProductServiceImpl implements ProductService {
         variant.update(request.code().trim(), request.barcode(), request.price(), true);
         variant.setWeightGrams(request.weightGrams());
         variants.save(variant);
+        activities.record("PRODUCT_CHANGED", "Variante " + variant.getCode() + " aggiunta a " + product.getCode());
         return toVariantResponse(variant, valuesById(variant.getValueIds()), attributeOrder(product));
     }
 
@@ -283,6 +293,10 @@ class ProductServiceImpl implements ProductService {
         requireUniqueVariantCode(variant.getBrandId(), request.code().trim(), variantId);
         variant.update(request.code().trim(), request.barcode(), request.price(), request.active());
         variant.setWeightGrams(request.weightGrams());
+        activities.record(
+                "PRODUCT_CHANGED",
+                "Variante " + variant.getCode() + " modificata, prezzo "
+                        + variant.getPrice().toPlainString());
         return toVariantResponse(variant, valuesById(variant.getValueIds()), attributeOrder(product));
     }
 
@@ -533,5 +547,13 @@ class ProductServiceImpl implements ProductService {
                             prices.stream().max(Comparator.naturalOrder()).orElse(null));
                 })
                 .toList();
+    }
+
+    private static String statusName(ProductStatus status) {
+        return switch (status) {
+            case DRAFT -> "tolto dalla vendita";
+            case LOCAL -> "in vendita solo in negozio";
+            case PUBLISHED -> "pubblicato online";
+        };
     }
 }

@@ -28,6 +28,8 @@ import it.orbita.tenant.model.ModuleCode;
 import it.orbita.tenant.model.Sector;
 import it.orbita.tenant.service.TenantService;
 
+import static it.orbita.support.ShopScenario.ADMIN;
+import static it.orbita.support.ShopScenario.SHOP;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -64,7 +66,8 @@ public final class ShopScenario {
                 "EXTENSIONS_MANAGE",
                 "INVENTORY_MANAGE",
                 "INVOICES_READ",
-                "INVOICES_MANAGE");
+                "INVOICES_MANAGE",
+                "REPORTS_VIEW");
     }
 
     /** Maglietta da 20 euro (30 pezzi), spedizione in Italia a 5,90, un punto di ritiro, bonifico e contrassegno. */

@@ -27,6 +27,12 @@ public final class ApiPaths {
     /** Fatture, corrispettivi e invio allo SDI. */
     public static final String BILLING = API_V1 + "/billing";
 
+    /** Statistiche, report ed esportazioni. */
+    public static final String REPORTS = API_V1 + "/reports";
+
+    /** Registro attivita' dell'azienda corrente. */
+    public static final String ACTIVITY = API_V1 + "/activity";
+
     public static final String MEDIA = API_V1 + "/media";
 
     private ApiPaths() {}

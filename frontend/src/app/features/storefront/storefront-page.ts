@@ -6,6 +6,7 @@ import { MenuSection } from './sections/menu-section';
 import { OrdersSection } from './sections/orders-section';
 import { OrderSettingsSection } from './sections/order-settings-section';
 import { PickupSection } from './sections/pickup-section';
+import { QuotesSection } from './sections/quotes-section';
 import { ReturnsSection } from './sections/returns-section';
 import { ShippingSection } from './sections/shipping-section';
 import { StorefrontsSection } from './sections/storefronts-section';
@@ -13,6 +14,7 @@ import { TestimonialsSection } from './sections/testimonials-section';
 
 type Tab =
   | 'ordini'
+  | 'preventivi'
   | 'resi'
   | 'regole'
   | 'sconti'
@@ -22,12 +24,13 @@ type Tab =
   | 'spedizioni'
   | 'ritiro';
 
-/** Back office del negozio online: ordini, resi, spedizioni, ritiro in sede, sconti, insegne e domini, menu, "Dicono di noi". */
+/** Back office del negozio online: ordini, preventivi, resi, spedizioni, ritiro in sede, sconti, insegne e domini, menu, "Dicono di noi". */
 @Component({
   selector: 'app-storefront-page',
   imports: [
     EcommerceNav,
     OrdersSection,
+    QuotesSection,
     ReturnsSection,
     OrderSettingsSection,
     StorefrontsSection,
@@ -62,6 +65,9 @@ type Tab =
         @case ('ordini') {
           <app-orders-section />
         }
+        @case ('preventivi') {
+          <app-quotes-section />
+        }
         @case ('resi') {
           <app-returns-section />
         }
@@ -94,6 +100,7 @@ type Tab =
 export class StorefrontPage {
   protected readonly tabs: readonly { id: Tab; label: string }[] = [
     { id: 'ordini', label: 'Ordini' },
+    { id: 'preventivi', label: 'Preventivi' },
     { id: 'resi', label: 'Resi' },
     { id: 'spedizioni', label: 'Spedizioni' },
     { id: 'ritiro', label: 'Ritiro in sede' },

@@ -144,7 +144,8 @@ class OrderViewServiceImpl {
                 method == null ? order.getPaymentMethod() : method.displayName(),
                 order.getDeliveryMethod(),
                 order.isInvoiceRequested(),
-                order.getPaidAt() != null);
+                order.getPaidAt() != null,
+                order.getChannel());
     }
 
     private static @Nullable AddressDto address(@Nullable OrderAddress address) {

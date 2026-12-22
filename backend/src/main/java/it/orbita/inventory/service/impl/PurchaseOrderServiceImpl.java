@@ -41,6 +41,7 @@ import it.orbita.inventory.service.impl.StockLedgerServiceImpl.Snapshot;
 import it.orbita.inventory.util.PurchaseOrderCsv;
 import it.orbita.product.dto.VariantSummary;
 import it.orbita.product.service.VariantLookupService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 
@@ -61,6 +62,7 @@ class PurchaseOrderServiceImpl implements PurchaseOrderService {
     private final ReorderService reorder;
     private final StockLedgerServiceImpl ledger;
     private final VariantLookupService variants;
+    private final ActivityLog activities;
 
     PurchaseOrderServiceImpl(
             PurchaseOrderRepository orders,
@@ -71,7 +73,8 @@ class PurchaseOrderServiceImpl implements PurchaseOrderService {
             InventorySettingsRepository settings,
             ReorderService reorder,
             StockLedgerServiceImpl ledger,
-            VariantLookupService variants) {
+            VariantLookupService variants,
+            ActivityLog activities) {
         this.orders = orders;
         this.lines = lines;
         this.suppliers = suppliers;
@@ -81,6 +84,7 @@ class PurchaseOrderServiceImpl implements PurchaseOrderService {
         this.reorder = reorder;
         this.ledger = ledger;
         this.variants = variants;
+        this.activities = activities;
     }
 
     @Override
@@ -105,6 +109,7 @@ class PurchaseOrderServiceImpl implements PurchaseOrderService {
         order.edit(request.warehouseId(), request.expectedOn(), request.note());
         orders.save(order);
         replaceLines(order, request.lines());
+        activities.record("PURCHASE_ORDER_CREATED", "Ordine a fornitore " + order.getNumber() + " creato");
         return toResponse(order);
     }
 
@@ -143,6 +148,7 @@ class PurchaseOrderServiceImpl implements PurchaseOrderService {
     public PurchaseOrderResponse send(UUID id) {
         PurchaseOrder order = find(id);
         order.send();
+        activities.record("PURCHASE_ORDER_SENT", "Ordine a fornitore " + order.getNumber() + " inviato");
         return toResponse(order);
     }
 
@@ -151,6 +157,7 @@ class PurchaseOrderServiceImpl implements PurchaseOrderService {
     public PurchaseOrderResponse cancel(UUID id) {
         PurchaseOrder order = find(id);
         order.cancel();
+        activities.record("PURCHASE_ORDER_CANCELLED", "Ordine a fornitore " + order.getNumber() + " annullato");
         return toResponse(order);
     }
 
@@ -193,6 +200,7 @@ class PurchaseOrderServiceImpl implements PurchaseOrderService {
             line.receive(arrived.quantity());
         }
         order.received(byId.values().stream().allMatch(l -> l.getMissing() == 0));
+        activities.record("PURCHASE_ORDER_RECEIVED", "Merce ricevuta per l'ordine a fornitore " + order.getNumber());
         return toResponse(order);
     }
 

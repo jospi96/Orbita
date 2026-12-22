@@ -26,6 +26,9 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+    properties:
+      # Le righe di molti ordini si leggono a gruppi e non una query alla volta.
+      "[hibernate.default_batch_fetch_size]": 100
   flyway:
     locations: classpath:db/migration,classpath:db/vendor/{vendor}
   modulith:

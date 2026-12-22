@@ -16,6 +16,7 @@ import it.orbita.ecommerce.entity.CustomOrderStatus;
 import it.orbita.ecommerce.entity.ShopSettings;
 import it.orbita.ecommerce.exception.EcommerceErrorCode;
 import it.orbita.ecommerce.service.OrderSettingsService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.util.Strings;
@@ -27,12 +28,17 @@ class OrderSettingsServiceImpl implements OrderSettingsService {
     private final ShopSettingsRepository settings;
     private final CustomOrderStatusRepository statuses;
     private final ShopOrderRepository orders;
+    private final ActivityLog activities;
 
     OrderSettingsServiceImpl(
-            ShopSettingsRepository settings, CustomOrderStatusRepository statuses, ShopOrderRepository orders) {
+            ShopSettingsRepository settings,
+            CustomOrderStatusRepository statuses,
+            ShopOrderRepository orders,
+            ActivityLog activities) {
         this.settings = settings;
         this.statuses = statuses;
         this.orders = orders;
+        this.activities = activities;
     }
 
     @Override
@@ -51,6 +57,7 @@ class OrderSettingsServiceImpl implements OrderSettingsService {
                 Strings.trimToNull(request.returnInstructions()));
         current.updateAccounts(request.accountsEnabled(), Strings.trimToNull(request.googleClientId()));
         current.updateChannels(request.notifyEmail(), request.notifySms(), request.notifyWhatsapp());
+        activities.record("ORDER_SETTINGS_CHANGED", "Impostazioni di ordini e resi modificate");
         return toDto(settings.save(current));
     }
 

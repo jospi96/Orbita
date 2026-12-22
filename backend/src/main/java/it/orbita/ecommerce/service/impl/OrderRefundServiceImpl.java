@@ -28,6 +28,7 @@ import it.orbita.ecommerce.payment.PaymentMethod;
 import it.orbita.ecommerce.payment.PaymentRefund;
 import it.orbita.ecommerce.service.OrderRefundService;
 import it.orbita.extension.service.ExtensionService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 
@@ -43,6 +44,7 @@ class OrderRefundServiceImpl implements OrderRefundService {
     private final Map<String, PaymentMethod> methods;
     private final ShopMessageServiceImpl messages;
     private final ApplicationEventPublisher events;
+    private final ActivityLog activities;
     private final Clock clock;
 
     OrderRefundServiceImpl(
@@ -53,6 +55,7 @@ class OrderRefundServiceImpl implements OrderRefundService {
             List<PaymentMethod> methods,
             ShopMessageServiceImpl messages,
             ApplicationEventPublisher events,
+            ActivityLog activities,
             Clock clock) {
         this.orders = orders;
         this.refunds = refunds;
@@ -61,6 +64,7 @@ class OrderRefundServiceImpl implements OrderRefundService {
         this.methods = methods.stream().collect(Collectors.toMap(PaymentMethod::code, Function.identity()));
         this.messages = messages;
         this.events = events;
+        this.activities = activities;
         this.clock = clock;
     }
 
@@ -114,6 +118,9 @@ class OrderRefundServiceImpl implements OrderRefundService {
                     new PaymentRefund(order.getPaymentReference(), amount, order.getCurrency(), key), config);
             refund.madeBy(method.displayName(), reference);
         }
+        activities.record(
+                "ORDER_REFUNDED",
+                "Ordine " + order.getNumber() + ": rimborsati " + amount.toPlainString() + " " + order.getCurrency());
         events.publishEvent(
                 new OrderRefunded(order.getTenantId(), order.getId(), order.getNumber(), refund.getId(), amount));
     }

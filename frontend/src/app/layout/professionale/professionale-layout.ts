@@ -83,6 +83,12 @@ export class ProfessionaleLayout {
             icon: 'box',
             allowed: session.can('INVENTORY_MANAGE'),
           },
+          {
+            path: '/ecommerce/report',
+            label: 'Report',
+            icon: 'chart',
+            allowed: session.can('REPORTS_VIEW'),
+          },
         ],
       },
       {

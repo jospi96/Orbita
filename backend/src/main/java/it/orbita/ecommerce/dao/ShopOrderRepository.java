@@ -36,6 +36,15 @@ public interface ShopOrderRepository extends JpaRepository<ShopOrder, UUID> {
 
     List<ShopOrder> findByStatusInOrderByPlacedAtAsc(Collection<OrderStatus> statuses);
 
+    /** Ordini incassati nel periodo ({@code to} escluso) e non annullati, dal primo. */
+    @Query("""
+            select o from ShopOrder o
+            where o.paidAt >= :from and o.paidAt < :to
+              and o.status <> it.orbita.ecommerce.model.OrderStatus.CANCELLED
+            order by o.paidAt
+            """)
+    List<ShopOrder> paidBetween(@Param("from") Instant from, @Param("to") Instant to);
+
     Optional<ShopOrder> findByNumber(String number);
 
     boolean existsByCustomStatusId(UUID customStatusId);

@@ -14,6 +14,7 @@ import it.orbita.ecommerce.entity.VatRule;
 import it.orbita.ecommerce.exception.EcommerceErrorCode;
 import it.orbita.ecommerce.model.VatTreatment;
 import it.orbita.ecommerce.service.VatRuleService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.util.Strings;
 
@@ -22,9 +23,11 @@ import it.orbita.shared.util.Strings;
 class VatRuleServiceImpl implements VatRuleService {
 
     private final VatRuleRepository rules;
+    private final ActivityLog activities;
 
-    VatRuleServiceImpl(VatRuleRepository rules) {
+    VatRuleServiceImpl(VatRuleRepository rules, ActivityLog activities) {
         this.rules = rules;
+        this.activities = activities;
     }
 
     @Override
@@ -49,6 +52,7 @@ class VatRuleServiceImpl implements VatRuleService {
         rules.flush();
         rules.saveAll(requested.stream().map(VatRuleServiceImpl::toEntity).toList());
         rules.flush();
+        activities.record("VAT_RULES_CHANGED", "Regole IVA per paese modificate");
         return list();
     }
 

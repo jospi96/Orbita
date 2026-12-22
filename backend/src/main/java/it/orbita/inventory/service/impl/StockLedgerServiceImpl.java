@@ -77,6 +77,12 @@ class StockLedgerServiceImpl {
         Integer threshold() {
             return item == null ? null : item.getReorderThreshold();
         }
+
+        /** Costo medio ponderato di un pezzo, se si conosce. */
+        @Nullable
+        BigDecimal averageCost() {
+            return item == null ? null : item.getAverageCost();
+        }
     }
 
     private final StockLevelRepository levels;

@@ -30,6 +30,7 @@ import it.orbita.billing.model.SdiStatus;
 import it.orbita.billing.service.BillingDocumentService;
 import it.orbita.billing.util.CourtesyPdf;
 import it.orbita.ecommerce.dto.AddressDto;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.util.Strings;
@@ -47,6 +48,7 @@ class BillingDocumentServiceImpl implements BillingDocumentService {
     private final SaleLedgerServiceImpl ledger;
     private final DocumentIssuerServiceImpl issuer;
     private final SdiExchangeServiceImpl exchange;
+    private final ActivityLog activities;
     private final Clock clock;
 
     BillingDocumentServiceImpl(
@@ -55,12 +57,14 @@ class BillingDocumentServiceImpl implements BillingDocumentService {
             SaleLedgerServiceImpl ledger,
             DocumentIssuerServiceImpl issuer,
             SdiExchangeServiceImpl exchange,
+            ActivityLog activities,
             Clock clock) {
         this.documents = documents;
         this.settings = settings;
         this.ledger = ledger;
         this.issuer = issuer;
         this.exchange = exchange;
+        this.activities = activities;
         this.clock = clock;
     }
 
@@ -89,7 +93,11 @@ class BillingDocumentServiceImpl implements BillingDocumentService {
     @Override
     @Transactional
     public DocumentResponse issue(IssueInvoiceRequest request) {
-        return toResponse(ledger.invoiceLater(request));
+        BillingDocument document = ledger.invoiceLater(request);
+        activities.record(
+                "INVOICE_ISSUED",
+                "Fattura " + document.getNumber() + " emessa per l'ordine " + document.getOrderNumber());
+        return toResponse(document);
     }
 
     @Override
@@ -102,13 +110,16 @@ class BillingDocumentServiceImpl implements BillingDocumentService {
         document.correctRecipient(DocumentIssuerServiceImpl.recipient(recipient));
         document.updateSeller(current.getSeller());
         issuer.prepareFile(document, current);
+        activities.record("INVOICE_CORRECTED", "Cliente del documento " + document.getNumber() + " corretto");
         return toResponse(document);
     }
 
     @Override
     @Transactional
     public DocumentResponse send(UUID id) {
-        return toResponse(exchange.transmit(id));
+        BillingDocument document = exchange.transmit(id);
+        activities.record("INVOICE_SENT", "Documento " + document.getNumber() + " inviato allo SDI");
+        return toResponse(document);
     }
 
     @Override
@@ -120,6 +131,9 @@ class BillingDocumentServiceImpl implements BillingDocumentService {
         if (request.status() == SdiStatus.REJECTED) {
             exchange.announceRejection(document);
         }
+        activities.record(
+                "INVOICE_OUTCOME",
+                "Esito SDI del documento " + document.getNumber() + " scritto a mano: " + request.status());
         return toResponse(document);
     }
 

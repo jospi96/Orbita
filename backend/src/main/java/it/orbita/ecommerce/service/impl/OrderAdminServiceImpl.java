@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import it.orbita.ecommerce.dao.QuoteRepository;
 import it.orbita.ecommerce.dao.ShopOrderRepository;
 import it.orbita.ecommerce.dto.OrderPageResponse;
 import it.orbita.ecommerce.dto.OrderResponse;
@@ -27,6 +28,7 @@ import it.orbita.ecommerce.model.OrderStatus;
 import it.orbita.ecommerce.service.OrderAdminService;
 import it.orbita.inventory.model.ReservationStatus;
 import it.orbita.inventory.service.ReservationService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.tenancy.TenantTransactions;
 
@@ -40,32 +42,41 @@ class OrderAdminServiceImpl implements OrderAdminService {
 
     private final ShopOrderRepository orders;
     private final ReservationService reservations;
+    private final SpecialOrderRequestServiceImpl specialOrders;
+    private final QuoteRepository quotes;
     private final OrderViewServiceImpl views;
     private final OrderSettlementServiceImpl settlement;
     private final OrderRefundServiceImpl refunds;
     private final ShopMessageServiceImpl messages;
     private final TenantTransactions transactions;
     private final ApplicationEventPublisher events;
+    private final ActivityLog activities;
     private final Clock clock;
 
     OrderAdminServiceImpl(
             ShopOrderRepository orders,
             ReservationService reservations,
+            SpecialOrderRequestServiceImpl specialOrders,
+            QuoteRepository quotes,
             OrderViewServiceImpl views,
             OrderSettlementServiceImpl settlement,
             OrderRefundServiceImpl refunds,
             ShopMessageServiceImpl messages,
             TenantTransactions transactions,
             ApplicationEventPublisher events,
+            ActivityLog activities,
             Clock clock) {
         this.settlement = settlement;
         this.refunds = refunds;
         this.messages = messages;
         this.orders = orders;
         this.reservations = reservations;
+        this.specialOrders = specialOrders;
+        this.quotes = quotes;
         this.views = views;
         this.transactions = transactions;
         this.events = events;
+        this.activities = activities;
         this.clock = clock;
     }
 
@@ -91,6 +102,7 @@ class OrderAdminServiceImpl implements OrderAdminService {
     public OrderResponse markPaid(UUID id) {
         ShopOrder order = find(id);
         settlement.settlePaid(order);
+        activities.record("ORDER_PAID", "Ordine " + order.getNumber() + " segnato come pagato");
         return views.toResponse(order);
     }
 
@@ -99,6 +111,7 @@ class OrderAdminServiceImpl implements OrderAdminService {
     public OrderResponse cancel(UUID id) {
         ShopOrder order = refunds.lock(id);
         cancel(order, false);
+        activities.record("ORDER_CANCELLED", "Ordine " + order.getNumber() + " annullato");
         return views.toResponse(order);
     }
 
@@ -135,6 +148,10 @@ class OrderAdminServiceImpl implements OrderAdminService {
                 restock(order, reservationId);
             }
         }
+        specialOrders.withdraw(order);
+        if (order.getPaidAt() == null && order.getQuoteId() != null) {
+            quotes.lockById(order.getQuoteId()).ifPresent(quote -> quote.reopen(order.getId()));
+        }
         if (order.getRefundable().signum() > 0) {
             refunds.refund(order, order.getRefundable(), "Ordine annullato", null);
         }
@@ -145,7 +162,9 @@ class OrderAdminServiceImpl implements OrderAdminService {
     /** Merce gia' scaricata per un ordine mai partito: torna dov'era. */
     private void restock(ShopOrder order, UUID reservationId) {
         Map<UUID, Integer> quantities = new HashMap<>();
-        order.getLines().forEach(line -> quantities.merge(line.getVariantId(), line.getQuantity(), Integer::sum));
+        order.getLines().stream()
+                .filter(line -> line.getVariantId() != null)
+                .forEach(line -> quantities.merge(line.getVariantId(), line.getQuantity(), Integer::sum));
         reservations.restock(
                 reservationId, order.getNumber(), quantities, null, "Annullato l'ordine " + order.getNumber());
     }
