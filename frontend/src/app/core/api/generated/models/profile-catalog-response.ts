@@ -34,6 +34,19 @@ export interface ProfileCatalogResponse {
     | 'DISCOUNTS_MANAGE'
     | 'PERSONNEL_MANAGE'
     | 'SALARIES_MANAGE'
+    | 'PAYROLL_MANAGE'
+    | 'PAYSLIPS_OWN'
+    | 'ABSENCES_OWN'
+    | 'TEAM_APPROVE'
+    | 'EQUIPMENT_OWN'
+    | 'EQUIPMENT_MANAGE'
+    | 'EQUIPMENT_AUTHORIZE'
+    | 'EXPENSES_OWN'
+    | 'EXPENSES_MANAGE'
+    | 'CONSULTING_MANAGE'
+    | 'CONSULTING_LEAD'
+    | 'CONSULTING_BILLING'
+    | 'TIMESHEET_OWN'
   >;
   profiles: Array<ProfileResponse>;
   roles: Array<RoleResponse>;

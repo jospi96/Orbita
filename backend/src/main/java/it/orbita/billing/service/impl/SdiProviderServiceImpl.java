@@ -8,7 +8,11 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 import it.orbita.billing.spi.EInvoiceProvider;
+import it.orbita.extension.dto.ExtensionResponse;
+import it.orbita.extension.dto.UpdateExtensionRequest;
+import it.orbita.extension.model.ExtensionType;
 import it.orbita.extension.service.ExtensionService;
+import it.orbita.shared.exception.ResourceNotFoundException;
 
 /** Trova l'intermediario attivato dall'azienda corrente. */
 @Service
@@ -22,6 +26,18 @@ class SdiProviderServiceImpl {
                 .sorted(Comparator.comparing(EInvoiceProvider::code))
                 .toList();
         this.extensions = extensions;
+    }
+
+    List<ExtensionResponse> list() {
+        return extensions.list(ExtensionType.E_INVOICING);
+    }
+
+    /** Solo gli intermediari: le altre estensioni hanno il loro permesso. */
+    ExtensionResponse update(String code, UpdateExtensionRequest request) {
+        if (providers.stream().noneMatch(provider -> provider.code().equals(code))) {
+            throw new ResourceNotFoundException("Intermediario", code);
+        }
+        return extensions.update(code, request);
     }
 
     record ActiveProvider(EInvoiceProvider provider, Map<String, String> configuration) {}

@@ -1,116 +1,85 @@
 package it.orbita.billing.util;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.PDPage;
-import org.apache.pdfbox.pdmodel.PDPageContentStream;
-import org.apache.pdfbox.pdmodel.common.PDRectangle;
-import org.apache.pdfbox.pdmodel.font.PDFont;
-import org.apache.pdfbox.pdmodel.font.PDType1Font;
-import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 
 import it.orbita.billing.entity.BillingDocument;
 import it.orbita.billing.entity.DocumentLine;
 import it.orbita.billing.entity.Recipient;
 import it.orbita.billing.entity.Seller;
 import it.orbita.billing.entity.VatSummary;
+import it.orbita.shared.util.PdfSheet;
 
 /** Copia di cortesia in PDF, da leggere e stampare: il documento fiscale e' il file XML passato dallo SDI. */
 public final class CourtesyPdf {
 
-    private static final PDFont REGULAR = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
-    private static final PDFont BOLD = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final float MARGIN = 48;
-    private static final float RIGHT = PDRectangle.A4.getWidth() - MARGIN;
-    private static final float BOTTOM = 70;
-    private static final float TEXT = 9;
-    private static final float ROW = 14;
+    private static final float MARGIN = PdfSheet.MARGIN;
+    private static final float RIGHT = PdfSheet.RIGHT;
+    private static final float TEXT = PdfSheet.TEXT;
     private static final float QUANTITY = 365;
     private static final float PRICE = 445;
     private static final float RATE = 485;
 
-    private final PDDocument pdf;
-    private PDPageContentStream page;
-    private float y;
+    private final PdfSheet sheet;
 
-    private CourtesyPdf(PDDocument pdf) {
-        this.pdf = pdf;
+    private CourtesyPdf(PdfSheet sheet) {
+        this.sheet = sheet;
     }
 
     public static byte[] write(BillingDocument document) {
-        try (PDDocument pdf = new PDDocument();
-                ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
-            CourtesyPdf layout = new CourtesyPdf(pdf);
-            layout.render(document);
-            layout.page.close();
-            pdf.save(bytes);
-            return bytes.toByteArray();
-        } catch (IOException e) {
-            throw new UncheckedIOException("PDF del documento " + document.getNumber() + " non generato", e);
-        }
+        return PdfSheet.write("documento " + document.getNumber(), sheet -> new CourtesyPdf(sheet).render(document));
     }
 
     private void render(BillingDocument document) throws IOException {
-        newPage();
         header(document);
         lines(document);
         totals(document);
-        y -= ROW;
-        for (String line : wrap(
+        sheet.space(1);
+        sheet.paragraph(
                 "Copia di cortesia senza valore fiscale. L'originale è la fattura elettronica trasmessa al Sistema"
                         + " di Interscambio, che il cliente trova anche nella sua area riservata dell'Agenzia delle"
                         + " Entrate.",
-                RIGHT - MARGIN,
-                TEXT - 1)) {
-            row();
-            left(line, MARGIN, REGULAR, TEXT - 1);
-        }
+                TEXT - 1);
     }
 
     private void header(BillingDocument document) throws IOException {
         Seller seller = document.getSeller();
-        left(seller.getName(), MARGIN, BOLD, 13);
+        sheet.leftBold(seller.getName(), MARGIN, 13);
         String title = document.getType().label() + " n. " + document.getNumber();
-        right(title, RIGHT, BOLD, 13);
-        row();
-        left(seller.getLine(), MARGIN, REGULAR, TEXT);
-        right("Data " + DATE.format(document.getIssueDate()), RIGHT, REGULAR, TEXT);
-        row();
-        left(
-                seller.getPostalCode() + " " + seller.getCity() + " (" + seller.getProvince() + ")",
-                MARGIN,
-                REGULAR,
-                TEXT);
-        right("Ordine " + document.getOrderNumber(), RIGHT, REGULAR, TEXT);
-        row();
-        left("Partita IVA IT" + seller.getVatId(), MARGIN, REGULAR, TEXT);
+        sheet.rightBold(title, RIGHT, 13);
+        sheet.row();
+        sheet.left(seller.getLine(), MARGIN);
+        sheet.right("Data " + DATE.format(document.getIssueDate()), RIGHT);
+        sheet.row();
+        sheet.left(seller.getPostalCode() + " " + seller.getCity() + " (" + seller.getProvince() + ")", MARGIN);
+        if (document.getSubject() == null) {
+            sheet.right("Ordine " + document.getOrderNumber(), RIGHT);
+        }
+        sheet.row();
+        sheet.left("Partita IVA IT" + seller.getVatId(), MARGIN);
         BillingDocument related = document.getRelated();
         if (related != null) {
-            right(
+            sheet.right(
                     "Riferita alla fattura " + related.getNumber() + " del " + DATE.format(related.getIssueDate()),
-                    RIGHT,
-                    REGULAR,
-                    TEXT);
+                    RIGHT);
         }
-        y -= 2 * ROW;
+        sheet.space(2);
         recipient(document.getRecipient());
-        y -= ROW;
+        if (document.getSubject() != null) {
+            sheet.paragraph("Oggetto: " + document.getSubject(), TEXT);
+        }
+        sheet.space(1);
     }
 
     private void recipient(Recipient recipient) throws IOException {
-        left("Cliente", MARGIN, BOLD, TEXT);
+        sheet.leftBold("Cliente", MARGIN, TEXT);
         List<String> details = new ArrayList<>();
         details.add(recipient.getName());
         details.add(recipient.getLine());
@@ -128,142 +97,101 @@ public final class CourtesyPdf {
             details.add("Codice fiscale " + recipient.getTaxCode());
         }
         for (String detail : details) {
-            for (String line : wrap(detail, RIGHT - MARGIN, TEXT)) {
-                row();
-                left(line, MARGIN, REGULAR, TEXT);
+            for (String line : sheet.wrap(detail, RIGHT - MARGIN, TEXT)) {
+                sheet.row();
+                sheet.left(line, MARGIN);
             }
         }
-        row();
+        sheet.row();
     }
 
     private void lines(BillingDocument document) throws IOException {
         tableHeader();
         for (DocumentLine line : document.getLines()) {
-            List<String> description = wrap(line.getDescription(), QUANTITY - MARGIN - 40, TEXT);
-            if (y - description.size() * ROW < BOTTOM) {
-                newPage();
+            List<String> description = sheet.wrap(description(line), QUANTITY - MARGIN - 60, TEXT);
+            if (!sheet.fits(description.size())) {
+                sheet.newPage();
                 tableHeader();
             }
-            row();
-            right(Integer.toString(line.getQuantity()), QUANTITY, REGULAR, TEXT);
-            right(euro(line.getUnitPrice()), PRICE, REGULAR, TEXT);
-            right(percent(line.getRate()), RATE, REGULAR, TEXT);
-            right(euro(line.getTotal()), RIGHT, REGULAR, TEXT);
-            left(description.getFirst(), MARGIN, REGULAR, TEXT);
+            sheet.row();
+            String unit = line.getUnit() == null ? "" : " " + line.getUnit();
+            sheet.right(PdfSheet.number(line.getQuantity()) + unit, QUANTITY);
+            sheet.right(PdfSheet.amount(line.getUnitPrice()), PRICE);
+            sheet.right(percent(line.getRate()), RATE);
+            sheet.right(PdfSheet.amount(line.getTotal()), RIGHT);
+            sheet.left(description.getFirst(), MARGIN);
             for (String rest : description.subList(1, description.size())) {
-                row();
-                left(rest, MARGIN, REGULAR, TEXT);
+                sheet.row();
+                sheet.left(rest, MARGIN);
             }
         }
-        rule();
+        sheet.rule();
     }
 
     private void tableHeader() throws IOException {
-        row();
-        left("Descrizione", MARGIN, BOLD, TEXT);
-        right("Quantità", QUANTITY, BOLD, TEXT);
-        right("Prezzo", PRICE, BOLD, TEXT);
-        right("IVA", RATE, BOLD, TEXT);
-        right("Totale", RIGHT, BOLD, TEXT);
-        rule();
+        sheet.row();
+        sheet.leftBold("Descrizione", MARGIN, TEXT);
+        sheet.rightBold("Quantità", QUANTITY, TEXT);
+        sheet.rightBold("Prezzo", PRICE, TEXT);
+        sheet.rightBold("IVA", RATE, TEXT);
+        sheet.rightBold("Totale", RIGHT, TEXT);
+        sheet.rule();
     }
 
     private void totals(BillingDocument document) throws IOException {
         for (VatSummary vat : document.getVatSummary()) {
-            row();
+            sheet.row();
             String place = vat.isForeignVat() ? " " + document.getRecipient().getCountry() : "";
             String note = vat.getNature() == null || vat.isForeignVat() ? "" : " (" + reference(vat) + ")";
-            left(
-                    "IVA" + place + " " + percent(vat.getRate()) + " su " + euro(vat.getTaxable()) + note,
-                    MARGIN,
-                    REGULAR,
-                    TEXT);
-            right(euro(vat.getVat()), RIGHT, REGULAR, TEXT);
+            sheet.left(
+                    "IVA" + place + " " + percent(vat.getRate()) + " su " + PdfSheet.amount(vat.getTaxable()) + note,
+                    MARGIN);
+            sheet.right(PdfSheet.amount(vat.getVat()), RIGHT);
         }
-        amount("Imponibile", document.getTaxable(), REGULAR, TEXT);
-        amount("IVA", document.getVat(), REGULAR, TEXT);
-        amount("Totale EUR", document.getTotal(), BOLD, TEXT + 2);
+        amount("Imponibile", document.getTaxable());
+        amount("IVA", document.getVat());
+        sheet.row();
+        sheet.rightBold("Totale EUR", RATE, TEXT + 2);
+        sheet.rightBold(PdfSheet.amount(document.getTotal()), RIGHT, TEXT + 2);
         if (document.getStampDuty().signum() > 0) {
-            amount("Imposta di bollo assolta in modo virtuale", document.getStampDuty(), REGULAR, TEXT);
+            amount("Imposta di bollo assolta in modo virtuale", document.getStampDuty());
         }
+        payment(document);
         if (document.getReason() != null) {
-            for (String line : wrap("Motivo: " + document.getReason(), RIGHT - MARGIN, TEXT)) {
-                row();
-                left(line, MARGIN, REGULAR, TEXT);
-            }
+            sheet.paragraph("Motivo: " + document.getReason(), TEXT);
         }
+    }
+
+    private void payment(BillingDocument document) throws IOException {
+        if (document.getDueOn() == null) {
+            return;
+        }
+        sheet.space(1);
+        sheet.row();
+        sheet.leftBold("Da pagare entro il " + DATE.format(document.getDueOn()), MARGIN, TEXT);
+        if (document.getIban() != null) {
+            sheet.row();
+            sheet.left("Bonifico su IBAN " + document.getIban(), MARGIN);
+        }
+    }
+
+    private static String description(DocumentLine line) {
+        return line.getPurchaseOrder() == null
+                ? line.getDescription()
+                : line.getDescription() + " (vostro ordine " + line.getPurchaseOrder() + ")";
     }
 
     private static String reference(VatSummary vat) {
         return vat.getNote() == null ? vat.getNature() : vat.getNature() + ", " + vat.getNote();
     }
 
-    private void amount(String label, BigDecimal value, PDFont font, float size) throws IOException {
-        row();
-        right(label, RATE, font, size);
-        right(euro(value), RIGHT, font, size);
-    }
-
-    private void newPage() throws IOException {
-        if (page != null) {
-            page.close();
-        }
-        PDPage sheet = new PDPage(PDRectangle.A4);
-        pdf.addPage(sheet);
-        page = new PDPageContentStream(pdf, sheet);
-        y = PDRectangle.A4.getHeight() - MARGIN;
-    }
-
-    private void row() throws IOException {
-        y -= ROW;
-        if (y < BOTTOM) {
-            newPage();
-        }
-    }
-
-    private void rule() throws IOException {
-        y -= 5;
-        page.setLineWidth(0.5f);
-        page.moveTo(MARGIN, y);
-        page.lineTo(RIGHT, y);
-        page.stroke();
-    }
-
-    private void left(String text, float x, PDFont font, float size) throws IOException {
-        page.beginText();
-        page.setFont(font, size);
-        page.newLineAtOffset(x, y);
-        page.showText(LatinText.clean(text));
-        page.endText();
-    }
-
-    private void right(String text, float x, PDFont font, float size) throws IOException {
-        left(text, x - width(LatinText.clean(text), font, size), font, size);
-    }
-
-    private static float width(String text, PDFont font, float size) throws IOException {
-        return font.getStringWidth(text) / 1000 * size;
-    }
-
-    private static List<String> wrap(String text, float maxWidth, float size) throws IOException {
-        List<String> lines = new ArrayList<>();
-        StringBuilder line = new StringBuilder();
-        for (String word : LatinText.clean(text).split(" ")) {
-            if (!line.isEmpty() && width(line + " " + word, REGULAR, size) > maxWidth) {
-                lines.add(line.toString());
-                line.setLength(0);
-            }
-            line.append(line.isEmpty() ? "" : " ").append(word);
-        }
-        lines.add(line.toString());
-        return lines;
-    }
-
-    private static String euro(BigDecimal amount) {
-        return String.format(Locale.ITALY, "%,.2f", amount);
+    private void amount(String label, BigDecimal value) throws IOException {
+        sheet.row();
+        sheet.right(label, RATE);
+        sheet.right(PdfSheet.amount(value), RIGHT);
     }
 
     private static String percent(BigDecimal rate) {
-        return rate.stripTrailingZeros().toPlainString().replace('.', ',') + "%";
+        return PdfSheet.number(rate) + "%";
     }
 }

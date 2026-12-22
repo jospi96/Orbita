@@ -7,6 +7,7 @@ export type PermissionArea =
   | 'Catalogo e magazzino'
   | 'Contabilità'
   | 'Personale'
+  | 'Consulenza'
   | 'Amministrazione';
 
 /** Aree nell'ordine in cui compaiono nella scelta dei permessi. */
@@ -17,6 +18,7 @@ export const PERMISSION_AREAS: readonly PermissionArea[] = [
   'Catalogo e magazzino',
   'Contabilità',
   'Personale',
+  'Consulenza',
   'Amministrazione',
 ];
 
@@ -155,6 +157,71 @@ export const PERMISSION_LABELS: Record<
     label: 'Contratti e stipendi',
     hint: 'Stipendi, costo del lavoro e contratti nazionali.',
   },
+  PAYROLL_MANAGE: {
+    area: 'Personale',
+    label: 'Cedolini',
+    hint: 'Calcolare i cedolini e cambiarne regole, voci di paga e dati fiscali.',
+  },
+  ABSENCES_OWN: {
+    area: 'Personale',
+    label: 'Le proprie ferie e permessi',
+    hint: 'Vedere il proprio saldo, chiedere ferie e permessi, comunicare una malattia.',
+  },
+  PAYSLIPS_OWN: {
+    area: 'Personale',
+    label: 'I propri cedolini',
+    hint: 'Vedere e scaricare i propri cedolini dopo la pubblicazione.',
+  },
+  TEAM_APPROVE: {
+    area: 'Personale',
+    label: 'Approvazioni del gruppo',
+    hint: 'Rispondere a ore, assenze, note spese e richieste di hardware e licenze di chi dipende da sé.',
+  },
+  EXPENSES_OWN: {
+    area: 'Personale',
+    label: 'Le proprie note spese',
+    hint: 'Scrivere trasferte e note spese, con le ricevute, e mandarle al responsabile.',
+  },
+  EXPENSES_MANAGE: {
+    area: 'Personale',
+    label: 'Rimborso delle note spese',
+    hint: 'Segnare i rimborsi delle note approvate e decidere indennità e chilometri.',
+  },
+  EQUIPMENT_OWN: {
+    area: 'Personale',
+    label: 'Le proprie dotazioni',
+    hint: 'Chiedere hardware e licenze e vedere quello che si ha in uso.',
+  },
+  EQUIPMENT_MANAGE: {
+    area: 'Personale',
+    label: 'Consegna delle dotazioni',
+    hint: 'Consegnare e ritirare hardware e licenze, gestire posti e rinnovi.',
+  },
+  EQUIPMENT_AUTHORIZE: {
+    area: 'Personale',
+    label: 'Secondo via libera alle spese',
+    hint: 'Rispondere alle richieste sopra il limite di spesa e cambiare il limite.',
+  },
+  CONSULTING_MANAGE: {
+    area: 'Consulenza',
+    label: 'Clienti, offerte e commesse',
+    hint: 'Aziende clienti, offerte, commesse e tariffe, senza stipendi.',
+  },
+  CONSULTING_LEAD: {
+    area: 'Consulenza',
+    label: 'Offerte e commesse del gruppo',
+    hint: 'Solo offerte e commesse seguite o svolte dal proprio gruppo.',
+  },
+  CONSULTING_BILLING: {
+    area: 'Consulenza',
+    label: 'Fatture dalle ore approvate',
+    hint: 'Proposte di fattura con le tariffe, emissione, storno e conferma delle ore dai clienti.',
+  },
+  TIMESHEET_OWN: {
+    area: 'Consulenza',
+    label: 'Le proprie ore',
+    hint: 'Scrivere le ore sulle commesse assegnate e mandarle al responsabile.',
+  },
   SUPPORT_MANAGE: {
     area: 'Clienti',
     label: 'Assistenza ai clienti',
@@ -186,9 +253,17 @@ export const ROLE_LABELS: Record<SystemRole, { label: string; hint: string }> = 
     hint: 'Negozio, catalogo, magazzino, report e assistenza.',
   },
   ORDER_CLERK: { label: 'Addetto ordini', hint: 'Ordini, resi, preventivi e assistenza.' },
-  WAREHOUSE_KEEPER: { label: 'Magazziniere', hint: 'Giacenze, movimenti e fornitori.' },
-  ACCOUNTANT: { label: 'Contabile', hint: 'Fatture, corrispettivi e report.' },
+  WAREHOUSE_KEEPER: { label: 'Magazziniere', hint: 'Giacenze, movimenti, fornitori e dotazioni.' },
+  ACCOUNTANT: { label: 'Contabile', hint: 'Fatture, corrispettivi, rimborsi e report.' },
   HUMAN_RESOURCES: { label: 'Risorse umane', hint: 'Persone, contratti e stipendi.' },
+  PROJECT_LEAD: {
+    label: 'Responsabile di commessa',
+    hint: 'Offerte, commesse e approvazioni del proprio gruppo, senza stipendi.',
+  },
+  CONSULTANT: {
+    label: 'Consulente',
+    hint: 'Solo la propria area: ore, ferie, note spese e dotazioni.',
+  },
 };
 
 /** Nomi dei profili di un utente, predefiniti e personalizzati, per gli elenchi. */

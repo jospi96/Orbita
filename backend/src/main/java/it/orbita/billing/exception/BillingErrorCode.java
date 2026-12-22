@@ -12,6 +12,7 @@ public enum BillingErrorCode implements ErrorCode {
     INVALID_SERIES(HttpStatus.UNPROCESSABLE_CONTENT),
     /** I dati del cliente non bastano per una fattura elettronica. */
     INVALID_RECIPIENT(HttpStatus.UNPROCESSABLE_CONTENT),
+    EMPTY_INVOICE(HttpStatus.UNPROCESSABLE_CONTENT),
     ALREADY_INVOICED(HttpStatus.CONFLICT),
     ORDER_NOT_PAID(HttpStatus.CONFLICT),
     DOCUMENT_STATE(HttpStatus.CONFLICT),

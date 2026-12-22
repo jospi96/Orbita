@@ -25,6 +25,8 @@ import it.orbita.billing.dto.BillingSettingsResponse;
 import it.orbita.billing.dto.SeriesRequest;
 import it.orbita.billing.dto.SeriesResponse;
 import it.orbita.billing.service.BillingSettingsService;
+import it.orbita.extension.dto.ExtensionResponse;
+import it.orbita.extension.dto.UpdateExtensionRequest;
 import it.orbita.shared.web.ApiPaths;
 
 /** Dati fiscali, regole e sezionali dell'azienda. */
@@ -77,5 +79,17 @@ class BillingSettingsController {
     @Operation(summary = "Elimina un sezionale mai usato")
     void deleteSeries(@PathVariable UUID id) {
         settings.deleteSeries(id);
+    }
+
+    @GetMapping("/providers")
+    @Operation(summary = "Intermediari per lo SDI")
+    List<ExtensionResponse> providers() {
+        return settings.providers();
+    }
+
+    @PutMapping("/providers/{code}")
+    @Operation(summary = "Attiva, disattiva o configura un intermediario per lo SDI")
+    ExtensionResponse updateProvider(@PathVariable String code, @Valid @RequestBody UpdateExtensionRequest request) {
+        return settings.updateProvider(code, request);
     }
 }

@@ -40,8 +40,28 @@ describe('PersonnelPage', () => {
     await fixture.whenStable();
     http.expectNone((r) => r.url.endsWith('/pay/alerts'));
     expect(element.textContent).toContain('Rossi Ada');
-    expect(element.querySelector('[role=tab]')).toBeNull();
+    expect(element.querySelectorAll('[role=tab]').length).toBe(3);
     expect(element.textContent).not.toContain('Contratto e costo');
+  });
+
+  it('opens on the refunds for who only pays expenses', async () => {
+    await TestBed.configureTestingModule({
+      imports: [PersonnelPage],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthSession, useValue: { can: (p: Permission) => p === 'EXPENSES_MANAGE' } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(PersonnelPage);
+    await fixture.whenStable();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectNone((r) => r.url.endsWith('/workforce/employees'));
+    http.expectOne((r) => r.url.endsWith('/workforce/expenses')).flush([]);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelectorAll('[role=tab]').length).toBe(1);
+    expect(element.textContent).toContain('Nessuna nota spese approvata');
   });
 
   it('shows who is below the minimum to who manages salaries', async () => {
@@ -61,7 +81,7 @@ describe('PersonnelPage', () => {
         },
       ]);
     await fixture.whenStable();
-    expect(element.querySelectorAll('[role=tab]').length).toBe(3);
+    expect(element.querySelectorAll('[role=tab]').length).toBe(5);
     expect(element.textContent).toContain('Paghe da adeguare');
     expect(element.textContent).toContain('2.070,63');
   });

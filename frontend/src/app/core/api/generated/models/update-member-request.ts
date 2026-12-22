@@ -16,5 +16,7 @@ export interface UpdateMemberRequest {
     | 'WAREHOUSE_KEEPER'
     | 'ACCOUNTANT'
     | 'HUMAN_RESOURCES'
+    | 'PROJECT_LEAD'
+    | 'CONSULTANT'
   >;
 }

@@ -6,12 +6,16 @@ import java.util.UUID;
 import it.orbita.workforce.dto.AccountOption;
 import it.orbita.workforce.dto.EmployeeRequest;
 import it.orbita.workforce.dto.EmployeeResponse;
+import it.orbita.workforce.dto.EmployeeSummary;
 
 /** Persone che lavorano per l'azienda corrente. */
 public interface EmployeeService {
 
     /** Tutte, anche quelle non piu' attive, in ordine di cognome. */
     List<EmployeeResponse> list();
+
+    /** Nomi e ruoli per gli altri moduli, senza dati personali ne' economici. */
+    List<EmployeeSummary> directory();
 
     EmployeeResponse create(EmployeeRequest request);
 

@@ -116,7 +116,8 @@ class LotServiceImpl {
                 taken.add(new Taken(lot.getLotCode(), lot.getExpiresOn(), take));
             }
         }
-        if (snapshot.trackSerials()) {
+        // Nella consegna a una persona il pezzo lo sceglie chi consegna.
+        if (snapshot.trackSerials() && type != MovementType.ASSIGNMENT) {
             serials
                     .findByVariantIdAndWarehouseIdAndStatusOrderByCreatedAtAsc(
                             variantId, warehouseId, SerialStatus.IN_STOCK)
@@ -175,8 +176,8 @@ class LotServiceImpl {
         }
         List<SerialNumber> existing =
                 cleaned.isEmpty() ? List.of() : serials.findByVariantIdAndSerialIn(variantId, cleaned);
-        if (type == MovementType.RETURN) {
-            // Un pezzo reso torna in magazzino con il suo numero di serie.
+        if (type == MovementType.RETURN || type == MovementType.ASSIGNMENT_RETURN) {
+            // Un pezzo reso o restituito torna in magazzino con il suo numero di serie.
             existing.forEach(serial -> serial.restock(warehouseId));
             return;
         }

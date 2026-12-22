@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthSession } from '@core/auth/auth-session';
-import { CATALOG_PERMISSIONS, SHOP_PERMISSIONS } from '@core/auth/home-path';
+import { CATALOG_PERMISSIONS, SHOP_PERMISSIONS, billsServicesOnly } from '@core/auth/home-path';
 
 /**
  * Sotto-sezioni di "E-commerce": negozio online, catalogo prodotti, fatturazione, marketing, integrazioni e report. Compare in cima
@@ -12,7 +12,7 @@ import { CATALOG_PERMISSIONS, SHOP_PERMISSIONS } from '@core/auth/home-path';
   imports: [RouterLink, RouterLinkActive],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (links().length > 1) {
+    @if (links().length > 1 && !servicesOnly()) {
       <nav class="ecommerce-nav" aria-label="E-commerce">
         @for (l of links(); track l.path) {
           <a [routerLink]="l.path" routerLinkActive="active">{{ l.label }}</a>
@@ -43,6 +43,9 @@ import { CATALOG_PERMISSIONS, SHOP_PERMISSIONS } from '@core/auth/home-path';
 })
 export class EcommerceNav {
   private readonly session = inject(AuthSession);
+
+  /** Senza negozio catalogo e fatture non sono parti della stessa sezione. */
+  protected readonly servicesOnly = computed(() => billsServicesOnly(this.session));
 
   protected readonly links = computed(() =>
     [

@@ -10,6 +10,7 @@ export const MODULES: readonly { code: ModuleCode; label: string }[] = [
   { code: 'MARKETING', label: 'Marketing' },
   { code: 'ECOMMERCE', label: 'E-commerce' },
   { code: 'PERSONNEL', label: 'Gestione personale' },
+  { code: 'CONSULTING', label: 'Consulenza' },
 ];
 
 /** Nome italiano di ogni settore. */

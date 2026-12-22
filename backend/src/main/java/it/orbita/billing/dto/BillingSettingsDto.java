@@ -16,6 +16,7 @@ import it.orbita.ecommerce.dto.VatRuleDto;
  * @param autoSend manda da soli i documenti allo SDI, se c'e' un intermediario attivo
  * @param stampDuty indica il bollo sui documenti senza IVA sopra 77,47 euro
  * @param zeroRateNature codice natura dei prodotti venduti in Italia con aliquota zero
+ * @param iban conto su cui pagare le fatture con scadenza
  */
 public record BillingSettingsDto(
         @NotNull @Valid SellerDto seller,
@@ -23,4 +24,5 @@ public record BillingSettingsDto(
         boolean autoSend,
         boolean stampDuty,
         @NotNull @Pattern(regexp = VatRuleDto.NATURE) String zeroRateNature,
-        @Nullable @Size(max = 100) String zeroRateNote) {}
+        @Nullable @Size(max = 100) String zeroRateNote,
+        @Nullable @Size(max = 42) String iban) {}

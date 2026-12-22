@@ -25,8 +25,8 @@ spring:
         size: 4
   servlet:
     multipart:
-      max-file-size: 3MB
-      max-request-size: 3MB
+      max-file-size: 6MB
+      max-request-size: 6MB
   jpa:
     open-in-view: false
     hibernate:
@@ -72,7 +72,7 @@ springdoc:
     path: /swagger-ui.html
   paths-to-match: /api/**
   # API pubblica e cataloghi hanno la loro guida (docs/ecommerce/api-pubblica.md): il client del frontend non li usa.
-  paths-to-exclude: /api/public/**
+  paths-to-exclude: /api/public/v1/**, /api/public/feeds/**
 
 orbita:
   media:

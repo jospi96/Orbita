@@ -14,6 +14,8 @@ import it.orbita.billing.model.SdiStatus;
 /**
  * Documento completo, in euro.
  *
+ * @param subject causale, se il documento non nasce da un ordine
+ * @param dueOn scadenza del pagamento
  * @param relatedNumber fattura a cui si riferisce la nota di credito
  * @param stampDuty bollo a carico dell'azienda, fuori dal totale
  * @param correctable vero se si possono ancora correggere i dati del cliente e reinviare
@@ -23,8 +25,10 @@ public record DocumentResponse(
         DocumentType type,
         String number,
         LocalDate issueDate,
-        UUID orderId,
-        String orderNumber,
+        @Nullable UUID orderId,
+        @Nullable String orderNumber,
+        @Nullable String subject,
+        @Nullable LocalDate dueOn,
         @Nullable String relatedNumber,
         RecipientDto recipient,
         @Nullable String reason,

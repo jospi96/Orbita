@@ -24,18 +24,21 @@ public enum Permission {
     CUSTOMERS_READ,
     /** Richieste di assistenza dei clienti, dal negozio e dal salone. */
     SUPPORT_MANAGE,
-    /** Catalogo prodotti: marchi, attributi, categorie, prodotti, varianti, import. */
-    PRODUCTS_MANAGE(ModuleCode.ECOMMERCE),
+    /**
+     * Catalogo prodotti: marchi, attributi, categorie, prodotti, varianti, import. Con Gestione personale serve
+     * a descrivere le dotazioni, anche senza negozio.
+     */
+    PRODUCTS_MANAGE(ModuleCode.ECOMMERCE, ModuleCode.PERSONNEL),
     /** Attivazione e configurazione delle estensioni (pagamenti, SDI, marketplace...). */
     EXTENSIONS_MANAGE(ModuleCode.ECOMMERCE),
-    /** Magazzino: magazzini, giacenze, movimenti, fornitori e riordino (serve anche alla cassa). */
-    INVENTORY_MANAGE(ModuleCode.ECOMMERCE, ModuleCode.CASSA),
+    /** Magazzino: magazzini, giacenze, movimenti, fornitori e riordino (serve anche a cassa e dotazioni). */
+    INVENTORY_MANAGE(ModuleCode.ECOMMERCE, ModuleCode.CASSA, ModuleCode.PERSONNEL),
     /** Configurazione del negozio online: insegne, domini, menu, spedizioni, ritiro, stati e regole IVA. */
     STOREFRONT_MANAGE(ModuleCode.ECOMMERCE),
     /** Fatturazione: dati fiscali, sezionali, emissione e invio delle fatture. */
-    INVOICES_MANAGE(ModuleCode.ECOMMERCE),
+    INVOICES_MANAGE(ModuleCode.ECOMMERCE, ModuleCode.CONSULTING),
     /** Consultazione ed esportazione di fatture e corrispettivi. */
-    INVOICES_READ(ModuleCode.ECOMMERCE),
+    INVOICES_READ(ModuleCode.ECOMMERCE, ModuleCode.CONSULTING),
     /** Statistiche, report di vendita e margini, esportazioni e invii programmati. */
     REPORTS_VIEW(ModuleCode.ECOMMERCE),
     /** Newsletter, iscritti e promemoria dei carrelli abbandonati. */
@@ -51,7 +54,33 @@ public enum Permission {
     /** Gestione personale: schede delle persone, senza dati economici. */
     PERSONNEL_MANAGE(ModuleCode.PERSONNEL),
     /** Contratti, stipendi, costo del lavoro e contratti nazionali. */
-    SALARIES_MANAGE(ModuleCode.PERSONNEL);
+    SALARIES_MANAGE(ModuleCode.PERSONNEL),
+    /** Cedolini: regole, voci di paga e calcolo del mese. */
+    PAYROLL_MANAGE(ModuleCode.PERSONNEL),
+    /** Area personale: i propri cedolini pubblicati. */
+    PAYSLIPS_OWN(ModuleCode.PERSONNEL),
+    /** Area personale: le proprie ferie e i propri permessi. */
+    ABSENCES_OWN(ModuleCode.PERSONNEL),
+    /** Approva ore, assenze e richieste di dotazioni di chi dipende da se'. */
+    TEAM_APPROVE(ModuleCode.PERSONNEL),
+    /** Area personale: le proprie richieste di hardware e licenze e quello che si ha in uso. */
+    EQUIPMENT_OWN(ModuleCode.PERSONNEL),
+    /** Consegna e ritiro delle dotazioni, licenze e articoli che si possono chiedere. */
+    EQUIPMENT_MANAGE(ModuleCode.PERSONNEL),
+    /** Secondo via libera alle richieste sopra il limite di spesa, e il limite stesso. */
+    EQUIPMENT_AUTHORIZE(ModuleCode.PERSONNEL),
+    /** Area personale: le proprie trasferte e note spese. */
+    EXPENSES_OWN(ModuleCode.PERSONNEL),
+    /** Rimborso delle note spese approvate e regole su indennita' e chilometri. */
+    EXPENSES_MANAGE(ModuleCode.PERSONNEL),
+    /** Consulenza: aziende clienti, offerte, commesse e tariffe. Non mostra gli stipendi. */
+    CONSULTING_MANAGE(ModuleCode.CONSULTING),
+    /** Come sopra, ma solo offerte e commesse del proprio gruppo e senza le impostazioni. */
+    CONSULTING_LEAD(ModuleCode.CONSULTING),
+    /** Fatture ai clienti dalle ore approvate, con le tariffe, e richieste di conferma delle ore. */
+    CONSULTING_BILLING(ModuleCode.CONSULTING),
+    /** Area personale: le proprie ore sulle commesse. */
+    TIMESHEET_OWN(ModuleCode.CONSULTING);
 
     /** Permessi gia' previsti ma senza ancora una funzione che li controlli: non si propongono nei profili. */
     private static final Set<Permission> NOT_IN_USE =
@@ -90,8 +119,9 @@ public enum Permission {
     private Set<Permission> implied() {
         return switch (this) {
             case AGENDA_EDIT_ALL, BOOKING_REJECT -> Set.of(AGENDA_VIEW_ALL);
-            case INVOICES_MANAGE -> Set.of(INVOICES_READ);
+            case INVOICES_MANAGE, CONSULTING_BILLING -> Set.of(INVOICES_READ);
             case SALARIES_MANAGE -> Set.of(PERSONNEL_MANAGE);
+            case PAYROLL_MANAGE -> Set.of(PERSONNEL_MANAGE, SALARIES_MANAGE);
             default -> Set.of();
         };
     }

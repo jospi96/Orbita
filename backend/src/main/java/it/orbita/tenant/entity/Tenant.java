@@ -44,7 +44,7 @@ public class Tenant extends BaseEntity {
     public Tenant(String name, Sector sector, Set<ModuleCode> modules) {
         this.name = Strings.requireText(name, "Nome del tenant");
         this.sector = sector;
-        this.modules = modules.isEmpty() ? EnumSet.noneOf(ModuleCode.class) : EnumSet.copyOf(modules);
+        this.modules = ModuleCode.withRequired(modules);
     }
 
     public boolean hasModule(ModuleCode module) {
@@ -61,7 +61,7 @@ public class Tenant extends BaseEntity {
 
     public void replaceModules(Set<ModuleCode> newModules) {
         modules.clear();
-        modules.addAll(newModules);
+        modules.addAll(ModuleCode.withRequired(newModules));
     }
 
     public String getName() {

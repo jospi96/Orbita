@@ -18,11 +18,13 @@ import it.orbita.shared.exception.InvalidStateException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.util.Strings;
 import it.orbita.shared.util.TaxIds;
+import it.orbita.workforce.dao.AssignedEquipmentRepository;
 import it.orbita.workforce.dao.EmployeeRepository;
 import it.orbita.workforce.dao.EmploymentContractRepository;
 import it.orbita.workforce.dto.AccountOption;
 import it.orbita.workforce.dto.EmployeeRequest;
 import it.orbita.workforce.dto.EmployeeResponse;
+import it.orbita.workforce.dto.EmployeeSummary;
 import it.orbita.workforce.entity.Employee;
 import it.orbita.workforce.exception.WorkforceErrorCode;
 import it.orbita.workforce.service.EmployeeService;
@@ -35,16 +37,22 @@ class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeRepository employees;
     private final EmploymentContractRepository contracts;
+    private final AssignedEquipmentRepository equipment;
+    private final TeamServiceImpl team;
     private final UserService users;
     private final ActivityLog activities;
 
     EmployeeServiceImpl(
             EmployeeRepository employees,
             EmploymentContractRepository contracts,
+            AssignedEquipmentRepository equipment,
+            TeamServiceImpl team,
             UserService users,
             ActivityLog activities) {
         this.employees = employees;
         this.contracts = contracts;
+        this.equipment = equipment;
+        this.team = team;
         this.users = users;
         this.activities = activities;
     }
@@ -53,6 +61,13 @@ class EmployeeServiceImpl implements EmployeeService {
     public List<EmployeeResponse> list() {
         return employees.findAllByOrderByLastNameAscFirstNameAsc().stream()
                 .map(EmployeeServiceImpl::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<EmployeeSummary> directory() {
+        return employees.findAllByOrderByLastNameAscFirstNameAsc().stream()
+                .map(e -> new EmployeeSummary(e.getId(), e.fullName(), e.getJobTitle(), e.getSkills(), e.isActive()))
                 .toList();
     }
 
@@ -75,9 +90,22 @@ class EmployeeServiceImpl implements EmployeeService {
                     WorkforceErrorCode.KIND_LOCKED,
                     "Con dei contratti registrati non si passa da dipendente a esterno o viceversa");
         }
+        boolean wasActive = employee.isActive();
         apply(employee, request);
         activities.record(ACTIVITY, "Scheda di " + employee.fullName() + " modificata");
+        if (wasActive && !employee.isActive()) {
+            remindEquipment(employee);
+        }
         return toResponse(employee);
+    }
+
+    /** Chi lascia l'azienda con delle dotazioni: qualcuno deve ritirarle. */
+    private void remindEquipment(Employee employee) {
+        int inUse = equipment.countByEmployeeIdAndReturnedOnIsNull(employee.getId());
+        if (inUse > 0) {
+            String what = "Dotazioni da ritirare da " + employee.fullName() + ": " + inUse;
+            team.notifyAdmins(employee.getId(), what, what + ".\nL'elenco e' in Orbita, in Dotazioni.");
+        }
     }
 
     @Override

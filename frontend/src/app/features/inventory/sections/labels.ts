@@ -11,6 +11,8 @@ export const MOVEMENT_TYPE_LABELS: Record<MovementResponse['type'], string> = {
   ADJUSTMENT: 'Rettifica',
   TRANSFER_OUT: 'Trasferimento in uscita',
   TRANSFER_IN: 'Trasferimento in entrata',
+  ASSIGNMENT: 'Consegna a una persona',
+  ASSIGNMENT_RETURN: 'Restituzione',
 };
 
 export const PURCHASE_ORDER_STATUS_LABELS: Record<PurchaseOrderResponse['status'], string> = {

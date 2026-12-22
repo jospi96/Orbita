@@ -14,6 +14,8 @@ export interface PlatformUserAccess {
     | 'WAREHOUSE_KEEPER'
     | 'ACCOUNTANT'
     | 'HUMAN_RESOURCES'
+    | 'PROJECT_LEAD'
+    | 'CONSULTANT'
   >;
   tenantId: string;
   tenantName: string;

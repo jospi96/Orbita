@@ -31,6 +31,8 @@ const DOCUMENT: DocumentResponse = {
     },
   },
   reason: null,
+  subject: null,
+  dueOn: null,
   lines: [],
   vatSummary: [],
   taxable: 37.62,

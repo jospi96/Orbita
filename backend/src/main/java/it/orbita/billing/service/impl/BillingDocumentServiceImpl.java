@@ -187,7 +187,7 @@ class BillingDocumentServiceImpl implements BillingDocumentService {
         return documents.lockById(id).orElseThrow(() -> new ResourceNotFoundException("Documento", id));
     }
 
-    private static DocumentSummaryResponse toSummary(BillingDocument document) {
+    static DocumentSummaryResponse toSummary(BillingDocument document) {
         return new DocumentSummaryResponse(
                 document.getId(),
                 document.getType(),
@@ -195,6 +195,7 @@ class BillingDocumentServiceImpl implements BillingDocumentService {
                 document.getIssueDate(),
                 document.getOrderId(),
                 document.getOrderNumber(),
+                document.getSubject(),
                 document.getRecipient().getName(),
                 document.getTotal(),
                 document.getSdiStatus(),
@@ -210,6 +211,8 @@ class BillingDocumentServiceImpl implements BillingDocumentService {
                 document.getIssueDate(),
                 document.getOrderId(),
                 document.getOrderNumber(),
+                document.getSubject(),
+                document.getDueOn(),
                 document.getRelated() == null ? null : document.getRelated().getNumber(),
                 new RecipientDto(
                         recipient.getName(),
@@ -229,6 +232,7 @@ class BillingDocumentServiceImpl implements BillingDocumentService {
                                 line.getCode(),
                                 line.getDescription(),
                                 line.getQuantity(),
+                                line.getUnit(),
                                 line.getUnitPrice(),
                                 line.getTotal(),
                                 line.getRate()))

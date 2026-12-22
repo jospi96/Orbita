@@ -94,16 +94,19 @@ class DocumentIssuerServiceImpl {
         List<VatSummary> summary = amounts.summarize(order.vat(), gross, settings);
         return issue(
                 settings,
-                order,
+                order.storefrontId(),
                 DocumentType.INVOICE,
-                new BillingDocument.Origin(orderKey(order.orderId()), order.orderId(), order.number(), null, null),
+                new BillingDocument.Origin(
+                        orderKey(order.orderId()), order.orderId(), order.number(), null, null, null),
                 recipient,
                 new BillingDocument.Content(
                         amounts.invoiceLines(order, gross, summary),
                         summary,
                         paymentCode(order),
                         null,
-                        amounts.stampDuty(summary, settings)));
+                        amounts.stampDuty(summary, settings),
+                        null,
+                        null));
     }
 
     BillingDocument creditNote(
@@ -113,28 +116,36 @@ class DocumentIssuerServiceImpl {
         String reason = refund.reason();
         return issue(
                 settings,
-                order,
+                order.storefrontId(),
                 DocumentType.CREDIT_NOTE,
                 new BillingDocument.Origin(
-                        refundKey(refund.refundId()), order.orderId(), order.number(), refund.refundId(), invoice),
+                        refundKey(refund.refundId()),
+                        order.orderId(),
+                        order.number(),
+                        null,
+                        refund.refundId(),
+                        invoice),
                 invoice.getRecipient(),
                 new BillingDocument.Content(
                         amounts.refundLines(order.number(), summary),
                         summary,
                         paymentCode(order),
                         reason == null || reason.length() <= 200 ? reason : reason.substring(0, 200),
-                        amounts.stampDuty(summary, settings)));
+                        amounts.stampDuty(summary, settings),
+                        null,
+                        null));
     }
 
-    private BillingDocument issue(
+    /** {@code storefrontId} nullo = il sezionale valido per tutte le insegne. */
+    BillingDocument issue(
             BillingSettings settings,
-            OrderBillingData order,
+            @Nullable UUID storefrontId,
             DocumentType type,
             BillingDocument.Origin origin,
             Recipient recipient,
             BillingDocument.Content content) {
         LocalDate date = today();
-        DocumentSeries numbering = seriesFor(type, order.storefrontId());
+        DocumentSeries numbering = seriesFor(type, storefrontId);
         BillingDocument document = new BillingDocument(
                 new BillingDocument.Header(type, numbering.getId(), numbering.next(date.getYear()), date),
                 origin,
@@ -150,7 +161,9 @@ class DocumentIssuerServiceImpl {
                 document.getNumber(),
                 document.getOrderId(),
                 document.getTotal()));
-        orders.announceDocument(document.getOrderId(), type == DocumentType.CREDIT_NOTE, document.getNumber());
+        if (document.getOrderId() != null) {
+            orders.announceDocument(document.getOrderId(), type == DocumentType.CREDIT_NOTE, document.getNumber());
+        }
         return document;
     }
 
@@ -169,12 +182,12 @@ class DocumentIssuerServiceImpl {
                 sendAt);
     }
 
-    private DocumentSeries seriesFor(DocumentType type, UUID storefrontId) {
+    private DocumentSeries seriesFor(DocumentType type, @Nullable UUID storefrontId) {
         List<DocumentSeries> candidates = series.findAllByOrderByTypeAscNameAsc().stream()
                 .filter(item -> item.getType() == type)
                 .toList();
         return candidates.stream()
-                .filter(item -> storefrontId.equals(item.getStorefrontId()))
+                .filter(item -> storefrontId != null && storefrontId.equals(item.getStorefrontId()))
                 .findFirst()
                 .or(() -> candidates.stream()
                         .filter(item -> item.getStorefrontId() == null)

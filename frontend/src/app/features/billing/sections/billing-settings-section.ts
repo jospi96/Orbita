@@ -2,7 +2,10 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { FormsModule } from '@angular/forms';
 import { BillingSettingsDto } from '@core/api/generated/models';
 import { FatturazioneImpostazioniService } from '@core/api/generated/services';
+import { AuthSession } from '@core/auth/auth-session';
+import { billsServicesOnly } from '@core/auth/home-path';
 import { problemMessage } from '@core/errors/problem-message';
+import { ExtensionsSection } from '@shared/components/extensions-section/extensions-section';
 import { Alert } from '@shared/ui/alert/alert';
 
 const REGIMES: readonly { code: string; label: string }[] = [
@@ -35,13 +38,14 @@ function emptySettings(): BillingSettingsDto {
     stampDuty: true,
     zeroRateNature: 'N2.2',
     zeroRateNote: null,
+    iban: null,
   };
 }
 
 /** Dati fiscali dell'azienda e regole di emissione. Salvarli la prima volta attiva la fatturazione. */
 @Component({
   selector: 'app-billing-settings-section',
-  imports: [FormsModule, Alert],
+  imports: [FormsModule, Alert, ExtensionsSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (error(); as message) {
@@ -97,15 +101,31 @@ function emptySettings(): BillingSettingsDto {
           /></label>
         </div>
 
+        <label class="field"
+          >IBAN per i bonifici, scritto nelle fatture con scadenza
+          <input
+            name="iban"
+            maxlength="42"
+            placeholder="IT60X0542811101000000123456"
+            [(ngModel)]="s.iban"
+        /></label>
+
         <h2>Regole</h2>
-        <p class="muted">
-          Chi al checkout chiede la fattura la riceve sempre. Verifica queste regole con il tuo
-          commercialista.
-        </p>
-        <label class="check">
-          <input type="checkbox" name="receipts" [(ngModel)]="s.receiptsEnabled" />
-          Le altre vendite vanno nel registro dei corrispettivi
-        </label>
+        @if (servicesOnly) {
+          <p class="muted">
+            L’IVA delle prestazioni si imposta in Consulenza. Verifica queste regole con il tuo
+            commercialista.
+          </p>
+        } @else {
+          <p class="muted">
+            Chi al checkout chiede la fattura la riceve sempre. Verifica queste regole con il tuo
+            commercialista.
+          </p>
+          <label class="check">
+            <input type="checkbox" name="receipts" [(ngModel)]="s.receiptsEnabled" />
+            Le altre vendite vanno nel registro dei corrispettivi
+          </label>
+        }
         <label class="check">
           <input type="checkbox" name="autoSend" [(ngModel)]="s.autoSend" />
           Invia da solo le fatture allo SDI con l'intermediario attivo
@@ -114,20 +134,22 @@ function emptySettings(): BillingSettingsDto {
           <input type="checkbox" name="stampDuty" [(ngModel)]="s.stampDuty" />
           Indica il bollo da 2 euro sui documenti senza IVA oltre 77,47 euro
         </label>
-        <div class="row">
-          <label class="field"
-            >Codice natura dei prodotti con IVA a zero
-            <input
-              name="zeroRateNature"
-              required
-              pattern="N[1-7](\\.[1-9])?"
-              [(ngModel)]="s.zeroRateNature"
-          /></label>
-          <label class="field"
-            >Riferimento normativo
-            <input name="zeroRateNote" maxlength="100" [(ngModel)]="s.zeroRateNote"
-          /></label>
-        </div>
+        @if (!servicesOnly) {
+          <div class="row">
+            <label class="field"
+              >Codice natura dei prodotti con IVA a zero
+              <input
+                name="zeroRateNature"
+                required
+                pattern="N[1-7](\\.[1-9])?"
+                [(ngModel)]="s.zeroRateNature"
+            /></label>
+            <label class="field"
+              >Riferimento normativo
+              <input name="zeroRateNote" maxlength="100" [(ngModel)]="s.zeroRateNote"
+            /></label>
+          </div>
+        }
         <div class="actions">
           <button class="btn btn--primary" type="submit" [disabled]="busy()">Salva</button>
           @if (saved()) {
@@ -136,15 +158,27 @@ function emptySettings(): BillingSettingsDto {
         </div>
         <p class="muted">
           Intermediario per lo SDI:
-          {{ provider() ?? 'nessuno, si attiva in Catalogo, Estensioni' }}.
+          {{
+            provider() ?? (servicesOnly ? 'nessuno' : 'nessuno, si attiva in Catalogo, Estensioni')
+          }}.
         </p>
       </form>
+      @if (servicesOnly) {
+        <h2 class="sdi">Invio allo SDI</h2>
+        <app-extensions-section [eInvoicing]="true" />
+      }
+    }
+  `,
+  styles: `
+    .sdi {
+      margin: 1.5rem 0 0.75rem;
     }
   `,
 })
 export class BillingSettingsSection implements OnInit {
   private readonly api = inject(FatturazioneImpostazioniService);
 
+  protected readonly servicesOnly = billsServicesOnly(inject(AuthSession));
   protected readonly settings = signal<BillingSettingsDto | null>(null);
   protected readonly provider = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
@@ -170,6 +204,7 @@ export class BillingSettingsSection implements OnInit {
     const body: BillingSettingsDto = {
       ...settings,
       zeroRateNote: settings.zeroRateNote || null,
+      iban: settings.iban || null,
       seller: {
         ...seller,
         province: seller.province.toUpperCase(),

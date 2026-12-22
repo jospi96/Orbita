@@ -38,6 +38,10 @@ public class BillingSettings extends TenantScopedEntity {
     @Column(name = "zero_rate_note", length = 100)
     private @Nullable String zeroRateNote;
 
+    /** Conto su cui i clienti pagano le fatture con scadenza. */
+    @Column(length = 34)
+    private @Nullable String iban;
+
     /** Progressivo dei file trasmessi: ogni invio ne usa uno nuovo. */
     @Column(name = "transmission_counter", nullable = false)
     private long transmissionCounter;
@@ -53,7 +57,8 @@ public class BillingSettings extends TenantScopedEntity {
             boolean autoSend,
             boolean stampDuty,
             String zeroRateNature,
-            @Nullable String zeroRateNote) {}
+            @Nullable String zeroRateNote,
+            @Nullable String iban) {}
 
     public final void update(Seller newSeller, Rules rules) {
         this.seller = newSeller;
@@ -62,6 +67,7 @@ public class BillingSettings extends TenantScopedEntity {
         this.stampDuty = rules.stampDuty();
         this.zeroRateNature = rules.zeroRateNature();
         this.zeroRateNote = rules.zeroRateNote();
+        this.iban = rules.iban();
     }
 
     /** Progressivo di cinque caratteri in base 36, come vuole il nome dei file dello SDI. */
@@ -93,5 +99,9 @@ public class BillingSettings extends TenantScopedEntity {
 
     public @Nullable String getZeroRateNote() {
         return zeroRateNote;
+    }
+
+    public @Nullable String getIban() {
+        return iban;
     }
 }

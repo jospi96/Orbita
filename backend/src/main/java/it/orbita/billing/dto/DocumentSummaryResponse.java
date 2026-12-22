@@ -9,14 +9,15 @@ import org.jspecify.annotations.Nullable;
 import it.orbita.billing.model.DocumentType;
 import it.orbita.billing.model.SdiStatus;
 
-/** Documento nell'elenco; importi in euro. */
+/** Documento nell'elenco, in euro. Nasce da un ordine oppure ha una causale. */
 public record DocumentSummaryResponse(
         UUID id,
         DocumentType type,
         String number,
         LocalDate issueDate,
-        UUID orderId,
-        String orderNumber,
+        @Nullable UUID orderId,
+        @Nullable String orderNumber,
+        @Nullable String subject,
         String recipientName,
         BigDecimal total,
         SdiStatus sdiStatus,

@@ -4,6 +4,7 @@
 import { SellerDto } from '../models/seller-dto';
 export interface BillingSettingsDto {
   autoSend: boolean;
+  iban: string | null;
   receiptsEnabled: boolean;
   seller: SellerDto;
   stampDuty: boolean;

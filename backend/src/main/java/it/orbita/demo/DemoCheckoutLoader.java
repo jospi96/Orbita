@@ -212,6 +212,7 @@ class DemoCheckoutLoader implements ApplicationRunner {
                 false,
                 true,
                 "N2.2",
+                null,
                 null));
         vatRules.replace(List.of(
                 euRule("DE", "19", "7"),

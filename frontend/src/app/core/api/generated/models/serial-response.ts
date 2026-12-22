@@ -5,7 +5,7 @@ export interface SerialResponse {
   id: string;
   reference: string | null;
   serial: string;
-  status: 'IN_STOCK' | 'SOLD';
+  status: 'IN_STOCK' | 'SOLD' | 'ASSIGNED' | 'RETIRED';
   warehouseId: string;
   warehouseName: string;
 }

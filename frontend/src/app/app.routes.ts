@@ -57,6 +57,14 @@ export const routes: Routes = [
         loadChildren: () => import('@features/inventory/inventory.routes'),
       },
       { path: 'personale', loadChildren: () => import('@features/personnel/personnel.routes') },
+      { path: 'cedolini', loadChildren: () => import('@features/payroll/payroll.routes') },
+      { path: 'dotazioni', loadChildren: () => import('@features/equipment/equipment.routes') },
+      { path: 'consulenza', loadChildren: () => import('@features/consulting/consulting.routes') },
+      { path: 'area', loadChildren: () => import('@features/workday/area.routes') },
+      {
+        path: 'approvazioni',
+        loadChildren: () => import('@features/workday/approvals.routes'),
+      },
       { path: 'assistenza', loadChildren: () => import('@features/support/support.routes') },
       { path: 'gestione', loadChildren: () => import('@features/salon-admin/salon-admin.routes') },
       { path: 'utenti', loadChildren: () => import('@features/users/users.routes') },
@@ -66,5 +74,17 @@ export const routes: Routes = [
   },
   // Negozio online: pubblico, con un layout proprio (non la barra dello staff).
   { path: 'shop', loadChildren: () => import('@features/shop/shop.routes') },
+  // Offerta di consulenza aperta dal cliente con il link segreto: nessun accesso e nessun menu.
+  {
+    path: 'offerta/:token',
+    title: 'Offerta',
+    loadComponent: () => import('@features/consulting/public-offer').then((m) => m.PublicOffer),
+  },
+  // Ore da confermare aperte dal cliente con il link segreto.
+  {
+    path: 'ore/:token',
+    title: 'Ore da confermare',
+    loadComponent: () => import('@features/consulting/public-hours').then((m) => m.PublicHours),
+  },
   { path: '**', redirectTo: '' },
 ];

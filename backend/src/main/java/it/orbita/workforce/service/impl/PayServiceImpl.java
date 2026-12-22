@@ -27,10 +27,12 @@ import it.orbita.workforce.dao.EmploymentContractRepository;
 import it.orbita.workforce.dao.LaborAgreementRepository;
 import it.orbita.workforce.dto.ContractRequest;
 import it.orbita.workforce.dto.ContractResponse;
+import it.orbita.workforce.dto.CostPeriod;
 import it.orbita.workforce.dto.CostSettingsDto;
 import it.orbita.workforce.dto.LaborCost;
 import it.orbita.workforce.dto.PayAlertResponse;
 import it.orbita.workforce.dto.PaySheetResponse;
+import it.orbita.workforce.dto.PayTerms;
 import it.orbita.workforce.entity.AgreementMinimum;
 import it.orbita.workforce.entity.CostSettings;
 import it.orbita.workforce.entity.Employee;
@@ -136,6 +138,51 @@ class PayServiceImpl implements PayService {
     }
 
     @Override
+    public Map<UUID, List<CostPeriod>> hourlyCosts() {
+        Map<UUID, LaborAgreement> byId =
+                agreements.findAll().stream().collect(Collectors.toMap(LaborAgreement::getId, Function.identity()));
+        CostSettingsDto parameters = settings();
+        return contracts.findAll().stream()
+                .collect(Collectors.groupingBy(
+                        EmploymentContract::getEmployeeId,
+                        Collectors.mapping(
+                                contract -> new CostPeriod(
+                                        contract.getStartsOn(),
+                                        contract.getEndsOn(),
+                                        cost(contract, byId, parameters).hourlyCost()),
+                                Collectors.toList())));
+    }
+
+    @Override
+    public Map<UUID, List<PayTerms>> terms() {
+        Map<UUID, LaborAgreement> byId =
+                agreements.findAll().stream().collect(Collectors.toMap(LaborAgreement::getId, Function.identity()));
+        return contracts.findAll().stream()
+                .filter(contract -> contract.getAgreementId() != null)
+                .sorted(Comparator.comparing(EmploymentContract::getStartsOn))
+                .collect(Collectors.groupingBy(
+                        EmploymentContract::getEmployeeId,
+                        Collectors.mapping(
+                                contract -> toTerms(contract, byId.get(contract.getAgreementId())),
+                                Collectors.toList())));
+    }
+
+    private static PayTerms toTerms(EmploymentContract contract, LaborAgreement agreement) {
+        return new PayTerms(
+                contract.getStartsOn(),
+                contract.getEndsOn(),
+                agreement.getId(),
+                agreement.getName(),
+                contract.getLevel(),
+                agreement.getTerms().getMonthsPerYear(),
+                agreement.getTerms().getHourlyDivisor(),
+                contract.getPartTimePercent(),
+                contract.getBasePay(),
+                contract.getSeniorityPay(),
+                contract.getSuperminimum());
+    }
+
+    @Override
     public CostSettingsDto settings() {
         return toDto(currentSettings());
     }
@@ -227,13 +274,14 @@ class PayServiceImpl implements PayService {
         LaborCost cost = all.stream()
                 .filter(contract -> contract.isActiveOn(today))
                 .findFirst()
-                .map(contract -> cost(contract, byId))
+                .map(contract -> cost(contract, byId, settings()))
                 .orElse(null);
         return new PaySheetResponse(
                 all.stream().map(contract -> toResponse(contract, byId, today)).toList(), cost);
     }
 
-    private LaborCost cost(EmploymentContract contract, Map<UUID, LaborAgreement> byId) {
+    private static LaborCost cost(
+            EmploymentContract contract, Map<UUID, LaborAgreement> byId, CostSettingsDto parameters) {
         BigDecimal dailyRate = contract.getDailyRate();
         if (dailyRate != null) {
             return LaborCosts.ofExternal(dailyRate);
@@ -248,7 +296,7 @@ class PayServiceImpl implements PayService {
                         terms.getWeeklyHours(),
                         terms.getLeaveHours(),
                         terms.getPermitHours()),
-                settings());
+                parameters);
     }
 
     private static ContractResponse toResponse(EmploymentContract c, Map<UUID, LaborAgreement> byId, LocalDate today) {

@@ -11,12 +11,12 @@ import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
 import { DashboardResponse } from '../models/dashboard-response';
+import { DataTable } from '../models/data-table';
 import { reportDashboard } from '../fn/report/report-dashboard';
 import { ReportDashboard$Params } from '../fn/report/report-dashboard';
 import { reportExport } from '../fn/report/report-export';
 import { ReportExport$Params } from '../fn/report/report-export';
 import { reportTable } from '../fn/report/report-table';
-import { ReportTable } from '../models/report-table';
 import { ReportTable$Params } from '../fn/report/report-table';
 
 @Injectable({ providedIn: 'root' })
@@ -80,7 +80,7 @@ export class ReportService extends BaseService {
   reportTable$Response(
     params: ReportTable$Params,
     context?: HttpContext,
-  ): Observable<StrictHttpResponse<ReportTable>> {
+  ): Observable<StrictHttpResponse<DataTable>> {
     const obs = reportTable(this.http, this.rootUrl, params, context);
     return obs;
   }
@@ -95,9 +95,9 @@ export class ReportService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  reportTable(params: ReportTable$Params, context?: HttpContext): Observable<ReportTable> {
+  reportTable(params: ReportTable$Params, context?: HttpContext): Observable<DataTable> {
     const resp = this.reportTable$Response(params, context);
-    return resp.pipe(map((r: StrictHttpResponse<ReportTable>): ReportTable => r.body));
+    return resp.pipe(map((r: StrictHttpResponse<DataTable>): DataTable => r.body));
   }
 
   /** Path part for operation `reportExport()` */

@@ -12,9 +12,15 @@ import { filter, map, startWith } from 'rxjs';
 import { AuthSession } from '@core/auth/auth-session';
 import {
   AGENDA_PERMISSIONS,
+  APPROVAL_PERMISSIONS,
+  AREA_PERMISSIONS,
   CATALOG_PERMISSIONS,
+  CONSULTING_PERMISSIONS,
+  PERSONNEL_PERMISSIONS,
   SHOP_PERMISSIONS,
+  billsServicesOnly,
   canManageSalon,
+  worksOnSales,
 } from '@core/auth/home-path';
 import { ThemeService } from '@core/theme/theme.service';
 import { LayoutRouteData } from '@layout/layout-route-data';
@@ -53,6 +59,7 @@ export class ProfessionaleLayout {
   protected readonly groups = computed(() => {
     const session = this.session;
     const agenda = session.superAdmin() || session.canAny(AGENDA_PERMISSIONS);
+    const servicesOnly = billsServicesOnly(session);
     const groups: { label: string; links: NavLink[] }[] = [
       {
         label: '',
@@ -62,7 +69,7 @@ export class ProfessionaleLayout {
         ],
       },
       {
-        label: 'E-commerce',
+        label: worksOnSales(session) && !servicesOnly ? 'E-commerce' : 'Catalogo e magazzino',
         links: [
           {
             path: '/ecommerce/negozio',
@@ -80,7 +87,7 @@ export class ProfessionaleLayout {
             path: '/ecommerce/fatturazione',
             label: 'Fatturazione',
             icon: 'receipt',
-            allowed: session.can('INVOICES_READ'),
+            allowed: session.can('INVOICES_READ') && !servicesOnly,
           },
           {
             path: '/magazzino',
@@ -109,13 +116,57 @@ export class ProfessionaleLayout {
         ],
       },
       {
+        label: 'Consulenza',
+        links: [
+          {
+            path: '/consulenza',
+            label:
+              session.can('CONSULTING_MANAGE') || session.can('CONSULTING_LEAD')
+                ? 'Offerte e commesse'
+                : 'Proposte di fattura',
+            icon: 'briefcase',
+            allowed: session.canAny(CONSULTING_PERMISSIONS),
+          },
+          {
+            path: '/ecommerce/fatturazione',
+            label: 'Fatturazione',
+            icon: 'receipt',
+            allowed: servicesOnly,
+          },
+        ],
+      },
+      {
         label: 'Personale',
         links: [
+          {
+            path: '/area',
+            label: 'Area personale',
+            icon: 'user',
+            allowed: session.canAny(AREA_PERMISSIONS),
+          },
+          {
+            path: '/approvazioni',
+            label: 'Approvazioni',
+            icon: 'check',
+            allowed: session.canAny(APPROVAL_PERMISSIONS),
+          },
+          {
+            path: '/dotazioni',
+            label: 'Dotazioni',
+            icon: 'laptop',
+            allowed: session.can('EQUIPMENT_MANAGE'),
+          },
           {
             path: '/personale',
             label: 'Gestione personale',
             icon: 'badge',
-            allowed: session.can('PERSONNEL_MANAGE'),
+            allowed: session.canAny(PERSONNEL_PERMISSIONS),
+          },
+          {
+            path: '/cedolini',
+            label: 'Cedolini',
+            icon: 'receipt',
+            allowed: session.can('PAYROLL_MANAGE'),
           },
         ],
       },

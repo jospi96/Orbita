@@ -43,8 +43,9 @@ Le imposta il Blueprint; si cambiano da *orbita > Environment*.
 | `ORBITA_REQUIRE_HTTPS` | `false` | Render fa già il redirect da HTTP a HTTPS |
 | `SERVER_FORWARD_HEADERS_STRATEGY` | `framework` | IP reale del client dietro il proxy di Render |
 | `ORBITA_SMTP_HOST`, `_PORT`, `_USERNAME`, `_PASSWORD`, `ORBITA_MAIL_FROM` | da aggiungere a mano | email ai clienti del negozio; senza host si scrivono solo nel log |
-| `ORBITA_SHOP_BASE_URL` | da aggiungere a mano | per i negozi senza un dominio proprio, es. `https://orbita.onrender.com`: serve ai link nelle email |
+| `ORBITA_SHOP_BASE_URL` | da aggiungere a mano | es. `https://orbita.onrender.com`: serve ai link nelle email delle offerte e dei negozi senza un dominio proprio |
 | `ORBITA_ASSISTANT_API_KEY` | da aggiungere a mano | chiave creata su [console.groq.com/keys](https://console.groq.com/keys): accende le risposte automatiche della chat Domande |
+| `ORBITA_ASSISTANT_BASE_URL`, `ORBITA_ASSISTANT_MODEL` | da aggiungere solo per un'IA diversa da Groq | servizio compatibile con l'API di OpenAI, es. `https://openrouter.ai/api/v1`; il collegamento si prova dalla pagina Assistenza |
 | `PORT` | impostata da Render | il container ascolta su quella porta (8080 in locale) |
 
 Nessun segreto sta nel repository.

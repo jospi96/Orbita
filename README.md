@@ -65,6 +65,7 @@ qualche appuntamento e fattura aggiunti a mano.
 - Un assistente automatico può rispondere alle domande standard con sedi, orari, servizi, spedizioni, resi e le
   informazioni scritte in **Assistenza**. Quello che non sa resta allo staff, e il cliente può sempre chiedere
   una persona. Al servizio esterno non arrivano nome ed email. Senza `ORBITA_ASSISTANT_API_KEY` è spento.
+  Il pulsante **Prova l'assistente** dice se il servizio risponde o cosa non va.
 - Ogni messaggio dei clienti arriva per email agli amministratori dell'azienda, o all'indirizzo scelto in
   **Assistenza**.
 
@@ -112,6 +113,55 @@ qualche appuntamento e fattura aggiunti a mano.
   Orbita ne stima il costo orario e a giornata. Serve il permesso `SALARIES_MANAGE`, escluso dal profilo Manager.
 - **Contratti nazionali**: Metalmeccanica industria e Commercio già compilati, da correggere o affiancare con
   altri. I minimi hanno una data di decorrenza: un avviso elenca chi è sotto oggi o lo sarà al prossimo aumento.
+- **Ferie e permessi**: ognuno vede il proprio saldo e manda la richiesta, il suo responsabile risponde. Le ore
+  maturano ogni mese secondo il contratto; saldo iniziale, giorni di lavoro e chiusure si impostano per azienda.
+  Per la malattia si tiene solo il numero di protocollo del certificato.
+- **Hardware e licenze**: dall'area personale si chiede un articolo, una licenza o qualcosa descritto a parole. Risponde
+  il responsabile; sopra un importo, che si imposta, serve anche chi ha `EQUIPMENT_AUTHORIZE` (l'amministratore).
+- **Dotazioni**: una richiesta approvata mette da parte il pezzo in magazzino o, se manca, prepara la bozza d'ordine
+  al fornitore. Il magazziniere consegna, con il numero di serie, e ritira; la persona conferma di avere ricevuto.
+  Per le licenze si vedono posti liberi e rinnovi vicini. Chi lascia l'azienda compare fra quelli da cui ritirare.
+- **Note spese**: dall'area personale si scrivono trasferte e spese, con ricevute e chilometri. Risponde il responsabile;
+  chi ha `EXPENSES_MANAGE` segna i rimborsi e decide indennità, chilometri e limiti esenti. Le voci indicate come da
+  riaddebitare entrano nella proposta di fattura del cliente, e tutte le spese approvate pesano sui margini.
+- **Cedolini** (`PAYROLL_MANAGE`, sezione a parte): dal contratto e dalle presenze del mese al netto, con contributi,
+  IRPEF, detrazioni, bonus, addizionali e TFR. Aliquote, scaglioni e soglie hanno una decorrenza e si correggono dalle
+  pagine, come le voci di paga e le regole di ogni contratto nazionale. Partono dai valori del 2026. Malattia e
+  maternità dividono la paga fra INPS e azienda; tredicesima e quattordicesima hanno un cedolino a parte; dicembre fa
+  il conguaglio dell'anno, e l'ultimo mese di chi smette paga ratei, ferie non godute e TFR. Un mese si chiude:
+  da lì i cedolini non cambiano più, si pubblicano nell'area personale di ognuno (`PAYSLIPS_OWN`) e si scaricano Libro
+  unico e totali per i versamenti. Se poi cambiano ore o contratti, la differenza va nel primo mese aperto. Sono di
+  prova, senza valore ufficiale, fino al mese di inizio scelto dall'azienda. F24, UniEmens, CU e 770 non ci sono ancora.
+- **Presenze**: ore previste, lavorate e assenze di ogni dipendente in un mese, in totale o giorno per giorno, da mandare in
+  Excel o CSV a chi fa le paghe. Le ore arrivano da chi le raccoglie (`WorkedHoursSource`); chi non le scrive risulta
+  presente come da calendario.
+
+Per questo catalogo e magazzino si aprono anche alle aziende con la sola Gestione personale, senza negozio online.
+
+### Consulenza
+
+- **Offerte**: righe a ore, a giornate, a canone o a corpo, con la persona proposta. Partono via email in PDF con
+  un link segreto da cui il cliente accetta o rifiuta senza account; ogni modifica annulla il link finché non la rimandi.
+- **Commesse**: nascono dall'offerta accettata, o a mano, con persone assegnate, tariffe, periodo e budget.
+- **Clienti**: aziende con dati per la fattura, condizioni di pagamento e referenti.
+- **Report**: ore fatturabili, consulenti liberi nelle prossime settimane e, con il permesso sugli stipendi, margini per
+  commessa e per consulente. Tutti in Excel o CSV.
+
+Il modulo accende anche Gestione personale, da cui prende le persone. Il permesso `CONSULTING_MANAGE` mostra le
+tariffe ma non gli stipendi; il profilo Responsabile di commessa ha `CONSULTING_LEAD`, limitato al suo gruppo.
+
+Ognuno scrive le proprie **ore** in una griglia mensile e le manda al responsabile, che le approva o le rimanda
+indietro. Le ore mandate consumano il budget della commessa, con un avviso quando sta per finire.
+
+- **Fatture**: ogni mese una proposta per cliente con ore e giornate approvate, canoni e importi a corpo alla
+  consegna. Chi ha `CONSULTING_BILLING` (Contabile, Manager, amministratore) sceglie le righe ed emette la fattura
+  elettronica, con scadenza e IBAN. Il lavoro fatturato non si modifica più; una nota di credito per l'intero
+  importo lo rimette da fatturare.
+- **Conferma delle ore**: se la commessa la chiede, il cliente riceve le ore del mese via email e le conferma da
+  un link segreto, senza account. Finché non lo fa non si possono fatturare.
+- **IVA**: un'aliquota per azienda, che si può cambiare per il singolo cliente, per esempio estero (natura N2.1).
+
+Mancano le note di credito parziali e le fatture alla pubblica amministrazione.
 
 ### Marketing e integrazioni
 
@@ -183,7 +233,8 @@ backend/src/main/java/it/orbita/
   helpdesk/      MODULO richieste di assistenza dei clienti e risposte dello staff
   billing/       MODULO fatture, note di credito, corrispettivi, invio allo SDI tramite estensione
   report/        MODULO statistiche, margini, esportazioni CSV ed Excel, invio periodico via email
-  workforce/     MODULO gestione personale: persone, contratti nazionali, stipendi e costo del lavoro
+  workforce/     MODULO gestione personale: persone, contratti nazionali, stipendi, costo del lavoro, assenze
+  consulting/    MODULO consulenza: aziende clienti, offerte con risposta dal link, commesse, ore, fatture
   marketing/     MODULO iscritti, newsletter, promemoria dei carrelli abbandonati
   integration/   MODULO API pubblica con chiavi, webhook
   marketplace/   MODULO cataloghi per Google e Meta, inserzioni su eBay e Amazon
@@ -302,7 +353,11 @@ Apri http://localhost:4200 e accedi con uno degli account demo:
 | `admin@salone-demo.it` | `Demo-admin-2026` | amministratore del Salone Demo |
 | `anna@salone-demo.it` | `Demo-staff-2026` | operatrice del Salone Demo |
 | `admin@negozio-demo.it` | `Demo-admin-2026` | amministratore del Negozio Demo (e-commerce) |
-| `admin@consulenza-demo.it` | `Demo-admin-2026` | amministratore della Consulenza Demo (gestione personale) |
+| `admin@consulenza-demo.it` | `Demo-admin-2026` | amministratore della Consulenza Demo (gestione personale, offerte e commesse) |
+| `elena@consulenza-demo.it` | `Demo-staff-2026` | responsabile di commessa della Consulenza Demo |
+| `davide@consulenza-demo.it` | `Demo-staff-2026` | consulente della Consulenza Demo |
+| `paola@consulenza-demo.it` | `Demo-staff-2026` | contabile della Consulenza Demo |
+| `marco@consulenza-demo.it` | `Demo-staff-2026` | magazziniere della Consulenza Demo (consegna hardware e licenze) |
 | `giulia@clienti-demo.example` | `Demo-cliente-2026` | cliente del Salone Demo e del Negozio Demo, dalle pagine per i clienti |
 
 Dopo il login dello staff la pagina **Prenota** usa il salone dell'account. Un cliente senza
@@ -358,7 +413,7 @@ In produzione servono queste variabili:
 | `ORBITA_SUPERADMIN_EMAIL`, `ORBITA_SUPERADMIN_PASSWORD` | super admin creato al primo avvio, se non ne esiste uno |
 | `ORBITA_SMTP_HOST`, `ORBITA_SMTP_PORT`, `ORBITA_SMTP_USERNAME`, `ORBITA_SMTP_PASSWORD` | server di posta per le email ai clienti del negozio (porta predefinita 587 con STARTTLS); senza host le email si scrivono solo nel log |
 | `ORBITA_MAIL_FROM` | mittente delle email, obbligatorio se c'è il server di posta |
-| `ORBITA_SHOP_BASE_URL` | indirizzo dell'app per i link nelle email dei negozi senza un dominio proprio |
+| `ORBITA_SHOP_BASE_URL` | indirizzo dell'app per i link nelle email delle offerte, delle ore da confermare e dei negozi senza un dominio proprio |
 | `ORBITA_ASSISTANT_API_KEY` | chiave del servizio che dà le risposte automatiche nella chat; senza, risponde solo lo staff |
 | `ORBITA_ASSISTANT_BASE_URL`, `ORBITA_ASSISTANT_MODEL` | altro servizio compatibile con l'API di OpenAI (predefiniti: Groq e `openai/gpt-oss-20b`) |
 | `ORBITA_REQUIRE_HTTPS` | `true` in produzione: le richieste HTTP vengono rimandate su HTTPS (con HSTS) |

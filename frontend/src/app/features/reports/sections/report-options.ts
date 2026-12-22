@@ -1,6 +1,6 @@
-import { ReportScheduleRequest, ReportTable } from '@core/api/generated/models';
+import { ReportScheduleRequest } from '@core/api/generated/models';
 
-export type ReportType = ReportTable['type'];
+export type ReportType = ReportScheduleRequest['type'];
 export type Granularity = 'DAY' | 'WEEK' | 'MONTH';
 
 /** Che cosa delimita il report: un periodo, la situazione di oggi o un numero di giorni. */

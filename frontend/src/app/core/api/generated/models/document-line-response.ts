@@ -7,5 +7,6 @@ export interface DocumentLineResponse {
   quantity: number;
   rate: number;
   total: number;
+  unit: string | null;
   unitPrice: number;
 }

@@ -57,6 +57,18 @@ public final class ApiPaths {
     /** Gestione personale: persone, contratti e costo del lavoro. */
     public static final String WORKFORCE = API_V1 + "/workforce";
 
+    /** Cedolini: regole, voci di paga e calcolo dal lordo al netto. */
+    public static final String PAYROLL = API_V1 + "/payroll";
+
+    /** Consulenza: aziende clienti, offerte e commesse. */
+    public static final String CONSULTING = API_V1 + "/consulting";
+
+    /** Offerta aperta dal cliente con il link segreto. */
+    public static final String PUBLIC_OFFERS = "/api/public/offers";
+
+    /** Ore da confermare, aperte dal cliente con il link segreto. */
+    public static final String PUBLIC_HOURS = "/api/public/hours";
+
     public static final String MEDIA = API_V1 + "/media";
 
     private ApiPaths() {}

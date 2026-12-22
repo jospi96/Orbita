@@ -3,6 +3,7 @@ package it.orbita.billing.service.impl;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -24,9 +25,12 @@ import it.orbita.billing.entity.Seller;
 import it.orbita.billing.exception.BillingErrorCode;
 import it.orbita.billing.model.DocumentType;
 import it.orbita.billing.service.BillingSettingsService;
+import it.orbita.extension.dto.ExtensionResponse;
+import it.orbita.extension.dto.UpdateExtensionRequest;
 import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
+import it.orbita.shared.util.Ibans;
 import it.orbita.shared.util.Strings;
 import it.orbita.shared.util.TaxIds;
 
@@ -77,7 +81,8 @@ class BillingSettingsServiceImpl implements BillingSettingsService {
                 request.autoSend(),
                 request.stampDuty(),
                 request.zeroRateNature(),
-                Strings.trimToNull(request.zeroRateNote()));
+                Strings.trimToNull(request.zeroRateNote()),
+                iban(request.iban()));
         settings.lock()
                 .ifPresentOrElse(
                         current -> current.update(seller, rules), () -> create(new BillingSettings(seller, rules)));
@@ -148,6 +153,17 @@ class BillingSettingsServiceImpl implements BillingSettingsService {
         }
         series.delete(current);
         activities.record("BILLING_SETTINGS_CHANGED", "Sezionale " + current.getName() + " eliminato");
+    }
+
+    @Override
+    public List<ExtensionResponse> providers() {
+        return providers.list();
+    }
+
+    @Override
+    @Transactional
+    public ExtensionResponse updateProvider(String code, UpdateExtensionRequest request) {
+        return providers.update(code, request);
     }
 
     private static void apply(DocumentSeries target, SeriesRequest request, int year) {
@@ -242,7 +258,20 @@ class BillingSettingsServiceImpl implements BillingSettingsService {
                 settings.isAutoSend(),
                 settings.isStampDuty(),
                 settings.getZeroRateNature(),
-                settings.getZeroRateNote());
+                settings.getZeroRateNote(),
+                settings.getIban());
+    }
+
+    private static @Nullable String iban(@Nullable String given) {
+        String iban = Strings.trimToNull(given);
+        if (iban == null) {
+            return null;
+        }
+        String clean = iban.replaceAll("\\s", "").toUpperCase(Locale.ROOT);
+        if (!Ibans.isValid(clean)) {
+            throw new BusinessRuleException(BillingErrorCode.INVALID_SETTINGS, "L'IBAN non e' valido");
+        }
+        return clean;
     }
 
     private static BusinessRuleException invalidSeries(String message) {

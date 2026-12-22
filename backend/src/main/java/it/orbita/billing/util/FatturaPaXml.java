@@ -3,6 +3,7 @@ package it.orbita.billing.util;
 import java.io.StringWriter;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -22,6 +23,7 @@ import it.orbita.billing.entity.DocumentLine;
 import it.orbita.billing.entity.Recipient;
 import it.orbita.billing.entity.Seller;
 import it.orbita.billing.entity.VatSummary;
+import it.orbita.shared.util.LatinText;
 
 /**
  * File XML della fattura elettronica tra privati (formato FPR12). Gli elementi seguono l'ordine del
@@ -174,9 +176,10 @@ public final class FatturaPaXml {
             close();
         }
         text("ImportoTotaleDocumento", money(document.getTotal()), 15);
-        text("Causale", "Ordine " + document.getOrderNumber(), 200);
+        text("Causale", document.describe(), 200);
         text("Causale", document.getReason(), 200);
         close();
+        purchaseOrders(document.getLines());
         BillingDocument related = document.getRelated();
         if (related != null) {
             open("DatiFattureCollegate");
@@ -185,6 +188,27 @@ public final class FatturaPaXml {
             close();
         }
         close();
+    }
+
+    /** Ordini del cliente; con piu' di uno, ognuno elenca le sue righe. */
+    private void purchaseOrders(List<DocumentLine> lines) throws XMLStreamException {
+        Map<String, List<Integer>> orders = new LinkedHashMap<>();
+        for (int i = 0; i < lines.size(); i++) {
+            String order = lines.get(i).getPurchaseOrder();
+            if (order != null) {
+                orders.computeIfAbsent(order, key -> new ArrayList<>()).add(i + 1);
+            }
+        }
+        for (Map.Entry<String, List<Integer>> order : orders.entrySet()) {
+            open("DatiOrdineAcquisto");
+            if (order.getValue().size() < lines.size()) {
+                for (Integer line : order.getValue()) {
+                    text("RiferimentoNumeroLinea", line.toString(), 4);
+                }
+            }
+            text("IdDocumento", order.getKey(), 20);
+            close();
+        }
     }
 
     private void goods(BillingDocument document) throws XMLStreamException {
@@ -220,7 +244,8 @@ public final class FatturaPaXml {
             close();
         }
         text("Descrizione", line.getDescription(), 1000);
-        text("Quantita", money(BigDecimal.valueOf(line.getQuantity())), 21);
+        text("Quantita", money(line.getQuantity()), 21);
+        text("UnitaMisura", line.getUnit(), 10);
         text("PrezzoUnitario", precise(line.getUnitPrice()), 21);
         text("PrezzoTotale", precise(line.getTotal()), 21);
         text("AliquotaIVA", money(vat.isForeignVat() ? BigDecimal.ZERO : line.getRate()), 6);
@@ -263,7 +288,11 @@ public final class FatturaPaXml {
         text("CondizioniPagamento", "TP02", 4);
         open("DettaglioPagamento");
         text("ModalitaPagamento", document.getPaymentCode(), 4);
+        if (document.getDueOn() != null) {
+            text("DataScadenzaPagamento", document.getDueOn().toString(), 10);
+        }
         text("ImportoPagamento", money(document.getTotal()), 15);
+        text("IBAN", document.getIban(), 34);
         close();
         close();
     }

@@ -12,10 +12,10 @@ import jakarta.persistence.Table;
 
 import org.jspecify.annotations.Nullable;
 
-import it.orbita.report.model.ReportFormat;
 import it.orbita.report.model.ReportFrequency;
 import it.orbita.report.model.ReportType;
 import it.orbita.shared.entity.TenantScopedEntity;
+import it.orbita.shared.table.TableFormat;
 
 /** Report che parte da solo via email ogni giorno, settimana o mese. */
 @Entity
@@ -31,7 +31,7 @@ public class ReportSchedule extends TenantScopedEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "file_format", nullable = false, length = 10)
-    private ReportFormat format;
+    private TableFormat format;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
@@ -57,7 +57,7 @@ public class ReportSchedule extends TenantScopedEntity {
 
     public ReportSchedule(
             ReportType type,
-            ReportFormat format,
+            TableFormat format,
             ReportFrequency frequency,
             List<String> recipients,
             boolean enabled,
@@ -68,7 +68,7 @@ public class ReportSchedule extends TenantScopedEntity {
 
     public final void update(
             ReportType newType,
-            ReportFormat newFormat,
+            TableFormat newFormat,
             ReportFrequency newFrequency,
             List<String> newRecipients,
             boolean active,
@@ -103,7 +103,7 @@ public class ReportSchedule extends TenantScopedEntity {
         return type;
     }
 
-    public ReportFormat getFormat() {
+    public TableFormat getFormat() {
         return format;
     }
 
