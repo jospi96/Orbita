@@ -50,7 +50,7 @@ import it.orbita.shared.web.ApiPaths;
 @RestController
 @RequestMapping(ApiPaths.SHOP_ADMIN)
 @Tag(name = "Negozio online - Evasione e resi")
-@PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
+@PreAuthorize("hasAuthority('ORDERS_MANAGE')")
 class ShopFulfillmentController {
 
     private final OrderFulfillmentService fulfillment;
@@ -149,36 +149,42 @@ class ShopFulfillmentController {
     }
 
     @GetMapping("/order-settings")
+    @PreAuthorize("hasAnyAuthority('STOREFRONT_MANAGE', 'ORDERS_MANAGE')")
     @Operation(summary = "Regole di resi, account e avvisi")
     OrderSettingsDto settings() {
         return settings.get();
     }
 
     @PutMapping("/order-settings")
+    @PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
     @Operation(summary = "Cambia le regole di resi, account e avvisi")
     OrderSettingsDto updateSettings(@Valid @RequestBody OrderSettingsDto request) {
         return settings.update(request);
     }
 
     @GetMapping("/vat-rules")
+    @PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
     @Operation(summary = "Regole IVA per paese di destinazione")
     List<VatRuleDto> vatRules() {
         return vatRules.list();
     }
 
     @PutMapping("/vat-rules")
+    @PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
     @Operation(summary = "Sostituisce le regole IVA; gli ordini gia' fatti non cambiano")
     List<VatRuleDto> updateVatRules(@RequestBody @Size(max = 250) List<@Valid VatRuleDto> request) {
         return vatRules.replace(request);
     }
 
     @GetMapping("/order-statuses")
+    @PreAuthorize("hasAnyAuthority('STOREFRONT_MANAGE', 'ORDERS_MANAGE')")
     @Operation(summary = "Stati aggiunti dall'azienda")
     List<CustomOrderStatusDto> statuses() {
         return settings.statuses();
     }
 
     @PostMapping("/order-statuses")
+    @PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Aggiunge uno stato dentro uno stato base")
     CustomOrderStatusDto createStatus(@Valid @RequestBody CustomOrderStatusDto request) {
@@ -186,12 +192,14 @@ class ShopFulfillmentController {
     }
 
     @PutMapping("/order-statuses/{id}")
+    @PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
     @Operation(summary = "Modifica uno stato dell'azienda")
     CustomOrderStatusDto updateStatus(@PathVariable UUID id, @Valid @RequestBody CustomOrderStatusDto request) {
         return settings.updateStatus(id, request);
     }
 
     @DeleteMapping("/order-statuses/{id}")
+    @PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Elimina uno stato mai usato")
     void deleteStatus(@PathVariable UUID id) {

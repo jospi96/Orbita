@@ -46,7 +46,7 @@
     @if (session.user(); as user) {
       <div class="account">
         <span class="avatar" aria-hidden="true">{{ initials(user.displayName) }}</span>
-        <span class="user">{{ user.displayName }}</span>
+        <a class="user" routerLink="/account" title="Il mio account">{{ user.displayName }}</a>
         <button type="button" class="icon-btn" aria-label="Esci" title="Esci" (click)="logout()">
           <app-icon name="log-out" />
         </button>

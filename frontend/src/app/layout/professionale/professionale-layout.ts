@@ -11,7 +11,12 @@ import {
 } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { AuthSession } from '@core/auth/auth-session';
-import { AGENDA_PERMISSIONS, CATALOG_PERMISSIONS, canManageSalon } from '@core/auth/home-path';
+import {
+  AGENDA_PERMISSIONS,
+  CATALOG_PERMISSIONS,
+  SHOP_PERMISSIONS,
+  canManageSalon,
+} from '@core/auth/home-path';
 import { ThemeService } from '@core/theme/theme.service';
 import { LayoutRouteData } from '@layout/layout-route-data';
 import { TenantSwitcher } from '@shared/components/tenant-switcher/tenant-switcher';
@@ -63,7 +68,7 @@ export class ProfessionaleLayout {
             path: '/ecommerce/negozio',
             label: 'Negozio online',
             icon: 'store',
-            allowed: session.can('STOREFRONT_MANAGE'),
+            allowed: session.canAny(SHOP_PERMISSIONS),
           },
           {
             path: '/ecommerce/catalogo',
@@ -111,6 +116,12 @@ export class ProfessionaleLayout {
             label: 'Gestione',
             icon: 'scissors',
             allowed: canManageSalon(session),
+          },
+          {
+            path: '/utenti',
+            label: 'Utenti e profili',
+            icon: 'users',
+            allowed: session.can('USERS_MANAGE'),
           },
           {
             path: '/impostazioni',

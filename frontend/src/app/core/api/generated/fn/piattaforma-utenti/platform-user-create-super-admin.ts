@@ -7,32 +7,30 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { MemberResponse } from '../../models/member-response';
-import { UpdateRolesRequest } from '../../models/update-roles-request';
+import { CreateSuperAdminRequest } from '../../models/create-super-admin-request';
+import { PlatformUserResponse } from '../../models/platform-user-response';
 
-export interface UserUpdateRoles$Params {
-  userId: string;
-  body: UpdateRolesRequest;
+export interface PlatformUserCreateSuperAdmin$Params {
+  body: CreateSuperAdminRequest;
 }
 
-export function userUpdateRoles(
+export function platformUserCreateSuperAdmin(
   http: HttpClient,
   rootUrl: string,
-  params: UserUpdateRoles$Params,
+  params: PlatformUserCreateSuperAdmin$Params,
   context?: HttpContext,
-): Observable<StrictHttpResponse<MemberResponse>> {
-  const rb = new RequestBuilder(rootUrl, userUpdateRoles.PATH, 'put');
+): Observable<StrictHttpResponse<PlatformUserResponse>> {
+  const rb = new RequestBuilder(rootUrl, platformUserCreateSuperAdmin.PATH, 'post');
   if (params) {
-    rb.path('userId', params.userId, {});
     rb.body(params.body, 'application/json');
   }
 
   return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<MemberResponse>;
+      return r as StrictHttpResponse<PlatformUserResponse>;
     }),
   );
 }
 
-userUpdateRoles.PATH = '/api/v1/users/{userId}/roles';
+platformUserCreateSuperAdmin.PATH = '/api/v1/platform/users';

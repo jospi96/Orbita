@@ -2,6 +2,7 @@ package it.orbita.identity.service;
 
 import java.util.UUID;
 
+import it.orbita.identity.dto.ChangePasswordRequest;
 import it.orbita.identity.dto.CurrentUserResponse;
 import it.orbita.identity.dto.LoginRequest;
 import it.orbita.identity.dto.TokenResponse;
@@ -19,6 +20,12 @@ public interface AuthService {
     TokenResponse switchTenant(String refreshToken, UUID tenantId);
 
     void logout(String refreshToken);
+
+    /**
+     * Cambia la propria password, chiude tutte le sessioni dell'utente e ne apre una nuova per chi l'ha
+     * chiesto.
+     */
+    TokenResponse changePassword(UUID userId, UUID tenantId, ChangePasswordRequest request, String clientIp);
 
     /** Profilo e permessi dell'utente nel salone su cui sta lavorando. */
     CurrentUserResponse me(UUID userId, UUID tenantId);

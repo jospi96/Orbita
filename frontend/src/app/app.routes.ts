@@ -57,6 +57,8 @@ export const routes: Routes = [
         loadChildren: () => import('@features/inventory/inventory.routes'),
       },
       { path: 'gestione', loadChildren: () => import('@features/salon-admin/salon-admin.routes') },
+      { path: 'utenti', loadChildren: () => import('@features/users/users.routes') },
+      { path: 'account', loadChildren: () => import('@features/account/account.routes') },
       { path: 'impostazioni', loadChildren: () => import('@features/settings/settings.routes') },
     ],
   },

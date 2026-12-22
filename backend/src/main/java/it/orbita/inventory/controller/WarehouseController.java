@@ -38,6 +38,7 @@ class WarehouseController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyAuthority('INVENTORY_MANAGE', 'STOREFRONT_MANAGE', 'ORDERS_MANAGE')")
     @Operation(summary = "Elenca i magazzini in ordine di priorita'")
     List<WarehouseResponse> list() {
         return warehouses.list();

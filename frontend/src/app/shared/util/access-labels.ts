@@ -1,0 +1,168 @@
+import { Permission, SystemRole } from '@core/auth/auth.models';
+
+export type PermissionArea =
+  'Agenda e salone' | 'Negozio online' | 'Catalogo e magazzino' | 'Contabilità' | 'Amministrazione';
+
+/** Aree nell'ordine in cui compaiono nella scelta dei permessi. */
+export const PERMISSION_AREAS: readonly PermissionArea[] = [
+  'Agenda e salone',
+  'Negozio online',
+  'Catalogo e magazzino',
+  'Contabilità',
+  'Amministrazione',
+];
+
+/** Testi di ogni permesso. Un permesso nuovo del backend non compila finché non ha qui la sua voce. */
+export const PERMISSION_LABELS: Record<
+  Permission,
+  { area: PermissionArea; label: string; hint: string }
+> = {
+  AGENDA_VIEW_ALL: {
+    area: 'Agenda e salone',
+    label: 'Vedere tutta l’agenda',
+    hint: 'Appuntamenti di tutti gli operatori.',
+  },
+  AGENDA_EDIT_ALL: {
+    area: 'Agenda e salone',
+    label: 'Modificare tutta l’agenda',
+    hint: 'Creare, spostare e disdire gli appuntamenti di tutti.',
+  },
+  AGENDA_EDIT_OWN: {
+    area: 'Agenda e salone',
+    label: 'Solo la propria agenda',
+    hint: 'Vedere e modificare i propri appuntamenti. L’account va collegato a un operatore.',
+  },
+  BOOKING_REJECT: {
+    area: 'Agenda e salone',
+    label: 'Rifiutare le prenotazioni online',
+    hint: 'Entro il tempo previsto dal salone.',
+  },
+  BOOKING_FORCE: {
+    area: 'Agenda e salone',
+    label: 'Forzare gli orari',
+    hint: 'Prenotare anche fuori dagli orari liberi.',
+  },
+  CATALOG_CONFIGURE: {
+    area: 'Agenda e salone',
+    label: 'Servizi e competenze',
+    hint: 'Listino dei servizi, categorie e competenze.',
+  },
+  STAFF_MANAGE: {
+    area: 'Agenda e salone',
+    label: 'Operatori e turni',
+    hint: 'Operatori, competenze e orari di lavoro.',
+  },
+  BOOKING_RULES_CONFIGURE: {
+    area: 'Agenda e salone',
+    label: 'Regole di prenotazione',
+    hint: 'Non ancora in uso.',
+  },
+  ABSENCES_MANAGE: {
+    area: 'Agenda e salone',
+    label: 'Gestire le assenze',
+    hint: 'Non ancora in uso.',
+  },
+  ABSENCES_REQUEST: {
+    area: 'Agenda e salone',
+    label: 'Chiedere assenze',
+    hint: 'Non ancora in uso.',
+  },
+  CUSTOMERS_MANAGE: {
+    area: 'Agenda e salone',
+    label: 'Gestire i clienti',
+    hint: 'Non ancora in uso.',
+  },
+  CUSTOMERS_READ: {
+    area: 'Agenda e salone',
+    label: 'Vedere i clienti',
+    hint: 'Non ancora in uso.',
+  },
+  ORDERS_MANAGE: {
+    area: 'Negozio online',
+    label: 'Ordini e resi',
+    hint: 'Evasione, spedizioni, pagamenti, resi e rimborsi.',
+  },
+  QUOTES_MANAGE: {
+    area: 'Negozio online',
+    label: 'Preventivi',
+    hint: 'Creare e inviare preventivi con il link di acquisto.',
+  },
+  DISCOUNTS_MANAGE: {
+    area: 'Negozio online',
+    label: 'Sconti',
+    hint: 'Codici sconto e promozioni.',
+  },
+  STOREFRONT_MANAGE: {
+    area: 'Negozio online',
+    label: 'Configurazione del negozio',
+    hint: 'Insegne, menu, spedizioni, ritiro, recensioni, stati degli ordini e IVA.',
+  },
+  MARKETING_MANAGE: {
+    area: 'Negozio online',
+    label: 'Marketing',
+    hint: 'Newsletter, iscritti e promemoria dei carrelli abbandonati.',
+  },
+  INTEGRATIONS_MANAGE: {
+    area: 'Negozio online',
+    label: 'Integrazioni',
+    hint: 'Marketplace, webhook e chiavi API, che danno accesso a prodotti, giacenze e ordini.',
+  },
+  EXTENSIONS_MANAGE: {
+    area: 'Negozio online',
+    label: 'Estensioni',
+    hint: 'Pagamenti online e altri servizi collegati, con le loro chiavi.',
+  },
+  PRODUCTS_MANAGE: {
+    area: 'Catalogo e magazzino',
+    label: 'Catalogo prodotti',
+    hint: 'Prodotti, prezzi, categorie, marchi e importazione.',
+  },
+  INVENTORY_MANAGE: {
+    area: 'Catalogo e magazzino',
+    label: 'Magazzino e fornitori',
+    hint: 'Giacenze, movimenti, riordino e ordini ai fornitori.',
+  },
+  INVOICES_READ: {
+    area: 'Contabilità',
+    label: 'Vedere le fatture',
+    hint: 'Consultare ed esportare fatture e corrispettivi.',
+  },
+  INVOICES_MANAGE: {
+    area: 'Contabilità',
+    label: 'Gestire la fatturazione',
+    hint: 'Emettere e inviare fatture, dati fiscali e sezionali.',
+  },
+  REPORTS_VIEW: {
+    area: 'Contabilità',
+    label: 'Report e statistiche',
+    hint: 'Vendite, margini, esportazioni e invii programmati.',
+  },
+  LOCATIONS_CONFIGURE: {
+    area: 'Agenda e salone',
+    label: 'Sedi e orari',
+    hint: 'Sedi dell’azienda e orari di apertura.',
+  },
+  USERS_MANAGE: {
+    area: 'Amministrazione',
+    label: 'Utenti e profili',
+    hint: 'Gestire gli utenti e vedere il registro attività.',
+  },
+};
+
+/** Nome e descrizione dei profili predefiniti. */
+export const ROLE_LABELS: Record<SystemRole, { label: string; hint: string }> = {
+  ADMIN: { label: 'Amministratore', hint: 'Tutte le funzioni, compresi utenti e profili.' },
+  MANAGER: { label: 'Manager', hint: 'Tutte le funzioni tranne utenti e profili.' },
+  OPERATOR: { label: 'Operatore', hint: 'Solo la propria agenda.' },
+  RECEPTIONIST: { label: 'Reception', hint: 'Agenda di tutto il salone, senza configurazione.' },
+  SHOP_MANAGER: { label: 'Responsabile negozio', hint: 'Negozio, catalogo, magazzino e report.' },
+  ORDER_CLERK: { label: 'Addetto ordini', hint: 'Ordini, resi e preventivi.' },
+  WAREHOUSE_KEEPER: { label: 'Magazziniere', hint: 'Giacenze, movimenti e fornitori.' },
+  ACCOUNTANT: { label: 'Contabile', hint: 'Fatture, corrispettivi e report.' },
+};
+
+/** Nomi dei profili di un utente, predefiniti e personalizzati, per gli elenchi. */
+export function accessNames(roles: readonly SystemRole[], profiles: readonly string[]): string[] {
+  const known = Object.keys(ROLE_LABELS) as SystemRole[];
+  return [...known.filter((r) => roles.includes(r)).map((r) => ROLE_LABELS[r].label), ...profiles];
+}

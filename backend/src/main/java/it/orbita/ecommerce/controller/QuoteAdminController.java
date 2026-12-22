@@ -34,7 +34,7 @@ import it.orbita.shared.web.ApiPaths;
 @RestController
 @RequestMapping(ApiPaths.SHOP_ADMIN + "/quotes")
 @Tag(name = "Negozio online - Preventivi")
-@PreAuthorize("hasAuthority('STOREFRONT_MANAGE')")
+@PreAuthorize("hasAuthority('QUOTES_MANAGE')")
 class QuoteAdminController {
 
     private final QuoteService quotes;

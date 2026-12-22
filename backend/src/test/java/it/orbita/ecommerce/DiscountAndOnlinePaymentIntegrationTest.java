@@ -132,7 +132,8 @@ class DiscountAndOnlinePaymentIntegrationTest {
         shop = tenants.create(new CreateTenantRequest(
                         "Negozio " + UUID.randomUUID(), Sector.RETAIL, Set.of(ModuleCode.ECOMMERCE)))
                 .id();
-        manager = TestTokens.staffOf(shop, "PRODUCTS_MANAGE", "STOREFRONT_MANAGE", "EXTENSIONS_MANAGE");
+        manager = TestTokens.staffOf(
+                shop, "PRODUCTS_MANAGE", "STOREFRONT_MANAGE", "ORDERS_MANAGE", "DISCOUNTS_MANAGE", "EXTENSIONS_MANAGE");
         domain = "negozio-" + UUID.randomUUID() + ".example";
 
         call(put(CATALOG + "/settings"), "{\"defaultLanguage\":\"it\",\"languages\":[\"it\"]}")

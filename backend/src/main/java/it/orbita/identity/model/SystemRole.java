@@ -3,7 +3,12 @@ package it.orbita.identity.model;
 import java.util.EnumSet;
 import java.util.Set;
 
-/** Ruoli predefiniti creati in ogni tenant. In futuro il tenant potra' crearne di personalizzati. */
+import it.orbita.tenant.model.ModuleCode;
+
+/**
+ * Profili predefiniti, uguali in ogni azienda e non modificabili. Quelli su misura li crea l'azienda
+ * ({@code AccessProfile}).
+ */
 public enum SystemRole {
     ADMIN(EnumSet.allOf(Permission.class)),
     MANAGER(EnumSet.of(
@@ -27,8 +32,32 @@ public enum SystemRole {
             Permission.INVOICES_READ,
             Permission.REPORTS_VIEW,
             Permission.MARKETING_MANAGE,
-            Permission.INTEGRATIONS_MANAGE)),
-    OPERATOR(EnumSet.of(Permission.AGENDA_EDIT_OWN, Permission.ABSENCES_REQUEST, Permission.CUSTOMERS_READ));
+            Permission.INTEGRATIONS_MANAGE,
+            Permission.ORDERS_MANAGE,
+            Permission.QUOTES_MANAGE,
+            Permission.DISCOUNTS_MANAGE)),
+    OPERATOR(EnumSet.of(Permission.AGENDA_EDIT_OWN, Permission.ABSENCES_REQUEST, Permission.CUSTOMERS_READ)),
+    /** Agenda di tutti, senza configurare il salone. */
+    RECEPTIONIST(EnumSet.of(
+            Permission.AGENDA_VIEW_ALL,
+            Permission.AGENDA_EDIT_ALL,
+            Permission.BOOKING_REJECT,
+            Permission.CUSTOMERS_MANAGE,
+            Permission.CUSTOMERS_READ)),
+    /** Negozio online, catalogo e magazzino. */
+    SHOP_MANAGER(EnumSet.of(
+            Permission.STOREFRONT_MANAGE,
+            Permission.ORDERS_MANAGE,
+            Permission.QUOTES_MANAGE,
+            Permission.DISCOUNTS_MANAGE,
+            Permission.PRODUCTS_MANAGE,
+            Permission.INVENTORY_MANAGE,
+            Permission.REPORTS_VIEW)),
+    /** Ordini, resi e preventivi, senza toccare catalogo e configurazione. */
+    ORDER_CLERK(EnumSet.of(Permission.ORDERS_MANAGE, Permission.QUOTES_MANAGE)),
+    WAREHOUSE_KEEPER(EnumSet.of(Permission.INVENTORY_MANAGE)),
+    /** Fatture, corrispettivi e report. */
+    ACCOUNTANT(EnumSet.of(Permission.INVOICES_MANAGE, Permission.INVOICES_READ, Permission.REPORTS_VIEW));
 
     private final Set<Permission> permissions;
 
@@ -38,5 +67,12 @@ public enum SystemRole {
 
     public Set<Permission> permissions() {
         return permissions;
+    }
+
+    /** Vero se il ruolo ha senso con questi moduli: per esempio l'operatore serve solo con l'agenda. */
+    public boolean usefulWith(Set<ModuleCode> active) {
+        return this == ADMIN
+                || permissions.stream()
+                        .anyMatch(permission -> permission.moduleSpecific() && permission.availableWith(active));
     }
 }

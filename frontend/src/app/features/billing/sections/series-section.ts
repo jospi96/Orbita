@@ -127,7 +127,7 @@ export class SeriesSection implements OnInit {
 
   ngOnInit(): void {
     this.load();
-    if (this.session.can('STOREFRONT_MANAGE')) {
+    if (this.session.canAny(['STOREFRONT_MANAGE', 'INVOICES_MANAGE'])) {
       this.shopApi.shopAdminList().subscribe({
         next: (list) => this.storefronts.set(list),
         error: (e: unknown) => this.fail(e),

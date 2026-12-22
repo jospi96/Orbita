@@ -1,5 +1,7 @@
 import { EcommerceNav } from '@shared/components/ecommerce-nav/ecommerce-nav';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { AuthSession } from '@core/auth/auth-session';
+import { Permission } from '@core/auth/auth.models';
 import { DiscountCodesSection } from './sections/discount-codes-section';
 import { DiscountRulesSection } from './sections/discount-rules-section';
 import { MenuSection } from './sections/menu-section';
@@ -53,7 +55,7 @@ type Tab =
         <a class="btn btn--ghost" href="/shop" target="_blank" rel="noopener">Apri il negozio</a>
       </div>
       <div class="tabs" role="tablist">
-        @for (t of tabs; track t.id) {
+        @for (t of tabs(); track t.id) {
           <button
             type="button"
             role="tab"
@@ -104,18 +106,23 @@ type Tab =
   `,
 })
 export class StorefrontPage {
-  protected readonly tabs: readonly { id: Tab; label: string }[] = [
-    { id: 'ordini', label: 'Ordini' },
-    { id: 'preventivi', label: 'Preventivi' },
-    { id: 'resi', label: 'Resi' },
-    { id: 'spedizioni', label: 'Spedizioni' },
-    { id: 'ritiro', label: 'Ritiro in sede' },
-    { id: 'sconti', label: 'Sconti' },
-    { id: 'regole', label: 'Stati, resi e avvisi' },
-    { id: 'insegne', label: 'Insegne e footer' },
-    { id: 'menu', label: 'Menu' },
-    { id: 'recensioni', label: 'Recensioni' },
-    { id: 'opinioni', label: 'Dicono di noi' },
+  private readonly session = inject(AuthSession);
+  private readonly allTabs: readonly { id: Tab; label: string; permission: Permission }[] = [
+    { id: 'ordini', label: 'Ordini', permission: 'ORDERS_MANAGE' },
+    { id: 'preventivi', label: 'Preventivi', permission: 'QUOTES_MANAGE' },
+    { id: 'resi', label: 'Resi', permission: 'ORDERS_MANAGE' },
+    { id: 'spedizioni', label: 'Spedizioni', permission: 'STOREFRONT_MANAGE' },
+    { id: 'ritiro', label: 'Ritiro in sede', permission: 'STOREFRONT_MANAGE' },
+    { id: 'sconti', label: 'Sconti', permission: 'DISCOUNTS_MANAGE' },
+    { id: 'regole', label: 'Stati, resi e avvisi', permission: 'STOREFRONT_MANAGE' },
+    { id: 'insegne', label: 'Insegne e footer', permission: 'STOREFRONT_MANAGE' },
+    { id: 'menu', label: 'Menu', permission: 'STOREFRONT_MANAGE' },
+    { id: 'recensioni', label: 'Recensioni', permission: 'STOREFRONT_MANAGE' },
+    { id: 'opinioni', label: 'Dicono di noi', permission: 'STOREFRONT_MANAGE' },
   ];
-  protected readonly tab = signal<Tab>('ordini');
+
+  protected readonly tabs = computed(() =>
+    this.allTabs.filter((t) => this.session.can(t.permission)),
+  );
+  protected readonly tab = signal<Tab>(this.tabs()[0]?.id ?? 'ordini');
 }

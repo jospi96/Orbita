@@ -5,7 +5,8 @@ import java.util.UUID;
 
 import it.orbita.identity.dto.CreateUserRequest;
 import it.orbita.identity.dto.MemberResponse;
-import it.orbita.identity.dto.UpdateRolesRequest;
+import it.orbita.identity.dto.SetPasswordRequest;
+import it.orbita.identity.dto.UpdateMemberRequest;
 
 /** Staff del salone corrente e super admin della piattaforma. */
 public interface UserService {
@@ -15,7 +16,16 @@ public interface UserService {
     /** Aggiunge un membro al salone corrente, creando l'account se l'email e' nuova. */
     MemberResponse addMember(CreateUserRequest request);
 
-    MemberResponse updateRoles(UUID userId, UpdateRolesRequest request);
+    /** Cambia dati e profili di un membro; i dati dell'account solo se appartiene a questa sola azienda. */
+    MemberResponse updateMember(UUID userId, UpdateMemberRequest request);
+
+    /** Sceglie una password nuova per il membro e chiude le sue sessioni. */
+    void setPassword(UUID userId, SetPasswordRequest request);
+
+    /** Blocca l'accesso del membro a questa azienda, senza toccare le altre. */
+    MemberResponse suspendMember(UUID userId);
+
+    MemberResponse activateMember(UUID userId);
 
     /** Toglie l'utente dal salone corrente; l'account resta per gli altri saloni. */
     void removeMember(UUID userId);
