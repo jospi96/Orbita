@@ -34,5 +34,6 @@ export interface ProfileRequest {
     | 'DISCOUNTS_MANAGE'
     | 'PERSONNEL_MANAGE'
     | 'SALARIES_MANAGE'
+    | 'CONSULTING_MANAGE'
   >;
 }

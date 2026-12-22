@@ -1,10 +1,10 @@
-package it.orbita.billing.util;
+package it.orbita.shared.util;
 
 import java.text.Normalizer;
 import java.util.regex.Pattern;
 
 /** Testi per i documenti: il tracciato della fattura elettronica e i font del PDF ammettono solo Latin-1. */
-final class LatinText {
+public final class LatinText {
 
     private static final Pattern MARKS = Pattern.compile("\\p{M}+");
     private static final int LAST_LATIN = 0xFF;
@@ -12,7 +12,7 @@ final class LatinText {
     private LatinText() {}
 
     /** Toglie gli a capo, semplifica gli accenti fuori da Latin-1 e sostituisce il resto con "?". */
-    static String clean(String value) {
+    public static String clean(String value) {
         StringBuilder clean = new StringBuilder(value.length());
         value.strip().replaceAll("[\\s\\p{Cntrl}]+", " ").codePoints().forEach(character -> {
             if (character <= LAST_LATIN) {

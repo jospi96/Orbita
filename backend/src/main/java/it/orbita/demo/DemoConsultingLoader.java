@@ -3,6 +3,7 @@ package it.orbita.demo;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -15,6 +16,14 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import it.orbita.consulting.dto.ClientContactDto;
+import it.orbita.consulting.dto.ClientRequest;
+import it.orbita.consulting.dto.OfferLineRequest;
+import it.orbita.consulting.dto.OfferOutcomeRequest;
+import it.orbita.consulting.dto.OfferRequest;
+import it.orbita.consulting.model.WorkUnit;
+import it.orbita.consulting.service.ClientCompanyService;
+import it.orbita.consulting.service.OfferService;
 import it.orbita.identity.dto.CreateUserRequest;
 import it.orbita.identity.model.SystemRole;
 import it.orbita.identity.service.UserService;
@@ -32,7 +41,7 @@ import it.orbita.workforce.service.AgreementService;
 import it.orbita.workforce.service.EmployeeService;
 import it.orbita.workforce.service.PayService;
 
-/** Con il profilo "demo" crea una societa' di consulenza con persone inventate, contratti e stipendi. */
+/** Con il profilo "demo" crea una societa' di consulenza con persone, stipendi, offerte e una commessa inventati. */
 @Component
 @Profile("demo")
 @Order(10)
@@ -46,6 +55,8 @@ class DemoConsultingLoader implements ApplicationRunner {
     private final AgreementService agreements;
     private final EmployeeService employees;
     private final PayService pay;
+    private final ClientCompanyService clients;
+    private final OfferService offers;
     private final Clock clock;
 
     DemoConsultingLoader(
@@ -54,12 +65,16 @@ class DemoConsultingLoader implements ApplicationRunner {
             AgreementService agreements,
             EmployeeService employees,
             PayService pay,
+            ClientCompanyService clients,
+            OfferService offers,
             Clock clock) {
         this.tenants = tenants;
         this.users = users;
         this.agreements = agreements;
         this.employees = employees;
         this.pay = pay;
+        this.clients = clients;
+        this.offers = offers;
         this.clock = clock;
     }
 
@@ -89,6 +104,56 @@ class DemoConsultingLoader implements ApplicationRunner {
         pay.addContract(
                 external,
                 new ContractRequest(start(), null, null, null, null, null, null, null, new BigDecimal("280")));
+        UUID client = clients.create(new ClientRequest(
+                        "Officine Aurora",
+                        "12345678903",
+                        null,
+                        null,
+                        null,
+                        "Via dell'Industria 12",
+                        "20100",
+                        "Milano",
+                        "MI",
+                        "IT",
+                        30,
+                        true,
+                        null,
+                        true,
+                        List.of(new ClientContactDto("Bruna Neri", "Acquisti", "bruna.neri@example.com", null))))
+                .id();
+        UUID accepted = offer(
+                client,
+                "Portale per i rivenditori",
+                line(java, "Sviluppo Java", WorkUnit.DAY, "420", "40"),
+                line(web, "Sviluppo Angular", WorkUnit.DAY, "360", "35"));
+        offers.recordOutcome(accepted, new OfferOutcomeRequest(true, null));
+        offer(
+                client,
+                "Assistenza ai server",
+                line(external, "Assistenza sistemistica", WorkUnit.MONTH, "1500", "12"),
+                line(null, "Migrazione iniziale", WorkUnit.FIXED, "3200", "1"));
+    }
+
+    private UUID offer(UUID client, String title, OfferLineRequest... lines) {
+        LocalDate today = LocalDate.now(clock);
+        return offers.create(new OfferRequest(
+                        client,
+                        "Bruna Neri",
+                        "bruna.neri@example.com",
+                        title,
+                        today.plusWeeks(2),
+                        today.plusMonths(6),
+                        today.plusDays(30),
+                        null,
+                        null,
+                        null,
+                        List.of(lines)))
+                .id();
+    }
+
+    private static OfferLineRequest line(
+            @Nullable UUID person, String work, WorkUnit unit, String rate, String quantity) {
+        return new OfferLineRequest(person, work, unit, new BigDecimal(rate), new BigDecimal(quantity));
     }
 
     private AgreementResponse agreement(String code) {

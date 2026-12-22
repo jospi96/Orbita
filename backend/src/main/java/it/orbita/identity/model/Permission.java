@@ -51,7 +51,9 @@ public enum Permission {
     /** Gestione personale: schede delle persone, senza dati economici. */
     PERSONNEL_MANAGE(ModuleCode.PERSONNEL),
     /** Contratti, stipendi, costo del lavoro e contratti nazionali. */
-    SALARIES_MANAGE(ModuleCode.PERSONNEL);
+    SALARIES_MANAGE(ModuleCode.PERSONNEL),
+    /** Consulenza: aziende clienti, offerte, commesse e tariffe. Non mostra gli stipendi. */
+    CONSULTING_MANAGE(ModuleCode.CONSULTING);
 
     /** Permessi gia' previsti ma senza ancora una funzione che li controlli: non si propongono nei profili. */
     private static final Set<Permission> NOT_IN_USE =

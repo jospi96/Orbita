@@ -52,7 +52,7 @@ public class SectorProfile extends BaseEntity {
         description = Strings.trimToNull(newDescription);
         defaultUiTemplate = Strings.requireText(template, "Template");
         defaultModules.clear();
-        defaultModules.addAll(modules);
+        defaultModules.addAll(ModuleCode.withRequired(modules));
     }
 
     public Sector getSector() {

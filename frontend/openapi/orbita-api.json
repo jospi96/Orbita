@@ -1236,6 +1236,222 @@
         "required" : [ "anyCountry", "cart", "chargeSplitShipments", "countries", "expiresAt", "needsDelivery", "paymentMethods", "pickupPoints", "shipments" ],
         "type" : "object"
       },
+      "ClientContactDto" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "jobTitle" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "email", "jobTitle", "name", "phone" ],
+        "type" : "object"
+      },
+      "ClientRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "city" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "contacts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ClientContactDto"
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "country" : {
+            "pattern" : "[A-Z]{2}",
+            "type" : "string"
+          },
+          "endOfMonth" : {
+            "type" : "boolean"
+          },
+          "line" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "notes" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "paymentDays" : {
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "pec" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "postalCode" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "province" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sdiCode" : {
+            "pattern" : "[A-Za-z0-9]{7}",
+            "type" : "string"
+          },
+          "taxCode" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "vatId" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "contacts", "country", "endOfMonth", "name", "paymentDays" ],
+        "type" : "object"
+      },
+      "ClientResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "city" : {
+            "type" : [ "string", "null" ]
+          },
+          "contacts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ClientContactDto"
+            },
+            "type" : "array"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "endOfMonth" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "line" : {
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "paymentDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pec" : {
+            "type" : [ "string", "null" ]
+          },
+          "postalCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "province" : {
+            "type" : [ "string", "null" ]
+          },
+          "sdiCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "taxCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "vatId" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "active", "city", "contacts", "country", "endOfMonth", "id", "line", "name", "notes", "paymentDays", "pec", "postalCode", "province", "sdiCode", "taxCode", "vatId" ],
+        "type" : "object"
+      },
+      "ConsultantOption" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "jobTitle" : {
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "skills" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "active", "id", "jobTitle", "name", "skills" ],
+        "type" : "object"
+      },
+      "ConsultingSettingsDto" : {
+        "properties" : {
+          "letterhead" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "notificationEmail" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "offerTerms" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "offerValidDays" : {
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "letterhead", "notificationEmail", "offerTerms", "offerValidDays" ],
+        "type" : "object"
+      },
       "ContactPageResponse" : {
         "properties" : {
           "items" : {
@@ -1606,7 +1822,7 @@
         "properties" : {
           "modules" : {
             "items" : {
-              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL" ],
+              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL", "CONSULTING" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1658,7 +1874,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1688,7 +1904,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "CONSULTING_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1696,7 +1912,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD" ],
               "type" : "string"
             },
             "type" : "array",
@@ -3254,7 +3470,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD" ],
               "type" : "string"
             },
             "type" : "array",
@@ -3539,6 +3755,250 @@
           }
         },
         "required" : [ "email" ],
+        "type" : "object"
+      },
+      "OfferAnswerRequest" : {
+        "properties" : {
+          "accepted" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "reason" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "revision" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "accepted", "name", "revision" ],
+        "type" : "object"
+      },
+      "OfferLineRequest" : {
+        "properties" : {
+          "description" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "employeeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "quantity" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "rate" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "unit" : {
+            "enum" : [ "HOUR", "DAY", "MONTH", "FIXED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "description", "quantity", "rate", "unit" ],
+        "type" : "object"
+      },
+      "OfferLineResponse" : {
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "employeeId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "employeeName" : {
+            "type" : [ "string", "null" ]
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "rate" : {
+            "type" : "number"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "unit" : {
+            "enum" : [ "HOUR", "DAY", "MONTH", "FIXED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "description", "employeeId", "employeeName", "quantity", "rate", "total", "unit" ],
+        "type" : "object"
+      },
+      "OfferOutcomeRequest" : {
+        "properties" : {
+          "accepted" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "accepted" ],
+        "type" : "object"
+      },
+      "OfferRequest" : {
+        "properties" : {
+          "clientId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "contactEmail" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "contactName" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "internalNote" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OfferLineRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "message" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "terms" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "title" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "validUntil" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "clientId", "contactEmail", "contactName", "lines", "title", "validUntil" ],
+        "type" : "object"
+      },
+      "OfferResponse" : {
+        "properties" : {
+          "answeredAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "answeredBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "clientId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "clientName" : {
+            "type" : "string"
+          },
+          "contactEmail" : {
+            "type" : "string"
+          },
+          "contactName" : {
+            "type" : "string"
+          },
+          "declineReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "expired" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "internalNote" : {
+            "type" : [ "string", "null" ]
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OfferLineResponse"
+            },
+            "type" : "array"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "projectId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "SENT", "ACCEPTED", "DECLINED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "terms" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "url" : {
+            "type" : [ "string", "null" ]
+          },
+          "validUntil" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "answeredAt", "answeredBy", "clientId", "clientName", "contactEmail", "contactName", "declineReason", "endsOn", "expired", "id", "internalNote", "lines", "message", "number", "projectId", "sentAt", "startsOn", "status", "terms", "title", "token", "total", "url", "validUntil" ],
         "type" : "object"
       },
       "OpenSupportRequest" : {
@@ -4729,7 +5189,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD" ],
               "type" : "string"
             },
             "type" : "array",
@@ -5119,7 +5579,7 @@
         "properties" : {
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "CONSULTING_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
@@ -5155,7 +5615,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "CONSULTING_MANAGE" ],
               "type" : "string"
             },
             "minItems" : 1,
@@ -5187,7 +5647,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "CONSULTING_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
@@ -5208,6 +5668,192 @@
           }
         },
         "required" : [ "id", "name" ],
+        "type" : "object"
+      },
+      "ProjectLineRequest" : {
+        "properties" : {
+          "budget" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "description" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "employeeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "rate" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "unit" : {
+            "enum" : [ "HOUR", "DAY", "MONTH", "FIXED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "budget", "description", "rate", "unit" ],
+        "type" : "object"
+      },
+      "ProjectLineResponse" : {
+        "properties" : {
+          "budget" : {
+            "type" : "number"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "employeeId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "employeeName" : {
+            "type" : [ "string", "null" ]
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "rate" : {
+            "type" : "number"
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "unit" : {
+            "enum" : [ "HOUR", "DAY", "MONTH", "FIXED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "budget", "description", "employeeId", "employeeName", "endsOn", "id", "rate", "startsOn", "total", "unit" ],
+        "type" : "object"
+      },
+      "ProjectRequest" : {
+        "properties" : {
+          "clientId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProjectLineRequest"
+            },
+            "maxItems" : 200,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "managerId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "notes" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "purchaseOrder" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "title" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "clientId", "lines", "title" ],
+        "type" : "object"
+      },
+      "ProjectResponse" : {
+        "properties" : {
+          "clientId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "clientName" : {
+            "type" : "string"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProjectLineResponse"
+            },
+            "type" : "array"
+          },
+          "managerId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "managerName" : {
+            "type" : [ "string", "null" ]
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "offerId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "purchaseOrder" : {
+            "type" : [ "string", "null" ]
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "ACTIVE", "CLOSED" ],
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "clientId", "clientName", "endsOn", "id", "lines", "managerId", "managerName", "notes", "number", "offerId", "purchaseOrder", "startsOn", "status", "title", "total" ],
         "type" : "object"
       },
       "PublicCategory" : {
@@ -5266,6 +5912,93 @@
           }
         },
         "required" : [ "alt", "url", "variantId" ],
+        "type" : "object"
+      },
+      "PublicOfferLine" : {
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "employeeName" : {
+            "type" : [ "string", "null" ]
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "rate" : {
+            "type" : "number"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "unit" : {
+            "enum" : [ "HOUR", "DAY", "MONTH", "FIXED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "description", "employeeName", "quantity", "rate", "total", "unit" ],
+        "type" : "object"
+      },
+      "PublicOfferResponse" : {
+        "properties" : {
+          "clientName" : {
+            "type" : "string"
+          },
+          "companyName" : {
+            "type" : "string"
+          },
+          "contactName" : {
+            "type" : "string"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "expired" : {
+            "type" : "boolean"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PublicOfferLine"
+            },
+            "type" : "array"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "payment" : {
+            "type" : "string"
+          },
+          "revision" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "SENT", "ACCEPTED", "DECLINED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "terms" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "validUntil" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "clientName", "companyName", "contactName", "endsOn", "expired", "lines", "message", "number", "payment", "revision", "startsOn", "status", "terms", "title", "total", "validUntil" ],
         "type" : "object"
       },
       "PublicOption" : {
@@ -6738,14 +7471,14 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "CONSULTING_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
             "uniqueItems" : true
           },
           "role" : {
-            "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES" ],
+            "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD" ],
             "type" : "string"
           }
         },
@@ -6807,7 +7540,7 @@
         "properties" : {
           "defaultModules" : {
             "items" : {
-              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL" ],
+              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL", "CONSULTING" ],
               "type" : "string"
             },
             "type" : "array",
@@ -8739,7 +9472,7 @@
         "properties" : {
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD" ],
               "type" : "string"
             },
             "type" : "array",
@@ -8768,7 +9501,7 @@
           },
           "modules" : {
             "items" : {
-              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL" ],
+              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL", "CONSULTING" ],
               "type" : "string"
             },
             "type" : "array",
@@ -9147,7 +9880,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES", "PROJECT_LEAD" ],
               "type" : "string"
             },
             "type" : "array",
@@ -9161,7 +9894,7 @@
         "properties" : {
           "modules" : {
             "items" : {
-              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL" ],
+              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL", "CONSULTING" ],
               "type" : "string"
             },
             "minItems" : 1,
@@ -9227,7 +9960,7 @@
         "properties" : {
           "defaultModules" : {
             "items" : {
-              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL" ],
+              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL", "CONSULTING" ],
               "type" : "string"
             },
             "minItems" : 1,
@@ -9682,6 +10415,125 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/public/offers/{token}" : {
+      "get" : {
+        "operationId" : "publicOfferGet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicOfferResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Legge l'offerta",
+        "tags" : [ "Offerta dal link" ]
+      }
+    },
+    "/api/public/offers/{token}/answer" : {
+      "post" : {
+        "operationId" : "publicOfferAnswer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OfferAnswerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicOfferResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Accetta o rifiuta l'offerta",
+        "tags" : [ "Offerta dal link" ]
+      }
+    },
+    "/api/public/offers/{token}/pdf" : {
+      "get" : {
+        "operationId" : "publicOfferPdf",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Scarica il PDF dell'offerta",
+        "tags" : [ "Offerta dal link" ]
+      }
+    },
     "/api/v1/activity" : {
       "get" : {
         "operationId" : "activityLatest",
@@ -13971,6 +14823,720 @@
         },
         "summary" : "Sostituisce i prezzi fissi per valuta (es. {\"USD\": 29.90})",
         "tags" : [ "Catalogo - Vetrina" ]
+      }
+    },
+    "/api/v1/consulting/clients" : {
+      "get" : {
+        "operationId" : "clientCompanyList",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ClientResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Elenca le aziende clienti, anche non piu' attive",
+        "tags" : [ "Consulenza - Clienti" ]
+      },
+      "post" : {
+        "operationId" : "clientCompanyCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClientRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Aggiunge un'azienda cliente",
+        "tags" : [ "Consulenza - Clienti" ]
+      }
+    },
+    "/api/v1/consulting/clients/{id}" : {
+      "put" : {
+        "operationId" : "clientCompanyUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClientRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica un'azienda cliente",
+        "tags" : [ "Consulenza - Clienti" ]
+      }
+    },
+    "/api/v1/consulting/consultants" : {
+      "get" : {
+        "operationId" : "consultingSettingsConsultants",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ConsultantOption"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Persone da proporre o assegnare, senza dati economici",
+        "tags" : [ "Consulenza - Impostazioni" ]
+      }
+    },
+    "/api/v1/consulting/offers" : {
+      "get" : {
+        "operationId" : "offerList",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/OfferResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Elenca le offerte",
+        "tags" : [ "Consulenza - Offerte" ]
+      },
+      "post" : {
+        "operationId" : "offerCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OfferRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Scrive un'offerta",
+        "tags" : [ "Consulenza - Offerte" ]
+      }
+    },
+    "/api/v1/consulting/offers/{id}" : {
+      "get" : {
+        "operationId" : "offerGet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Legge un'offerta",
+        "tags" : [ "Consulenza - Offerte" ]
+      },
+      "put" : {
+        "operationId" : "offerUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OfferRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica un'offerta e la riporta in bozza",
+        "tags" : [ "Consulenza - Offerte" ]
+      }
+    },
+    "/api/v1/consulting/offers/{id}/cancel" : {
+      "post" : {
+        "operationId" : "offerCancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Annulla l'offerta",
+        "tags" : [ "Consulenza - Offerte" ]
+      }
+    },
+    "/api/v1/consulting/offers/{id}/outcome" : {
+      "post" : {
+        "operationId" : "offerRecordOutcome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OfferOutcomeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Registra la risposta avuta fuori dal link",
+        "tags" : [ "Consulenza - Offerte" ]
+      }
+    },
+    "/api/v1/consulting/offers/{id}/pdf" : {
+      "get" : {
+        "operationId" : "offerPdf",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Scarica il PDF",
+        "tags" : [ "Consulenza - Offerte" ]
+      }
+    },
+    "/api/v1/consulting/offers/{id}/send" : {
+      "post" : {
+        "operationId" : "offerSend",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OfferResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Manda l'offerta al cliente per email",
+        "tags" : [ "Consulenza - Offerte" ]
+      }
+    },
+    "/api/v1/consulting/projects" : {
+      "get" : {
+        "operationId" : "projectList",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProjectResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Elenca le commesse",
+        "tags" : [ "Consulenza - Commesse" ]
+      },
+      "post" : {
+        "operationId" : "projectCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProjectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea una commessa senza offerta",
+        "tags" : [ "Consulenza - Commesse" ]
+      }
+    },
+    "/api/v1/consulting/projects/{id}" : {
+      "put" : {
+        "operationId" : "projectUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProjectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica una commessa",
+        "tags" : [ "Consulenza - Commesse" ]
+      }
+    },
+    "/api/v1/consulting/projects/{id}/close" : {
+      "post" : {
+        "operationId" : "projectClose",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Chiude la commessa",
+        "tags" : [ "Consulenza - Commesse" ]
+      }
+    },
+    "/api/v1/consulting/projects/{id}/reopen" : {
+      "post" : {
+        "operationId" : "projectReopen",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Riapre la commessa",
+        "tags" : [ "Consulenza - Commesse" ]
+      }
+    },
+    "/api/v1/consulting/settings" : {
+      "get" : {
+        "operationId" : "consultingSettingsSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConsultingSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Valori proposti per le offerte",
+        "tags" : [ "Consulenza - Impostazioni" ]
+      },
+      "put" : {
+        "operationId" : "consultingSettingsUpdateSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConsultingSettingsDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConsultingSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica i valori proposti per le offerte",
+        "tags" : [ "Consulenza - Impostazioni" ]
       }
     },
     "/api/v1/customer-area/account" : {

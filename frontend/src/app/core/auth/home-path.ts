@@ -60,6 +60,9 @@ export function homePath(session: AuthSession): string {
   if (session.can('INVENTORY_MANAGE')) {
     return '/magazzino';
   }
+  if (session.can('CONSULTING_MANAGE')) {
+    return '/consulenza';
+  }
   if (session.can('PERSONNEL_MANAGE')) {
     return '/personale';
   }

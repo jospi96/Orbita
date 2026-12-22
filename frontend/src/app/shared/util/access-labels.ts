@@ -7,6 +7,7 @@ export type PermissionArea =
   | 'Catalogo e magazzino'
   | 'Contabilità'
   | 'Personale'
+  | 'Consulenza'
   | 'Amministrazione';
 
 /** Aree nell'ordine in cui compaiono nella scelta dei permessi. */
@@ -17,6 +18,7 @@ export const PERMISSION_AREAS: readonly PermissionArea[] = [
   'Catalogo e magazzino',
   'Contabilità',
   'Personale',
+  'Consulenza',
   'Amministrazione',
 ];
 
@@ -155,6 +157,11 @@ export const PERMISSION_LABELS: Record<
     label: 'Contratti e stipendi',
     hint: 'Stipendi, costo del lavoro e contratti nazionali.',
   },
+  CONSULTING_MANAGE: {
+    area: 'Consulenza',
+    label: 'Clienti, offerte e commesse',
+    hint: 'Aziende clienti, offerte, commesse e tariffe, senza stipendi.',
+  },
   SUPPORT_MANAGE: {
     area: 'Clienti',
     label: 'Assistenza ai clienti',
@@ -189,6 +196,10 @@ export const ROLE_LABELS: Record<SystemRole, { label: string; hint: string }> = 
   WAREHOUSE_KEEPER: { label: 'Magazziniere', hint: 'Giacenze, movimenti e fornitori.' },
   ACCOUNTANT: { label: 'Contabile', hint: 'Fatture, corrispettivi e report.' },
   HUMAN_RESOURCES: { label: 'Risorse umane', hint: 'Persone, contratti e stipendi.' },
+  PROJECT_LEAD: {
+    label: 'Responsabile di commessa',
+    hint: 'Aziende clienti, offerte e commesse, senza stipendi.',
+  },
 };
 
 /** Nomi dei profili di un utente, predefiniti e personalizzati, per gli elenchi. */

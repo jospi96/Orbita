@@ -109,6 +109,17 @@ export class ProfessionaleLayout {
         ],
       },
       {
+        label: 'Consulenza',
+        links: [
+          {
+            path: '/consulenza',
+            label: 'Offerte e commesse',
+            icon: 'briefcase',
+            allowed: session.can('CONSULTING_MANAGE'),
+          },
+        ],
+      },
+      {
         label: 'Personale',
         links: [
           {
