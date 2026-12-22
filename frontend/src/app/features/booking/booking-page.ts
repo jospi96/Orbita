@@ -196,6 +196,12 @@ export class BookingPage {
       this.error.set('Questo link di prenotazione non è valido: chiedi al salone quello giusto.');
       return;
     }
+    if (problemCode(error) === 'TENANT_SUSPENDED') {
+      this.error.set(
+        'A questo link non si può prenotare: controllalo o chiedi al salone quello giusto.',
+      );
+      return;
+    }
     this.fail(error);
   }
 

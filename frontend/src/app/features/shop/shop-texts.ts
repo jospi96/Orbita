@@ -100,7 +100,7 @@ export const SHOP_TEXTS_EN = {
   'Il carrello è vuoto.': 'Your cart is empty.',
 
   // Pagamento
-  Pagamento: 'Checkout',
+  Pagamento: 'Payment',
   'Preparo il pagamento…': 'Preparing your checkout…',
   'Torna al carrello': 'Back to cart',
   'Abbiamo tenuto da parte i tuoi articoli per': 'We are holding your items for',

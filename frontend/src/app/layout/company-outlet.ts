@@ -1,7 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { filter, map, startWith } from 'rxjs';
+import {
+  ActivatedRoute,
+  ActivatedRouteSnapshot,
+  ResolveEnd,
+  Router,
+  RouterOutlet,
+} from '@angular/router';
+import { filter, map } from 'rxjs';
 import { AuthSession } from '@core/auth/auth-session';
 import { TenantStore } from '@core/tenant/tenant.store';
 import { TenantSwitcher } from '@shared/components/tenant-switcher/tenant-switcher';
@@ -45,15 +51,17 @@ export class CompanyOutlet {
   private readonly tenants = inject(TenantStore);
   private readonly route = inject(ActivatedRoute);
 
-  /** Pagine che non riguardano una sola azienda (impostazioni, account, accesso). */
+  /**
+   * Pagine che non riguardano una sola azienda (impostazioni, account, accesso). Si decide prima che
+   * la pagina nuova venga creata, altrimenti farebbe in tempo a chiedere dati senza un'azienda.
+   */
   private readonly platformPage = toSignal(
     inject(Router).events.pipe(
-      filter((event) => event instanceof NavigationEnd),
-      // Il layout arriva in lazy loading, spesso a navigazione gia' finita: si legge subito la rotta.
-      startWith(null),
-      map(() => this.leafData().platform === true),
+      filter((event) => event instanceof ResolveEnd),
+      map((event) => isPlatformPage(event.state.root)),
     ),
-    { initialValue: true },
+    // Il layout arriva in lazy loading, spesso a navigazione gia' finita: si legge subito la rotta.
+    { initialValue: isPlatformPage(this.route.snapshot) },
   );
 
   protected readonly needsCompany = computed(
@@ -62,12 +70,12 @@ export class CompanyOutlet {
   protected readonly workingOn = computed(() =>
     this.session.superAdmin() && !this.platformPage() ? this.tenants.tenantId() : null,
   );
+}
 
-  private leafData(): LayoutRouteData {
-    let current = this.route.snapshot;
-    while (current.firstChild) {
-      current = current.firstChild;
-    }
-    return current.data as LayoutRouteData;
+function isPlatformPage(route: ActivatedRouteSnapshot): boolean {
+  let current = route;
+  while (current.firstChild) {
+    current = current.firstChild;
   }
+  return (current.data as LayoutRouteData).platform === true;
 }

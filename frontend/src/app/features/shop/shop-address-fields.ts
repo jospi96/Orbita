@@ -89,6 +89,9 @@ import { ShopState } from './shop.state';
       gap: 0.8rem;
       flex-wrap: wrap;
     }
+    .row:has(> .field) {
+      align-items: start;
+    }
     .row .field {
       flex: 1 1 10rem;
       align-content: start;
