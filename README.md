@@ -104,6 +104,15 @@ qualche appuntamento e fattura aggiunti a mano.
 
 ![Fatture](docs/screenshots/fatturazione.png)
 
+### Gestione personale
+
+- **Persone**: schede di dipendenti ed esterni con partita IVA, con ruolo, competenze, responsabile e account.
+  Il modulo si attiva in qualsiasi azienda; il settore Consulenza lo ha già attivo.
+- **Contratto e costo**: contratto nazionale, livello, paga base, scatti, superminimo e part-time, con lo storico.
+  Orbita ne stima il costo orario e a giornata. Serve il permesso `SALARIES_MANAGE`, escluso dal profilo Manager.
+- **Contratti nazionali**: Metalmeccanica industria e Commercio già compilati, da correggere o affiancare con
+  altri. I minimi hanno una data di decorrenza: un avviso elenca chi è sotto oggi o lo sarà al prossimo aumento.
+
 ### Marketing e integrazioni
 
 - **Marketing**: newsletter con iscrizione confermata, promemoria dei carrelli abbandonati e recensioni da approvare.
@@ -132,6 +141,7 @@ qualche appuntamento e fattura aggiunti a mano.
 - Le email partono solo con un server SMTP configurato; SMS e WhatsApp non hanno ancora un fornitore.
 - Da provare con account veri: Stripe, PayPal, Aruba, accesso con Google, un server SMTP, Google Shopping,
   Meta, eBay e Amazon.
+- Minimi, ferie e permessi dei contratti nazionali vengono da siti di settore: vanno confrontati con i testi ufficiali.
 - I file XML delle fatture non sono stati validati con lo schema ufficiale. Regole IVA e corrispettivi vanno
   confermati con un commercialista.
 
@@ -173,6 +183,7 @@ backend/src/main/java/it/orbita/
   helpdesk/      MODULO richieste di assistenza dei clienti e risposte dello staff
   billing/       MODULO fatture, note di credito, corrispettivi, invio allo SDI tramite estensione
   report/        MODULO statistiche, margini, esportazioni CSV ed Excel, invio periodico via email
+  workforce/     MODULO gestione personale: persone, contratti nazionali, stipendi e costo del lavoro
   marketing/     MODULO iscritti, newsletter, promemoria dei carrelli abbandonati
   integration/   MODULO API pubblica con chiavi, webhook
   marketplace/   MODULO cataloghi per Google e Meta, inserzioni su eBay e Amazon
@@ -234,7 +245,7 @@ frontend/src/app/
   layout/        template grafici: registro, host e una cartella per template (professionale/, classico/)
   features/      una cartella per area, caricata in lazy con il suo <feature>.routes.ts:
                  booking, login, agenda, salon-admin, settings, catalog, inventory,
-                 storefront, billing, reports, users, account, shop (negozio pubblico)
+                 storefront, billing, reports, users, personnel, account, shop (negozio pubblico)
 ```
 
 #### Tema e template
@@ -291,6 +302,7 @@ Apri http://localhost:4200 e accedi con uno degli account demo:
 | `admin@salone-demo.it` | `Demo-admin-2026` | amministratore del Salone Demo |
 | `anna@salone-demo.it` | `Demo-staff-2026` | operatrice del Salone Demo |
 | `admin@negozio-demo.it` | `Demo-admin-2026` | amministratore del Negozio Demo (e-commerce) |
+| `admin@consulenza-demo.it` | `Demo-admin-2026` | amministratore della Consulenza Demo (gestione personale) |
 | `giulia@clienti-demo.example` | `Demo-cliente-2026` | cliente del Salone Demo e del Negozio Demo, dalle pagine per i clienti |
 
 Dopo il login dello staff la pagina **Prenota** usa il salone dell'account. Un cliente senza

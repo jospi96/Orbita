@@ -32,6 +32,8 @@ export interface ProfileCatalogResponse {
     | 'ORDERS_MANAGE'
     | 'QUOTES_MANAGE'
     | 'DISCOUNTS_MANAGE'
+    | 'PERSONNEL_MANAGE'
+    | 'SALARIES_MANAGE'
   >;
   profiles: Array<ProfileResponse>;
   roles: Array<RoleResponse>;

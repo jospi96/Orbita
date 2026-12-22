@@ -32,5 +32,7 @@ export interface ProfileRequest {
     | 'ORDERS_MANAGE'
     | 'QUOTES_MANAGE'
     | 'DISCOUNTS_MANAGE'
+    | 'PERSONNEL_MANAGE'
+    | 'SALARIES_MANAGE'
   >;
 }

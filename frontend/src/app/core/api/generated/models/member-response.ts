@@ -19,6 +19,7 @@ export interface MemberResponse {
     | 'ORDER_CLERK'
     | 'WAREHOUSE_KEEPER'
     | 'ACCOUNTANT'
+    | 'HUMAN_RESOURCES'
   >;
   userId: string;
 }
