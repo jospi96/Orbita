@@ -2,6 +2,7 @@ package it.orbita.product.service.impl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -57,6 +58,8 @@ import it.orbita.shared.util.Strings;
 class PublicCatalogServiceImpl implements PublicCatalogService {
 
     private static final int MAX_PAGE_SIZE = 60;
+    /** Parole considerate nella ricerca: un testo lunghissimo non deve generare una query enorme. */
+    private static final int MAX_WORDS = 8;
 
     private final ProductRepository products;
     private final ProductVariantRepository variants;
@@ -127,7 +130,12 @@ class PublicCatalogServiceImpl implements PublicCatalogService {
         filters.add(ProductSpecifications.hasStatus(ProductStatus.PUBLISHED));
         String text = Strings.trimToNull(search.query());
         if (text != null) {
-            filters.add(ProductSpecifications.matches(text));
+            // Ogni parola puo' stare in un campo diverso: "seta viva shampoo" unisce marchio e titolo.
+            Arrays.stream(text.split("\\s+"))
+                    .distinct()
+                    .limit(MAX_WORDS)
+                    .map(word -> ProductSpecifications.matches(word).or(ProductSpecifications.brandMatches(word)))
+                    .forEach(filters::add);
         }
         if (search.categoryId() != null) {
             filters.add(ProductSpecifications.inAnyCategory(withDescendants(search.categoryId())));
