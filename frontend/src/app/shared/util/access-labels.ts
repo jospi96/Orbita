@@ -157,10 +157,30 @@ export const PERMISSION_LABELS: Record<
     label: 'Contratti e stipendi',
     hint: 'Stipendi, costo del lavoro e contratti nazionali.',
   },
+  ABSENCES_OWN: {
+    area: 'Personale',
+    label: 'Le proprie ferie e permessi',
+    hint: 'Vedere il proprio saldo, chiedere ferie e permessi, comunicare una malattia.',
+  },
+  TEAM_APPROVE: {
+    area: 'Personale',
+    label: 'Approvazioni del gruppo',
+    hint: 'Rispondere a ore e assenze di chi dipende da sé.',
+  },
   CONSULTING_MANAGE: {
     area: 'Consulenza',
     label: 'Clienti, offerte e commesse',
     hint: 'Aziende clienti, offerte, commesse e tariffe, senza stipendi.',
+  },
+  CONSULTING_LEAD: {
+    area: 'Consulenza',
+    label: 'Offerte e commesse del gruppo',
+    hint: 'Solo offerte e commesse seguite o svolte dal proprio gruppo.',
+  },
+  TIMESHEET_OWN: {
+    area: 'Consulenza',
+    label: 'Le proprie ore',
+    hint: 'Scrivere le ore sulle commesse assegnate e mandarle al responsabile.',
   },
   SUPPORT_MANAGE: {
     area: 'Clienti',
@@ -198,8 +218,9 @@ export const ROLE_LABELS: Record<SystemRole, { label: string; hint: string }> = 
   HUMAN_RESOURCES: { label: 'Risorse umane', hint: 'Persone, contratti e stipendi.' },
   PROJECT_LEAD: {
     label: 'Responsabile di commessa',
-    hint: 'Aziende clienti, offerte e commesse, senza stipendi.',
+    hint: 'Offerte, commesse e approvazioni del proprio gruppo, senza stipendi.',
   },
+  CONSULTANT: { label: 'Consulente', hint: 'Solo la propria area: ore, ferie e permessi.' },
 };
 
 /** Nomi dei profili di un utente, predefiniti e personalizzati, per gli elenchi. */

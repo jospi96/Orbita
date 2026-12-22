@@ -113,6 +113,9 @@ qualche appuntamento e fattura aggiunti a mano.
   Orbita ne stima il costo orario e a giornata. Serve il permesso `SALARIES_MANAGE`, escluso dal profilo Manager.
 - **Contratti nazionali**: Metalmeccanica industria e Commercio già compilati, da correggere o affiancare con
   altri. I minimi hanno una data di decorrenza: un avviso elenca chi è sotto oggi o lo sarà al prossimo aumento.
+- **Ferie e permessi**: ognuno vede il proprio saldo e manda la richiesta, il suo responsabile risponde. Le ore
+  maturano ogni mese secondo il contratto; saldo iniziale, giorni di lavoro e chiusure si impostano per azienda.
+  Per la malattia si tiene solo il numero di protocollo del certificato.
 
 ### Consulenza
 
@@ -122,7 +125,10 @@ qualche appuntamento e fattura aggiunti a mano.
 - **Clienti**: aziende con dati per la fattura, condizioni di pagamento e referenti.
 
 Il modulo accende anche Gestione personale, da cui prende le persone. Il permesso `CONSULTING_MANAGE` mostra le
-tariffe ma non gli stipendi; lo hanno Amministratore, Manager e Responsabile di commessa.
+tariffe ma non gli stipendi; il profilo Responsabile di commessa ha `CONSULTING_LEAD`, limitato al suo gruppo.
+
+Ognuno scrive le proprie **ore** in una griglia mensile e le manda al responsabile, che le approva o le rimanda
+indietro. Le ore mandate consumano il budget della commessa, con un avviso quando sta per finire.
 
 ### Marketing e integrazioni
 
@@ -194,8 +200,8 @@ backend/src/main/java/it/orbita/
   helpdesk/      MODULO richieste di assistenza dei clienti e risposte dello staff
   billing/       MODULO fatture, note di credito, corrispettivi, invio allo SDI tramite estensione
   report/        MODULO statistiche, margini, esportazioni CSV ed Excel, invio periodico via email
-  workforce/     MODULO gestione personale: persone, contratti nazionali, stipendi e costo del lavoro
-  consulting/    MODULO consulenza: aziende clienti, offerte con risposta dal link, commesse
+  workforce/     MODULO gestione personale: persone, contratti nazionali, stipendi, costo del lavoro, assenze
+  consulting/    MODULO consulenza: aziende clienti, offerte con risposta dal link, commesse, ore
   marketing/     MODULO iscritti, newsletter, promemoria dei carrelli abbandonati
   integration/   MODULO API pubblica con chiavi, webhook
   marketplace/   MODULO cataloghi per Google e Meta, inserzioni su eBay e Amazon
@@ -315,6 +321,8 @@ Apri http://localhost:4200 e accedi con uno degli account demo:
 | `anna@salone-demo.it` | `Demo-staff-2026` | operatrice del Salone Demo |
 | `admin@negozio-demo.it` | `Demo-admin-2026` | amministratore del Negozio Demo (e-commerce) |
 | `admin@consulenza-demo.it` | `Demo-admin-2026` | amministratore della Consulenza Demo (gestione personale, offerte e commesse) |
+| `elena@consulenza-demo.it` | `Demo-staff-2026` | responsabile di commessa della Consulenza Demo |
+| `davide@consulenza-demo.it` | `Demo-staff-2026` | consulente della Consulenza Demo |
 | `giulia@clienti-demo.example` | `Demo-cliente-2026` | cliente del Salone Demo e del Negozio Demo, dalle pagine per i clienti |
 
 Dopo il login dello staff la pagina **Prenota** usa il salone dell'account. Un cliente senza

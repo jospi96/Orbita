@@ -3,6 +3,7 @@
 
 import { ProjectLineResponse } from '../models/project-line-response';
 export interface ProjectResponse {
+  budgetAlert: boolean;
   clientId: string;
   clientName: string;
   endsOn: string | null;

@@ -15,6 +15,7 @@ export interface OfferResponse {
   id: string;
   internalNote: string | null;
   lines: Array<OfferLineResponse>;
+  managerId: string | null;
   message: string | null;
   number: string;
   projectId: string | null;

@@ -18,5 +18,6 @@ export interface CreateUserRequest {
     | 'ACCOUNTANT'
     | 'HUMAN_RESOURCES'
     | 'PROJECT_LEAD'
+    | 'CONSULTANT'
   >;
 }

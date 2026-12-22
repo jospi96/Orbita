@@ -43,6 +43,7 @@ class OfferServiceImpl implements OfferService {
     private final ConsultantServiceImpl consultants;
     private final ProjectServiceImpl projectService;
     private final ConsultingNumberServiceImpl numbers;
+    private final ConsultingScopeServiceImpl scope;
     private final OfferMailServiceImpl mails;
     private final ActivityLog activities;
     private final Clock clock;
@@ -55,6 +56,7 @@ class OfferServiceImpl implements OfferService {
             ConsultantServiceImpl consultants,
             ProjectServiceImpl projectService,
             ConsultingNumberServiceImpl numbers,
+            ConsultingScopeServiceImpl scope,
             OfferMailServiceImpl mails,
             ActivityLog activities,
             Clock clock) {
@@ -65,6 +67,7 @@ class OfferServiceImpl implements OfferService {
         this.consultants = consultants;
         this.projectService = projectService;
         this.numbers = numbers;
+        this.scope = scope;
         this.mails = mails;
         this.activities = activities;
         this.clock = clock;
@@ -77,14 +80,16 @@ class OfferServiceImpl implements OfferService {
         Map<UUID, UUID> created = projects.findAll().stream()
                 .filter(project -> project.getOfferId() != null)
                 .collect(Collectors.toMap(Project::getOfferId, Project::getId));
+        ConsultingScopeServiceImpl.Scope visible = scope.current();
         return offers.findAllWithLines().stream()
+                .filter(visible::includes)
                 .map(offer -> toResponse(offer, names.get(offer.getClientId()), created.get(offer.getId())))
                 .toList();
     }
 
     @Override
     public OfferResponse get(UUID id) {
-        return toResponse(offers.findById(id).orElseThrow(() -> new ResourceNotFoundException("Offerta", id)));
+        return toResponse(find(id));
     }
 
     @Override
@@ -150,11 +155,19 @@ class OfferServiceImpl implements OfferService {
 
     @Override
     public OfferFile pdf(UUID id) {
-        return mails.pdf(offers.findById(id).orElseThrow(() -> new ResourceNotFoundException("Offerta", id)));
+        return mails.pdf(find(id));
+    }
+
+    private Offer find(UUID id) {
+        return offers.findById(id)
+                .filter(scope.current()::includes)
+                .orElseThrow(() -> new ResourceNotFoundException("Offerta", id));
     }
 
     private Offer lock(UUID id) {
-        return offers.lockById(id).orElseThrow(() -> new ResourceNotFoundException("Offerta", id));
+        return offers.lockById(id)
+                .filter(scope.current()::includes)
+                .orElseThrow(() -> new ResourceNotFoundException("Offerta", id));
     }
 
     private Offer.Content content(OfferRequest request) {
@@ -171,6 +184,8 @@ class OfferServiceImpl implements OfferService {
                 .toList();
         return new Offer.Content(
                 client.getId(),
+                ConsultantServiceImpl.requireId(
+                        people, scope.current().manager(request.managerId()), ConsultingErrorCode.INVALID_OFFER),
                 request.contactName(),
                 request.contactEmail(),
                 request.title(),
@@ -202,6 +217,7 @@ class OfferServiceImpl implements OfferService {
                 o.isExpired(mails.today()),
                 o.getClientId(),
                 clientName,
+                o.getManagerId(),
                 o.getContactName(),
                 o.getContactEmail(),
                 o.getTitle(),

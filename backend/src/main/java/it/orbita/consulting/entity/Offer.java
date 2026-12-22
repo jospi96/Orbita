@@ -45,6 +45,10 @@ public class Offer extends TenantScopedEntity {
     @Column(name = "client_id", nullable = false)
     private UUID clientId;
 
+    /** Chi segue l'offerta: diventa il responsabile della commessa. */
+    @Column(name = "manager_id")
+    private @Nullable UUID managerId;
+
     @Column(name = "contact_name", nullable = false, length = 150)
     private String contactName;
 
@@ -115,6 +119,7 @@ public class Offer extends TenantScopedEntity {
     /** Tutto quello che l'azienda puo' cambiare. */
     public record Content(
             UUID clientId,
+            @Nullable UUID managerId,
             String contactName,
             String contactEmail,
             String title,
@@ -145,6 +150,7 @@ public class Offer extends TenantScopedEntity {
             throw new DomainValidationException("La fine del periodo non puo' precedere l'inizio");
         }
         clientId = content.clientId();
+        managerId = content.managerId();
         contactName = Strings.requireText(content.contactName(), "Referente");
         contactEmail = Strings.requireText(content.contactEmail(), "Email");
         title = Strings.requireText(content.title(), "Oggetto");
@@ -224,6 +230,10 @@ public class Offer extends TenantScopedEntity {
 
     public String getToken() {
         return token;
+    }
+
+    public @Nullable UUID getManagerId() {
+        return managerId;
     }
 
     public UUID getClientId() {

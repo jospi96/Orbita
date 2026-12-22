@@ -324,6 +324,7 @@ class ConsultingIntegrationTest {
     private OfferRequest offerRequest(UUID client, LocalDate validUntil) {
         return new OfferRequest(
                 client,
+                null,
                 "Bruna Neri",
                 "bruna@acme.example",
                 "Nuovo portale",

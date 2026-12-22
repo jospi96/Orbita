@@ -26,6 +26,7 @@ public record OfferResponse(
         boolean expired,
         UUID clientId,
         String clientName,
+        @Nullable UUID managerId,
         String contactName,
         String contactEmail,
         String title,

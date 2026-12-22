@@ -9,7 +9,11 @@ import org.jspecify.annotations.Nullable;
 
 import it.orbita.consulting.model.ProjectStatus;
 
-/** Commessa con chi ci lavora, tariffe e budget. */
+/**
+ * Commessa con chi ci lavora, tariffe e budget.
+ *
+ * @param budgetAlert vero se almeno una riga ha usato quasi tutto il budget
+ */
 public record ProjectResponse(
         UUID id,
         String number,
@@ -25,4 +29,5 @@ public record ProjectResponse(
         @Nullable LocalDate endsOn,
         @Nullable String notes,
         List<ProjectLineResponse> lines,
-        BigDecimal total) {}
+        BigDecimal total,
+        boolean budgetAlert) {}

@@ -52,8 +52,16 @@ public enum Permission {
     PERSONNEL_MANAGE(ModuleCode.PERSONNEL),
     /** Contratti, stipendi, costo del lavoro e contratti nazionali. */
     SALARIES_MANAGE(ModuleCode.PERSONNEL),
+    /** Area personale: le proprie ferie e i propri permessi. */
+    ABSENCES_OWN(ModuleCode.PERSONNEL),
+    /** Approva ore e assenze di chi dipende da se'. */
+    TEAM_APPROVE(ModuleCode.PERSONNEL),
     /** Consulenza: aziende clienti, offerte, commesse e tariffe. Non mostra gli stipendi. */
-    CONSULTING_MANAGE(ModuleCode.CONSULTING);
+    CONSULTING_MANAGE(ModuleCode.CONSULTING),
+    /** Come sopra, ma solo offerte e commesse del proprio gruppo e senza le impostazioni. */
+    CONSULTING_LEAD(ModuleCode.CONSULTING),
+    /** Area personale: le proprie ore sulle commesse. */
+    TIMESHEET_OWN(ModuleCode.CONSULTING);
 
     /** Permessi gia' previsti ma senza ancora una funzione che li controlli: non si propongono nei profili. */
     private static final Set<Permission> NOT_IN_USE =

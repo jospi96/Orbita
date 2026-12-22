@@ -13,6 +13,7 @@ export interface TenantMembershipResponse {
     | 'ACCOUNTANT'
     | 'HUMAN_RESOURCES'
     | 'PROJECT_LEAD'
+    | 'CONSULTANT'
   >;
   tenantId: string;
 }

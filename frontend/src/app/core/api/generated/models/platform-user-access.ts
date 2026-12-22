@@ -15,6 +15,7 @@ export interface PlatformUserAccess {
     | 'ACCOUNTANT'
     | 'HUMAN_RESOURCES'
     | 'PROJECT_LEAD'
+    | 'CONSULTANT'
   >;
   tenantId: string;
   tenantName: string;

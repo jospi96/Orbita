@@ -26,6 +26,12 @@ class ConsultantServiceImpl {
         return employees.directory().stream().collect(Collectors.toMap(EmployeeSummary::id, EmployeeSummary::name));
     }
 
+    /** Lo stesso id, dopo aver controllato che la persona esista. */
+    static @Nullable UUID requireId(Map<UUID, String> names, @Nullable UUID employeeId, ConsultingErrorCode error) {
+        require(names, employeeId, error);
+        return employeeId;
+    }
+
     /** Nome della persona scelta; nullo se non ne e' stata scelta una. */
     static @Nullable String require(Map<UUID, String> names, @Nullable UUID employeeId, ConsultingErrorCode error) {
         if (employeeId == null) {

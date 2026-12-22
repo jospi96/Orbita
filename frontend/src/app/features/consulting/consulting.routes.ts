@@ -5,7 +5,7 @@ export default [
   {
     path: '',
     title: 'Consulenza',
-    canActivate: [permissionGuard('CONSULTING_MANAGE')],
+    canActivate: [permissionGuard('CONSULTING_MANAGE', 'CONSULTING_LEAD')],
     loadComponent: () => import('./consulting-page').then((m) => m.ConsultingPage),
   },
 ] satisfies Routes;

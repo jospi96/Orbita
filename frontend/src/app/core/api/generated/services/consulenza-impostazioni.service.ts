@@ -10,12 +10,17 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { ActivityDto } from '../models/activity-dto';
 import { ConsultantOption } from '../models/consultant-option';
+import { consultingSettingsActivities } from '../fn/consulenza-impostazioni/consulting-settings-activities';
+import { ConsultingSettingsActivities$Params } from '../fn/consulenza-impostazioni/consulting-settings-activities';
 import { consultingSettingsConsultants } from '../fn/consulenza-impostazioni/consulting-settings-consultants';
 import { ConsultingSettingsConsultants$Params } from '../fn/consulenza-impostazioni/consulting-settings-consultants';
 import { ConsultingSettingsDto } from '../models/consulting-settings-dto';
 import { consultingSettingsSettings } from '../fn/consulenza-impostazioni/consulting-settings-settings';
 import { ConsultingSettingsSettings$Params } from '../fn/consulenza-impostazioni/consulting-settings-settings';
+import { consultingSettingsUpdateActivities } from '../fn/consulenza-impostazioni/consulting-settings-update-activities';
+import { ConsultingSettingsUpdateActivities$Params } from '../fn/consulenza-impostazioni/consulting-settings-update-activities';
 import { consultingSettingsUpdateSettings } from '../fn/consulenza-impostazioni/consulting-settings-update-settings';
 import { ConsultingSettingsUpdateSettings$Params } from '../fn/consulenza-impostazioni/consulting-settings-update-settings';
 
@@ -23,6 +28,88 @@ import { ConsultingSettingsUpdateSettings$Params } from '../fn/consulenza-impost
 export class ConsulenzaImpostazioniService extends BaseService {
   constructor(config: ApiConfiguration, http: HttpClient) {
     super(config, http);
+  }
+
+  /** Path part for operation `consultingSettingsActivities()` */
+  static readonly ConsultingSettingsActivitiesPath = '/api/v1/consulting/activities';
+
+  /**
+   * Attivita' interne, che non si fatturano.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `consultingSettingsActivities()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  consultingSettingsActivities$Response(
+    params?: ConsultingSettingsActivities$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Array<ActivityDto>>> {
+    const obs = consultingSettingsActivities(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Attivita' interne, che non si fatturano.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `consultingSettingsActivities$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  consultingSettingsActivities(
+    params?: ConsultingSettingsActivities$Params,
+    context?: HttpContext,
+  ): Observable<Array<ActivityDto>> {
+    const resp = this.consultingSettingsActivities$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<Array<ActivityDto>>): Array<ActivityDto> => r.body),
+    );
+  }
+
+  /** Path part for operation `consultingSettingsUpdateActivities()` */
+  static readonly ConsultingSettingsUpdateActivitiesPath = '/api/v1/consulting/activities';
+
+  /**
+   * Salva le attivita' interne.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `consultingSettingsUpdateActivities()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  consultingSettingsUpdateActivities$Response(
+    params: ConsultingSettingsUpdateActivities$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Array<ActivityDto>>> {
+    const obs = consultingSettingsUpdateActivities(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Salva le attivita' interne.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `consultingSettingsUpdateActivities$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  consultingSettingsUpdateActivities(
+    params: ConsultingSettingsUpdateActivities$Params,
+    context?: HttpContext,
+  ): Observable<Array<ActivityDto>> {
+    const resp = this.consultingSettingsUpdateActivities$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<Array<ActivityDto>>): Array<ActivityDto> => r.body),
+    );
   }
 
   /** Path part for operation `consultingSettingsConsultants()` */

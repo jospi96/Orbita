@@ -13,7 +13,12 @@ public enum ConsultingErrorCode implements ErrorCode {
     OFFER_CHANGED(HttpStatus.CONFLICT),
     OFFER_EXPIRED(HttpStatus.UNPROCESSABLE_CONTENT),
     INVALID_PROJECT(HttpStatus.UNPROCESSABLE_CONTENT),
-    PROJECT_CLOSED(HttpStatus.CONFLICT);
+    PROJECT_CLOSED(HttpStatus.CONFLICT),
+    PROJECT_LINE_USED(HttpStatus.CONFLICT),
+    OUT_OF_GROUP(HttpStatus.UNPROCESSABLE_CONTENT),
+    DUPLICATE_ACTIVITY(HttpStatus.CONFLICT),
+    TIMESHEET_STATE(HttpStatus.CONFLICT),
+    INVALID_HOURS(HttpStatus.UNPROCESSABLE_CONTENT);
 
     private final HttpStatus status;
 

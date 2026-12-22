@@ -70,7 +70,12 @@ import { ProjectEditor } from './project-editor';
                   <td>{{ p.title }}</td>
                   <td>{{ people(p) }}</td>
                   <td>{{ p.endsOn ? date(p.endsOn) : '' }}</td>
-                  <td class="num">{{ money(p.total) }}</td>
+                  <td class="num">
+                    @if (p.budgetAlert) {
+                      <span class="badge badge--warning">In esaurimento</span>
+                    }
+                    {{ money(p.total) }}
+                  </td>
                   <td class="actions">
                     <button
                       class="btn btn--ghost btn--small"

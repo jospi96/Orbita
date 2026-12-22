@@ -16,12 +16,14 @@ import org.jspecify.annotations.Nullable;
 /**
  * Offerta da scrivere.
  *
+ * @param managerId chi segue l'offerta e sara' responsabile della commessa
  * @param message testo per il cliente, nell'email e nel PDF
  * @param terms condizioni in fondo all'offerta
  * @param internalNote nota che il cliente non vede
  */
 public record OfferRequest(
         @NotNull UUID clientId,
+        @Nullable UUID managerId,
         @NotBlank @Size(max = 150) String contactName,
         @NotBlank @Email @Size(max = 254) String contactEmail,
         @NotBlank @Size(max = 200) String title,

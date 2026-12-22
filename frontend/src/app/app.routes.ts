@@ -58,6 +58,11 @@ export const routes: Routes = [
       },
       { path: 'personale', loadChildren: () => import('@features/personnel/personnel.routes') },
       { path: 'consulenza', loadChildren: () => import('@features/consulting/consulting.routes') },
+      { path: 'area', loadChildren: () => import('@features/workday/area.routes') },
+      {
+        path: 'approvazioni',
+        loadChildren: () => import('@features/workday/approvals.routes'),
+      },
       { path: 'assistenza', loadChildren: () => import('@features/support/support.routes') },
       { path: 'gestione', loadChildren: () => import('@features/salon-admin/salon-admin.routes') },
       { path: 'utenti', loadChildren: () => import('@features/users/users.routes') },

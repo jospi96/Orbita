@@ -38,7 +38,10 @@ public enum SystemRole {
             Permission.QUOTES_MANAGE,
             Permission.DISCOUNTS_MANAGE,
             Permission.PERSONNEL_MANAGE,
-            Permission.CONSULTING_MANAGE)),
+            Permission.ABSENCES_OWN,
+            Permission.TEAM_APPROVE,
+            Permission.CONSULTING_MANAGE,
+            Permission.TIMESHEET_OWN)),
     OPERATOR(EnumSet.of(
             Permission.AGENDA_EDIT_OWN,
             Permission.ABSENCES_REQUEST,
@@ -68,9 +71,16 @@ public enum SystemRole {
     /** Fatture, corrispettivi e report. */
     ACCOUNTANT(EnumSet.of(Permission.INVOICES_MANAGE, Permission.INVOICES_READ, Permission.REPORTS_VIEW)),
     /** Persone, contratti e stipendi. */
-    HUMAN_RESOURCES(EnumSet.of(Permission.PERSONNEL_MANAGE, Permission.SALARIES_MANAGE)),
-    /** Clienti, offerte e commesse: vede le tariffe, non gli stipendi. */
-    PROJECT_LEAD(EnumSet.of(Permission.CONSULTING_MANAGE));
+    HUMAN_RESOURCES(EnumSet.of(
+            Permission.PERSONNEL_MANAGE,
+            Permission.SALARIES_MANAGE,
+            Permission.ABSENCES_OWN,
+            Permission.TIMESHEET_OWN)),
+    /** Offerte, commesse e approvazioni del proprio gruppo: vede le tariffe, non gli stipendi. */
+    PROJECT_LEAD(EnumSet.of(
+            Permission.CONSULTING_LEAD, Permission.TEAM_APPROVE, Permission.ABSENCES_OWN, Permission.TIMESHEET_OWN)),
+    /** Solo la propria area: ore, ferie e permessi. */
+    CONSULTANT(EnumSet.of(Permission.ABSENCES_OWN, Permission.TIMESHEET_OWN));
 
     private final Set<Permission> permissions;
 
