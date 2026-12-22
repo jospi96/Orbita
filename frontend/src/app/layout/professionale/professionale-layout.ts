@@ -7,7 +7,6 @@ import {
   Router,
   RouterLink,
   RouterLinkActive,
-  RouterOutlet,
 } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { AuthSession } from '@core/auth/auth-session';
@@ -19,6 +18,7 @@ import {
 } from '@core/auth/home-path';
 import { ThemeService } from '@core/theme/theme.service';
 import { LayoutRouteData } from '@layout/layout-route-data';
+import { CompanyOutlet } from '@layout/company-outlet';
 import { TenantSwitcher } from '@shared/components/tenant-switcher/tenant-switcher';
 import { Icon, IconName } from '@shared/ui/icon/icon';
 
@@ -35,7 +35,7 @@ interface NavLink {
  */
 @Component({
   selector: 'app-professionale-layout',
-  imports: [NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, TenantSwitcher, Icon],
+  imports: [NgTemplateOutlet, CompanyOutlet, RouterLink, RouterLinkActive, TenantSwitcher, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'menuOpen.set(false)' },
   templateUrl: './professionale-layout.html',

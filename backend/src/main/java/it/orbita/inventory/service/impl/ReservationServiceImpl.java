@@ -224,7 +224,7 @@ class ReservationServiceImpl implements ReservationService {
         List<ReservationLine> lines = new ArrayList<>();
         int missing = quantity;
         for (Warehouse warehouse : online) {
-            int take = Math.min(Math.max(snapshot.free(warehouse.getId()), 0), missing);
+            int take = Math.min(Math.max(snapshot.sellable(warehouse.getId()), 0), missing);
             if (take > 0) {
                 lines.add(new ReservationLine(variantId, warehouse.getId(), take));
                 missing -= take;

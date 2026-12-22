@@ -5,6 +5,7 @@ export default [
   {
     path: '',
     title: 'Utenti e profili',
+    data: { platform: true },
     canActivate: [permissionGuard('USERS_MANAGE')],
     loadComponent: () => import('./users-page').then((m) => m.UsersPage),
   },

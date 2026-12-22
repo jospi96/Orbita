@@ -60,6 +60,7 @@ class QuoteServiceImpl implements QuoteService {
     private final QuoteRepository quotes;
     private final StorefrontRepository storefronts;
     private final ShopSettingsRepository settings;
+    private final ShopNumberServiceImpl numbers;
     private final VariantLookupService variants;
     private final StockService stock;
     private final ShopSupportServiceImpl support;
@@ -71,6 +72,7 @@ class QuoteServiceImpl implements QuoteService {
             QuoteRepository quotes,
             StorefrontRepository storefronts,
             ShopSettingsRepository settings,
+            ShopNumberServiceImpl numbers,
             VariantLookupService variants,
             StockService stock,
             ShopSupportServiceImpl support,
@@ -80,6 +82,7 @@ class QuoteServiceImpl implements QuoteService {
         this.quotes = quotes;
         this.storefronts = storefronts;
         this.settings = settings;
+        this.numbers = numbers;
         this.variants = variants;
         this.stock = stock;
         this.support = support;
@@ -109,9 +112,7 @@ class QuoteServiceImpl implements QuoteService {
     @Transactional
     public QuoteResponse create(QuoteRequest request) {
         Quote.Content content = content(request);
-        ShopSettings current = current();
-        String number = current.nextQuoteNumber();
-        settings.save(current);
+        String number = numbers.nextQuote();
         activities.record("QUOTE_CREATED", "Preventivo " + number + " creato");
         return toResponse(
                 quotes.save(new Quote(number, OrderPlacementServiceImpl.randomToken(), content, clock.instant())));

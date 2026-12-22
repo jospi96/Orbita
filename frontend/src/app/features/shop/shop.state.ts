@@ -1,9 +1,16 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ShopCart, ShopPrice, ShopStorefrontResponse } from '@core/api/generated/models';
 import { NegozioOnlineService } from '@core/api/generated/services';
-import { problemMessage } from '@core/errors/problem-message';
+import { problemCode, problemMessage } from '@core/errors/problem-message';
 import { TenantStore } from '@core/tenant/tenant.store';
 import { Observable, of, switchMap, tap } from 'rxjs';
+import {
+  SHOP_PAYMENTS_EN,
+  SHOP_PROBLEMS_EN,
+  SHOP_PROBLEM_EN,
+  SHOP_TEXTS_EN,
+  ShopText,
+} from './shop-texts';
 
 const LANGUAGE_KEY = 'orbita.shop.language';
 const CURRENCY_KEY = 'orbita.shop.currency';
@@ -44,7 +51,7 @@ export class ShopState {
           this.tenants.set(storefront.tenantId);
           this.loadCart();
         },
-        error: (e: unknown) => this.error.set(problemMessage(e)),
+        error: (e: unknown) => this.error.set(this.problem(e)),
       });
   }
 
@@ -96,11 +103,38 @@ export class ShopState {
     this.cart.set(null);
   }
 
+  /** Testo fisso del negozio nella lingua scelta; `{0}`, `{1}`... sono i valori da inserire. */
+  t(text: ShopText, ...values: (string | number | null | undefined)[]): string {
+    const translated = this.italian() ? text : SHOP_TEXTS_EN[text];
+    return translated.replace(/\{(\d)\}/g, (_, i: string) => String(values[Number(i)] ?? ''));
+  }
+
+  /** Errore da mostrare al cliente: il server li scrive in italiano, i piu' comuni si traducono. */
+  problem(error: unknown): string {
+    if (this.italian()) {
+      return problemMessage(error);
+    }
+    return SHOP_PROBLEMS_EN[problemCode(error) ?? ''] ?? SHOP_PROBLEM_EN;
+  }
+
+  paymentName(code: string, name: string): string {
+    return (this.italian() ? null : SHOP_PAYMENTS_EN[code]?.name) ?? name;
+  }
+
+  paymentDescription(code: string, description: string): string {
+    return (this.italian() ? null : SHOP_PAYMENTS_EN[code]?.description) ?? description;
+  }
+
+  private italian(): boolean {
+    return (this.language() ?? 'it') === 'it';
+  }
+
   /** "12,90 €" nella lingua del negozio. */
   format(price: ShopPrice): string {
     return new Intl.NumberFormat(this.language() ?? 'it', {
       style: 'currency',
       currency: price.currency,
+      useGrouping: true,
     }).format(price.amount);
   }
 

@@ -6,10 +6,10 @@ import { ShopState } from './shop.state';
 @Component({
   selector: 'app-shop-cart-recover',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<p role="status">Riapro il tuo carrello…</p>`,
+  template: `<p role="status">{{ shop.t('Riapro il tuo carrello…') }}</p>`,
 })
 export class ShopCartRecoverPage implements OnInit {
-  private readonly shop = inject(ShopState);
+  protected readonly shop = inject(ShopState);
   private readonly router = inject(Router);
 
   readonly token = input.required<string>();

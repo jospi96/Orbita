@@ -24,4 +24,7 @@ public interface CustomerService {
 
     /** Registra un no-show e blocca la prenotazione online alla soglia indicata. */
     void recordNoShow(UUID customerId, int blockThreshold);
+
+    /** Riapre la prenotazione online a un cliente bloccato e azzera le sue assenze. */
+    CustomerResponse unblockOnlineBooking(UUID customerId);
 }

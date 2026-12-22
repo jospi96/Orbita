@@ -7,8 +7,8 @@ import org.jspecify.annotations.Nullable;
 import it.orbita.notification.model.NotificationTemplate;
 
 /**
- * Messaggio pronto per l'invio su un canale. {@code subject} e {@code body} ci sono solo nei messaggi
- * diretti; per gli altri il testo dipende dal modello.
+ * Messaggio pronto per l'invio su un canale. {@code subject} e {@code body} contengono il testo
+ * finito, sia dei messaggi diretti sia degli avvisi sugli appuntamenti.
  */
 public record OutgoingMessage(
         UUID notificationId,

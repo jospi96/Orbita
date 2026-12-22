@@ -18,10 +18,13 @@ import it.orbita.agenda.dao.OperatorRepository;
 import it.orbita.agenda.dao.SkillRepository;
 import it.orbita.agenda.dao.WorkShiftRepository;
 import it.orbita.agenda.dto.CreateOperatorRequest;
+import it.orbita.agenda.dto.UpdateOperatorRequest;
 import it.orbita.agenda.dto.WorkShiftRequest;
 import it.orbita.agenda.entity.Operator;
 import it.orbita.agenda.entity.Skill;
+import it.orbita.agenda.entity.WorkShift;
 import it.orbita.agenda.mapper.StaffMapper;
+import it.orbita.identity.service.UserService;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.support.TestEntities;
@@ -43,6 +46,9 @@ class StaffServiceImplTest {
     @Mock
     WorkShiftRepository shifts;
 
+    @Mock
+    UserService users;
+
     private StaffServiceImpl staff;
     private final UUID location = UUID.randomUUID();
     private final UUID category = UUID.randomUUID();
@@ -50,7 +56,7 @@ class StaffServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        staff = new StaffServiceImpl(operators, skills, shifts, Mappers.getMapper(StaffMapper.class));
+        staff = new StaffServiceImpl(operators, skills, shifts, users, Mappers.getMapper(StaffMapper.class));
         anna = TestEntities.withRandomId(new Operator("Anna", 1, Set.of(location)));
     }
 
@@ -109,5 +115,25 @@ class StaffServiceImplTest {
 
         assertThat(response.operatorId()).isEqualTo(anna.getId());
         assertThat(response.dayOfWeek()).isEqualTo(DayOfWeek.MONDAY);
+    }
+
+    @Test
+    void anAccountOutsideTheCompanyCannotBeLinked() {
+        when(operators.findById(anna.getId())).thenReturn(Optional.of(anna));
+        when(users.listMembers()).thenReturn(List.of());
+        var request = new UpdateOperatorRequest("Anna", 1, true, true, Set.of(location), null, UUID.randomUUID());
+
+        assertThatThrownBy(() -> staff.updateOperator(anna.getId(), request)).hasMessageContaining("non fa parte");
+    }
+
+    @Test
+    void overlappingShiftsOfTheSameDayAreRefused() {
+        when(operators.findById(anna.getId())).thenReturn(Optional.of(anna));
+        when(shifts.findByOperatorIdAndLocationIdAndDayOfWeek(anna.getId(), location, DayOfWeek.MONDAY))
+                .thenReturn(List.of(new WorkShift(
+                        anna.getId(), location, DayOfWeek.MONDAY, LocalTime.of(9, 0), LocalTime.of(13, 0))));
+        var request = new WorkShiftRequest(location, DayOfWeek.MONDAY, LocalTime.of(12, 0), LocalTime.of(18, 0));
+
+        assertThatThrownBy(() -> staff.addWeeklyShift(anna.getId(), request)).hasMessageContaining("si sovrappone");
     }
 }

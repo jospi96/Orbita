@@ -22,8 +22,8 @@ import it.orbita.shared.web.ProblemWriter;
  *
  * <ul>
  *   <li>Staff: il tenant e' quello del token. Un header {@code X-Tenant-ID} diverso viene rifiutato.
- *   <li>Super admin: puo' scegliere qualsiasi tenant con l'header; senza header lavora sulla
- *       piattaforma (tenant radice).
+ *   <li>Super admin: puo' scegliere qualsiasi tenant con l'header; senza header usa solo le API della
+ *       piattaforma, perche' sul tenant radice vedrebbe insieme i dati di tutti e scriverebbe senza azienda.
  *   <li>Richieste anonime (prenotazione online): il tenant arriva dall'header, che e' obbligatorio
  *       tranne che per {@code /api/v1/auth}. Senza questo controllo una richiesta anonima senza
  *       header finirebbe sul tenant radice, che vede i dati di tutti.
@@ -95,7 +95,7 @@ public class TenantFilter extends OncePerRequestFilter {
     private Optional<UUID> chooseTenant(HttpServletRequest request, HttpServletResponse response, Optional<UUID> header)
             throws IOException {
         if (CurrentUser.isSuperAdmin()) {
-            return header.or(CurrentUser::tokenTenant);
+            return tenantOfSuperAdmin(request, response, header);
         }
         if (CurrentUser.id().isPresent()) {
             Optional<UUID> tenant = CurrentUser.tokenTenant();
@@ -119,6 +119,19 @@ public class TenantFilter extends OncePerRequestFilter {
                     isShop(request)
                             ? "Nessun negozio per questo indirizzo"
                             : "Indicare il salone con l'header " + HEADER);
+            return null;
+        }
+        return tenant;
+    }
+
+    private Optional<UUID> tenantOfSuperAdmin(
+            HttpServletRequest request, HttpServletResponse response, Optional<UUID> header) throws IOException {
+        Optional<UUID> tenant = header.or(CurrentUser::tokenTenant);
+        if (tenant.isEmpty() && isShop(request)) {
+            return tenantOfShopDomain(request);
+        }
+        if (tenant.isEmpty() && !isTenantless(request)) {
+            problems.write(response, CommonErrorCode.TENANT_REQUIRED, "Scegli prima l'azienda su cui lavorare");
             return null;
         }
         return tenant;

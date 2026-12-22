@@ -132,7 +132,7 @@ export function lineTotal(line: QuoteLineForm): number {
                 [name]="'vatRate' + i"
                 type="number"
                 min="0"
-                max="100"
+                max="30"
                 step="0.01"
                 required
                 [(ngModel)]="line.vatRate"

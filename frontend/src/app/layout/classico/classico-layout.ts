@@ -6,7 +6,6 @@ import {
   Router,
   RouterLink,
   RouterLinkActive,
-  RouterOutlet,
 } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { AuthSession } from '@core/auth/auth-session';
@@ -17,6 +16,7 @@ import {
 } from '@core/auth/home-path';
 import { ThemeService } from '@core/theme/theme.service';
 import { LayoutRouteData } from '@layout/layout-route-data';
+import { CompanyOutlet } from '@layout/company-outlet';
 import { TenantSwitcher } from '@shared/components/tenant-switcher/tenant-switcher';
 
 /**
@@ -25,7 +25,7 @@ import { TenantSwitcher } from '@shared/components/tenant-switcher/tenant-switch
  */
 @Component({
   selector: 'app-classico-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TenantSwitcher],
+  imports: [CompanyOutlet, RouterLink, RouterLinkActive, TenantSwitcher],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './classico-layout.html',
   styleUrl: './classico-layout.scss',

@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ContactPreferences } from '@core/api/generated/models';
 import { NegozioOnlineNewsletterService } from '@core/api/generated/services';
-import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { ShopState } from './shop.state';
 
@@ -14,36 +13,42 @@ import { ShopState } from './shop.state';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="card stack box">
-      <h1>{{ confirm() ? 'Iscrizione alla newsletter' : 'Le email che ricevi' }}</h1>
+      <h1>
+        {{ confirm() ? shop.t('Iscrizione alla newsletter') : shop.t('Le email che ricevi') }}
+      </h1>
       @if (error(); as message) {
         <app-alert>{{ message }}</app-alert>
       }
       @if (preferences(); as p) {
         @if (confirm() && p.newsletter === 'SUBSCRIBED') {
-          <app-alert tone="success">Iscrizione confermata: grazie!</app-alert>
+          <app-alert tone="success">{{ shop.t('Iscrizione confermata: grazie!') }}</app-alert>
         }
-        <p class="muted">Preferenze di {{ p.email }}</p>
+        <p class="muted">{{ shop.t('Preferenze di {0}', p.email) }}</p>
         <form class="stack" (ngSubmit)="save()">
           <label class="check"
-            ><input name="newsletter" type="checkbox" [(ngModel)]="newsletter" /> Newsletter con
-            novità e offerte</label
+            ><input name="newsletter" type="checkbox" [(ngModel)]="newsletter" />
+            {{ shop.t('Newsletter con novità e offerte') }}</label
           >
           <label class="check"
-            ><input name="cart" type="checkbox" [(ngModel)]="cartReminders" /> Promemoria se lascio
-            un carrello a metà</label
+            ><input name="cart" type="checkbox" [(ngModel)]="cartReminders" />
+            {{ shop.t('Promemoria se lascio un carrello a metà') }}</label
           >
           @if (saved()) {
-            <app-alert tone="success">Preferenze salvate.</app-alert>
+            <app-alert tone="success">{{ shop.t('Preferenze salvate.') }}</app-alert>
           }
           <div class="actions">
-            <button class="btn btn--primary" type="submit" [disabled]="busy()">Salva</button>
+            <button class="btn btn--primary" type="submit" [disabled]="busy()">
+              {{ shop.t('Salva') }}
+            </button>
             <button class="btn btn--ghost" type="button" [disabled]="busy()" (click)="none()">
-              Non voglio più email
+              {{ shop.t('Non voglio più email') }}
             </button>
           </div>
         </form>
       }
-      <p><a [routerLink]="[shop.base]">Vai al negozio</a></p>
+      <p>
+        <a [routerLink]="[shop.base]">{{ shop.t('Vai al negozio') }}</a>
+      </p>
     </div>
   `,
   styles: `
@@ -75,7 +80,7 @@ export class ShopPreferencesPage implements OnInit {
       : this.api.publicNewsletterPreferences({ token });
     request.subscribe({
       next: (preferences) => this.show(preferences),
-      error: () => this.error.set('Questo link non è più valido.'),
+      error: () => this.error.set(this.shop.t('Questo link non è più valido.')),
     });
   }
 
@@ -102,7 +107,7 @@ export class ShopPreferencesPage implements OnInit {
         },
         error: (e: unknown) => {
           this.busy.set(false);
-          this.error.set(problemMessage(e));
+          this.error.set(this.shop.problem(e));
         },
       });
   }

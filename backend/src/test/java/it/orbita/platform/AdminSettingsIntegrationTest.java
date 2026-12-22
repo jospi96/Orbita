@@ -214,4 +214,15 @@ class AdminSettingsIntegrationTest {
                  "fontFamily":"Inter","radiusPx":12,"logoId":%s,"faviconId":null,"coverId":null}
                 """.formatted(primary, logoId == null ? "null" : "\"" + logoId + "\"");
     }
+
+    @Test
+    void theSuperAdminMustChooseACompanyBeforeWorkingOnItsData() throws Exception {
+        mvc.perform(get("/api/v1/agenda/skills").with(TestTokens.superAdmin()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("TENANT_REQUIRED"));
+        mvc.perform(get("/api/v1/agenda/skills")
+                        .header(TenantFilter.HEADER, salon)
+                        .with(TestTokens.superAdmin()))
+                .andExpect(status().isOk());
+    }
 }

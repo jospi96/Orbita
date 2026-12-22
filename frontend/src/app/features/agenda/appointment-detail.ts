@@ -11,7 +11,11 @@ import {
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { AgendaEntryResponse, OperatorResponse } from '@core/api/generated/models';
-import { AgendaAppuntamentiService, AgendaPrenotazioneService } from '@core/api/generated/services';
+import {
+  AgendaAppuntamentiService,
+  AgendaPrenotazioneService,
+  ClientiService,
+} from '@core/api/generated/services';
 import { AuthSession } from '@core/auth/auth-session';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
@@ -44,6 +48,7 @@ const CHANNEL_LABELS: Record<AgendaEntryResponse['channel'], string> = {
 export class AppointmentDetail {
   private readonly api = inject(AgendaAppuntamentiService);
   private readonly bookingApi = inject(AgendaPrenotazioneService);
+  private readonly customersApi = inject(ClientiService);
   private readonly session = inject(AuthSession);
 
   readonly entry = input.required<AgendaEntryResponse>();
@@ -54,6 +59,7 @@ export class AppointmentDetail {
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly channelLabels = CHANNEL_LABELS;
   protected readonly canForce = this.session.can('BOOKING_FORCE');
+  protected readonly canUnblock = this.session.can('AGENDA_EDIT_ALL');
   private readonly canEdit = this.session.canAny(['AGENDA_EDIT_ALL', 'AGENDA_EDIT_OWN']);
 
   protected readonly active = computed(() =>
@@ -81,6 +87,10 @@ export class AppointmentDetail {
   protected readonly operatorName = computed(
     () => this.operators().find((o) => o.id === this.entry().operatorId)?.displayName ?? '',
   );
+
+  /** Sbloccato adesso: l'elenco dell'agenda lo sapra' alla prossima lettura. */
+  protected readonly unblocked = signal(false);
+  protected readonly blocked = computed(() => this.entry().customerBlocked && !this.unblocked());
 
   protected readonly mode = signal<'view' | 'reject' | 'move'>('view');
   protected readonly busy = signal(false);
@@ -138,6 +148,21 @@ export class AppointmentDetail {
 
   protected noShow(): void {
     this.run(this.api.appointmentNoShow({ id: this.entry().id }));
+  }
+
+  protected unblock(): void {
+    this.busy.set(true);
+    this.error.set(null);
+    this.customersApi.customerUnblock({ id: this.entry().customerId }).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.unblocked.set(true);
+      },
+      error: (e: unknown) => {
+        this.busy.set(false);
+        this.error.set(problemMessage(e));
+      },
+    });
   }
 
   protected reject(): void {

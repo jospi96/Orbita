@@ -21,23 +21,33 @@ import { ShopState } from './shop.state';
     @if (reviews().length) {
       <section id="recensioni">
         <div class="head">
-          <h2>Recensioni</h2>
+          <h2>{{ shop.t('Recensioni') }}</h2>
           @if (rating(); as r) {
-            <app-stars [rating]="r" />
+            <app-stars [rating]="r" [outOf]="shop.t('stelle su 5')" />
             <span
-              ><strong>{{ r.toLocaleString(shop.language() ?? 'it') }}</strong> su 5 · {{ total() }}
-              {{ total() === 1 ? 'recensione' : 'recensioni' }}</span
+              ><strong>{{ r.toLocaleString(shop.language() ?? 'it') }}</strong>
+              {{
+                shop.t(
+                  'su 5 · {0} {1}',
+                  total(),
+                  total() === 1 ? shop.t('recensione') : shop.t('recensioni')
+                )
+              }}</span
             >
           }
         </div>
         <p class="muted">
-          Può scrivere una recensione solo chi ha comprato il prodotto in questo negozio.
+          {{
+            shop.t(
+              'Può scrivere una recensione solo chi ha comprato il prodotto in questo negozio.'
+            )
+          }}
         </p>
         <div class="list">
           @for (r of reviews(); track $index) {
             <article>
               <div class="line">
-                <app-stars [rating]="r.rating" />
+                <app-stars [rating]="r.rating" [outOf]="shop.t('stelle su 5')" />
                 @if (r.title) {
                   <strong>{{ r.title }}</strong>
                 }
@@ -48,7 +58,7 @@ import { ShopState } from './shop.state';
               <footer class="muted">{{ r.author }} · {{ date(r.publishedAt) }}</footer>
               @if (r.reply) {
                 <div class="reply">
-                  <strong>Risposta di {{ shop.storefront()?.name }}</strong>
+                  <strong>{{ shop.t('Risposta di {0}', shop.storefront()?.name) }}</strong>
                   <p>{{ r.reply }}</p>
                 </div>
               }
@@ -57,7 +67,7 @@ import { ShopState } from './shop.state';
         </div>
         @if (reviews().length < total()) {
           <button class="btn btn--ghost" type="button" [disabled]="busy()" (click)="more()">
-            Mostra altre recensioni
+            {{ shop.t('Mostra altre recensioni') }}
           </button>
         }
       </section>

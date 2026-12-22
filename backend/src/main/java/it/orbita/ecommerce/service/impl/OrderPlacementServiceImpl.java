@@ -13,7 +13,6 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
-import it.orbita.ecommerce.dao.ShopSettingsRepository;
 import it.orbita.ecommerce.dto.AddressDto;
 import it.orbita.ecommerce.dto.InvoiceRequest;
 import it.orbita.ecommerce.dto.PlaceOrderRequest;
@@ -21,7 +20,6 @@ import it.orbita.ecommerce.entity.InvoiceDetails;
 import it.orbita.ecommerce.entity.OrderAddress;
 import it.orbita.ecommerce.entity.OrderCustomer;
 import it.orbita.ecommerce.entity.ShopOrder;
-import it.orbita.ecommerce.entity.ShopSettings;
 import it.orbita.ecommerce.entity.Storefront;
 import it.orbita.ecommerce.event.OrderPlaced;
 import it.orbita.ecommerce.exception.EcommerceErrorCode;
@@ -32,6 +30,7 @@ import it.orbita.ecommerce.payment.PaymentStart;
 import it.orbita.inventory.service.ReservationService;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.tenancy.TenantContext;
+import it.orbita.shared.util.PostalAddresses;
 import it.orbita.shared.util.Strings;
 import it.orbita.shared.util.TaxIds;
 
@@ -47,7 +46,7 @@ class OrderPlacementServiceImpl {
 
     private final CheckoutPricingServiceImpl pricing;
     private final ReservationService reservations;
-    private final ShopSettingsRepository settings;
+    private final ShopNumberServiceImpl numbers;
     private final SpecialOrderRequestServiceImpl specialOrders;
     private final ShopMessageServiceImpl messages;
     private final ApplicationEventPublisher events;
@@ -55,24 +54,24 @@ class OrderPlacementServiceImpl {
     OrderPlacementServiceImpl(
             CheckoutPricingServiceImpl pricing,
             ReservationService reservations,
-            ShopSettingsRepository settings,
+            ShopNumberServiceImpl numbers,
             SpecialOrderRequestServiceImpl specialOrders,
             ShopMessageServiceImpl messages,
             ApplicationEventPublisher events) {
         this.pricing = pricing;
         this.reservations = reservations;
-        this.settings = settings;
+        this.numbers = numbers;
         this.specialOrders = specialOrders;
         this.messages = messages;
         this.events = events;
     }
 
-    /** Numero progressivo e link segreto di un ordine nuovo. */
+    /**
+     * Numero progressivo e link segreto di un ordine nuovo. Va chiesto prima di toccare la merce: chi
+     * arriva insieme si mette in fila qui e i blocchi si prendono sempre nello stesso ordine.
+     */
     ShopOrder.OrderHeader header(UUID storefrontId, String currency, String language, Instant now) {
-        ShopSettings current = settings.findFirstByOrderByCreatedAtAsc().orElseGet(ShopSettings::new);
-        String number = current.nextOrderNumber();
-        settings.save(current);
-        return new ShopOrder.OrderHeader(number, randomToken(), storefrontId, currency, language, now);
+        return new ShopOrder.OrderHeader(numbers.nextOrder(), randomToken(), storefrontId, currency, language, now);
     }
 
     static OrderCustomer customer(PlaceOrderRequest request) {
@@ -95,6 +94,30 @@ class OrderPlacementServiceImpl {
             throw new BusinessRuleException(EcommerceErrorCode.INVALID_ADDRESS, "Manca l'indirizzo di spedizione");
         }
         return request.deliveryMethod();
+    }
+
+    /** CAP e provincia sbagliati finirebbero sul pacco e in fattura: il cliente li corregge subito. */
+    static void requireValidAddresses(DeliveryMethod method, PlaceOrderRequest request) {
+        if (method == DeliveryMethod.SHIPPING) {
+            requireValid(request.shippingAddress());
+        }
+        if (request.invoice() != null) {
+            requireValid(request.invoice().address());
+        }
+    }
+
+    private static void requireValid(@Nullable AddressDto address) {
+        if (address == null) {
+            return;
+        }
+        if (!PostalAddresses.isPostalCode(address.country(), address.postalCode())) {
+            throw new BusinessRuleException(EcommerceErrorCode.INVALID_ADDRESS, "Il CAP non e' valido: controllalo");
+        }
+        String province = Strings.trimToNull(address.province());
+        if (address.country().equals("IT") && province != null && !PostalAddresses.isItalianProvince(province)) {
+            throw new BusinessRuleException(
+                    EcommerceErrorCode.INVALID_ADDRESS, "La provincia non e' valida: scrivi la sigla, per esempio MI");
+        }
     }
 
     /** Paese di destinazione: i prodotti virtuali seguono l'indirizzo di fatturazione, se c'e'. */
@@ -245,11 +268,13 @@ class OrderPlacementServiceImpl {
     }
 
     static OrderAddress toAddress(AddressDto address) {
+        String province = Strings.trimToNull(address.province());
+        boolean italian = address.country().equals("IT");
         return new OrderAddress(
                 address.line().trim(),
                 address.postalCode().trim(),
                 address.city().trim(),
-                Strings.trimToNull(address.province()),
+                italian ? upper(province) : province,
                 address.country());
     }
 

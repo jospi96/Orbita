@@ -37,7 +37,8 @@ import it.orbita.shared.util.Strings;
 @Table(name = "product")
 public class Product extends TenantScopedEntity {
 
-    private static final BigDecimal MAX_VAT = new BigDecimal("100");
+    /** L'aliquota piu' alta in Europa e' il 27%: oltre e' quasi certo un errore di battitura. */
+    private static final BigDecimal MAX_VAT = new BigDecimal("30");
 
     @Column(nullable = false, length = 64)
     private String code;
@@ -177,7 +178,7 @@ public class Product extends TenantScopedEntity {
     private void setVatRate(BigDecimal vatRate) {
         Objects.requireNonNull(vatRate, "vatRate");
         if (vatRate.signum() < 0 || vatRate.compareTo(MAX_VAT) > 0) {
-            throw new DomainValidationException("Aliquota IVA non valida: " + vatRate);
+            throw new DomainValidationException("Aliquota IVA non valida, il massimo e' 30%: " + vatRate);
         }
         this.vatRate = vatRate;
     }

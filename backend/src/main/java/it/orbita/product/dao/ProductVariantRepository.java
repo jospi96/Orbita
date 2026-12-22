@@ -3,6 +3,7 @@ package it.orbita.product.dao;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
@@ -30,6 +31,14 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
             @Param("pattern") String pattern,
             @Param("productIds") Collection<UUID> productIds,
             Pageable pageable);
+
+    /** Valori degli attributi usati dalle varianti attive dei prodotti in vendita online. */
+    @Query("""
+            select distinct value from ProductVariant v join v.valueIds value, Product p
+            where p.id = v.productId and v.active = true
+              and p.status = it.orbita.product.model.ProductStatus.PUBLISHED
+            """)
+    Set<UUID> publishedValueIds();
 
     @Query("select count(v) > 0 from ProductVariant v where :valueId member of v.valueIds")
     boolean usesValue(@Param("valueId") UUID valueId);

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 import it.orbita.agenda.event.AppointmentBooked;
 import it.orbita.agenda.event.AppointmentCancelled;
 import it.orbita.agenda.event.AppointmentRejected;
+import it.orbita.agenda.event.AppointmentRescheduled;
 import it.orbita.notification.service.NotificationService;
 
 /** Trasforma gli eventi dell'agenda in notifiche programmate (sezione "Notifiche" dell'analisi). */
@@ -21,6 +22,11 @@ class AgendaNotificationListener {
     @ApplicationModuleListener
     void on(AppointmentBooked event) {
         notifications.scheduleForBooking(event);
+    }
+
+    @ApplicationModuleListener
+    void on(AppointmentRescheduled event) {
+        notifications.handleReschedule(event);
     }
 
     @ApplicationModuleListener

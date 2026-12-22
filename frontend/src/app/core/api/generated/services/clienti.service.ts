@@ -13,6 +13,8 @@ import { StrictHttpResponse } from '../strict-http-response';
 import { customerIdentify } from '../fn/clienti/customer-identify';
 import { CustomerIdentify$Params } from '../fn/clienti/customer-identify';
 import { CustomerResponse } from '../models/customer-response';
+import { customerUnblock } from '../fn/clienti/customer-unblock';
+import { CustomerUnblock$Params } from '../fn/clienti/customer-unblock';
 
 @Injectable({ providedIn: 'root' })
 export class ClientiService extends BaseService {
@@ -56,6 +58,45 @@ export class ClientiService extends BaseService {
     context?: HttpContext,
   ): Observable<CustomerResponse> {
     const resp = this.customerIdentify$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<CustomerResponse>): CustomerResponse => r.body));
+  }
+
+  /** Path part for operation `customerUnblock()` */
+  static readonly CustomerUnblockPath = '/api/v1/customers/{id}/unblock';
+
+  /**
+   * Riapre la prenotazione online a un cliente bloccato per troppe assenze.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `customerUnblock()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  customerUnblock$Response(
+    params: CustomerUnblock$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<CustomerResponse>> {
+    const obs = customerUnblock(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Riapre la prenotazione online a un cliente bloccato per troppe assenze.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `customerUnblock$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  customerUnblock(
+    params: CustomerUnblock$Params,
+    context?: HttpContext,
+  ): Observable<CustomerResponse> {
+    const resp = this.customerUnblock$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<CustomerResponse>): CustomerResponse => r.body));
   }
 }

@@ -20,7 +20,7 @@ public record CreateServiceRequest(
         @NotNull @PositiveOrZero @Digits(integer = 8, fraction = 2)
         BigDecimal price,
 
-        @NotEmpty List<@Valid ServicePhaseDto> phases,
+        @NotEmpty @Size(max = 20) List<@Valid ServicePhaseDto> phases,
         Set<UUID> requiredSkillIds) {
 
     public Set<UUID> requiredSkillIdsOrEmpty() {

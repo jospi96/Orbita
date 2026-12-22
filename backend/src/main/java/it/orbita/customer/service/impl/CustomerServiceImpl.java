@@ -18,6 +18,7 @@ import it.orbita.customer.entity.Customer;
 import it.orbita.customer.mapper.CustomerMapper;
 import it.orbita.customer.service.CustomerService;
 import it.orbita.shared.exception.ResourceNotFoundException;
+import it.orbita.shared.security.CurrentUser;
 import it.orbita.shared.util.PhoneNumbers;
 
 /** Clienti finali: riconoscimento per telefono, consensi e contatti per l'agenda. */
@@ -46,8 +47,14 @@ class CustomerServiceImpl implements CustomerService {
     public CustomerResponse identify(IdentifyCustomerRequest request) {
         String phone = PhoneNumbers.normalize(request.phone());
         String matchKey = Customer.matchKey(request.firstName(), request.lastName());
-        Customer customer =
-                customers.findByPhoneAndMatchKey(phone, matchKey).orElseGet(() -> create(request, phone, matchKey));
+        // Chi prenota dal sito e' anonimo: puo' aggiungere l'email che manca, non cambiare quella gia' presente.
+        boolean staff = CurrentUser.id().isPresent();
+        Customer customer = customers
+                .findByPhoneAndMatchKey(phone, matchKey)
+                .map(known -> known.complete(request.email(), request.marketingConsent(), staff)
+                        ? customers.saveAndFlush(known)
+                        : known)
+                .orElseGet(() -> create(request, phone, matchKey));
         return mapper.toResponse(customer);
     }
 
@@ -70,6 +77,14 @@ class CustomerServiceImpl implements CustomerService {
     @Transactional
     public void recordNoShow(UUID customerId, int blockThreshold) {
         find(customerId).recordNoShow(blockThreshold);
+    }
+
+    @Override
+    @Transactional
+    public CustomerResponse unblockOnlineBooking(UUID customerId) {
+        Customer customer = find(customerId);
+        customer.unblockOnlineBooking();
+        return mapper.toResponse(customer);
     }
 
     private Customer create(IdentifyCustomerRequest request, String phone, String matchKey) {

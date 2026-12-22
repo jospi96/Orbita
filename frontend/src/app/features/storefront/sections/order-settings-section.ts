@@ -100,7 +100,7 @@ type Base = CustomOrderStatusDto['baseStatus'];
                   <span class="dot" [style.background]="s.color"></span>
                 }
                 <strong>{{ s.name }}</strong>
-                <span class="muted">in {{ label(s.baseStatus) }}</span>
+                <span class="muted">&ngsp;· dentro "{{ label(s.baseStatus) }}"</span>
                 @if (!s.active) {
                   <span class="badge">Disattivo</span>
                 }

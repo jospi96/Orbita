@@ -7,6 +7,7 @@ import {
 } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { formatMoney } from '@shared/util/format';
 
 interface Draft {
   id: string | null;
@@ -48,7 +49,7 @@ interface Draft {
           @for (p of points(); track p.id) {
             <tr>
               <td>
-                <strong>{{ p.name }}</strong> · {{ p.fee > 0 ? p.fee + ' €' : 'gratis' }}
+                <strong>{{ p.name }}</strong> · {{ p.fee > 0 ? money(p.fee) : 'gratis' }}
                 @if (!p.active) {
                   <span class="badge">Disattivo</span>
                 }
@@ -129,6 +130,7 @@ interface Draft {
   `,
 })
 export class PickupSection implements OnInit {
+  protected readonly money = formatMoney;
   private readonly api = inject(NegozioOnlineOrdiniESpedizioniService);
   private readonly warehouseApi = inject(MagazzinoMagazziniService);
 

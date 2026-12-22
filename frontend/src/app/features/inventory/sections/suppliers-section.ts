@@ -9,6 +9,7 @@ import {
 import { MagazzinoFornitoriService, MagazzinoGiacenzeService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { formatMoney } from '@shared/util/format';
 import { OrderFormatEditor } from './order-format-editor';
 
 function emptySupplier(): SupplierRequest {
@@ -132,7 +133,9 @@ interface ItemDraft {
                     <div class="muted">{{ i.title }}{{ i.label ? ' · ' + i.label : '' }}</div>
                   </td>
                   <td>{{ i.supplierCode ?? '' }}</td>
-                  <td class="num">{{ i.purchasePrice === null ? '' : '€ ' + i.purchasePrice }}</td>
+                  <td class="num">
+                    {{ i.purchasePrice === null ? '' : money(i.purchasePrice, 'EUR', 4) }}
+                  </td>
                   <td class="num">{{ i.leadTimeDays }}</td>
                   <td>{{ i.preferred ? 'Sì' : '' }}</td>
                   <td class="actions">
@@ -257,6 +260,7 @@ interface ItemDraft {
   `,
 })
 export class SuppliersSection {
+  protected readonly money = formatMoney;
   private readonly api = inject(MagazzinoFornitoriService);
   private readonly stockApi = inject(MagazzinoGiacenzeService);
 
