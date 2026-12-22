@@ -98,7 +98,7 @@ const PAGE_SIZE = 25;
                     } @else {
                       {{ r.availableOnline }}
                       @if (r.low) {
-                        <span class="badge badge--warning">Sotto scorta</span>
+                        <div><span class="badge badge--warning">Sotto scorta</span></div>
                       }
                     }
                   </td>
@@ -113,16 +113,19 @@ const PAGE_SIZE = 25;
                     />
                   </td>
                   <td class="small">
-                    @for (rule of rules; track rule.key) {
-                      <label class="check">
-                        <input
-                          type="checkbox"
-                          [checked]="r[rule.key]"
-                          (change)="toggleRule(r, rule.key)"
-                        />
-                        {{ rule.label }}
-                      </label>
-                    }
+                    <details>
+                      <summary>{{ rulesSummary(r) }}</summary>
+                      @for (rule of rules; track rule.key) {
+                        <label class="check">
+                          <input
+                            type="checkbox"
+                            [checked]="r[rule.key]"
+                            (change)="toggleRule(r, rule.key)"
+                          />
+                          {{ rule.label }}
+                        </label>
+                      }
+                    </details>
                   </td>
                   @if (canPublish()) {
                     <td class="small">
@@ -273,7 +276,7 @@ const PAGE_SIZE = 25;
   styles: `
     .tiles {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(12rem, 45%), 1fr));
       gap: 1rem;
     }
     .tile {
@@ -282,7 +285,19 @@ const PAGE_SIZE = 25;
       gap: 0.25rem;
     }
     .tile strong {
-      font-size: 1.4rem;
+      font-size: 1.5rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    summary {
+      max-width: 9rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    details .check {
+      padding: 0.2rem 0;
     }
     .scroll {
       overflow-x: auto;
@@ -291,8 +306,15 @@ const PAGE_SIZE = 25;
       text-align: right;
       white-space: nowrap;
     }
-    .narrow {
-      width: 5.5rem;
+    .scroll .table th,
+    .scroll .table td {
+      padding-inline: 0.5rem;
+    }
+    th.num {
+      white-space: normal;
+    }
+    input.narrow[type='number'] {
+      width: 4.5rem;
     }
     .grow {
       flex: 1;
@@ -362,6 +384,12 @@ export class StockSection {
     { key: 'trackExpiry', label: 'Scadenze' },
     { key: 'trackSerials', label: 'Numeri di serie' },
   ];
+
+  /** Regole attive in breve; le caselle si aprono con un clic. */
+  protected rulesSummary(row: StockRowResponse): string {
+    const active = this.rules.filter((rule) => row[rule.key]).map((rule) => rule.label);
+    return active.length ? active.join(', ') : 'Nessuna regola';
+  }
 
   constructor() {
     this.warehousesApi.warehouseList().subscribe({

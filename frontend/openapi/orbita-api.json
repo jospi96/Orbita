@@ -5367,7 +5367,7 @@
       "TemplateResponse" : {
         "properties" : {
           "code" : {
-            "enum" : [ "CLASSICO" ],
+            "enum" : [ "PROFESSIONALE", "CLASSICO" ],
             "type" : "string"
           },
           "description" : {
@@ -5553,7 +5553,7 @@
             "type" : "string"
           },
           "template" : {
-            "enum" : [ "CLASSICO" ],
+            "enum" : [ "PROFESSIONALE", "CLASSICO" ],
             "type" : "string"
           },
           "textColor" : {
@@ -5611,7 +5611,7 @@
             "type" : "string"
           },
           "template" : {
-            "enum" : [ "CLASSICO" ],
+            "enum" : [ "PROFESSIONALE", "CLASSICO" ],
             "type" : "string"
           },
           "tenantActive" : {

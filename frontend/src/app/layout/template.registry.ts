@@ -18,6 +18,12 @@ export interface TemplateDefinition {
  * aggiungere un template = aggiungere qui una voce e la sua cartella in layout/.
  */
 export const TEMPLATE_REGISTRY: Record<UiTemplateCode, TemplateDefinition> = {
+  PROFESSIONALE: {
+    code: 'PROFESSIONALE',
+    name: 'Professionale',
+    layout: () =>
+      import('@layout/professionale/professionale-layout').then((m) => m.ProfessionaleLayout),
+  },
   CLASSICO: {
     code: 'CLASSICO',
     name: 'Classico',

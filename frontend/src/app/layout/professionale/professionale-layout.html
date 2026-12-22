@@ -1,0 +1,84 @@
+@if (session.loggedIn()) {
+  <header class="mobile-bar">
+    <button
+      type="button"
+      class="icon-btn"
+      aria-label="Apri il menu"
+      aria-controls="menu-laterale"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="menuOpen.set(true)"
+    >
+      <app-icon name="menu" />
+    </button>
+    <ng-container [ngTemplateOutlet]="brand" />
+  </header>
+  @if (menuOpen()) {
+    <div class="scrim" role="presentation" (click)="menuOpen.set(false)"></div>
+  }
+  <aside id="menu-laterale" class="sidebar" [class.open]="menuOpen()">
+    <div class="sidebar-head">
+      <ng-container [ngTemplateOutlet]="brand" />
+      <button
+        type="button"
+        class="icon-btn close"
+        aria-label="Chiudi il menu"
+        (click)="menuOpen.set(false)"
+      >
+        <app-icon name="close" />
+      </button>
+    </div>
+    @if (session.superAdmin()) {
+      <app-tenant-switcher class="switcher" />
+    }
+    <nav aria-label="Navigazione principale">
+      @for (group of groups(); track group.label) {
+        @if (group.label) {
+          <span class="group">{{ group.label }}</span>
+        }
+        @for (link of group.links; track link.path) {
+          <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <app-icon [name]="link.icon" />
+            {{ link.label }}
+          </a>
+        }
+      }
+    </nav>
+    @if (session.user(); as user) {
+      <div class="account">
+        <span class="avatar" aria-hidden="true">{{ initials(user.displayName) }}</span>
+        <span class="user">{{ user.displayName }}</span>
+        <button type="button" class="icon-btn" aria-label="Esci" title="Esci" (click)="logout()">
+          <app-icon name="log-out" />
+        </button>
+      </div>
+    }
+  </aside>
+} @else {
+  <header class="public-bar">
+    <ng-container [ngTemplateOutlet]="brand" />
+    <nav aria-label="Navigazione principale">
+      <a routerLink="/prenota" routerLinkActive="active">Prenota</a>
+      <a routerLink="/login" routerLinkActive="active">Accedi</a>
+    </nav>
+  </header>
+}
+
+<div class="body" [class.body--staff]="session.loggedIn()">
+  @if (showCover() && theme.coverUrl(); as cover) {
+    <div class="cover" [style.background-image]="'url(' + cover + ')'" role="presentation"></div>
+  }
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>
+
+<ng-template #brand>
+  <a class="brand" routerLink="/">
+    @if (theme.logoUrl(); as logo) {
+      <img [src]="logo" alt="" />
+    } @else {
+      <span class="monogram" aria-hidden="true">{{ initials(theme.brandName()) }}</span>
+    }
+    <span class="name">{{ theme.brandName() }}</span>
+  </a>
+</ng-template>

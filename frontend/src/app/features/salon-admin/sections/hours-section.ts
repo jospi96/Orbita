@@ -51,7 +51,7 @@ type WeekPlan = Record<DayOfWeek, Band[]>;
                       [attr.aria-label]="d.label + ' apertura'"
                       [(ngModel)]="b.opensAt"
                     />
-                    <span>-</span>
+                    <span>–</span>
                     <input
                       type="time"
                       required
@@ -95,6 +95,26 @@ type WeekPlan = Record<DayOfWeek, Band[]>;
       align-items: start;
       padding-bottom: 0.75rem;
       border-bottom: 1px solid var(--color-border);
+    }
+    .day > strong,
+    .day .muted {
+      line-height: 2.5rem;
+      font-weight: 500;
+    }
+    .day .stack {
+      gap: 0.5rem;
+    }
+    input[type='time'] {
+      width: 7.5rem;
+    }
+    @media (max-width: 640px) {
+      .day {
+        grid-template-columns: 1fr auto;
+      }
+      .day .stack {
+        grid-row: 2;
+        grid-column: 1 / -1;
+      }
     }
   `,
 })

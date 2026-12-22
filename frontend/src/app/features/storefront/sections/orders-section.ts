@@ -12,7 +12,7 @@ import {
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { formatDateTime, formatMoney } from '@shared/util/format';
-import { ORDER_STATUS_LABELS } from '@shared/util/order-status';
+import { ORDER_STATUS_BADGES, ORDER_STATUS_LABELS } from '@shared/util/order-status';
 import { OrderDetail } from './order-detail';
 import { PickingList } from './picking-list';
 
@@ -69,9 +69,9 @@ type Status = OrderSummaryResponse['status'];
               <td>{{ money(o.total, o.currency) }}</td>
               <td>{{ o.paymentMethod }}</td>
               <td>
-                {{ o.statusName ?? label(o.status) }}
+                <span [class]="badges[o.status]">{{ o.statusName ?? label(o.status) }}</span>
                 @if (!o.paid && o.status !== 'PENDING_PAYMENT' && o.status !== 'CANCELLED') {
-                  <span class="badge">Da incassare</span>
+                  <span class="badge badge--warning">Da incassare</span>
                 }
               </td>
             </tr>
@@ -141,9 +141,6 @@ type Status = OrderSummaryResponse['status'];
       align-items: center;
       justify-content: center;
     }
-    .muted {
-      opacity: 0.7;
-    }
     .detail {
       display: block;
       margin-top: 1rem;
@@ -158,6 +155,7 @@ export class OrdersSection implements OnInit {
   protected readonly selected = signal<string | null>(null);
   protected readonly picking = signal<PickingListResponse | null>(null);
   protected readonly error = signal<string | null>(null);
+  protected readonly badges = ORDER_STATUS_BADGES;
   protected readonly statuses = Object.keys(ORDER_STATUS_LABELS) as Status[];
   protected readonly money = formatMoney;
   protected readonly date = formatDateTime;

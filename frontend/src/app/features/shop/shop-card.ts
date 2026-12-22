@@ -1,25 +1,28 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ShopProduct } from '@core/api/generated/models';
+import { Icon } from '@shared/ui/icon/icon';
 import { ShopState } from './shop.state';
 
 /** Scheda di un prodotto negli elenchi: foto (o immagine generica), titolo e "da" prezzo. */
 @Component({
   selector: 'app-shop-card',
-  imports: [RouterLink],
+  imports: [RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="card-link" [routerLink]="[shop.base, 'p', product().code, product().slug]">
       @if (image(); as url) {
         <img [src]="url" [alt]="product().title" loading="lazy" />
       } @else {
-        <div class="placeholder" role="img" [attr.aria-label]="product().title">🛍️</div>
+        <div class="placeholder" role="img" [attr.aria-label]="product().title">
+          <app-icon name="image" />
+        </div>
       }
       <div class="info">
-        <span class="title">{{ product().title }}</span>
         @if (product().brand) {
           <span class="brand">{{ product().brand }}</span>
         }
+        <span class="title">{{ product().title }}</span>
         <span class="price">
           @if (product().variants.length > 1) {
             da
@@ -37,13 +40,6 @@ import { ShopState } from './shop.state';
       display: block;
       color: inherit;
       text-decoration: none;
-      background: var(--color-surface);
-      border-radius: var(--radius);
-      overflow: hidden;
-      border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
-    }
-    .card-link:hover {
-      border-color: var(--color-primary);
     }
     img,
     .placeholder {
@@ -51,28 +47,38 @@ import { ShopState } from './shop.state';
       aspect-ratio: 1;
       object-fit: cover;
       display: block;
+      border-radius: calc(var(--radius) * 1.25);
+      background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface));
     }
     .placeholder {
       display: grid;
       place-items: center;
-      font-size: 3rem;
-      background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+      color: color-mix(in srgb, var(--color-text) 28%, transparent);
+    }
+    .placeholder app-icon {
+      font-size: 2.75rem;
+    }
+    .card-link:hover .title {
+      color: var(--color-primary);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
     }
     .info {
       display: grid;
-      gap: 0.2rem;
-      padding: 0.7rem 0.8rem;
+      gap: 0.15rem;
+      padding: 0.8rem 0.1rem 0;
     }
     .title {
-      font-weight: 600;
+      font-weight: 500;
     }
     .brand {
-      font-size: 0.85em;
-      opacity: 0.7;
+      color: var(--color-muted);
+      font-size: 0.85rem;
     }
     .price {
-      color: var(--color-primary);
-      font-weight: 700;
+      margin-top: 0.2rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
   `,
 })

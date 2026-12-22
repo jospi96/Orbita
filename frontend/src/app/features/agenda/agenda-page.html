@@ -7,6 +7,7 @@
       [disabled]="!location()"
       (click)="creating.set(true)"
     >
+      <app-icon name="plus" />
       Nuovo appuntamento
     </button>
   </div>
@@ -19,7 +20,7 @@
         aria-label="Periodo precedente"
         (click)="move(-1)"
       >
-        ‹
+        <app-icon name="chevron-left" />
       </button>
       <button class="btn btn--ghost btn--small" type="button" (click)="today()">Oggi</button>
       <button
@@ -28,7 +29,7 @@
         aria-label="Periodo successivo"
         (click)="move(1)"
       >
-        ›
+        <app-icon name="chevron-right" />
       </button>
       <input
         type="date"
@@ -76,7 +77,7 @@
     <app-alert class="closed" tone="info">La sede è chiusa in questo giorno.</app-alert>
   }
 
-  <div class="calendar card" [class.loading]="loading()" [style.--columns]="columns().length || 1">
+  <div class="calendar card" [class.loading]="loading()" [style.--tracks]="tracks()">
     <div class="head">
       <div class="axis-head"></div>
       @for (c of columns(); track c.key) {
@@ -87,7 +88,7 @@
           </button>
         } @else {
           <div class="col-head">
-            <span>{{ c.title }}</span>
+            <span class="operator" [style.--operator]="columnColor(c.key)">{{ c.title }}</span>
           </div>
         }
       }
@@ -108,17 +109,17 @@
               type="button"
               class="entry"
               [class.entry--pending]="p.item.status === 'CONFIRMED' && p.item.rejectableUntil"
+              [class.entry--short]="p.height < 52"
               [class.entry--done]="p.item.status === 'NO_SHOW' || p.item.status === 'COMPLETED'"
               [style.top.px]="p.top"
               [style.height.px]="p.height"
               [style.left.%]="(p.lane / p.lanes) * 100"
               [style.width.%]="100 / p.lanes"
-              [style.background]="color(p.item)"
-              [style.color]="textColor(p.item)"
+              [style.--operator]="color(p.item)"
               (click)="selected.set(p.item)"
             >
               <span class="time">
-                {{ p.item.startsAt | date: 'HH:mm' }}-{{ p.item.endsAt | date: 'HH:mm' }}
+                {{ p.item.startsAt | date: 'HH:mm' }}–{{ p.item.endsAt | date: 'HH:mm' }}
                 @if (p.item.forced) {
                   <span title="Inserito forzando i vincoli">!</span>
                 }

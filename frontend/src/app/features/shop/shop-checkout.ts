@@ -393,7 +393,7 @@ const emptyAddress = (): Address => ({
       background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
     }
     .timer--late {
-      background: color-mix(in srgb, #b00020 15%, var(--color-surface));
+      background: color-mix(in srgb, var(--color-danger) 15%, var(--color-surface));
     }
     .layout {
       display: grid;
@@ -409,13 +409,6 @@ const emptyAddress = (): Address => ({
     .steps {
       display: grid;
       gap: 1rem;
-    }
-    fieldset {
-      border: none;
-    }
-    legend {
-      font-weight: 700;
-      font-size: 1.1rem;
     }
     .row {
       display: flex;
@@ -453,14 +446,11 @@ const emptyAddress = (): Address => ({
       color: var(--color-primary);
     }
     .total {
-      font-size: 1.3rem;
-      font-weight: 700;
-    }
-    .muted {
-      opacity: 0.7;
+      font-size: 1.2rem;
+      font-weight: 600;
     }
     .warn {
-      color: #b00020;
+      color: var(--color-danger);
     }
     .note {
       font-size: 0.9rem;

@@ -12,6 +12,7 @@ import { RouterLink } from '@angular/router';
 import { ShopProduct } from '@core/api/generated/models';
 import { NegozioOnlineService } from '@core/api/generated/services';
 import { ThemeService } from '@core/theme/theme.service';
+import { Icon } from '@shared/ui/icon/icon';
 import { ShopCard } from './shop-card';
 import { ShopState } from './shop.state';
 
@@ -24,12 +25,13 @@ const SLIDE_EVERY_MS = 6000;
  */
 @Component({
   selector: 'app-shop-home',
-  imports: [RouterLink, ShopCard],
+  imports: [RouterLink, ShopCard, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (shop.storefront(); as sf) {
       <section
         class="hero"
+        [class.hero--cover]="theme.coverUrl()"
         [style.background-image]="theme.coverUrl() ? 'url(' + theme.coverUrl() + ')' : null"
       >
         @if (sf.heroImageUrl) {
@@ -37,6 +39,9 @@ const SLIDE_EVERY_MS = 6000;
         } @else {
           <h1>{{ sf.name }}</h1>
         }
+        <a class="btn btn--primary" [routerLink]="[shop.base, 'search']">
+          {{ sf.language === 'it' ? 'Vedi tutti i prodotti' : 'Browse all products' }}
+        </a>
       </section>
       @if (topCategories().length) {
         <section>
@@ -69,7 +74,7 @@ const SLIDE_EVERY_MS = 6000;
                 [attr.aria-label]="sf.language === 'it' ? 'Opinioni precedenti' : 'Previous'"
                 (click)="slide(-1)"
               >
-                ‹
+                <app-icon name="chevron-left" />
               </button>
             }
             <div
@@ -91,9 +96,9 @@ const SLIDE_EVERY_MS = 6000;
                   }
                   <p>{{ t.body }}</p>
                   <footer>
-                    — <strong>{{ t.author }}</strong>
+                    <strong>{{ t.author }}</strong>
                     @if (t.role) {
-                      , {{ t.role }}
+                      <span class="muted">{{ t.role }}</span>
                     }
                   </footer>
                 </blockquote>
@@ -106,7 +111,7 @@ const SLIDE_EVERY_MS = 6000;
                 [attr.aria-label]="sf.language === 'it' ? 'Opinioni successive' : 'Next'"
                 (click)="slide(1)"
               >
-                ›
+                <app-icon name="chevron-right" />
               </button>
             }
           </div>
@@ -116,20 +121,39 @@ const SLIDE_EVERY_MS = 6000;
   `,
   styles: `
     section {
-      margin-bottom: 2rem;
+      margin-bottom: 3.5rem;
+    }
+    h2 {
+      margin-bottom: 1.25rem;
+      font-size: 1.375rem;
     }
     .hero {
       display: grid;
-      place-items: center;
-      min-height: 14rem;
-      border-radius: var(--radius);
-      background: color-mix(in srgb, var(--color-primary) 18%, var(--color-surface)) center / cover;
+      gap: 1.5rem;
+      align-content: center;
+      justify-items: start;
+      min-height: 20rem;
+      padding: clamp(1.5rem, 5vw, 4rem);
+      border-radius: calc(var(--radius) * 1.5);
+      background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface)) center / cover;
     }
     .hero h1 {
       margin: 0;
-      padding: 0.5rem 1.2rem;
-      background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+      font-size: clamp(2.1rem, 5vw, 3.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+    /* Sopra una foto il titolo ha un fondo pieno, cosi' si legge con qualsiasi immagine. */
+    .hero--cover h1:not(.hero-image) {
+      padding: 0.4rem 1rem;
+      background: var(--color-surface);
       border-radius: var(--radius);
+    }
+    .hero-image img {
+      display: block;
+      max-width: min(100%, 32rem);
+      max-height: 12rem;
+      object-fit: contain;
     }
     .chips {
       display: flex;
@@ -137,27 +161,21 @@ const SLIDE_EVERY_MS = 6000;
       gap: 0.6rem;
     }
     .chip {
-      padding: 0.45rem 1rem;
-      border-radius: 999px;
-      background: var(--color-surface);
-      border: 1px solid var(--color-primary);
-      color: var(--color-primary);
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--color-border-strong);
+      color: var(--color-text);
+      font-weight: 500;
       text-decoration: none;
+    }
+    .chip:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-      gap: 1rem;
-    }
-    .hero-image {
-      background: none;
-      padding: 0;
-    }
-    .hero-image img {
-      display: block;
-      max-width: min(100%, 32rem);
-      max-height: 12rem;
-      object-fit: contain;
+      grid-template-columns: repeat(auto-fill, minmax(min(15rem, 44%), 1fr));
+      gap: 2rem 1.25rem;
     }
     .slider {
       position: relative;
@@ -190,14 +208,16 @@ const SLIDE_EVERY_MS = 6000;
       position: absolute;
       top: 50%;
       z-index: 1;
-      width: 2.2rem;
-      height: 2.2rem;
-      border: none;
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      padding: 0;
+      border: 1px solid var(--color-border);
       border-radius: 50%;
-      background: var(--color-primary);
-      color: var(--color-on-primary);
-      font-size: 1.4rem;
-      line-height: 1;
+      background: var(--color-surface);
+      box-shadow: 0 4px 12px rgb(15 23 28 / 12%);
+      color: var(--color-text);
       cursor: pointer;
       transform: translateY(-50%);
     }
@@ -209,23 +229,29 @@ const SLIDE_EVERY_MS = 6000;
     }
     blockquote {
       flex: 0 0 calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view));
-      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
       scroll-snap-align: start;
       margin: 0;
-      padding: 1rem 1.2rem;
-      background: var(--color-surface);
-      border-left: 4px solid var(--color-primary);
-      border-radius: var(--radius);
+      padding: 1.25rem;
+      border: 1px solid var(--color-border);
+      border-radius: calc(var(--radius) * 1.25);
     }
     blockquote p {
-      margin: 0.4rem 0;
+      flex: 1;
+      margin: 0;
+    }
+    blockquote footer {
+      display: grid;
+      font-size: 0.9rem;
+    }
+    blockquote strong {
+      font-weight: 600;
     }
     .stars {
-      color: var(--color-primary);
+      color: var(--color-warning);
       letter-spacing: 0.1em;
-    }
-    .muted {
-      opacity: 0.7;
     }
   `,
 })

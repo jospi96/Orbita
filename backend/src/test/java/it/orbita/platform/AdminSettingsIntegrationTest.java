@@ -64,7 +64,7 @@ class AdminSettingsIntegrationTest {
     void salonUsesThePlatformThemeUntilItGetsItsOwn() throws Exception {
         mvc.perform(get("/api/v1/appearance"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.template").value("CLASSICO"))
+                .andExpect(jsonPath("$.template").value("PROFESSIONALE"))
                 .andExpect(jsonPath("$.tenantId").doesNotExist());
         mvc.perform(get("/api/v1/appearance").header(TenantFilter.HEADER, salon))
                 .andExpect(status().isOk())

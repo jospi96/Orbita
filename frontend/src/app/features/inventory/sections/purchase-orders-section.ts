@@ -224,7 +224,7 @@ interface ArrivalDraft {
       gap: 0.35rem;
     }
     .selected td {
-      background: var(--color-surface-alt, rgba(79, 70, 229, 0.06));
+      background: color-mix(in srgb, var(--color-primary) 6%, transparent);
     }
   `,
 })

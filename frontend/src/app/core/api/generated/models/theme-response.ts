@@ -15,7 +15,7 @@ export interface ThemeResponse {
   radiusPx: number;
   secondaryColor: string;
   surfaceColor: string;
-  template: 'CLASSICO';
+  template: 'PROFESSIONALE' | 'CLASSICO';
   tenantActive: boolean;
   tenantId: string | null;
   tenantName: string | null;

@@ -18,7 +18,7 @@ h2 {
 
 .sticky {
   position: sticky;
-  top: 5rem;
+  top: 1.5rem;
 }
 
 .templates {
@@ -139,6 +139,28 @@ h2 {
   &.active {
     color: var(--color-primary);
     background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  }
+}
+
+// Template con il menu laterale: la barra dell'anteprima diventa una colonna.
+.preview--side {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+
+  .preview-bar {
+    flex-direction: column;
+    gap: 0.25rem;
+    align-items: stretch;
+    border-right: 1px solid var(--color-border);
+    border-bottom: 0;
+
+    img {
+      align-self: start;
+    }
+
+    strong {
+      margin: 0 0 0.4rem 0.5rem;
+    }
   }
 }
 

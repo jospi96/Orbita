@@ -15,6 +15,7 @@ import { PublicFilters, ShopProduct } from '@core/api/generated/models';
 import { NegozioOnlineService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { Icon } from '@shared/ui/icon/icon';
 import { ShopCard } from './shop-card';
 import { ShopState } from './shop.state';
 
@@ -24,7 +25,7 @@ const PAGE_SIZE = 12;
 /** Prodotti di una categoria o risultati di una ricerca, con filtri e ordinamento. */
 @Component({
   selector: 'app-shop-list',
-  imports: [FormsModule, ShopCard, Alert],
+  imports: [FormsModule, ShopCard, Alert, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading() }}</h1>
@@ -32,7 +33,17 @@ const PAGE_SIZE = 12;
       <app-alert>{{ message }}</app-alert>
     }
     <div class="layout">
-      <aside class="filters" aria-label="Filtri">
+      <button
+        type="button"
+        class="btn filters-toggle"
+        aria-controls="filtri"
+        [attr.aria-expanded]="filtersOpen()"
+        (click)="filtersOpen.set(!filtersOpen())"
+      >
+        <app-icon name="sliders" />
+        Filtri e ordine
+      </button>
+      <aside id="filtri" class="filters" [class.open]="filtersOpen()" aria-label="Filtri">
         <label class="field">
           Ordina per
           <select name="sort" [ngModel]="sort()" (ngModelChange)="sort.set($event); page.set(0)">
@@ -109,7 +120,7 @@ const PAGE_SIZE = 12;
               [disabled]="page() === 0"
               (click)="page.set(page() - 1)"
             >
-              ← Precedente
+              Precedente
             </button>
             <span>{{ page() + 1 }} / {{ pages() }}</span>
             <button
@@ -118,7 +129,7 @@ const PAGE_SIZE = 12;
               [disabled]="page() + 1 >= pages()"
               (click)="page.set(page() + 1)"
             >
-              Successiva →
+              Successiva
             </button>
           </nav>
         }
@@ -128,29 +139,24 @@ const PAGE_SIZE = 12;
   styles: `
     .layout {
       display: grid;
-      grid-template-columns: 14rem 1fr;
-      gap: 1.5rem;
+      grid-template-columns: 14rem minmax(0, 1fr);
+      gap: 2.5rem;
     }
-    @media (max-width: 760px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
+    .filters-toggle {
+      display: none;
     }
     .filters {
       display: grid;
-      gap: 0.9rem;
+      gap: 1.25rem;
       align-content: start;
     }
-    .field {
-      display: grid;
-      gap: 0.2rem;
-    }
-    fieldset {
-      border: 1px solid color-mix(in srgb, var(--color-text) 15%, transparent);
-      border-radius: var(--radius);
+    legend {
+      font-size: 0.875rem;
+      font-weight: 500;
     }
     .check {
-      display: block;
+      display: flex;
+      padding: 0.2rem 0;
     }
     .price {
       display: grid;
@@ -159,8 +165,20 @@ const PAGE_SIZE = 12;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(auto-fill, minmax(min(13rem, 44%), 1fr));
+      gap: 2rem 1.25rem;
+    }
+    @media (max-width: 760px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+      }
+      .filters-toggle {
+        display: inline-flex;
+      }
+      .filters:not(.open) {
+        display: none;
+      }
     }
     .pager {
       display: flex;
@@ -168,9 +186,6 @@ const PAGE_SIZE = 12;
       justify-content: center;
       gap: 1rem;
       margin-top: 1.5rem;
-    }
-    .muted {
-      opacity: 0.7;
     }
   `,
 })
@@ -189,6 +204,8 @@ export class ShopList {
   protected readonly min = signal<number | null>(null);
   protected readonly max = signal<number | null>(null);
   protected readonly page = signal(0);
+  /** Su telefono i filtri partono chiusi, per vedere subito i prodotti. */
+  protected readonly filtersOpen = signal(false);
   protected readonly products = signal<ShopProduct[]>([]);
   protected readonly total = signal(0);
   protected readonly filters = signal<PublicFilters | null>(null);

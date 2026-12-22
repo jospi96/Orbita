@@ -1,17 +1,22 @@
 :root {
   // Valori prima che arrivi il tema dal backend.
-  --color-primary: #4f46e5;
+  --color-primary: #0f5e5a;
   --color-on-primary: #ffffff;
-  --color-secondary: #0ea5e9;
+  --color-secondary: #17252b;
   --color-on-secondary: #ffffff;
-  --color-bg: #f5f6fa;
+  --color-bg: #f5f7f7;
   --color-surface: #ffffff;
-  --color-text: #1f2937;
+  --color-text: #1b2427;
   --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --radius: 12px;
+  --radius: 8px;
 
-  --color-muted: color-mix(in srgb, var(--color-text) 60%, transparent);
-  --color-border: color-mix(in srgb, var(--color-text) 14%, transparent);
+  --color-muted: color-mix(in srgb, var(--color-text) 66%, transparent);
+  --color-border: color-mix(in srgb, var(--color-text) 12%, transparent);
+  // Bordo dei campi e dei pulsanti: piu' marcato di quello delle schede.
+  --color-border-strong: color-mix(in srgb, var(--color-text) 24%, transparent);
+  --color-hover: color-mix(in srgb, var(--color-text) 5%, transparent);
+  --shadow-card: 0 1px 2px color-mix(in srgb, var(--color-text) 5%, transparent);
+  --control-height: 2.5rem;
   --color-danger: #be123c;
   --color-success: #15803d;
   --color-warning: #b45309;
@@ -28,14 +33,50 @@ body {
   font-family: var(--font-family);
   color: var(--color-text);
   background: var(--color-bg);
+  font-size: 0.9375rem;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3 {
-  line-height: 1.2;
+  line-height: 1.25;
   margin: 0 0 0.75rem;
+  font-weight: 600;
+  letter-spacing: -0.011em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 1.625rem;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--color-primary);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 a {
@@ -73,8 +114,10 @@ a {
 
 .visually-hidden {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  // I campi hanno larghezza e altezza minime proprie: qui devono sparire davvero.
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 0 !important;
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
@@ -84,13 +127,26 @@ a {
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: calc(var(--radius) * 1.25);
+  box-shadow: var(--shadow-card);
   padding: 1.25rem;
+
+  > h2:first-child {
+    margin-bottom: 0.25rem;
+  }
 }
 
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
+  align-content: start;
+
+  > p,
+  > h2,
+  > h3 {
+    margin-block: 0;
+  }
 }
 
 .row {
@@ -98,6 +154,11 @@ a {
   flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
+
+  // Con etichette sopra i campi, i pulsanti si allineano al campo e non all'etichetta.
+  &:has(> .field) {
+    align-items: end;
+  }
 }
 
 .grid-2 {
@@ -112,24 +173,29 @@ a {
   gap: 0.4rem;
   align-items: center;
   justify-content: center;
-  padding: 0.55rem 1rem;
-  border: 1px solid var(--color-border);
+  min-height: var(--control-height);
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background 0.15s,
     border-color 0.15s;
 
   &:hover:not(:disabled) {
-    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface));
   }
 
   &:disabled {
-    opacity: 0.55;
+    border-color: transparent;
+    background: color-mix(in srgb, var(--color-text) 8%, transparent);
+    color: color-mix(in srgb, var(--color-text) 48%, transparent);
     cursor: not-allowed;
   }
 }
@@ -147,6 +213,11 @@ a {
 .btn--ghost {
   background: transparent;
   border-color: transparent;
+  color: var(--color-primary);
+
+  &:disabled {
+    background: transparent;
+  }
 
   &:hover:not(:disabled) {
     background: color-mix(in srgb, var(--color-primary) 8%, transparent);
@@ -156,17 +227,32 @@ a {
 
 .btn--danger {
   color: var(--color-danger);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-danger);
+    background: color-mix(in srgb, var(--color-danger) 6%, var(--color-surface));
+  }
 }
 
 .btn--small {
-  padding: 0.3rem 0.6rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.65rem;
   font-size: 0.875rem;
+}
+
+// "Cerca" accanto ai filtri: con il bordo si legge come pulsante.
+form .btn--ghost[type='submit'],
+.filters > .btn--ghost {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
 }
 
 // Campi
 .field {
   display: grid;
-  gap: 0.3rem;
+  gap: 0.35rem;
+  align-content: start;
+  font-size: 0.875rem;
   font-weight: 500;
 
   small {
@@ -179,18 +265,39 @@ input:not([type='checkbox'], [type='radio'], [type='color'], [type='range']),
 select,
 textarea {
   width: 100%;
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--color-border);
-  border-radius: calc(var(--radius) * 0.6);
-  background: var(--color-surface);
+  min-height: var(--control-height);
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: calc(var(--radius) * 0.75);
+  background-color: var(--color-surface);
   color: var(--color-text);
   font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 400;
+
+  &::placeholder {
+    color: color-mix(in srgb, var(--color-text) 56%, transparent);
+  }
+
+  &:hover:not(:disabled, :focus) {
+    border-color: color-mix(in srgb, var(--color-text) 40%, transparent);
+  }
 
   &:focus {
-    outline: 2px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
-    outline-offset: 1px;
+    outline: 3px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+    outline-offset: 0;
     border-color: var(--color-primary);
   }
+}
+
+select:not([multiple]) {
+  padding-right: 2rem;
+  appearance: none;
+  // Freccia grigia, leggibile su schede chiare e scure.
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b8588' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+  background-size: 1.1rem;
 }
 
 .check {
@@ -203,20 +310,30 @@ textarea {
 // Schede di navigazione
 .tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin-bottom: 1.25rem;
-  border-bottom: 1px solid var(--color-border);
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+  box-shadow: inset 0 -1px var(--color-border);
+  scrollbar-width: none;
 
   button {
-    padding: 0.6rem 1rem;
+    flex: none;
+    padding: 0.6rem 0;
     border: 0;
     border-bottom: 2px solid transparent;
     background: none;
     color: var(--color-muted);
     font: inherit;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
+
+    &:hover {
+      color: var(--color-text);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
 
     &[aria-selected='true'] {
       color: var(--color-primary);
@@ -229,31 +346,78 @@ textarea {
 .table {
   width: 100%;
   border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 
   th,
   td {
-    padding: 0.55rem 0.6rem;
+    padding: 0.65rem 0.75rem;
     border-bottom: 1px solid var(--color-border);
     text-align: left;
     vertical-align: middle;
   }
 
   th {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    font-size: 0.8125rem;
+    font-weight: 500;
     color: var(--color-muted);
+  }
+
+  thead th {
+    padding-block: 0.5rem;
+    background: color-mix(in srgb, var(--color-text) 3%, transparent);
+  }
+
+  tbody tr:last-child > td,
+  tbody tr:last-child > th {
+    border-bottom: 0;
+  }
+
+  // Codici e numeri d'ordine non si spezzano.
+  td:first-child strong {
+    white-space: nowrap;
+  }
+
+  tbody tr.clickable:hover {
+    background: var(--color-hover);
+  }
+
+  // Le azioni di riga restano allineate al bordo destro.
+  td.actions,
+  td:last-child:has(> .btn) {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+// Sugli schermi stretti scorre la tabella, non la pagina.
+@media (max-width: 960px) {
+  .card:has(> .table) {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .table {
+    // Relativa: i testi per screen reader nelle celle scorrono con la tabella.
+    position: relative;
+    display: block;
+    overflow-x: auto;
+  }
+
+  .card:has(> .table) {
+    overflow-x: visible;
   }
 }
 
 .badge {
   display: inline-block;
-  padding: 0.1rem 0.55rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-  color: var(--color-primary);
+  padding: 0.1rem 0.5rem;
+  border-radius: calc(var(--radius) * 0.6);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  color: color-mix(in srgb, var(--color-text) 80%, transparent);
 }
 
 .badge--danger {
@@ -266,18 +430,23 @@ textarea {
   color: var(--color-success);
 }
 
+.badge--warning {
+  background: color-mix(in srgb, var(--color-warning) 13%, transparent);
+  color: var(--color-warning);
+}
+
 // Finestre di dialogo native
 dialog {
   width: min(34rem, calc(100vw - 2rem));
   padding: 1.5rem;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: calc(var(--radius) * 1.5);
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: 0 20px 60px rgb(0 0 0 / 25%);
+  box-shadow: 0 24px 64px rgb(15 23 28 / 24%);
 
   &::backdrop {
-    background: rgb(15 23 42 / 45%);
+    background: rgb(15 23 28 / 45%);
   }
 }
 
@@ -301,6 +470,19 @@ fieldset {
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+// Titolo dentro la scheda, non a cavallo del bordo.
+fieldset.card {
+  border: 1px solid var(--color-border);
+  padding: 1.25rem;
+
+  > legend {
+    float: left;
+    width: 100%;
+    margin: 0;
+    font-size: 1.0625rem;
+  }
 }
 
 legend {
