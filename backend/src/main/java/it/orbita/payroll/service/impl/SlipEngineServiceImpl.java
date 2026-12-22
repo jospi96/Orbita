@@ -36,6 +36,7 @@ import it.orbita.payroll.util.MonthPay;
 import it.orbita.payroll.util.SeverancePay;
 import it.orbita.payroll.util.SlipCalculator;
 import it.orbita.payroll.util.SlipLines;
+import it.orbita.payroll.util.SlipSnapshot;
 import it.orbita.payroll.util.SlipWarnings;
 import it.orbita.payroll.util.TaxTables;
 import it.orbita.payroll.util.YearPosition;
@@ -58,15 +59,18 @@ class SlipEngineServiceImpl {
     private final SlipDataServiceImpl data;
     private final AbsenceService absences;
     private final EmployeeService employees;
+    private final ClosedSlipServiceImpl closed;
 
-    SlipEngineServiceImpl(SlipDataServiceImpl data, AbsenceService absences, EmployeeService employees) {
+    SlipEngineServiceImpl(
+            SlipDataServiceImpl data,
+            AbsenceService absences,
+            EmployeeService employees,
+            ClosedSlipServiceImpl closed) {
         this.data = data;
         this.absences = absences;
         this.employees = employees;
+        this.closed = closed;
     }
-
-    /** Cedolino con quello che aggiunge ai conti dell'anno. */
-    private record Computed(SlipResponse slip, YearPosition position) {}
 
     /**
      * Una persona in un mese.
@@ -103,7 +107,13 @@ class SlipEngineServiceImpl {
                 .orElseThrow(() -> new ResourceNotFoundException("Persona", employeeId));
     }
 
-    List<SlipResponse> month(LocalDate day) {
+    /** Cedolini di un mese: quelli chiusi com'erano, gli altri calcolati adesso. */
+    List<SlipSnapshot> snapshots(LocalDate month) {
+        return closed.of(month).orElseGet(() -> compute(month));
+    }
+
+    /** Calcola con i dati di adesso, anche se il mese e' chiuso. */
+    List<SlipSnapshot> compute(LocalDate day) {
         MonthData month = data.load(YearMonth.from(day));
         List<Case> cases = cases(month);
         Set<UUID> settled = cases.stream()
@@ -113,7 +123,6 @@ class SlipEngineServiceImpl {
         Map<UUID, YearPosition> past = yearBefore(month, settled);
         return cases.stream()
                 .flatMap(person -> slips(person, past.get(person.id())).stream())
-                .map(Computed::slip)
                 .toList();
     }
 
@@ -142,19 +151,24 @@ class SlipEngineServiceImpl {
         people.forEach(id -> result.put(id, month.openingOf(id).position()));
         for (int m = 1; m < month.month().getMonthValue() && !people.isEmpty(); m++) {
             int number = m;
-            cases(data.load(month.month().withMonth(m))).stream()
-                    .filter(person -> people.contains(person.id())
-                            && month.openingOf(person.id()).getFromMonth() <= number)
-                    .flatMap(
-                            person -> slips(person, null).stream().map(slip -> Map.entry(person.id(), slip.position())))
-                    .forEach(entry -> result.merge(entry.getKey(), entry.getValue(), YearPosition::plus));
+            YearMonth earlier = month.month().withMonth(m);
+            closed
+                    .of(earlier.atDay(1))
+                    .orElseGet(() -> cases(data.load(earlier)).stream()
+                            .filter(person -> people.contains(person.id()))
+                            .flatMap(person -> slips(person, null).stream())
+                            .toList())
+                    .stream()
+                    .filter(slip -> people.contains(slip.slip().employeeId())
+                            && month.openingOf(slip.slip().employeeId()).getFromMonth() <= number)
+                    .forEach(slip -> result.merge(slip.slip().employeeId(), slip.position(), YearPosition::plus));
         }
         return result;
     }
 
     /** Il cedolino del mese, e quelli di tredicesima e quattordicesima quando si pagano. */
-    private List<Computed> slips(Case person, @Nullable YearPosition past) {
-        List<Computed> result = new ArrayList<>();
+    private List<SlipSnapshot> slips(Case person, @Nullable YearPosition past) {
+        List<SlipSnapshot> result = new ArrayList<>();
         YearPosition before = past;
         for (SlipKind kind : List.of(SlipKind.THIRTEENTH, SlipKind.FOURTEENTH)) {
             if (ExtraMonths.payMonth(kind, person.rules(), person.current())
@@ -164,7 +178,7 @@ class SlipEngineServiceImpl {
             Optional<SlipCalculator.Line> line =
                     ExtraMonths.paid(kind, person.month().month(), person.contracts());
             if (line.isPresent()) {
-                Computed extra = extra(person, kind, line.get());
+                SlipSnapshot extra = extra(person, kind, line.get());
                 result.add(extra);
                 before = before == null ? null : before.plus(extra.position());
             }
@@ -173,13 +187,14 @@ class SlipEngineServiceImpl {
         return result;
     }
 
-    private Computed extra(Case person, SlipKind kind, SlipCalculator.Line line) {
+    private SlipSnapshot extra(Case person, SlipKind kind, SlipCalculator.Line line) {
         SlipCalculator.Slip slip =
                 SlipCalculator.calculate(List.of(line), situation(person, 0, SlipCalculator.Local.NONE, null));
-        return new Computed(response(person, kind, slip, null, null, new SlipWarnings()), slip.position());
+        return new SlipSnapshot(
+                response(person, kind, slip, null, null, new SlipWarnings()), slip.position(), List.of());
     }
 
-    private Computed ordinary(Case person) {
+    private SlipSnapshot ordinary(Case person) {
         SlipCalculator.Slip slip = SlipCalculator.calculate(
                 earnings(person),
                 situation(
@@ -189,11 +204,14 @@ class SlipEngineServiceImpl {
                                 person.month().duesOf(person.id()),
                                 person.month().month().getMonthValue()),
                         null));
-        return new Computed(response(person, SlipKind.ORDINARY, slip, null, null, warnings(person)), slip.position());
+        return new SlipSnapshot(
+                response(person, SlipKind.ORDINARY, slip, null, null, warnings(person)),
+                slip.position(),
+                person.attendance().days());
     }
 
     /** Cedolino con il conguaglio dell'anno, e con la liquidazione se il rapporto finisce. */
-    private Computed settled(Case person, YearPosition before) {
+    private SlipSnapshot settled(Case person, YearPosition before) {
         int month = person.month().month().getMonthValue();
         LocalDuesDto due = person.month().duesOf(person.id());
         List<SlipCalculator.Line> earnings = new ArrayList<>(earnings(person));
@@ -228,7 +246,7 @@ class SlipEngineServiceImpl {
         SlipCalculator.Slip slip = SlipCalculator.calculate(
                 earnings, situation(person, person.pay().days(), local, before));
         warnings.settled(before, slip, person.tables());
-        return new Computed(
+        return new SlipSnapshot(
                 response(
                         person,
                         SlipKind.ORDINARY,
@@ -236,7 +254,8 @@ class SlipEngineServiceImpl {
                         person.leaving() ? null : next,
                         person.leaving() ? null : matured.add(revaluation),
                         warnings),
-                slip.position());
+                slip.position(),
+                person.attendance().days());
     }
 
     /** Addizionali sul reddito dell'anno: chi resta le paga l'anno dopo, chi smette subito. */
@@ -357,6 +376,8 @@ class SlipEngineServiceImpl {
                 person.id(),
                 attendance.name(),
                 attendance.taxCode(),
+                person.month().jobTitles().get(person.id()),
+                person.contracts().getFirst().startsOn(),
                 person.month().month().atDay(1),
                 kind,
                 current.agreementName(),

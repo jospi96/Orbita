@@ -10,6 +10,10 @@ public enum PayrollErrorCode implements ErrorCode {
     DUPLICATE_RULES(HttpStatus.CONFLICT),
     DUPLICATE_NAME(HttpStatus.CONFLICT),
     IN_USE(HttpStatus.CONFLICT),
+    /** Il mese e' chiuso: non si cambia piu'. */
+    MONTH_CLOSED(HttpStatus.CONFLICT),
+    /** L'operazione non si puo' fare con il mese in questo stato. */
+    MONTH_STATE(HttpStatus.CONFLICT),
     INVALID_ENTRY(HttpStatus.UNPROCESSABLE_CONTENT);
 
     private final HttpStatus status;

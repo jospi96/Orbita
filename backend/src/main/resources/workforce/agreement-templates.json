@@ -71,5 +71,24 @@
         { "level": "VII", "validFrom": "2027-02-01", "amount": 1450.05 }
       ]
     }
+  },
+  {
+    "code": "ACCONCIATURA_ESTETICA",
+    "agreement": {
+      "name": "Acconciatura ed estetica (artigianato)",
+      "monthsPerYear": 13,
+      "hourlyDivisor": 173,
+      "weeklyHours": 40,
+      "leaveHours": 160,
+      "permitHours": 48,
+      "expiresOn": "2026-12-31",
+      "notes": "Importi raccolti da siti di settore a dicembre 2026: confrontali con il testo ufficiale. I permessi sono 16 ore di riduzione dell'orario più 32 di ex festività. Dopo cinque anni di anzianità spettano 176 ore di ferie: si scrivono nel saldo della persona.",
+      "minimums": [
+        { "level": "1", "validFrom": "2026-10-01", "amount": 1722.76 },
+        { "level": "2", "validFrom": "2026-10-01", "amount": 1573.78 },
+        { "level": "3", "validFrom": "2026-10-01", "amount": 1492.00 },
+        { "level": "4", "validFrom": "2026-10-01", "amount": 1406.73 }
+      ]
+    }
   }
 ]

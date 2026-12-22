@@ -20,7 +20,7 @@ import { Alert } from '@shared/ui/alert/alert';
 import { Downloads } from '@shared/util/download';
 import { formatMoney, formatNumber } from '@shared/util/format';
 import { Observable } from 'rxjs';
-import { SlipKind } from './kinds';
+import { SlipKind } from '@shared/util/slip-labels';
 
 const SECTIONS: readonly { code: SlipLineResponse['section']; label: string }[] = [
   { code: 'EARNINGS', label: 'Competenze' },
@@ -100,7 +100,7 @@ const SECTIONS: readonly { code: SlipLineResponse['section']; label: string }[] 
         <div class="row">
           <button class="btn" type="button" (click)="download()">Scarica PDF</button>
         </div>
-        @if (s.kind === 'ORDINARY') {
+        @if (s.kind === 'ORDINARY' && !closed()) {
           <h3>Voci del mese</h3>
           @if (s.extraHours > 0) {
             <p class="muted">
@@ -200,6 +200,8 @@ export class SlipDetail implements OnInit {
   readonly employeeId = input.required<string>();
 
   readonly kind = input<SlipKind>('ORDINARY');
+  /** Vero se il mese è chiuso: le voci non si cambiano più. */
+  readonly closed = input(false);
 
   protected readonly money = formatMoney;
   protected readonly number = formatNumber;

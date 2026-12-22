@@ -30,8 +30,10 @@ import it.orbita.payroll.entity.YearOpening;
 import it.orbita.payroll.model.LocalTaxKind;
 import it.orbita.payroll.util.MonthPay;
 import it.orbita.workforce.dto.Attendance;
+import it.orbita.workforce.dto.EmployeeSummary;
 import it.orbita.workforce.dto.PayTerms;
 import it.orbita.workforce.service.AttendanceService;
+import it.orbita.workforce.service.EmployeeService;
 import it.orbita.workforce.service.ExpenseService;
 import it.orbita.workforce.service.PayService;
 
@@ -41,6 +43,7 @@ import it.orbita.workforce.service.PayService;
 class SlipDataServiceImpl {
 
     private final AttendanceService attendances;
+    private final EmployeeService employees;
     private final PayService pay;
     private final ExpenseService expenses;
     private final PayrollRulesServiceImpl rules;
@@ -52,6 +55,7 @@ class SlipDataServiceImpl {
 
     SlipDataServiceImpl(
             AttendanceService attendances,
+            EmployeeService employees,
             PayService pay,
             ExpenseService expenses,
             PayrollRulesServiceImpl rules,
@@ -61,6 +65,7 @@ class SlipDataServiceImpl {
             YearOpeningRepository openings,
             LocalTaxRepository localTaxes) {
         this.attendances = attendances;
+        this.employees = employees;
         this.pay = pay;
         this.expenses = expenses;
         this.rules = rules;
@@ -87,6 +92,7 @@ class SlipDataServiceImpl {
             Map<UUID, LocalDues> dues,
             Map<UUID, YearOpening> openings,
             Map<UUID, BigDecimal> taxedExpenses,
+            Map<UUID, String> jobTitles,
             BigDecimal companyPercent) {
 
         LocalDuesDto duesOf(UUID person) {
@@ -119,6 +125,9 @@ class SlipDataServiceImpl {
                 byPerson(dues.findByYear(month.getYear()), LocalDues::getEmployeeId),
                 byPerson(openings.findByYear(month.getYear()), YearOpening::getEmployeeId),
                 expenses.taxedReimbursements(first, month.atEndOfMonth()),
+                employees.directory().stream()
+                        .filter(person -> person.jobTitle() != null)
+                        .collect(Collectors.toMap(EmployeeSummary::id, EmployeeSummary::jobTitle)),
                 pay.settings().contributionPercent());
     }
 

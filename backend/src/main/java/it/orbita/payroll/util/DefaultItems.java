@@ -10,7 +10,14 @@ import it.orbita.payroll.model.PayItemUnit;
 /** Voci di paga piu' comuni, da cui parte ogni azienda. */
 public final class DefaultItems {
 
+    /** Voce usata dalle correzioni dei mesi chiusi. */
+    public static final String CORRECTION = "Conguaglio di un mese chiuso";
+
     private DefaultItems() {}
+
+    public static PayItem correction() {
+        return amount(CORRECTION, PayItemKind.EARNING, true, true, true);
+    }
 
     public static List<PayItem> all() {
         return List.of(

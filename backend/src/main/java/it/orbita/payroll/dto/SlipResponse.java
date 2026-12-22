@@ -20,6 +20,8 @@ public record SlipResponse(
         UUID employeeId,
         String employeeName,
         @Nullable String taxCode,
+        @Nullable String jobTitle,
+        LocalDate hiredOn,
         LocalDate month,
         SlipKind kind,
         String agreementName,

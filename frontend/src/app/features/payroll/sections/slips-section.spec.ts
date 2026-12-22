@@ -36,7 +36,20 @@ describe('SlipsSection', () => {
     http
       .expectOne((r) => /\/payroll\/months\/\d{4}-\d{2}-01$/.test(r.url))
       .flush([slip('Ada', 1666.2, ['Ore da approvare']), slip('Bea', 1000)]);
+    fixture.detectChanges();
+    const state = http.expectOne((r) => r.url.endsWith('/state'));
+    state.flush({
+      month: state.request.url.split('/').at(-2),
+      state: 'OPEN',
+      official: false,
+      blocked: null,
+      reopenable: false,
+      closedAt: null,
+      closedBy: null,
+      publishedAt: null,
+    });
     await fixture.whenStable();
+    fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('tbody')?.textContent).toContain('Ore da approvare');
     expect(element.querySelector('tfoot')?.textContent).toMatch(/2\.666,20/);

@@ -57,6 +57,8 @@ public enum Permission {
     SALARIES_MANAGE(ModuleCode.PERSONNEL),
     /** Cedolini: regole, voci di paga e calcolo del mese. */
     PAYROLL_MANAGE(ModuleCode.PERSONNEL),
+    /** Area personale: i propri cedolini pubblicati. */
+    PAYSLIPS_OWN(ModuleCode.PERSONNEL),
     /** Area personale: le proprie ferie e i propri permessi. */
     ABSENCES_OWN(ModuleCode.PERSONNEL),
     /** Approva ore, assenze e richieste di dotazioni di chi dipende da se'. */

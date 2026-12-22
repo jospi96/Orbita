@@ -2283,7 +2283,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "PAYSLIPS_OWN", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -5059,6 +5059,29 @@
         "required" : [ "reports", "settings", "targets" ],
         "type" : "object"
       },
+      "MySlip" : {
+        "properties" : {
+          "gross" : {
+            "type" : "number"
+          },
+          "kind" : {
+            "enum" : [ "ORDINARY", "THIRTEENTH", "FOURTEENTH" ],
+            "type" : "string"
+          },
+          "month" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "net" : {
+            "type" : "number"
+          },
+          "official" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "gross", "kind", "month", "net", "official" ],
+        "type" : "object"
+      },
       "NewEquipmentRequest" : {
         "properties" : {
           "description" : {
@@ -6416,6 +6439,80 @@
         "required" : [ "code", "deliveryMethods", "description", "fee", "name" ],
         "type" : "object"
       },
+      "PayrollMonthResponse" : {
+        "properties" : {
+          "blocked" : {
+            "type" : [ "string", "null" ]
+          },
+          "closedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "closedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "month" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "official" : {
+            "type" : "boolean"
+          },
+          "publishedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "reopenable" : {
+            "type" : "boolean"
+          },
+          "state" : {
+            "enum" : [ "OPEN", "CLOSED", "PUBLISHED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "blocked", "closedAt", "closedBy", "month", "official", "publishedAt", "reopenable", "state" ],
+        "type" : "object"
+      },
+      "PayrollSettingsDto" : {
+        "properties" : {
+          "companyAddress" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "companyName" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "companyTaxCode" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "inailAuthorization" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "inailNumber" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "inpsNumber" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "officialFrom" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "companyAddress", "companyName", "companyTaxCode", "inailAuthorization", "inailNumber", "inpsNumber", "officialFrom" ],
+        "type" : "object"
+      },
       "PeriodTotals" : {
         "properties" : {
           "averageOrder" : {
@@ -7152,7 +7249,7 @@
         "properties" : {
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "PAYSLIPS_OWN", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -7188,7 +7285,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "PAYSLIPS_OWN", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "minItems" : 1,
@@ -7220,7 +7317,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "PAYSLIPS_OWN", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -9073,7 +9170,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "PAYROLL_MANAGE", "PAYSLIPS_OWN", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -10307,6 +10404,31 @@
         "required" : [ "active", "categoryId", "id", "name" ],
         "type" : "object"
       },
+      "SlipDifference" : {
+        "properties" : {
+          "closedGross" : {
+            "type" : "number"
+          },
+          "corrected" : {
+            "type" : "number"
+          },
+          "difference" : {
+            "type" : "number"
+          },
+          "employeeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "newGross" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "closedGross", "corrected", "difference", "employeeId", "employeeName", "newGross" ],
+        "type" : "object"
+      },
       "SlipLineResponse" : {
         "properties" : {
           "amount" : {
@@ -10350,8 +10472,15 @@
           "extraHours" : {
             "type" : "number"
           },
+          "hiredOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
           "hourlyPay" : {
             "type" : "number"
+          },
+          "jobTitle" : {
+            "type" : [ "string", "null" ]
           },
           "kind" : {
             "enum" : [ "ORDINARY", "THIRTEENTH", "FOURTEENTH" ],
@@ -10404,7 +10533,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "agreementName", "employeeId", "employeeName", "entries", "extraHours", "hourlyPay", "kind", "level", "lines", "month", "monthlyPay", "partTimePercent", "permitHours", "severanceFund", "taxCode", "totals", "vacationHours", "warnings", "workedHours" ],
+        "required" : [ "agreementName", "employeeId", "employeeName", "entries", "extraHours", "hiredOn", "hourlyPay", "jobTitle", "kind", "level", "lines", "month", "monthlyPay", "partTimePercent", "permitHours", "severanceFund", "taxCode", "totals", "vacationHours", "warnings", "workedHours" ],
         "type" : "object"
       },
       "SlipSummary" : {
@@ -23163,6 +23292,85 @@
         "tags" : [ "Cedolini - Regole" ]
       }
     },
+    "/api/v1/payroll/mine" : {
+      "get" : {
+        "operationId" : "myPayslipMine",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MySlip"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "I propri cedolini pubblicati, dal piu' recente",
+        "tags" : [ "I miei cedolini" ]
+      }
+    },
+    "/api/v1/payroll/mine/{month}/pdf" : {
+      "get" : {
+        "operationId" : "myPayslipPdf",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "kind",
+          "required" : false,
+          "schema" : {
+            "default" : "ORDINARY",
+            "enum" : [ "ORDINARY", "THIRTEENTH", "FOURTEENTH" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Un proprio cedolino in PDF",
+        "tags" : [ "I miei cedolini" ]
+      }
+    },
     "/api/v1/payroll/months/{month}" : {
       "get" : {
         "operationId" : "payslipMonth",
@@ -23201,6 +23409,235 @@
         },
         "summary" : "Cedolini di tutti i dipendenti in un mese",
         "tags" : [ "Cedolini" ]
+      }
+    },
+    "/api/v1/payroll/months/{month}/close" : {
+      "post" : {
+        "operationId" : "payrollMonthClose",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayrollMonthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Chiude il mese: i cedolini non cambiano piu'",
+        "tags" : [ "Chiusura cedolini" ]
+      }
+    },
+    "/api/v1/payroll/months/{month}/corrections" : {
+      "post" : {
+        "operationId" : "payrollMonthCorrect",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SlipDifference"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Aggiunge le differenze al primo mese aperto e restituisce quelle rimaste",
+        "tags" : [ "Chiusura cedolini" ]
+      }
+    },
+    "/api/v1/payroll/months/{month}/differences" : {
+      "get" : {
+        "operationId" : "payrollMonthDifferences",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SlipDifference"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cosa cambierebbe nel mese chiuso con i dati di adesso",
+        "tags" : [ "Chiusura cedolini" ]
+      }
+    },
+    "/api/v1/payroll/months/{month}/publish" : {
+      "post" : {
+        "operationId" : "payrollMonthPublish",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayrollMonthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mostra ai dipendenti i cedolini del mese chiuso",
+        "tags" : [ "Chiusura cedolini" ]
+      }
+    },
+    "/api/v1/payroll/months/{month}/register" : {
+      "get" : {
+        "operationId" : "payrollMonthRegister",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Libro unico del lavoro del mese chiuso",
+        "tags" : [ "Chiusura cedolini" ]
+      }
+    },
+    "/api/v1/payroll/months/{month}/reopen" : {
+      "post" : {
+        "operationId" : "payrollMonthReopen",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayrollMonthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Annulla la chiusura dell'ultimo mese, se non e' pubblicato",
+        "tags" : [ "Chiusura cedolini" ]
       }
     },
     "/api/v1/payroll/months/{month}/slips/{employeeId}" : {
@@ -23420,6 +23857,126 @@
         "tags" : [ "Cedolini" ]
       }
     },
+    "/api/v1/payroll/months/{month}/state" : {
+      "get" : {
+        "operationId" : "payrollMonthState",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayrollMonthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Se un mese e' aperto, chiuso o pubblicato",
+        "tags" : [ "Chiusura cedolini" ]
+      }
+    },
+    "/api/v1/payroll/months/{month}/totals" : {
+      "get" : {
+        "operationId" : "payrollMonthTotals",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DataTable"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Totali del mese per versamenti e dichiarazioni",
+        "tags" : [ "Chiusura cedolini" ]
+      }
+    },
+    "/api/v1/payroll/months/{month}/totals/export" : {
+      "get" : {
+        "operationId" : "payrollMonthExport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CSV", "XLSX" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Gli stessi totali in CSV o Excel",
+        "tags" : [ "Chiusura cedolini" ]
+      }
+    },
     "/api/v1/payroll/profiles/{employeeId}/{year}" : {
       "get" : {
         "operationId" : "payslipProfile",
@@ -23516,6 +24073,72 @@
         },
         "summary" : "Cambia i dati fiscali di una persona",
         "tags" : [ "Cedolini" ]
+      }
+    },
+    "/api/v1/payroll/settings" : {
+      "get" : {
+        "operationId" : "payrollMonthSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayrollSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Dati dell'azienda sui cedolini e inizio ufficiale",
+        "tags" : [ "Chiusura cedolini" ]
+      },
+      "put" : {
+        "operationId" : "payrollMonthUpdateSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PayrollSettingsDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayrollSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia i dati dell'azienda sui cedolini",
+        "tags" : [ "Chiusura cedolini" ]
       }
     },
     "/api/v1/payroll/tax-rules" : {

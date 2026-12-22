@@ -38,6 +38,7 @@ export interface CurrentUserResponse {
     | 'PERSONNEL_MANAGE'
     | 'SALARIES_MANAGE'
     | 'PAYROLL_MANAGE'
+    | 'PAYSLIPS_OWN'
     | 'ABSENCES_OWN'
     | 'TEAM_APPROVE'
     | 'EQUIPMENT_OWN'

@@ -45,7 +45,6 @@ import it.orbita.workforce.service.impl.WorkCalendarServiceImpl.Schedule;
 class AttendanceServiceImpl implements AttendanceService {
 
     private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ITALIAN);
-    private static final Map<LeaveType, String> ABSENCES = labels();
 
     private final EmployeeRepository employees;
     private final LeaveRepository absences;
@@ -61,17 +60,6 @@ class AttendanceServiceImpl implements AttendanceService {
         this.absences = absences;
         this.calendars = calendars;
         this.sources = List.copyOf(sources);
-    }
-
-    private static Map<LeaveType, String> labels() {
-        Map<LeaveType, String> labels = new EnumMap<>(LeaveType.class);
-        labels.put(LeaveType.VACATION, "Ferie");
-        labels.put(LeaveType.PERMIT, "Permessi");
-        labels.put(LeaveType.SICKNESS, "Malattia");
-        labels.put(LeaveType.MATERNITY, "Maternità");
-        labels.put(LeaveType.UNPAID, "Non retribuite");
-        labels.put(LeaveType.OTHER, "Altre assenze");
-        return labels;
     }
 
     @Override
@@ -170,7 +158,7 @@ class AttendanceServiceImpl implements AttendanceService {
                 .hours("Ore previste")
                 .hours("Ore lavorate")
                 .hours("Oltre l'orario");
-        ABSENCES.values().forEach(table::hours);
+        List.of(LeaveType.values()).forEach(type -> table.hours(type.label()));
         table.hours("Non giustificate").text("Ore lavorate prese da");
         for (Attendance person : people) {
             List<@Nullable Object> row = new ArrayList<>();
@@ -195,7 +183,7 @@ class AttendanceServiceImpl implements AttendanceService {
                 sum(people, person -> person.total(AttendanceDay::expected)),
                 sum(people, person -> person.total(AttendanceDay::worked)),
                 sum(people, person -> person.total(AttendanceDay::extra))));
-        ABSENCES.keySet().forEach(type -> numbers.add(sum(people, person -> person.absent(type))));
+        List.of(LeaveType.values()).forEach(type -> numbers.add(sum(people, person -> person.absent(type))));
         numbers.add(sum(people, person -> person.total(AttendanceDay::missing)));
         return numbers;
     }
@@ -221,7 +209,7 @@ class AttendanceServiceImpl implements AttendanceService {
                     continue;
                 }
                 String reason =
-                        day.absences().keySet().stream().map(ABSENCES::get).collect(Collectors.joining(", "));
+                        day.absences().keySet().stream().map(LeaveType::label).collect(Collectors.joining(", "));
                 table.row(
                         person.name(),
                         person.taxCode(),

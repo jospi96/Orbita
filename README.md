@@ -128,8 +128,10 @@ qualche appuntamento e fattura aggiunti a mano.
   IRPEF, detrazioni, bonus, addizionali e TFR. Aliquote, scaglioni e soglie hanno una decorrenza e si correggono dalle
   pagine, come le voci di paga e le regole di ogni contratto nazionale. Partono dai valori del 2026. Malattia e
   maternità dividono la paga fra INPS e azienda; tredicesima e quattordicesima hanno un cedolino a parte; dicembre fa
-  il conguaglio dell'anno, e l'ultimo mese di chi smette paga ratei, ferie non godute e TFR. Per ora sono
-  cedolini di prova, senza valore ufficiale: vanno confrontati con le paghe attuali.
+  il conguaglio dell'anno, e l'ultimo mese di chi smette paga ratei, ferie non godute e TFR. Un mese si chiude:
+  da lì i cedolini non cambiano più, si pubblicano nell'area personale di ognuno (`PAYSLIPS_OWN`) e si scaricano Libro
+  unico e totali per i versamenti. Se poi cambiano ore o contratti, la differenza va nel primo mese aperto. Sono di
+  prova, senza valore ufficiale, fino al mese di inizio scelto dall'azienda. F24, UniEmens, CU e 770 non ci sono ancora.
 - **Presenze**: ore previste, lavorate e assenze di ogni dipendente in un mese, in totale o giorno per giorno, da mandare in
   Excel o CSV a chi fa le paghe. Le ore arrivano da chi le raccoglie (`WorkedHoursSource`); chi non le scrive risulta
   presente come da calendario.

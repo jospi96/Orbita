@@ -167,6 +167,11 @@ export const PERMISSION_LABELS: Record<
     label: 'Le proprie ferie e permessi',
     hint: 'Vedere il proprio saldo, chiedere ferie e permessi, comunicare una malattia.',
   },
+  PAYSLIPS_OWN: {
+    area: 'Personale',
+    label: 'I propri cedolini',
+    hint: 'Vedere e scaricare i propri cedolini dopo la pubblicazione.',
+  },
   TEAM_APPROVE: {
     area: 'Personale',
     label: 'Approvazioni del gruppo',

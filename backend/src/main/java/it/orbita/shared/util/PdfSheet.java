@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.IntFunction;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -15,6 +16,7 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
+import org.jspecify.annotations.Nullable;
 
 /** Foglio A4 scritto dall'alto in basso, con le pagine nuove quando servono: fatture, offerte. */
 public final class PdfSheet {
@@ -31,6 +33,8 @@ public final class PdfSheet {
     private final PDDocument pdf;
     private PDPageContentStream page;
     private float y;
+    private int pages;
+    private @Nullable IntFunction<String> footer;
 
     private PdfSheet(PDDocument pdf) {
         this.pdf = pdf;
@@ -53,7 +57,7 @@ public final class PdfSheet {
             PdfSheet sheet = new PdfSheet(pdf);
             sheet.newPage();
             layout.render(sheet);
-            sheet.page.close();
+            sheet.closePage();
             pdf.save(bytes);
             return bytes.toByteArray();
         } catch (IOException e) {
@@ -63,10 +67,24 @@ public final class PdfSheet {
 
     // --- posizione -----------------------------------------------------------------------------
 
+    /** Testo in fondo a ogni pagina, compresa quella aperta; riceve il numero della pagina, da 1. */
+    public void footer(IntFunction<String> text) {
+        footer = text;
+    }
+
+    private void closePage() throws IOException {
+        if (footer != null) {
+            y = MARGIN;
+            left(footer.apply(pages), MARGIN);
+        }
+        page.close();
+    }
+
     public void newPage() throws IOException {
         if (page != null) {
-            page.close();
+            closePage();
         }
+        pages++;
         PDPage sheet = new PDPage(PDRectangle.A4);
         pdf.addPage(sheet);
         page = new PDPageContentStream(pdf, sheet);
