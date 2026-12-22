@@ -96,8 +96,8 @@ Limiti noti (E4): il percorso `/shop` è fisso; le insegne condividono tema, cat
 - Ordini divisi tra magazzini: se l'azienda addebita le spedizioni in più, ogni pacco costa la tariffa scelta e il cliente lo vede prima di confermare.
 - Punti di ritiro: un magazzino con indirizzo, orari e costo (anche zero). Scelto il ritiro, la merce si preleva prima da quel magazzino.
 - Pagamenti come estensioni (`PaymentMethod`): bonifico (IBAN e causale nell'ordine, merce prenotata finché arriva il pagamento, annullo automatico dopo 7 giorni configurabili) e pagamento alla consegna o al ritiro (ordine subito in preparazione, merce scaricata, supplemento facoltativo).
-- Fattura su richiesta: codice fiscale o partita IVA, codice SDI o PEC, indirizzo (quello di spedizione se manca). I dati restano sull'ordine; la fattura vera la emette E7.
-- IVA: aliquota per prodotto, salvata su ogni riga; spedizione e supplementi prendono l'aliquota più alta dell'ordine (da confermare con il commercialista in E7).
+- Fattura su richiesta: codice fiscale o partita IVA, codice SDI o PEC, indirizzo (quello di spedizione se manca). I dati restano sull'ordine; la fattura la emette il modulo fatturazione (E7).
+- IVA: aliquota per prodotto, salvata su ogni riga; spedizione e supplementi prendono l'aliquota più alta dell'ordine (da confermare con il commercialista).
 - Ordini numerati `W-00001...`; eventi `OrderPlaced`, `OrderPaid`, `OrderCancelled` per magazzino e fatturazione.
 - Back office "Negozio online": schede Ordini (elenco, dettaglio, "pagamento ricevuto", annullo), Spedizioni e Ritiro in sede.
 
@@ -136,3 +136,22 @@ Da provare con le chiavi di test sul proprio PC: Stripe e PayPal non sono raggiu
 - Eventi nuovi: `OrderShipped`, `OrderRefunded`, `ShopMessageRequested`.
 
 Limiti noti (E6): le email partono solo con un server SMTP configurato (`ORBITA_SMTP_HOST`), altrimenti si scrivono nel log. SMS e WhatsApp si possono scegliere ma manca ancora il fornitore che li spedisce: le notifiche risultano non inviate. Telegram non c'è per i clienti del negozio, perché serve che il cliente apra prima una chat con un bot. L'accesso con Google va provato con un client ID vero.
+
+## Fatturazione (E7)
+
+La pagina è **E-commerce, Fatturazione** (`/ecommerce/fatturazione`). Permessi: `INVOICES_READ` per consultare e scaricare, `INVOICES_MANAGE` per emettere e configurare.
+
+- Si attiva salvando i dati fiscali dell'azienda. Da quel momento ogni ordine incassato ha una fattura, se il cliente l'ha chiesta o ha lasciato la partita IVA, oppure entra nel registro dei corrispettivi (regola modificabile). Gli ordini incassati prima si fatturano a mano, scrivendo il numero dell'ordine.
+- Se mancano dati (per esempio il codice fiscale), la vendita finisce nell'elenco "Da sistemare" e si può riprovare o correggere.
+- Chi chiede la fattura dopo l'acquisto: si emette dal numero d'ordine e il corrispettivo si storna da solo.
+- Rimborsi: nota di credito se l'ordine ha una fattura, altrimenti una riga negativa nei corrispettivi.
+- Sezionali: numerazione per tipo di documento e, volendo, per insegna, con formato libero (`{n}`, `{yyyy}`) e ripartenza annuale.
+- Invio allo SDI tramite estensione (`EInvoiceProvider`). La prima è Aruba (`EINVOICE_ARUBA`): utente, password e ambiente (`live`, altrimenti demo). Un lavoro ogni due minuti invia i documenti pronti e legge gli esiti (`orbita.billing.sdi.cron`). Senza estensione si scarica il file XML, si carica sul portale e si scrive l'esito a mano.
+- Un documento scartato si corregge e si rimanda con lo stesso numero e la stessa data.
+- Il cliente scarica la copia di cortesia in PDF dalla pagina dell'ordine e riceve un avviso quando il documento è pronto.
+- Per il commercialista: CSV delle fatture, CSV dei corrispettivi e zip dei file XML, per periodo.
+- Eventi: `InvoiceIssued`, `InvoiceRejected`.
+
+IVA per paese (permesso `STOREFRONT_MANAGE`): per ogni paese di destinazione si sceglie se ai privati si applica l'IVA italiana, quella del paese (OSS) o nessuna, e se le aziende di quel paese comprano senza IVA. Una regola vale per "tutti gli altri paesi". Il ritiro in sede ha sempre l'IVA italiana; i prodotti virtuali seguono il paese di fatturazione. Il prezzo per il cliente non cambia: cambia la parte di IVA. Un pulsante precompila i paesi UE con le aliquote ordinarie pubblicate su [europa.eu](https://europa.eu/youreurope/business/taxation/vat/vat-rules-rates).
+
+Limiti noti (E7): i file XML non sono stati validati con lo schema ufficiale dell'Agenzia delle Entrate e Aruba non è stata provata con un account vero (le API richiedono un account Premium). Le partite IVA estere si riconoscono dal prefisso, senza controllo su VIES. Il registro dei corrispettivi è interno: non li trasmette all'Agenzia. Regole OSS, codici natura e corrispettivi vanno confermati con il commercialista.

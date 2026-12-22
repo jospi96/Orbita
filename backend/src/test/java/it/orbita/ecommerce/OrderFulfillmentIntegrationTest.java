@@ -38,6 +38,7 @@ import it.orbita.ecommerce.event.ShopMessageRequested;
 import it.orbita.inventory.model.SerialStatus;
 import it.orbita.inventory.service.StockService;
 import it.orbita.inventory.service.WarehouseService;
+import it.orbita.support.MovableClock;
 import it.orbita.support.ShopScenario;
 import it.orbita.tenant.service.TenantService;
 
@@ -57,7 +58,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @RecordApplicationEvents
-@Import(CheckoutIntegrationTest.MovableClockConfig.class)
+@Import(MovableClock.Config.class)
 class OrderFulfillmentIntegrationTest {
 
     /** Rimborsi chiesti al finto Stripe: corpo e chiave di idempotenza. */
@@ -84,7 +85,7 @@ class OrderFulfillmentIntegrationTest {
     JsonMapper json;
 
     @Autowired
-    CheckoutIntegrationTest.MovableClock clock;
+    MovableClock clock;
 
     @Autowired
     TenantService tenants;

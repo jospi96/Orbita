@@ -24,6 +24,9 @@ public final class ApiPaths {
     /** Gestione del negozio online (insegne, domini, menu, recensioni). */
     public static final String SHOP_ADMIN = API_V1 + "/shop-admin";
 
+    /** Fatture, corrispettivi e invio allo SDI. */
+    public static final String BILLING = API_V1 + "/billing";
+
     public static final String MEDIA = API_V1 + "/media";
 
     private ApiPaths() {}

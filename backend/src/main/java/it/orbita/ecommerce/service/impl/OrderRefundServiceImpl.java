@@ -16,9 +16,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.ecommerce.dao.OrderRefundRepository;
 import it.orbita.ecommerce.dao.ShopOrderRepository;
+import it.orbita.ecommerce.dao.ShopReturnRepository;
 import it.orbita.ecommerce.dto.RefundRequest;
+import it.orbita.ecommerce.entity.OrderLine;
 import it.orbita.ecommerce.entity.OrderRefund;
 import it.orbita.ecommerce.entity.ShopOrder;
+import it.orbita.ecommerce.entity.ShopReturn;
 import it.orbita.ecommerce.event.OrderRefunded;
 import it.orbita.ecommerce.exception.EcommerceErrorCode;
 import it.orbita.ecommerce.payment.PaymentMethod;
@@ -35,6 +38,7 @@ class OrderRefundServiceImpl implements OrderRefundService {
 
     private final ShopOrderRepository orders;
     private final OrderRefundRepository refunds;
+    private final ShopReturnRepository returns;
     private final ExtensionService extensions;
     private final Map<String, PaymentMethod> methods;
     private final ShopMessageServiceImpl messages;
@@ -44,6 +48,7 @@ class OrderRefundServiceImpl implements OrderRefundService {
     OrderRefundServiceImpl(
             ShopOrderRepository orders,
             OrderRefundRepository refunds,
+            ShopReturnRepository returns,
             ExtensionService extensions,
             List<PaymentMethod> methods,
             ShopMessageServiceImpl messages,
@@ -51,6 +56,7 @@ class OrderRefundServiceImpl implements OrderRefundService {
             Clock clock) {
         this.orders = orders;
         this.refunds = refunds;
+        this.returns = returns;
         this.extensions = extensions;
         this.methods = methods.stream().collect(Collectors.toMap(PaymentMethod::code, Function.identity()));
         this.messages = messages;
@@ -88,7 +94,15 @@ class OrderRefundServiceImpl implements OrderRefundService {
                 + order.getRefundedTotal().movePointRight(2).toBigInteger() + "-"
                 + amount.movePointRight(2).toBigInteger();
         order.refund(amount, now);
-        OrderRefund refund = refunds.saveAndFlush(new OrderRefund(order.getId(), returnId, amount, reason, now));
+        OrderRefund refund = new OrderRefund(order.getId(), returnId, amount, reason, now);
+        refund.splitVat(OrderVatServiceImpl.splitRefund(
+                order,
+                amount,
+                returnedParts(order, returnId),
+                refunds.findByOrderIdOrderByRefundedAtAsc(order.getId()).stream()
+                        .flatMap(previous -> previous.getVat().stream())
+                        .toList()));
+        refunds.saveAndFlush(refund);
         PaymentMethod method = methods.get(order.getPaymentMethod());
         if (isAutomatic(order) && method != null && order.getPaymentReference() != null) {
             Map<String, String> config = extensions
@@ -102,6 +116,22 @@ class OrderRefundServiceImpl implements OrderRefundService {
         }
         events.publishEvent(
                 new OrderRefunded(order.getTenantId(), order.getId(), order.getNumber(), refund.getId(), amount));
+    }
+
+    /** Articoli del reso con la loro aliquota; vuoto per un rimborso libero. */
+    private List<OrderVatServiceImpl.Part> returnedParts(ShopOrder order, @Nullable UUID returnId) {
+        if (returnId == null) {
+            return List.of();
+        }
+        List<OrderLine> lines = order.getLines();
+        return returns.findById(returnId).map(ShopReturn::getLines).orElse(List.of()).stream()
+                .map(returned -> {
+                    OrderLine line = lines.get(returned.getOrderLine());
+                    return new OrderVatServiceImpl.Part(
+                            line.getVatRate(),
+                            line.getUnitPrice().multiply(BigDecimal.valueOf(returned.getQuantity())));
+                })
+                .toList();
     }
 
     /** Vero se i soldi tornano da soli attraverso il provider del pagamento. */

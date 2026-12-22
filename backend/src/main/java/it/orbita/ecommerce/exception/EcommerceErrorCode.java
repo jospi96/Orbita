@@ -42,6 +42,7 @@ public enum EcommerceErrorCode implements ErrorCode {
     /** Il provider dei pagamenti non risponde o rifiuta la richiesta. */
     PAYMENT_FAILED(HttpStatus.BAD_GATEWAY),
     INVALID_RETURN_URL(HttpStatus.UNPROCESSABLE_CONTENT),
+    INVALID_VAT_RULE(HttpStatus.UNPROCESSABLE_CONTENT),
     INVALID_DISCOUNT_CODE(HttpStatus.UNPROCESSABLE_CONTENT),
     INVALID_DISCOUNT(HttpStatus.UNPROCESSABLE_CONTENT);
 

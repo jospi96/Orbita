@@ -13,18 +13,24 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import it.orbita.billing.dto.BillingSettingsDto;
+import it.orbita.billing.dto.SellerDto;
+import it.orbita.billing.service.BillingSettingsService;
 import it.orbita.ecommerce.dto.CustomOrderStatusDto;
 import it.orbita.ecommerce.dto.DiscountCodeDto;
 import it.orbita.ecommerce.dto.OrderSettingsDto;
 import it.orbita.ecommerce.dto.PickupPointRequest;
 import it.orbita.ecommerce.dto.ShippingRateDto;
 import it.orbita.ecommerce.dto.ShippingZoneRequest;
+import it.orbita.ecommerce.dto.VatRuleDto;
 import it.orbita.ecommerce.model.DiscountType;
 import it.orbita.ecommerce.model.OrderStatus;
 import it.orbita.ecommerce.model.ShippingRateBasis;
+import it.orbita.ecommerce.model.VatTreatment;
 import it.orbita.ecommerce.service.DiscountAdminService;
 import it.orbita.ecommerce.service.OrderSettingsService;
 import it.orbita.ecommerce.service.ShippingAdminService;
+import it.orbita.ecommerce.service.VatRuleService;
 import it.orbita.extension.dto.UpdateExtensionRequest;
 import it.orbita.extension.service.ExtensionService;
 import it.orbita.inventory.dto.WarehouseResponse;
@@ -50,6 +56,8 @@ class DemoCheckoutLoader implements ApplicationRunner {
     private final ExtensionService extensions;
     private final DiscountAdminService discounts;
     private final OrderSettingsService orderSettings;
+    private final VatRuleService vatRules;
+    private final BillingSettingsService billing;
 
     DemoCheckoutLoader(
             TenantService tenants,
@@ -57,7 +65,11 @@ class DemoCheckoutLoader implements ApplicationRunner {
             WarehouseService warehouses,
             ExtensionService extensions,
             DiscountAdminService discounts,
-            OrderSettingsService orderSettings) {
+            OrderSettingsService orderSettings,
+            VatRuleService vatRules,
+            BillingSettingsService billing) {
+        this.vatRules = vatRules;
+        this.billing = billing;
         this.orderSettings = orderSettings;
         this.discounts = discounts;
         this.tenants = tenants;
@@ -76,6 +88,7 @@ class DemoCheckoutLoader implements ApplicationRunner {
                     populate();
                     populateDiscounts();
                     populateOrderRules();
+                    populateBilling();
                 }));
     }
 
@@ -175,5 +188,55 @@ class DemoCheckoutLoader implements ApplicationRunner {
                 freeAbove == null ? null : new BigDecimal(freeAbove),
                 position,
                 true);
+    }
+
+    /** Dati fiscali inventati e regole IVA per Germania, Francia ed extra UE; nessun invio allo SDI. */
+    private void populateBilling() {
+        if (billing.get().settings() != null) {
+            return;
+        }
+        billing.update(new BillingSettingsDto(
+                new SellerDto(
+                        DemoShopDataLoader.DEMO_SHOP,
+                        "12345678903",
+                        null,
+                        "RF01",
+                        "Corso Italia 10",
+                        "20122",
+                        "Milano",
+                        "MI",
+                        null,
+                        null),
+                true,
+                false,
+                true,
+                "N2.2",
+                null));
+        vatRules.replace(List.of(
+                euRule("DE", "19", "7"),
+                euRule("FR", "20", "10"),
+                new VatRuleDto(
+                        null,
+                        VatTreatment.EXEMPT,
+                        null,
+                        null,
+                        "N3.1",
+                        "Non imponibile art. 8 DPR 633/72",
+                        VatTreatment.EXEMPT,
+                        "N3.1",
+                        "Non imponibile art. 8 DPR 633/72")));
+    }
+
+    private static VatRuleDto euRule(String country, String standardRate, String reducedRate) {
+        return new VatRuleDto(
+                country,
+                VatTreatment.DESTINATION,
+                new BigDecimal(standardRate),
+                new BigDecimal(reducedRate),
+                "N3.2",
+                null,
+                VatTreatment.EXEMPT,
+                "N3.2",
+                "Non imponibile art. 41 DL 331/93");
     }
 }

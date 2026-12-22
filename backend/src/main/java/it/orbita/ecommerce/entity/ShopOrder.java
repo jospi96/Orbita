@@ -171,6 +171,12 @@ public class ShopOrder extends TenantScopedEntity {
     @OrderColumn(name = "position")
     private List<OrderHistoryEntry> history = new ArrayList<>();
 
+    /** Totale diviso per aliquota; vuoto per gli ordini nati prima delle regole IVA. */
+    @ElementCollection
+    @CollectionTable(name = "shop_order_vat", joinColumns = @JoinColumn(name = "order_id"))
+    @OrderColumn(name = "position")
+    private List<OrderVat> vat = new ArrayList<>();
+
     protected ShopOrder() {}
 
     public ShopOrder(
@@ -356,6 +362,16 @@ public class ShopOrder extends TenantScopedEntity {
         this.cancelledAt = now;
         this.paymentDueAt = null;
         record(now, "Annullato");
+    }
+
+    /** Fissa la divisione del totale per aliquota, calcolata al checkout. */
+    public void splitVat(List<OrderVat> shares) {
+        this.vat.clear();
+        this.vat.addAll(shares);
+    }
+
+    public List<OrderVat> getVat() {
+        return List.copyOf(vat);
     }
 
     public void useDiscountCode(@Nullable String code) {

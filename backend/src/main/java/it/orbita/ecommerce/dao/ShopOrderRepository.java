@@ -36,6 +36,8 @@ public interface ShopOrderRepository extends JpaRepository<ShopOrder, UUID> {
 
     List<ShopOrder> findByStatusInOrderByPlacedAtAsc(Collection<OrderStatus> statuses);
 
+    Optional<ShopOrder> findByNumber(String number);
+
     boolean existsByCustomStatusId(UUID customStatusId);
 
     /** Ordini di un account; con l'email (se e' verificata) anche quelli fatti da ospite. */

@@ -2,10 +2,16 @@ package it.orbita.ecommerce.entity;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 
 import org.jspecify.annotations.Nullable;
@@ -38,6 +44,11 @@ public class OrderRefund extends TenantScopedEntity {
     @Column(name = "refunded_at", nullable = false, updatable = false)
     private Instant refundedAt;
 
+    @ElementCollection
+    @CollectionTable(name = "shop_refund_vat", joinColumns = @JoinColumn(name = "refund_id"))
+    @OrderColumn(name = "position")
+    private List<OrderVat> vat = new ArrayList<>();
+
     protected OrderRefund() {}
 
     public OrderRefund(
@@ -47,6 +58,15 @@ public class OrderRefund extends TenantScopedEntity {
         this.amount = amount;
         this.reason = reason;
         this.refundedAt = refundedAt;
+    }
+
+    public void splitVat(List<OrderVat> shares) {
+        this.vat.clear();
+        this.vat.addAll(shares);
+    }
+
+    public List<OrderVat> getVat() {
+        return List.copyOf(vat);
     }
 
     public void madeBy(String provider, String providerReference) {

@@ -301,6 +301,72 @@
         "required" : [ "attributeId", "id", "sortOrder", "value" ],
         "type" : "object"
       },
+      "BillingIssueResponse" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "orderId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "orderNumber" : {
+            "type" : "string"
+          },
+          "refund" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "createdAt", "id", "message", "orderId", "orderNumber", "refund" ],
+        "type" : "object"
+      },
+      "BillingSettingsDto" : {
+        "properties" : {
+          "autoSend" : {
+            "type" : "boolean"
+          },
+          "receiptsEnabled" : {
+            "type" : "boolean"
+          },
+          "seller" : {
+            "$ref" : "#/components/schemas/SellerDto"
+          },
+          "stampDuty" : {
+            "type" : "boolean"
+          },
+          "zeroRateNature" : {
+            "pattern" : "N[1-7](\\.[1-9])?",
+            "type" : "string"
+          },
+          "zeroRateNote" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "autoSend", "receiptsEnabled", "seller", "stampDuty", "zeroRateNature", "zeroRateNote" ],
+        "type" : "object"
+      },
+      "BillingSettingsResponse" : {
+        "properties" : {
+          "provider" : {
+            "type" : [ "string", "null" ]
+          },
+          "settings" : {
+            "$ref" : "#/components/schemas/BillingSettingsDto"
+          }
+        },
+        "required" : [ "provider" ],
+        "type" : "object"
+      },
       "BookAppointmentRequest" : {
         "properties" : {
           "channel" : {
@@ -573,6 +639,11 @@
           "shippingRateId" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "vatId" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
           }
         },
         "required" : [ "deliveryMethod" ],
@@ -785,7 +856,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ" ],
               "type" : "string"
             },
             "type" : "array",
@@ -850,6 +921,30 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "CustomerDocumentResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "issueDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "type" : {
+            "enum" : [ "INVOICE", "CREDIT_NOTE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "issueDate", "number", "total", "type" ],
         "type" : "object"
       },
       "CustomerResponse" : {
@@ -1015,6 +1110,181 @@
           }
         },
         "required" : [ "active", "amount", "buyQuantity", "categoryIds", "endsAt", "id", "kind", "minSubtotal", "name", "payQuantity", "position", "productIds", "startsAt", "type" ],
+        "type" : "object"
+      },
+      "DocumentLineResponse" : {
+        "properties" : {
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rate" : {
+            "type" : "number"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "unitPrice" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "code", "description", "quantity", "rate", "total", "unitPrice" ],
+        "type" : "object"
+      },
+      "DocumentPageResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentSummaryResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
+      "DocumentResponse" : {
+        "properties" : {
+          "correctable" : {
+            "type" : "boolean"
+          },
+          "fileName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "issueDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentLineResponse"
+            },
+            "type" : "array"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "orderId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "orderNumber" : {
+            "type" : "string"
+          },
+          "outcomeAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "recipient" : {
+            "$ref" : "#/components/schemas/RecipientDto"
+          },
+          "relatedNumber" : {
+            "type" : [ "string", "null" ]
+          },
+          "sdiMessage" : {
+            "type" : [ "string", "null" ]
+          },
+          "sdiProvider" : {
+            "type" : [ "string", "null" ]
+          },
+          "sdiStatus" : {
+            "enum" : [ "READY", "SENT", "DELIVERED", "UNDELIVERED", "REJECTED" ],
+            "type" : "string"
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "stampDuty" : {
+            "type" : "number"
+          },
+          "taxable" : {
+            "type" : "number"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "type" : {
+            "enum" : [ "INVOICE", "CREDIT_NOTE" ],
+            "type" : "string"
+          },
+          "vat" : {
+            "type" : "number"
+          },
+          "vatSummary" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VatSummaryResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "correctable", "fileName", "id", "issueDate", "lines", "number", "orderId", "orderNumber", "outcomeAt", "reason", "recipient", "relatedNumber", "sdiMessage", "sdiProvider", "sdiStatus", "sentAt", "stampDuty", "taxable", "total", "type", "vat", "vatSummary" ],
+        "type" : "object"
+      },
+      "DocumentSummaryResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "issueDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "orderId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "orderNumber" : {
+            "type" : "string"
+          },
+          "recipientName" : {
+            "type" : "string"
+          },
+          "sdiMessage" : {
+            "type" : [ "string", "null" ]
+          },
+          "sdiStatus" : {
+            "enum" : [ "READY", "SENT", "DELIVERED", "UNDELIVERED", "REJECTED" ],
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "type" : {
+            "enum" : [ "INVOICE", "CREDIT_NOTE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "issueDate", "number", "orderId", "orderNumber", "recipientName", "sdiMessage", "sdiStatus", "total", "type" ],
         "type" : "object"
       },
       "DomainRequest" : {
@@ -1350,6 +1620,20 @@
           }
         },
         "required" : [ "address", "name", "pec", "sdiCode", "taxCode", "vatId" ],
+        "type" : "object"
+      },
+      "IssueInvoiceRequest" : {
+        "properties" : {
+          "orderNumber" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "recipient" : {
+            "$ref" : "#/components/schemas/RecipientDto"
+          }
+        },
+        "required" : [ "orderNumber" ],
         "type" : "object"
       },
       "LocationResponse" : {
@@ -3185,6 +3469,29 @@
         "required" : [ "createdAt", "expectedOn", "id", "lines", "note", "number", "status", "supplierEmail", "supplierId", "supplierName", "total", "warehouseId", "warehouseName" ],
         "type" : "object"
       },
+      "ReceiptDayResponse" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "operations" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "vat" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VatSummaryResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "date", "operations", "total", "vat" ],
+        "type" : "object"
+      },
       "ReceiptLineRequest" : {
         "properties" : {
           "expiresOn" : {
@@ -3219,6 +3526,35 @@
         "required" : [ "lineId" ],
         "type" : "object"
       },
+      "ReceiptRegisterResponse" : {
+        "properties" : {
+          "days" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReceiptDayResponse"
+            },
+            "type" : "array"
+          },
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "to" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "vat" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VatSummaryResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "days", "from", "to", "total", "vat" ],
+        "type" : "object"
+      },
       "ReceiptRequest" : {
         "properties" : {
           "lines" : {
@@ -3231,6 +3567,40 @@
           }
         },
         "required" : [ "lines" ],
+        "type" : "object"
+      },
+      "RecipientDto" : {
+        "properties" : {
+          "address" : {
+            "$ref" : "#/components/schemas/AddressDto"
+          },
+          "name" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "pec" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "sdiCode" : {
+            "pattern" : "[A-Za-z0-9]{7}",
+            "type" : [ "string", "null" ]
+          },
+          "taxCode" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "vatId" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "address", "name", "pec", "sdiCode", "taxCode", "vatId" ],
         "type" : "object"
       },
       "RefreshRequest" : {
@@ -3481,6 +3851,21 @@
         "required" : [ "label", "orderLine", "quantity", "title" ],
         "type" : "object"
       },
+      "SdiOutcomeRequest" : {
+        "properties" : {
+          "message" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "READY", "SENT", "DELIVERED", "UNDELIVERED", "REJECTED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "status" ],
+        "type" : "object"
+      },
       "SectorProfileResponse" : {
         "properties" : {
           "defaultModules" : {
@@ -3510,6 +3895,58 @@
           }
         },
         "required" : [ "defaultModules", "defaultUiTemplate", "description", "displayName", "id", "sector" ],
+        "type" : "object"
+      },
+      "SellerDto" : {
+        "properties" : {
+          "city" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "line" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "postalCode" : {
+            "pattern" : "\\d{5}",
+            "type" : "string"
+          },
+          "province" : {
+            "pattern" : "[A-Z]{2}",
+            "type" : "string"
+          },
+          "reaNumber" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "reaOffice" : {
+            "pattern" : "[A-Z]{2}",
+            "type" : [ "string", "null" ]
+          },
+          "regime" : {
+            "pattern" : "RF(0[1-9]|1[0-9]|20)",
+            "type" : "string"
+          },
+          "taxCode" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "vatId" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "city", "line", "name", "postalCode", "province", "reaNumber", "reaOffice", "regime", "taxCode", "vatId" ],
         "type" : "object"
       },
       "SerialResponse" : {
@@ -3557,6 +3994,72 @@
           }
         },
         "required" : [ "current", "replacement", "variantId" ],
+        "type" : "object"
+      },
+      "SeriesRequest" : {
+        "properties" : {
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nextNumber" : {
+            "format" : "int64",
+            "maximum" : 9999999,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "pattern" : {
+            "pattern" : "[A-Za-z0-9/_.{}-]{3,20}",
+            "type" : "string"
+          },
+          "storefrontId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "INVOICE", "CREDIT_NOTE" ],
+            "type" : "string"
+          },
+          "yearlyReset" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "name", "pattern", "type" ],
+        "type" : "object"
+      },
+      "SeriesResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nextNumber" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "pattern" : {
+            "type" : "string"
+          },
+          "preview" : {
+            "type" : "string"
+          },
+          "storefrontId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "type" : {
+            "enum" : [ "INVOICE", "CREDIT_NOTE" ],
+            "type" : "string"
+          },
+          "yearlyReset" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "id", "name", "nextNumber", "pattern", "preview", "storefrontId", "type", "yearlyReset" ],
         "type" : "object"
       },
       "ServicePhaseDto" : {
@@ -5422,6 +5925,76 @@
           }
         },
         "required" : [ "amount", "rate" ],
+        "type" : "object"
+      },
+      "VatRuleDto" : {
+        "properties" : {
+          "businessNature" : {
+            "pattern" : "N[1-7](\\.[1-9])?",
+            "type" : [ "string", "null" ]
+          },
+          "businessNote" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "businessTreatment" : {
+            "enum" : [ "DOMESTIC", "DESTINATION", "EXEMPT" ],
+            "type" : "string"
+          },
+          "consumerNature" : {
+            "pattern" : "N[1-7](\\.[1-9])?",
+            "type" : [ "string", "null" ]
+          },
+          "consumerNote" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "consumerTreatment" : {
+            "enum" : [ "DOMESTIC", "DESTINATION", "EXEMPT" ],
+            "type" : "string"
+          },
+          "country" : {
+            "pattern" : "[A-Z]{2}",
+            "type" : [ "string", "null" ]
+          },
+          "reducedRate" : {
+            "maximum" : 50,
+            "minimum" : 0,
+            "type" : [ "number", "null" ]
+          },
+          "standardRate" : {
+            "maximum" : 50,
+            "minimum" : 0,
+            "type" : [ "number", "null" ]
+          }
+        },
+        "required" : [ "businessNature", "businessNote", "businessTreatment", "consumerNature", "consumerNote", "consumerTreatment", "country", "reducedRate", "standardRate" ],
+        "type" : "object"
+      },
+      "VatSummaryResponse" : {
+        "properties" : {
+          "foreignVat" : {
+            "type" : "boolean"
+          },
+          "nature" : {
+            "type" : [ "string", "null" ]
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "rate" : {
+            "type" : "number"
+          },
+          "taxable" : {
+            "type" : "number"
+          },
+          "vat" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "foreignVat", "nature", "note", "rate", "taxable", "vat" ],
         "type" : "object"
       },
       "WarehouseRequest" : {
@@ -7303,6 +7876,838 @@
         },
         "summary" : "Passa a un altro salone dell'utente",
         "tags" : [ "Accesso" ]
+      }
+    },
+    "/api/v1/billing/documents" : {
+      "get" : {
+        "operationId" : "billingDocuments",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "INVOICE", "CREDIT_NOTE" ],
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "READY", "SENT", "DELIVERED", "UNDELIVERED", "REJECTED" ],
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fatture e note di credito, dalla piu' recente",
+        "tags" : [ "Fatturazione" ]
+      },
+      "post" : {
+        "operationId" : "billingIssue",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/IssueInvoiceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Emette la fattura di un ordine gia' incassato, anche se era tra i corrispettivi",
+        "tags" : [ "Fatturazione" ]
+      }
+    },
+    "/api/v1/billing/documents/{id}" : {
+      "get" : {
+        "operationId" : "billingDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Documento con righe, IVA e stato presso lo SDI",
+        "tags" : [ "Fatturazione" ]
+      }
+    },
+    "/api/v1/billing/documents/{id}/outcome" : {
+      "put" : {
+        "operationId" : "billingOutcome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SdiOutcomeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Scrive a mano l'esito dello SDI",
+        "tags" : [ "Fatturazione" ]
+      }
+    },
+    "/api/v1/billing/documents/{id}/pdf" : {
+      "get" : {
+        "operationId" : "billingPdf",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Copia di cortesia in PDF",
+        "tags" : [ "Fatturazione" ]
+      }
+    },
+    "/api/v1/billing/documents/{id}/recipient" : {
+      "put" : {
+        "operationId" : "billingCorrect",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecipientDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Corregge il cliente di un documento non accettato e prepara un nuovo file",
+        "tags" : [ "Fatturazione" ]
+      }
+    },
+    "/api/v1/billing/documents/{id}/transmission" : {
+      "post" : {
+        "operationId" : "billingSend",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Invia subito il documento allo SDI",
+        "tags" : [ "Fatturazione" ]
+      }
+    },
+    "/api/v1/billing/documents/{id}/xml" : {
+      "get" : {
+        "operationId" : "billingXml",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/xml" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "File XML della fattura elettronica",
+        "tags" : [ "Fatturazione" ]
+      }
+    },
+    "/api/v1/billing/exports/documents" : {
+      "get" : {
+        "operationId" : "billingDocumentsCsv",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fatture e note di credito del periodo in CSV",
+        "tags" : [ "Fatturazione" ]
+      }
+    },
+    "/api/v1/billing/exports/receipts" : {
+      "get" : {
+        "operationId" : "billingReceiptsCsv",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Corrispettivi del periodo in CSV",
+        "tags" : [ "Fatturazione" ]
+      }
+    },
+    "/api/v1/billing/exports/xml" : {
+      "get" : {
+        "operationId" : "billingXmlArchive",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/zip" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "File XML del periodo in un archivio zip",
+        "tags" : [ "Fatturazione" ]
+      }
+    },
+    "/api/v1/billing/issues" : {
+      "get" : {
+        "operationId" : "billingIssues",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/BillingIssueResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Vendite e rimborsi rimasti senza documento",
+        "tags" : [ "Fatturazione" ]
+      }
+    },
+    "/api/v1/billing/issues/{id}/retry" : {
+      "post" : {
+        "operationId" : "billingRetry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/BillingIssueResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Riprova a registrare la vendita; restituisce le segnalazioni rimaste",
+        "tags" : [ "Fatturazione" ]
+      }
+    },
+    "/api/v1/billing/receipts" : {
+      "get" : {
+        "operationId" : "billingReceipts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReceiptRegisterResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Registro dei corrispettivi, un giorno per riga",
+        "tags" : [ "Fatturazione" ]
+      }
+    },
+    "/api/v1/billing/series" : {
+      "get" : {
+        "operationId" : "billingSettingsSeries",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SeriesResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sezionali con il prossimo numero",
+        "tags" : [ "Fatturazione - Impostazioni" ]
+      },
+      "post" : {
+        "operationId" : "billingSettingsCreateSeries",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SeriesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SeriesResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Aggiunge un sezionale",
+        "tags" : [ "Fatturazione - Impostazioni" ]
+      }
+    },
+    "/api/v1/billing/series/{id}" : {
+      "delete" : {
+        "operationId" : "billingSettingsDeleteSeries",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina un sezionale mai usato",
+        "tags" : [ "Fatturazione - Impostazioni" ]
+      },
+      "put" : {
+        "operationId" : "billingSettingsUpdateSeries",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SeriesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SeriesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica un sezionale o il suo prossimo numero",
+        "tags" : [ "Fatturazione - Impostazioni" ]
+      }
+    },
+    "/api/v1/billing/settings" : {
+      "get" : {
+        "operationId" : "billingSettingsSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BillingSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Dati fiscali e regole; vuoti finche' l'azienda non li compila",
+        "tags" : [ "Fatturazione - Impostazioni" ]
+      },
+      "put" : {
+        "operationId" : "billingSettingsUpdate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BillingSettingsDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BillingSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Salva dati fiscali e regole; la prima volta attiva la fatturazione",
+        "tags" : [ "Fatturazione - Impostazioni" ]
       }
     },
     "/api/v1/catalog/attributes" : {
@@ -12830,6 +14235,81 @@
         "tags" : [ "Negozio online - Gestione" ]
       }
     },
+    "/api/v1/shop-admin/vat-rules" : {
+      "get" : {
+        "operationId" : "shopFulfillmentVatRules",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VatRuleDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Regole IVA per paese di destinazione",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      },
+      "put" : {
+        "operationId" : "shopFulfillmentUpdateVatRules",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "items" : {
+                  "$ref" : "#/components/schemas/VatRuleDto"
+                },
+                "type" : "array"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VatRuleDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sostituisce le regole IVA; gli ordini gia' fatti non cambiano",
+        "tags" : [ "Negozio online - Evasione e resi" ]
+      }
+    },
     "/api/v1/shop/account" : {
       "get" : {
         "operationId" : "shopAccountMe",
@@ -13633,6 +15113,90 @@
         },
         "summary" : "Ordine letto con il link segreto dell'ospite",
         "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/orders/{token}/documents" : {
+      "get" : {
+        "operationId" : "customerDocumentList",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CustomerDocumentResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fatture e note di credito dell'ordine",
+        "tags" : [ "Negozio - Documenti dell'ordine" ]
+      }
+    },
+    "/api/v1/shop/orders/{token}/documents/{id}" : {
+      "get" : {
+        "operationId" : "customerDocumentPdf",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Copia di cortesia in PDF",
+        "tags" : [ "Negozio - Documenti dell'ordine" ]
       }
     },
     "/api/v1/shop/orders/{token}/payment/confirm" : {

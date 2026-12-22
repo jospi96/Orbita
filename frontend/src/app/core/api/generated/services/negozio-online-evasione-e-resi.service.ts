@@ -50,8 +50,13 @@ import { shopFulfillmentUpdateSettings } from '../fn/negozio-online-evasione-e-r
 import { ShopFulfillmentUpdateSettings$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-update-settings';
 import { shopFulfillmentUpdateStatus } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-update-status';
 import { ShopFulfillmentUpdateStatus$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-update-status';
+import { shopFulfillmentUpdateVatRules } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-update-vat-rules';
+import { ShopFulfillmentUpdateVatRules$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-update-vat-rules';
+import { shopFulfillmentVatRules } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-vat-rules';
+import { ShopFulfillmentVatRules$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-vat-rules';
 import { ShopReturnPageResponse } from '../models/shop-return-page-response';
 import { ShopReturnResponse } from '../models/shop-return-response';
+import { VatRuleDto } from '../models/vat-rule-dto';
 
 @Injectable({ providedIn: 'root' })
 export class NegozioOnlineEvasioneEResiService extends BaseService {
@@ -791,5 +796,83 @@ export class NegozioOnlineEvasioneEResiService extends BaseService {
     return resp.pipe(
       map((r: StrictHttpResponse<ShopReturnResponse>): ShopReturnResponse => r.body),
     );
+  }
+
+  /** Path part for operation `shopFulfillmentVatRules()` */
+  static readonly ShopFulfillmentVatRulesPath = '/api/v1/shop-admin/vat-rules';
+
+  /**
+   * Regole IVA per paese di destinazione.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `shopFulfillmentVatRules()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  shopFulfillmentVatRules$Response(
+    params?: ShopFulfillmentVatRules$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Array<VatRuleDto>>> {
+    const obs = shopFulfillmentVatRules(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Regole IVA per paese di destinazione.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `shopFulfillmentVatRules$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  shopFulfillmentVatRules(
+    params?: ShopFulfillmentVatRules$Params,
+    context?: HttpContext,
+  ): Observable<Array<VatRuleDto>> {
+    const resp = this.shopFulfillmentVatRules$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<Array<VatRuleDto>>): Array<VatRuleDto> => r.body));
+  }
+
+  /** Path part for operation `shopFulfillmentUpdateVatRules()` */
+  static readonly ShopFulfillmentUpdateVatRulesPath = '/api/v1/shop-admin/vat-rules';
+
+  /**
+   * Sostituisce le regole IVA; gli ordini gia' fatti non cambiano.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `shopFulfillmentUpdateVatRules()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  shopFulfillmentUpdateVatRules$Response(
+    params: ShopFulfillmentUpdateVatRules$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Array<VatRuleDto>>> {
+    const obs = shopFulfillmentUpdateVatRules(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Sostituisce le regole IVA; gli ordini gia' fatti non cambiano.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `shopFulfillmentUpdateVatRules$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  shopFulfillmentUpdateVatRules(
+    params: ShopFulfillmentUpdateVatRules$Params,
+    context?: HttpContext,
+  ): Observable<Array<VatRuleDto>> {
+    const resp = this.shopFulfillmentUpdateVatRules$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<Array<VatRuleDto>>): Array<VatRuleDto> => r.body));
   }
 }

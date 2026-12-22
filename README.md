@@ -38,6 +38,8 @@ backend/src/main/java/it/orbita/
   extension/     MODULO registro e configurazione delle estensioni (pagamenti, spedizioni...)
   product/       MODULO catalogo prodotti: marchi, attributi, categorie, varianti, import CSV
   inventory/     MODULO magazzino: magazzini, giacenze, movimenti, prenotazioni, fornitori e riordino
+  ecommerce/     MODULO vetrina, carrello, checkout, ordini, resi, account cliente, regole IVA
+  billing/       MODULO fatture, note di credito, corrispettivi, invio allo SDI tramite estensione
   demo/          dati di esempio (solo profilo "demo")
 ```
 

@@ -42,6 +42,7 @@ import tools.jackson.databind.json.JsonMapper;
 import it.orbita.ecommerce.event.ShopMessageRequested;
 import it.orbita.inventory.service.StockService;
 import it.orbita.inventory.service.WarehouseService;
+import it.orbita.support.MovableClock;
 import it.orbita.support.ShopScenario;
 import it.orbita.tenant.service.TenantService;
 
@@ -60,7 +61,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @RecordApplicationEvents
-@Import(CheckoutIntegrationTest.MovableClockConfig.class)
+@Import(MovableClock.Config.class)
 class ShopAccountIntegrationTest {
 
     private static final String ACCOUNT = SHOP + "/account";
@@ -88,7 +89,7 @@ class ShopAccountIntegrationTest {
     JsonMapper json;
 
     @Autowired
-    CheckoutIntegrationTest.MovableClock clock;
+    MovableClock clock;
 
     @Autowired
     TenantService tenants;

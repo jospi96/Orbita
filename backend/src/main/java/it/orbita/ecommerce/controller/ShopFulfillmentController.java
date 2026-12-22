@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
@@ -36,11 +37,13 @@ import it.orbita.ecommerce.dto.SerialSwapRequest;
 import it.orbita.ecommerce.dto.ShipmentRequest;
 import it.orbita.ecommerce.dto.ShopReturnPageResponse;
 import it.orbita.ecommerce.dto.ShopReturnResponse;
+import it.orbita.ecommerce.dto.VatRuleDto;
 import it.orbita.ecommerce.model.ReturnStatus;
 import it.orbita.ecommerce.service.OrderFulfillmentService;
 import it.orbita.ecommerce.service.OrderRefundService;
 import it.orbita.ecommerce.service.OrderSettingsService;
 import it.orbita.ecommerce.service.ShopReturnService;
+import it.orbita.ecommerce.service.VatRuleService;
 import it.orbita.shared.web.ApiPaths;
 
 /** Evasione, resi, rimborsi e regole degli ordini (Admin/Manager con STOREFRONT_MANAGE). */
@@ -54,12 +57,15 @@ class ShopFulfillmentController {
     private final OrderRefundService refunds;
     private final ShopReturnService returns;
     private final OrderSettingsService settings;
+    private final VatRuleService vatRules;
 
     ShopFulfillmentController(
             OrderFulfillmentService fulfillment,
             OrderRefundService refunds,
             ShopReturnService returns,
-            OrderSettingsService settings) {
+            OrderSettingsService settings,
+            VatRuleService vatRules) {
+        this.vatRules = vatRules;
         this.fulfillment = fulfillment;
         this.refunds = refunds;
         this.returns = returns;
@@ -152,6 +158,18 @@ class ShopFulfillmentController {
     @Operation(summary = "Cambia le regole di resi, account e avvisi")
     OrderSettingsDto updateSettings(@Valid @RequestBody OrderSettingsDto request) {
         return settings.update(request);
+    }
+
+    @GetMapping("/vat-rules")
+    @Operation(summary = "Regole IVA per paese di destinazione")
+    List<VatRuleDto> vatRules() {
+        return vatRules.list();
+    }
+
+    @PutMapping("/vat-rules")
+    @Operation(summary = "Sostituisce le regole IVA; gli ordini gia' fatti non cambiano")
+    List<VatRuleDto> updateVatRules(@RequestBody @Size(max = 250) List<@Valid VatRuleDto> request) {
+        return vatRules.replace(request);
     }
 
     @GetMapping("/order-statuses")

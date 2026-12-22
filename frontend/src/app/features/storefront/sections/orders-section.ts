@@ -125,6 +125,13 @@ type Status = OrderSummaryResponse['status'];
       gap: 0.6rem;
       flex-wrap: wrap;
     }
+    .filters > input {
+      flex: 1 1 16rem;
+      width: auto;
+    }
+    .filters > select {
+      width: auto;
+    }
     .clickable {
       cursor: pointer;
     }

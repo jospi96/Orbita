@@ -253,7 +253,12 @@ const emptyAddress = (): Address => ({
           <fieldset class="card stack">
             <legend>Fattura</legend>
             <label class="choice">
-              <input type="checkbox" name="wantsInvoice" [(ngModel)]="wantsInvoice" />
+              <input
+                type="checkbox"
+                name="wantsInvoice"
+                [ngModel]="wantsInvoice"
+                (ngModelChange)="setInvoice($event)"
+              />
               Voglio la fattura
             </label>
             @if (wantsInvoice) {
@@ -266,7 +271,8 @@ const emptyAddress = (): Address => ({
                   >Codice fiscale <input name="taxCode" [(ngModel)]="invoice.taxCode"
                 /></label>
                 <label class="field"
-                  >Partita IVA <input name="vatId" [(ngModel)]="invoice.vatId"
+                  >Partita IVA
+                  <input name="vatId" [(ngModel)]="invoice.vatId" (change)="refreshQuote()"
                 /></label>
               </div>
               <div class="row">
@@ -279,6 +285,33 @@ const emptyAddress = (): Address => ({
                 /></label>
               </div>
               <p class="muted">Serve il codice fiscale o la partita IVA.</p>
+              @if (!c.needsDelivery || delivery() !== 'SHIPPING') {
+                <label class="field"
+                  >Indirizzo di fatturazione
+                  <input name="billLine" required [(ngModel)]="billing.line"
+                /></label>
+                <div class="row">
+                  <label class="field"
+                    >CAP <input name="billPostalCode" required [(ngModel)]="billing.postalCode"
+                  /></label>
+                  <label class="field"
+                    >Città <input name="billCity" required [(ngModel)]="billing.city"
+                  /></label>
+                  <label class="field"
+                    >Provincia <input name="billProvince" [(ngModel)]="billing.province"
+                  /></label>
+                  <label class="field"
+                    >Paese (due lettere)
+                    <input
+                      name="billCountry"
+                      required
+                      minlength="2"
+                      maxlength="2"
+                      [(ngModel)]="billing.country"
+                      (change)="refreshQuote()"
+                  /></label>
+                </div>
+              }
             }
           </fieldset>
 
@@ -463,6 +496,8 @@ export class ShopCheckoutPage implements OnInit {
   protected address: Address = emptyAddress();
   protected wantsInvoice = false;
   protected invoice = { name: '', taxCode: '', vatId: '', sdiCode: '', pec: '' };
+  /** Indirizzo di fatturazione, chiesto solo quando non c'è quello di spedizione. */
+  protected billing: Address = emptyAddress();
   protected termsAccepted = false;
   protected discountInput = '';
 
@@ -560,6 +595,22 @@ export class ShopCheckoutPage implements OnInit {
     this.refreshQuote();
   }
 
+  protected setInvoice(value: boolean): void {
+    this.wantsInvoice = value;
+    this.refreshQuote();
+  }
+
+  /** Paese che decide l'IVA: quello di spedizione o, per i prodotti virtuali, di fatturazione. */
+  private vatCountry(delivery: Delivery): string | undefined {
+    if (delivery === 'SHIPPING') {
+      return this.country();
+    }
+    const billing = this.billing.country.toUpperCase();
+    return delivery === 'NONE' && this.wantsInvoice && /^[A-Z]{2}$/.test(billing)
+      ? billing
+      : undefined;
+  }
+
   protected applyCode(): void {
     this.discountCode.set(this.discountInput.trim() || null);
     this.refreshQuote();
@@ -605,6 +656,14 @@ export class ShopCheckoutPage implements OnInit {
             vatId: this.invoice.vatId || undefined,
             sdiCode: this.invoice.sdiCode || undefined,
             pec: this.invoice.pec || undefined,
+            address:
+              delivery === 'SHIPPING'
+                ? undefined
+                : {
+                    ...this.billing,
+                    province: this.billing.province || null,
+                    country: this.billing.country.toUpperCase(),
+                  },
           }
         : undefined,
       termsAccepted: this.termsAccepted,
@@ -646,7 +705,7 @@ export class ShopCheckoutPage implements OnInit {
     });
   }
 
-  private refreshQuote(): void {
+  protected refreshQuote(): void {
     const c = this.checkout();
     if (!c) {
       return;
@@ -657,11 +716,12 @@ export class ShopCheckoutPage implements OnInit {
         token: c.cart.token,
         body: {
           deliveryMethod: delivery,
-          country: delivery === 'SHIPPING' ? this.country() : undefined,
+          country: this.vatCountry(delivery),
           shippingRateId: this.rateId() ?? undefined,
           pickupPointId: delivery === 'PICKUP' ? (this.pickupPointId() ?? undefined) : undefined,
           paymentMethod: this.paymentMethod() ?? undefined,
           discountCode: this.discountCode() ?? undefined,
+          vatId: (this.wantsInvoice && this.invoice.vatId) || undefined,
         },
       })
       .subscribe({

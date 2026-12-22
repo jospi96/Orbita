@@ -359,6 +359,11 @@ import { Observable, switchMap } from 'rxjs';
     }
   `,
   styles: `
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
     .warn {
       color: var(--color-danger, #b00020);
     }
