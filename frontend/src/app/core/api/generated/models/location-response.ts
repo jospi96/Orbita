@@ -3,6 +3,7 @@
 
 import { OpeningHoursDto } from '../models/opening-hours-dto';
 export interface LocationResponse {
+  active: boolean;
   address: string | null;
   id: string;
   name: string;

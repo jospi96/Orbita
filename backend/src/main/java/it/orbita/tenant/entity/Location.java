@@ -31,6 +31,10 @@ public class Location extends TenantScopedEntity {
     @Column(name = "time_zone", nullable = false, length = 50)
     private String timeZone = DEFAULT_TIME_ZONE;
 
+    /** Falso = sede chiusa: non si prenota piu', ma restano appuntamenti passati e turni. */
+    @Column(nullable = false)
+    private boolean active = true;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "opening_hours", joinColumns = @JoinColumn(name = "location_id"))
     private List<OpeningHours> openingHours = new ArrayList<>();
@@ -40,6 +44,19 @@ public class Location extends TenantScopedEntity {
     public Location(String name, String address) {
         this.name = Strings.requireText(name, "Nome della sede");
         this.address = Strings.trimToNull(address);
+    }
+
+    public void rename(String newName, String newAddress) {
+        name = Strings.requireText(newName, "Nome della sede");
+        address = Strings.trimToNull(newAddress);
+    }
+
+    public void close() {
+        active = false;
+    }
+
+    public void reopen() {
+        active = true;
     }
 
     public void replaceOpeningHours(List<OpeningHours> hours) {
@@ -61,6 +78,10 @@ public class Location extends TenantScopedEntity {
 
     public String getTimeZone() {
         return timeZone;
+    }
+
+    public boolean isActive() {
+        return active;
     }
 
     public List<OpeningHours> getOpeningHours() {

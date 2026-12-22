@@ -52,4 +52,17 @@ describe('authInterceptor', () => {
 
     expect(session.loggedIn()).toBe(false);
   });
+
+  it('leaves the shop calls without the staff token', () => {
+    let status = 0;
+    client.post('/api/v1/shop/account/login', {}).subscribe({ error: (e) => (status = e.status) });
+
+    const request = http.expectOne('/api/v1/shop/account/login');
+    expect(request.request.headers.has('Authorization')).toBe(false);
+    request.flush(null, { status: 401, statusText: 'Unauthorized' });
+
+    http.expectNone('/api/v1/auth/refresh');
+    expect(status).toBe(401);
+    expect(session.loggedIn()).toBe(true);
+  });
 });

@@ -24,7 +24,11 @@ qualche appuntamento e fattura aggiunti a mano.
 - **Prenota**: il cliente prenota online, senza account, scegliendo servizi, operatore e orario, con i
   colori, il logo e la copertina del salone.
 - **Gestione**: servizi divisi in fasi (il colore, per esempio, lascia libero l'operatore durante la posa),
-  categorie e competenze, staff con turni e priorità di proposta, orari delle sedi.
+  categorie e competenze, turni e priorità di proposta dello staff, sedi con i loro orari. L'admin del
+  salone aggiunge, modifica e chiude da solo le sedi; una sede con appuntamenti futuri non si chiude.
+- **Staff**: si aggiunge da Utenti. Con «Lavora in agenda» l'utente nasce già operatore, con sedi,
+  competenze e turni uguali agli orari della sede. Chi era in agenda senza account ci resta e si può
+  collegare a un utente.
 
 | Agenda del giorno | Prenotazione online |
 | --- | --- |
@@ -32,9 +36,12 @@ qualche appuntamento e fattura aggiunti a mano.
 
 ### Negozio online
 
-- Vetrina pubblica sotto `/shop` con menu, più lingue e valute, ricerca, varianti e carrello salvato.
-  Un'azienda può avere più insegne, ognuna con i suoi domini.
-- Acquisto da ospite o con un account, anche con Google. Spedizione a zone o ritiro in sede.
+- Vetrina pubblica sotto `/shop` con menu, più lingue e valute, varianti e carrello salvato. Un'azienda
+  può avere più insegne, ognuna con i suoi domini.
+- **Ricerca con suggerimenti**: dalla seconda lettera propone fino a sei prodotti con foto, marchio e prezzo,
+  anche da tastiera. Trova per nome, codice e marchio, anche combinati («seta viva shampoo»).
+- Acquisto da ospite o con un account, anche con Google. Chi dello staff usa per sbaglio l'accesso del negozio
+  arriva nel gestionale. Spedizione a zone o ritiro in sede.
 - Pagamento con carta (Stripe), PayPal, bonifico o alla consegna. Codici sconto e regole automatiche.
 - Il cliente segue l'ordine da un link, chiede un reso, scarica la copia della fattura e recensisce i prodotti
   comprati.
@@ -42,6 +49,8 @@ qualche appuntamento e fattura aggiunti a mano.
 | Home del negozio | Scheda prodotto con varianti |
 | --- | --- |
 | ![Home del negozio](docs/screenshots/vetrina.png) | ![Scheda prodotto con varianti](docs/screenshots/prodotto.png) |
+
+![Suggerimenti nella ricerca del negozio](docs/screenshots/ricerca.png)
 
 ### Catalogo e magazzino
 
@@ -59,7 +68,8 @@ qualche appuntamento e fattura aggiunti a mano.
 ### Ordini e preventivi
 
 - **Ordini**: stati di base più quelli dell'azienda, lista di prelievo, spedizioni in più colli, annulli, resi
-  con approvazione e rimborsi totali o parziali.
+  con approvazione e rimborsi totali o parziali. L'ordine si apre a tutta pagina e un pulsante riporta alla
+  lista, con i filtri di prima.
 - **Preventivi**: prezzo, sconto e spedizione riga per riga, anche per articoli fuori catalogo. Il cliente
   compra dal link che riceve e può chiedere una proroga.
 
@@ -277,6 +287,8 @@ Senza Docker: `backend\\run-local.cmd` avvia PostgreSQL embedded e i dati demo.
 - Lo staff entra con email e password su `POST /api/v1/auth/login` e riceve un token di accesso
   (JWT, 15 minuti) e un refresh token (30 giorni). Ogni rinnovo su `/auth/refresh` invalida il
   refresh token usato; se ne arriva uno già usato, il backend revoca tutte le sessioni dell'utente.
+- I clienti del negozio hanno account separati e le API di `/shop` non portano mai il token dello staff. Chi
+  scrive credenziali dello staff nell'accesso del negozio finisce nel gestionale.
 - Il salone arriva dal token. Il super admin sceglie il salone con l'header `X-Tenant-ID`; le
   chiamate anonime della prenotazione online devono indicarlo, altrimenti ricevono 400.
 - Un profilo è un insieme di permessi (`Permission`). Quelli predefiniti stanno in `SystemRole` e sono uguali
@@ -288,6 +300,9 @@ Senza Docker: `backend\\run-local.cmd` avvia PostgreSQL embedded e i dati demo.
 - L'account è unico per tutta la piattaforma. Se una persona lavora in più aziende, ciascuna decide solo i
   profili e l'accesso da sé: email e password le cambiano la persona o il super admin.
 - Un cambio di profilo o una sospensione vale dal rinnovo del token, quindi entro 15 minuti.
+- Mettere un utente in agenda (`/api/v1/agenda/staff-members`) richiede `USERS_MANAGE` e `STAFF_MANAGE`; le
+  sedi richiedono `LOCATIONS_CONFIGURE`. Chi viene rimosso dagli utenti esce anche dall'agenda; se ha
+  appuntamenti futuri ci resta per poterli spostare, ma non è più prenotabile online.
 - Con la sola "propria agenda" (`AGENDA_EDIT_OWN`) si lavora solo sugli appuntamenti dell'operatore
   collegato all'account, anche chiamando direttamente le API.
 - Pubbliche senza login: sedi, servizi, operatori e orari liberi, identificazione del cliente,

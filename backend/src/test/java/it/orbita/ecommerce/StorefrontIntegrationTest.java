@@ -119,6 +119,29 @@ class StorefrontIntegrationTest {
     }
 
     @Test
+    void searchFindsProductsByTitleOrBrand() throws Exception {
+        UUID brand = id(call(post(CATALOG + "/brands"), "{\"name\":\"Seta Viva\"}"));
+        UUID shampoo = id(call(post(CATALOG + "/products"), """
+                        {"code":"SHAMPOO","type":"PHYSICAL","vatRate":22,"price":8,"brandId":"%s",
+                         "translations":[{"language":"it","title":"Shampoo nutriente"}]}
+                        """.formatted(brand)));
+        call(put(CATALOG + "/products/" + shampoo + "/status"), "{\"status\":\"PUBLISHED\"}")
+                .andExpect(status().isOk());
+        virtual("GUIDA", "Guida ai capelli", "10.00", "PUBLISHED");
+
+        for (var search : Map.of(
+                        "seta v", "SHAMPOO", "nutri", "SHAMPOO", "Shampoo  seta viva", "SHAMPOO", "guida", "GUIDA")
+                .entrySet()) {
+            mvc.perform(get(SHOP + "/products").header("X-Shop-Domain", domain).param("q", search.getKey()))
+                    .andExpect(jsonPath("$.items", hasSize(1)))
+                    .andExpect(jsonPath("$.items[0].code").value(search.getValue()));
+        }
+        // Le parole devono esserci tutte, nello stesso prodotto.
+        mvc.perform(get(SHOP + "/products").header("X-Shop-Domain", domain).param("q", "seta guida"))
+                .andExpect(jsonPath("$.items", hasSize(0)));
+    }
+
+    @Test
     void heroImageReplacesTheNameOnTheHomeUntilRemoved() throws Exception {
         byte[] png = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0};
         mvc.perform(get(SHOP + "/storefront").header("X-Shop-Domain", domain))
