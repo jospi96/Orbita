@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { ShopMenuNode } from '@core/api/generated/models';
 import { ThemeService } from '@core/theme/theme.service';
 import { Alert } from '@shared/ui/alert/alert';
 import { Icon } from '@shared/ui/icon/icon';
 import { ShopAccountState } from './shop-account.state';
 import { ShopNewsletter } from './shop-newsletter';
+import { ShopSearch } from './shop-search';
 import { ShopState } from './shop.state';
 
 /**
@@ -15,7 +16,7 @@ import { ShopState } from './shop.state';
  */
 @Component({
   selector: 'app-shop-layout',
-  imports: [RouterOutlet, RouterLink, FormsModule, Alert, Icon, ShopNewsletter],
+  imports: [RouterOutlet, RouterLink, FormsModule, Alert, Icon, ShopNewsletter, ShopSearch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="shop">
@@ -27,16 +28,7 @@ import { ShopState } from './shop.state';
             }
             <span>{{ shop.storefront()?.name ?? theme.brandName() }}</span>
           </a>
-          <form class="search" role="search" (ngSubmit)="search()">
-            <app-icon name="search" />
-            <input
-              name="q"
-              type="search"
-              [attr.aria-label]="shop.t('Cerca nel negozio')"
-              [placeholder]="shop.t('Cerca un prodotto')"
-              [(ngModel)]="query"
-            />
-          </form>
+          <app-shop-search class="search" />
           <div class="tools">
             @if (shop.storefront(); as sf) {
               @if (sf.languages.length > 1) {
@@ -188,24 +180,9 @@ import { ShopState } from './shop.state';
       height: 2.25rem;
     }
     .search {
-      position: relative;
       flex: 1;
       min-width: 10rem;
       max-width: 30rem;
-    }
-    .search app-icon {
-      position: absolute;
-      top: 50%;
-      left: 0.75rem;
-      transform: translateY(-50%);
-      color: var(--color-muted);
-      font-size: 1.1rem;
-      pointer-events: none;
-    }
-    .search input[type='search'] {
-      padding-left: 2.4rem;
-      border-color: transparent;
-      background: color-mix(in srgb, var(--color-text) 5%, var(--color-surface));
     }
     .tools {
       display: flex;
@@ -381,8 +358,6 @@ export class ShopLayout {
   protected readonly shop = inject(ShopState);
   protected readonly account = inject(ShopAccountState);
   protected readonly theme = inject(ThemeService);
-  private readonly router = inject(Router);
-  protected query = '';
 
   constructor() {
     this.shop.load();
@@ -391,12 +366,5 @@ export class ShopLayout {
 
   protected link(node: ShopMenuNode): string[] {
     return node.path ? [this.shop.base, ...node.path.split('/')] : [this.shop.base];
-  }
-
-  protected search(): void {
-    const q = this.query.trim();
-    if (q) {
-      void this.router.navigate([this.shop.base, 'search'], { queryParams: { q } });
-    }
   }
 }
