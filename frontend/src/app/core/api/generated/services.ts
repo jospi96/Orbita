@@ -29,6 +29,7 @@ export { ConsulenzaFattureService } from './services/consulenza-fatture.service'
 export { ConsulenzaLeMieOreService } from './services/consulenza-le-mie-ore.service';
 export { ConsulenzaOfferteService } from './services/consulenza-offerte.service';
 export { ConsulenzaCommesseService } from './services/consulenza-commesse.service';
+export { ConsulenzaReportService } from './services/consulenza-report.service';
 export { ConsulenzaApprovazioneOreService } from './services/consulenza-approvazione-ore.service';
 export { AreaClienteAccountService } from './services/area-cliente-account.service';
 export { AreaClienteAppuntamentiService } from './services/area-cliente-appuntamenti.service';
@@ -67,6 +68,7 @@ export { VetrinaPubblicaPreventiviService } from './services/vetrina-pubblica-pr
 export { AssistenzaService } from './services/assistenza.service';
 export { UtentiDelSaloneService } from './services/utenti-del-salone.service';
 export { PersonaleContrattiNazionaliService } from './services/personale-contratti-nazionali.service';
+export { PersonalePresenzeService } from './services/personale-presenze.service';
 export { PersonaleFerieECalendarioService } from './services/personale-ferie-e-calendario.service';
 export { PersonaleService } from './services/personale.service';
 export { PersonaleStipendiService } from './services/personale-stipendi.service';

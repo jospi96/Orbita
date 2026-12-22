@@ -5,8 +5,9 @@ import { ConsultingSettingsSection } from './sections/consulting-settings-sectio
 import { InvoicingSection } from './sections/invoicing-section';
 import { OffersSection } from './sections/offers-section';
 import { ProjectsSection } from './sections/projects-section';
+import { ConsultingReportsSection } from './sections/reports-section';
 
-type Tab = 'offerte' | 'commesse' | 'clienti' | 'fatture' | 'impostazioni';
+type Tab = 'offerte' | 'commesse' | 'clienti' | 'fatture' | 'report' | 'impostazioni';
 
 /** Consulenza: offerte ai clienti, commesse, aziende clienti e fatture dalle ore. */
 @Component({
@@ -16,6 +17,7 @@ type Tab = 'offerte' | 'commesse' | 'clienti' | 'fatture' | 'impostazioni';
     ProjectsSection,
     ClientsSection,
     InvoicingSection,
+    ConsultingReportsSection,
     ConsultingSettingsSection,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +51,9 @@ type Tab = 'offerte' | 'commesse' | 'clienti' | 'fatture' | 'impostazioni';
         @case ('fatture') {
           <app-invoicing-section />
         }
+        @case ('report') {
+          <app-consulting-reports-section />
+        }
         @case ('impostazioni') {
           <app-consulting-settings-section />
         }
@@ -71,6 +76,7 @@ export class ConsultingPage {
       { id: 'commesse', label: 'Commesse', allowed: projects },
       { id: 'clienti', label: 'Clienti', allowed: projects },
       { id: 'fatture', label: 'Fatture', allowed: this.session.can('CONSULTING_BILLING') },
+      { id: 'report', label: 'Report', allowed: projects },
       { id: 'impostazioni', label: 'Impostazioni', allowed: manage },
     ];
     return all.filter((t) => t.allowed);

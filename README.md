@@ -121,6 +121,9 @@ qualche appuntamento e fattura aggiunti a mano.
 - **Dotazioni**: una richiesta approvata mette da parte il pezzo in magazzino o, se manca, prepara la bozza d'ordine
   al fornitore. Il magazziniere consegna, con il numero di serie, e ritira; la persona conferma di avere ricevuto.
   Per le licenze si vedono posti liberi e rinnovi vicini. Chi lascia l'azienda compare fra quelli da cui ritirare.
+- **Presenze**: ore previste, lavorate e assenze di ogni dipendente in un mese, in totale o giorno per giorno, da mandare in
+  Excel o CSV a chi fa le paghe. Le ore arrivano da chi le raccoglie (`WorkedHoursSource`); chi non le scrive risulta
+  presente come da calendario.
 
 Per questo catalogo e magazzino si aprono anche alle aziende con la sola Gestione personale, senza negozio online.
 
@@ -130,6 +133,8 @@ Per questo catalogo e magazzino si aprono anche alle aziende con la sola Gestion
   un link segreto da cui il cliente accetta o rifiuta senza account; ogni modifica annulla il link finché non la rimandi.
 - **Commesse**: nascono dall'offerta accettata, o a mano, con persone assegnate, tariffe, periodo e budget.
 - **Clienti**: aziende con dati per la fattura, condizioni di pagamento e referenti.
+- **Report**: ore fatturabili, consulenti liberi nelle prossime settimane e, con il permesso sugli stipendi, margini per
+  commessa e per consulente. Tutti in Excel o CSV.
 
 Il modulo accende anche Gestione personale, da cui prende le persone. Il permesso `CONSULTING_MANAGE` mostra le
 tariffe ma non gli stipendi; il profilo Responsabile di commessa ha `CONSULTING_LEAD`, limitato al suo gruppo.

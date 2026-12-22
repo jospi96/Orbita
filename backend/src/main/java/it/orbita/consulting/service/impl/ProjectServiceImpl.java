@@ -121,7 +121,8 @@ class ProjectServiceImpl implements ProjectService {
                                 line.getRate(),
                                 line.getQuantity(),
                                 offer.getStartsOn(),
-                                offer.getEndsOn())))
+                                offer.getEndsOn(),
+                                null)))
                 .toList());
         projects.save(project);
         activities.record(ACTIVITY, "Commessa " + project.getNumber() + " creata dall'offerta " + offer.getNumber());
@@ -234,7 +235,8 @@ class ProjectServiceImpl implements ProjectService {
                                 line.rate(),
                                 line.budget(),
                                 line.startsOn(),
-                                line.endsOn())))
+                                line.endsOn(),
+                                line.allocationPercent())))
                 .toList());
     }
 
@@ -316,6 +318,7 @@ class ProjectServiceImpl implements ProjectService {
                                 line.getBudget(),
                                 line.getStartsOn(),
                                 line.getEndsOn(),
+                                line.getAllocationPercent(),
                                 line.total(),
                                 usage.of(line),
                                 usage.inUnits(line)))

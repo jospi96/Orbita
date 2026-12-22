@@ -24,6 +24,7 @@ import { WorkLine, emptyLine, lineTotal, linesTotal, usedLabel } from './work-li
               <th scope="col" class="num">Usato</th>
               <th scope="col">Dal</th>
               <th scope="col">Al</th>
+              <th scope="col">Impegno (%)</th>
             }
             <th scope="col" class="num">Totale</th>
             <th scope="col"><span class="visually-hidden">Azioni</span></th>
@@ -110,6 +111,18 @@ import { WorkLine, emptyLine, lineTotal, linesTotal, usedLabel } from './work-li
                     (ngModelChange)="patch(i, { endsOn: $event })"
                   />
                 </td>
+                <td class="amount">
+                  <input
+                    aria-label="Impegno in percentuale"
+                    type="number"
+                    min="1"
+                    max="100"
+                    step="1"
+                    [disabled]="disabled()"
+                    [ngModel]="line.allocationPercent"
+                    (ngModelChange)="patch(i, { allocationPercent: $event })"
+                  />
+                </td>
               }
               <td class="num">{{ money(total(line)) }}</td>
               <td class="actions">
@@ -127,7 +140,7 @@ import { WorkLine, emptyLine, lineTotal, linesTotal, usedLabel } from './work-li
             </tr>
           } @empty {
             <tr>
-              <td [attr.colspan]="dates() ? 10 : 7" class="muted">Nessuna riga ancora.</td>
+              <td [attr.colspan]="dates() ? 11 : 7" class="muted">Nessuna riga ancora.</td>
             </tr>
           }
         </tbody>

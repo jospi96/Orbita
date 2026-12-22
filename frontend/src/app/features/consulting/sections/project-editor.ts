@@ -119,6 +119,10 @@ interface ProjectForm {
               [dates]="true"
               [disabled]="closedProject()"
             />
+            <p class="muted">
+              L’impegno è la parte del tempo della persona prevista sulla riga e serve al report dei
+              consulenti liberi. Se manca, il budget rimasto si divide fino alla fine del periodo.
+            </p>
           </fieldset>
           <div class="row">
             @if (!closedProject()) {
@@ -226,6 +230,7 @@ export class ProjectEditor implements OnInit {
         budget: l.quantity ?? 0,
         startsOn: optional(l.startsOn),
         endsOn: optional(l.endsOn),
+        allocationPercent: l.allocationPercent ?? undefined,
       })),
     };
     const id = this.project()?.id;
@@ -267,6 +272,7 @@ export class ProjectEditor implements OnInit {
         quantity: l.budget,
         startsOn: l.startsOn ?? '',
         endsOn: l.endsOn ?? '',
+        allocationPercent: l.allocationPercent,
         usedHours: l.usedHours,
         used: l.used,
       })),

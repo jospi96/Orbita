@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import it.orbita.notification.dto.FileMail;
 import it.orbita.notification.service.FileMailService;
 import it.orbita.report.dao.ReportScheduleRepository;
-import it.orbita.report.dto.ReportFile;
 import it.orbita.report.dto.ReportQuery;
 import it.orbita.report.dto.ReportScheduleRequest;
 import it.orbita.report.dto.ReportScheduleResponse;
@@ -26,6 +25,7 @@ import it.orbita.report.service.ReportService;
 import it.orbita.report.util.ReportPeriod;
 import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.ResourceNotFoundException;
+import it.orbita.shared.table.TableFile;
 import it.orbita.shared.tenancy.TenantContext;
 import it.orbita.shared.tenancy.TenantStatus;
 import it.orbita.shared.tenancy.TenantTransactions;
@@ -167,7 +167,7 @@ class ReportScheduleServiceImpl implements ReportScheduleService {
     private void send(ReportSchedule schedule) {
         LocalDate start = schedule.getFrequency().periodStart(ReportPeriod.today(clock));
         LocalDate end = schedule.getFrequency().periodEnd(start);
-        ReportFile file =
+        TableFile file =
                 reports.export(schedule.getType(), new ReportQuery(start, end, null, null), schedule.getFormat());
         UUID tenantId = TenantContext.require();
         String company = tenants.get(tenantId).name();

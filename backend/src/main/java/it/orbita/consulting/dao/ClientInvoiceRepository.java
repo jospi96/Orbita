@@ -1,5 +1,6 @@
 package it.orbita.consulting.dao;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -33,6 +34,20 @@ public interface ClientInvoiceRepository extends JpaRepository<ClientInvoice, UU
     @Query("select w.projectLineId as lineId, w.month as monthOn from ClientInvoice i join i.works w"
             + " where i.creditedOn is null and w.projectLineId in :lines")
     List<Work> invoiced(@Param("lines") Collection<UUID> lines);
+
+    /** Importi del lavoro fatturato e non stornato. */
+    @Query("select w.projectLineId as lineId, w.month as monthOn, i.month as invoiceMonth, w.quantity as quantity,"
+            + " w.rate as rate from ClientInvoice i join i.works w where i.creditedOn is null")
+    List<Amount> invoicedAmounts();
+
+    interface Amount extends Work {
+        /** Mese fino a cui si e' fatturato. */
+        LocalDate getInvoiceMonth();
+
+        BigDecimal getQuantity();
+
+        BigDecimal getRate();
+    }
 
     interface Work {
         UUID getLineId();

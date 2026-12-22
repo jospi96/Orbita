@@ -26,7 +26,8 @@ public enum ConsultingErrorCode implements ErrorCode {
     INVALID_INVOICE(HttpStatus.UNPROCESSABLE_CONTENT),
     HOURS_ANSWERED(HttpStatus.CONFLICT),
     HOURS_CHANGED(HttpStatus.CONFLICT),
-    INVALID_HOURS(HttpStatus.UNPROCESSABLE_CONTENT);
+    INVALID_HOURS(HttpStatus.UNPROCESSABLE_CONTENT),
+    INVALID_PERIOD(HttpStatus.UNPROCESSABLE_CONTENT);
 
     private final HttpStatus status;
 

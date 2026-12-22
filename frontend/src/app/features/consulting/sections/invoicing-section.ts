@@ -5,18 +5,9 @@ import { ConsulenzaFattureService } from '@core/api/generated/services';
 import { AuthSession } from '@core/auth/auth-session';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
-import { isoDay } from '@shared/util/format';
 import { ClientInvoices } from './client-invoices';
+import { monthToClose } from '@shared/util/months';
 import { InvoiceProposalCard } from './invoice-proposal-card';
-
-/** Fino a metà mese di solito si fattura ancora il mese prima. */
-const LAST_DAY_FOR_PREVIOUS_MONTH = 15;
-
-/** `aaaa-mm` del mese da proporre in un giorno. */
-export function monthToInvoice(today: Date): string {
-  const back = today.getDate() <= LAST_DAY_FOR_PREVIOUS_MONTH ? 1 : 0;
-  return isoDay(new Date(today.getFullYear(), today.getMonth() - back, 1)).slice(0, 7);
-}
 
 /** Fatture ai clienti: una proposta per cliente dal lavoro approvato, e quelle già emesse. */
 @Component({
@@ -71,7 +62,7 @@ export class InvoicingSection {
   private readonly api = inject(ConsulenzaFattureService);
 
   protected readonly canConfigure = inject(AuthSession).can('INVOICES_MANAGE');
-  protected readonly month = signal(monthToInvoice(new Date()));
+  protected readonly month = signal(monthToClose(new Date()));
   protected readonly data = signal<InvoicingResponse | null>(null);
   protected readonly invoices = signal<ClientInvoiceResponse[]>([]);
   protected readonly error = signal<string | null>(null);

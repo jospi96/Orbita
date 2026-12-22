@@ -1,14 +1,14 @@
-package it.orbita.report.model;
+package it.orbita.shared.table;
 
 /** Formati di esportazione. */
-public enum ReportFormat {
+public enum TableFormat {
     CSV("csv", "text/csv"),
     XLSX("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
     private final String extension;
     private final String mediaType;
 
-    ReportFormat(String extension, String mediaType) {
+    TableFormat(String extension, String mediaType) {
         this.extension = extension;
         this.mediaType = mediaType;
     }

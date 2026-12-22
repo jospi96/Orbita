@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DashboardResponse, ReportTable } from '@core/api/generated/models';
+import { DashboardResponse, DataTable } from '@core/api/generated/models';
 import { niceTicks } from '@shared/components/charts/nice-scale';
 import { presetPeriod } from './sections/period-filter';
 import { DashboardSection } from './sections/dashboard-section';
@@ -44,7 +44,6 @@ const DASHBOARD: DashboardResponse = {
 };
 
 const TABLE = {
-  type: 'MARGIN_BY_ORDER',
   title: 'Margini per ordine',
   subtitle: 'Dal 01/12/2026 al 31/12/2026',
   columns: [
@@ -59,7 +58,7 @@ const TABLE = {
   ],
   totals: ['Totale', null, '1234.50', '39.0'],
   notes: ['Righe vendute senza un costo noto: 1.'],
-} as unknown as ReportTable;
+} as unknown as DataTable;
 
 /** Gli spazi degli importi in italiano sono non separabili. */
 const text = (fixture: ComponentFixture<unknown>) =>

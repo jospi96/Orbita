@@ -1,4 +1,4 @@
-package it.orbita.report.util;
+package it.orbita.shared.table;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -6,23 +6,18 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
-import it.orbita.report.dto.ReportColumn;
-import it.orbita.report.dto.ReportTable;
-import it.orbita.report.model.ColumnKind;
-import it.orbita.report.model.ReportType;
-
-/** Costruisce un {@link ReportTable} scrivendo ogni valore nel formato della sua colonna. */
+/** Costruisce un {@link DataTable} scrivendo ogni valore nel formato della sua colonna. */
 public final class TableBuilder {
 
-    private final ReportType type;
+    private final String title;
     private final String subtitle;
-    private final List<ReportColumn> columns = new ArrayList<>();
+    private final List<TableColumn> columns = new ArrayList<>();
     private final List<List<@Nullable String>> rows = new ArrayList<>();
     private final List<String> notes = new ArrayList<>();
     private List<@Nullable String> totals = List.of();
 
-    public TableBuilder(ReportType type, String subtitle) {
-        this.type = type;
+    public TableBuilder(String title, String subtitle) {
+        this.title = title;
         this.subtitle = subtitle;
     }
 
@@ -32,6 +27,10 @@ public final class TableBuilder {
 
     public TableBuilder integer(String label) {
         return column(label, ColumnKind.INTEGER);
+    }
+
+    public TableBuilder hours(String label) {
+        return column(label, ColumnKind.HOURS);
     }
 
     public TableBuilder money(String label) {
@@ -47,7 +46,7 @@ public final class TableBuilder {
     }
 
     private TableBuilder column(String label, ColumnKind kind) {
-        columns.add(new ReportColumn(label, kind));
+        columns.add(new TableColumn(label, kind));
         return this;
     }
 
@@ -65,7 +64,7 @@ public final class TableBuilder {
 
     private List<@Nullable String> cells(@Nullable Object... values) {
         if (values.length != columns.size()) {
-            throw new IllegalArgumentException(type + ": " + values.length + " valori per " + columns.size());
+            throw new IllegalArgumentException(title + ": " + values.length + " valori per " + columns.size());
         }
         List<@Nullable String> cells = new ArrayList<>();
         for (Object value : values) {
@@ -77,7 +76,7 @@ public final class TableBuilder {
         return cells;
     }
 
-    public ReportTable build() {
-        return new ReportTable(type, type.title(), subtitle, columns, rows, totals, notes);
+    public DataTable build() {
+        return new DataTable(title, subtitle, columns, rows, totals, notes);
     }
 }

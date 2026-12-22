@@ -64,6 +64,10 @@ class ConsultingScopeServiceImpl {
             return chosen;
         }
 
+        boolean includesPerson(UUID employeeId) {
+            return leader == null || group.contains(employeeId);
+        }
+
         private boolean inGroup(@Nullable UUID employeeId) {
             return employeeId != null && group.contains(employeeId);
         }

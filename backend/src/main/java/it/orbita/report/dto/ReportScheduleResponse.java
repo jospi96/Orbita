@@ -7,9 +7,9 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
-import it.orbita.report.model.ReportFormat;
 import it.orbita.report.model.ReportFrequency;
 import it.orbita.report.model.ReportType;
+import it.orbita.shared.table.TableFormat;
 
 /**
  * Invio programmato.
@@ -21,7 +21,7 @@ public record ReportScheduleResponse(
         UUID id,
         ReportType type,
         String title,
-        ReportFormat format,
+        TableFormat format,
         ReportFrequency frequency,
         List<String> recipients,
         boolean enabled,

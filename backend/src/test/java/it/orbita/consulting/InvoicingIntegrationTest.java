@@ -221,6 +221,7 @@ class InvoicingIntegrationTest {
                                         new BigDecimal("300"),
                                         new BigDecimal("10"),
                                         null,
+                                        null,
                                         null)))
                 .andExpect(status().isConflict());
 
@@ -251,6 +252,7 @@ class InvoicingIntegrationTest {
                         new BigDecimal("500"),
                         new BigDecimal("2"),
                         LocalDate.of(2027, 1, 15),
+                        null,
                         null),
                 delivery("Consegna di marzo", "1000", LocalDate.of(2027, 3, 20)),
                 delivery("Consegna di aprile", "2000", LocalDate.of(2027, 4, 1)),
@@ -388,7 +390,8 @@ class InvoicingIntegrationTest {
                                         BigDecimal.TEN,
                                         BigDecimal.ONE,
                                         null,
-                                        MONTH))))
+                                        MONTH,
+                                        null))))
                 .andExpect(status().isCreated()));
         proposals()
                 .andExpect(jsonPath("$.proposals[0].missing.length()").value(4))
@@ -455,12 +458,12 @@ class InvoicingIntegrationTest {
 
     private ProjectLineRequest line(WorkUnit unit, String rate, String budget) {
         return new ProjectLineRequest(
-                null, ada, "Sviluppo", unit, new BigDecimal(rate), new BigDecimal(budget), null, null);
+                null, ada, "Sviluppo", unit, new BigDecimal(rate), new BigDecimal(budget), null, null, null);
     }
 
     private static ProjectLineRequest delivery(String description, String amount, @Nullable LocalDate on) {
         return new ProjectLineRequest(
-                null, null, description, WorkUnit.FIXED, new BigDecimal(amount), BigDecimal.ONE, null, on);
+                null, null, description, WorkUnit.FIXED, new BigDecimal(amount), BigDecimal.ONE, null, on, null);
     }
 
     private ProjectRequest request(boolean confirm, ProjectLineRequest... lines) {

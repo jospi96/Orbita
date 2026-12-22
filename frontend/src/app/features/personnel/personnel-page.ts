@@ -1,16 +1,23 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { AuthSession } from '@core/auth/auth-session';
 import { AgreementsSection } from './sections/agreements-section';
+import { AttendanceSection } from './sections/attendance-section';
 import { CostSettingsSection } from './sections/cost-settings-section';
 import { EmployeesSection } from './sections/employees-section';
 import { LeaveAccountsSection } from './sections/leave-accounts-section';
 
-type Tab = 'persone' | 'ferie' | 'contratti' | 'costo';
+type Tab = 'persone' | 'ferie' | 'presenze' | 'contratti' | 'costo';
 
 /** Gestione personale: persone, contratti nazionali e parametri del costo del lavoro. */
 @Component({
   selector: 'app-personnel-page',
-  imports: [EmployeesSection, LeaveAccountsSection, AgreementsSection, CostSettingsSection],
+  imports: [
+    EmployeesSection,
+    LeaveAccountsSection,
+    AttendanceSection,
+    AgreementsSection,
+    CostSettingsSection,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page page--wide">
@@ -36,6 +43,9 @@ type Tab = 'persone' | 'ferie' | 'contratti' | 'costo';
         @case ('ferie') {
           <app-leave-accounts-section />
         }
+        @case ('presenze') {
+          <app-attendance-section />
+        }
         @case ('contratti') {
           <app-agreements-section />
         }
@@ -55,6 +65,7 @@ export class PersonnelPage {
   protected readonly tabs = computed<readonly { id: Tab; label: string }[]>(() => [
     { id: 'persone', label: 'Persone' },
     { id: 'ferie', label: 'Ferie e calendario' },
+    { id: 'presenze', label: 'Presenze' },
     ...(this.salaries()
       ? ([
           { id: 'contratti', label: 'Contratti nazionali' },

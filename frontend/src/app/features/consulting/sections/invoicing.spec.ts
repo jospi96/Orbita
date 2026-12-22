@@ -1,6 +1,6 @@
 import { InvoiceProposal } from '@core/api/generated/models';
 import { invoiceTotals, suggestedKeys } from './invoice-totals';
-import { monthToInvoice } from './invoicing-section';
+import { monthToClose } from '@shared/util/months';
 
 describe('Proposte di fattura', () => {
   it('rounds only the totals, like the server', () => {
@@ -26,7 +26,7 @@ describe('Proposte di fattura', () => {
   });
 
   it('proposes the previous month in the first half of the month', () => {
-    expect(monthToInvoice(new Date(2027, 0, 15))).toBe('2026-12');
-    expect(monthToInvoice(new Date(2027, 0, 16))).toBe('2027-01');
+    expect(monthToClose(new Date(2027, 0, 15))).toBe('2026-12');
+    expect(monthToClose(new Date(2027, 0, 16))).toBe('2027-01');
   });
 });
