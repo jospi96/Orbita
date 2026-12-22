@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { AgreementRulesSection } from './sections/agreement-rules-section';
+import { CompanySection } from './sections/company-section';
 import { LocalTaxesSection } from './sections/local-taxes-section';
 import { PayItemsSection } from './sections/pay-items-section';
 import { SlipsSection } from './sections/slips-section';
 import { TaxRulesSection } from './sections/tax-rules-section';
 
-type Tab = 'cedolini' | 'voci' | 'regole' | 'contratti' | 'addizionali';
+type Tab = 'cedolini' | 'voci' | 'regole' | 'contratti' | 'addizionali' | 'azienda';
 
 /** Cedolini del mese e regole con cui si calcolano. */
 @Component({
@@ -16,6 +17,7 @@ type Tab = 'cedolini' | 'voci' | 'regole' | 'contratti' | 'addizionali';
     TaxRulesSection,
     AgreementRulesSection,
     LocalTaxesSection,
+    CompanySection,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -51,6 +53,9 @@ type Tab = 'cedolini' | 'voci' | 'regole' | 'contratti' | 'addizionali';
         @case ('addizionali') {
           <app-local-taxes-section />
         }
+        @case ('azienda') {
+          <app-company-section />
+        }
       }
     </section>
   `,
@@ -62,6 +67,7 @@ export class PayrollPage {
     { id: 'regole', label: 'Imposte e contributi' },
     { id: 'contratti', label: 'Regole dei contratti' },
     { id: 'addizionali', label: 'Addizionali' },
+    { id: 'azienda', label: 'Azienda e avvio' },
   ];
   protected readonly tab = signal<Tab>('cedolini');
 }

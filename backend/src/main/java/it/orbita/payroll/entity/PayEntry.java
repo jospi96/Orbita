@@ -44,6 +44,10 @@ public class PayEntry extends TenantScopedEntity {
     @Column(precision = 10, scale = 2)
     private @Nullable BigDecimal amount;
 
+    /** Mese chiuso di cui questa voce e' il conguaglio. */
+    @Column(name = "corrected_month", updatable = false)
+    private @Nullable LocalDate correctedMonth;
+
     protected PayEntry() {}
 
     public PayEntry(UUID employeeId, LocalDate month) {
@@ -61,6 +65,10 @@ public class PayEntry extends TenantScopedEntity {
         note = Strings.trimToNull(newNote);
         quantity = hourly ? hours : null;
         amount = hourly ? null : euros;
+    }
+
+    public void correct(LocalDate closedMonth) {
+        correctedMonth = closedMonth;
     }
 
     public UUID getEmployeeId() {

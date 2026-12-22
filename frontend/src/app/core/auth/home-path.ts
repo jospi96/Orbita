@@ -58,6 +58,7 @@ export const AREA_PERMISSIONS: readonly Permission[] = [
   'ABSENCES_OWN',
   'EXPENSES_OWN',
   'EQUIPMENT_OWN',
+  'PAYSLIPS_OWN',
 ];
 /** Persone, oppure solo i rimborsi delle note spese. */
 export const PERSONNEL_PERMISSIONS: readonly Permission[] = ['PERSONNEL_MANAGE', 'EXPENSES_MANAGE'];

@@ -1,7 +1,6 @@
 package it.orbita.payroll.service.impl;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,6 +15,7 @@ import it.orbita.payroll.dao.YearOpeningRepository;
 import it.orbita.payroll.dto.LocalDuesDto;
 import it.orbita.payroll.dto.PayEntryRequest;
 import it.orbita.payroll.dto.PayProfileDto;
+import it.orbita.payroll.dto.PayrollMonthResponse;
 import it.orbita.payroll.dto.SlipResponse;
 import it.orbita.payroll.dto.SlipSummary;
 import it.orbita.payroll.dto.YearOpeningDto;
@@ -25,23 +25,21 @@ import it.orbita.payroll.entity.PayItem;
 import it.orbita.payroll.entity.PayProfile;
 import it.orbita.payroll.entity.YearOpening;
 import it.orbita.payroll.exception.PayrollErrorCode;
+import it.orbita.payroll.model.MonthState;
 import it.orbita.payroll.model.SlipKind;
+import it.orbita.payroll.service.PayrollMonthService;
 import it.orbita.payroll.service.PayslipService;
 import it.orbita.payroll.util.SlipPdf;
+import it.orbita.payroll.util.SlipSnapshot;
 import it.orbita.payroll.util.YearPosition;
 import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.table.TableFile;
-import it.orbita.shared.tenancy.TenantContext;
-import it.orbita.shared.util.Slugs;
-import it.orbita.tenant.service.TenantService;
 
 @Service
 @Transactional(readOnly = true)
 class PayslipServiceImpl implements PayslipService {
-
-    private static final DateTimeFormatter FILE = DateTimeFormatter.ofPattern("yyyy-MM");
 
     private final SlipEngineServiceImpl engine;
     private final PayEntryRepository entries;
@@ -49,7 +47,9 @@ class PayslipServiceImpl implements PayslipService {
     private final PayProfileRepository profiles;
     private final LocalDuesRepository dues;
     private final YearOpeningRepository openings;
-    private final TenantService tenants;
+    private final PayrollSettingsServiceImpl settings;
+    private final PayrollMonthService months;
+    private final ClosedSlipServiceImpl closed;
     private final ActivityLog activities;
 
     PayslipServiceImpl(
@@ -59,7 +59,9 @@ class PayslipServiceImpl implements PayslipService {
             PayProfileRepository profiles,
             LocalDuesRepository dues,
             YearOpeningRepository openings,
-            TenantService tenants,
+            PayrollSettingsServiceImpl settings,
+            PayrollMonthService months,
+            ClosedSlipServiceImpl closed,
             ActivityLog activities) {
         this.engine = engine;
         this.entries = entries;
@@ -67,13 +69,16 @@ class PayslipServiceImpl implements PayslipService {
         this.profiles = profiles;
         this.dues = dues;
         this.openings = openings;
-        this.tenants = tenants;
+        this.settings = settings;
+        this.months = months;
+        this.closed = closed;
         this.activities = activities;
     }
 
     @Override
     public List<SlipSummary> month(LocalDate month) {
-        return engine.month(month).stream()
+        return engine.snapshots(month).stream()
+                .map(SlipSnapshot::slip)
                 .map(slip -> new SlipSummary(
                         slip.employeeId(),
                         slip.employeeName(),
@@ -86,7 +91,8 @@ class PayslipServiceImpl implements PayslipService {
 
     @Override
     public SlipResponse slip(LocalDate month, UUID employeeId, SlipKind kind) {
-        return engine.month(month).stream()
+        return engine.snapshots(month).stream()
+                .map(SlipSnapshot::slip)
                 .filter(slip -> slip.employeeId().equals(employeeId) && slip.kind() == kind)
                 .findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException("Cedolino", employeeId));
@@ -94,16 +100,15 @@ class PayslipServiceImpl implements PayslipService {
 
     @Override
     public TableFile pdf(LocalDate month, UUID employeeId, SlipKind kind) {
-        SlipResponse slip = slip(month, employeeId, kind);
-        String company = tenants.get(TenantContext.require()).name();
-        String name = (kind == SlipKind.ORDINARY ? "cedolino" : Slugs.of(kind.label())) + "-" + FILE.format(month) + "-"
-                + Slugs.of(slip.employeeName()) + ".pdf";
-        return new TableFile(name, "application/pdf", SlipPdf.write(company, slip));
+        PayrollMonthResponse state = months.state(month);
+        return SlipPdf.file(
+                settings.company(), slip(month, employeeId, kind), state.official(), state.state() != MonthState.OPEN);
     }
 
     @Override
     @Transactional
     public SlipResponse addEntry(LocalDate month, UUID employeeId, PayEntryRequest request) {
+        closed.requireOpen(month);
         SlipResponse slip = slip(month, employeeId, SlipKind.ORDINARY);
         PayItem item = items.findById(request.itemId())
                 .filter(PayItem::isActive)
@@ -119,6 +124,7 @@ class PayslipServiceImpl implements PayslipService {
     @Override
     @Transactional
     public SlipResponse deleteEntry(LocalDate month, UUID employeeId, UUID entryId) {
+        closed.requireOpen(month);
         PayEntry entry = entries.findById(entryId)
                 .filter(found -> found.getEmployeeId().equals(employeeId)
                         && found.getMonth().equals(month.withDayOfMonth(1)))

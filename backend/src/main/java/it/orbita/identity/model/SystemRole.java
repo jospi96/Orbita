@@ -42,6 +42,7 @@ public enum SystemRole {
             Permission.TEAM_APPROVE,
             Permission.EQUIPMENT_OWN,
             Permission.EXPENSES_OWN,
+            Permission.PAYSLIPS_OWN,
             Permission.EXPENSES_MANAGE,
             Permission.EQUIPMENT_MANAGE,
             Permission.CONSULTING_MANAGE,
@@ -88,6 +89,7 @@ public enum SystemRole {
             Permission.ABSENCES_OWN,
             Permission.EQUIPMENT_OWN,
             Permission.EXPENSES_OWN,
+            Permission.PAYSLIPS_OWN,
             Permission.EXPENSES_MANAGE,
             Permission.TIMESHEET_OWN)),
     /** Offerte, commesse e approvazioni del proprio gruppo: vede le tariffe, non gli stipendi. */
@@ -97,10 +99,15 @@ public enum SystemRole {
             Permission.ABSENCES_OWN,
             Permission.EQUIPMENT_OWN,
             Permission.EXPENSES_OWN,
+            Permission.PAYSLIPS_OWN,
             Permission.TIMESHEET_OWN)),
     /** Solo la propria area: ore, ferie, permessi, dotazioni e note spese. */
     CONSULTANT(EnumSet.of(
-            Permission.ABSENCES_OWN, Permission.EQUIPMENT_OWN, Permission.EXPENSES_OWN, Permission.TIMESHEET_OWN));
+            Permission.ABSENCES_OWN,
+            Permission.EQUIPMENT_OWN,
+            Permission.EXPENSES_OWN,
+            Permission.PAYSLIPS_OWN,
+            Permission.TIMESHEET_OWN));
 
     private final Set<Permission> permissions;
 

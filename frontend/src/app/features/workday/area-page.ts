@@ -4,13 +4,14 @@ import { MyEquipment } from './sections/my-equipment';
 import { MyExpenses } from './sections/my-expenses';
 import { MyHours } from './sections/my-hours';
 import { MyLeave } from './sections/my-leave';
+import { MyPayslips } from './sections/my-payslips';
 
-type Tab = 'ore' | 'assenze' | 'spese' | 'dotazioni';
+type Tab = 'ore' | 'assenze' | 'spese' | 'dotazioni' | 'cedolini';
 
 /** Area personale di chi lavora per l'azienda: le proprie ore, le ferie, le note spese e le dotazioni. */
 @Component({
   selector: 'app-area-page',
-  imports: [MyHours, MyLeave, MyExpenses, MyEquipment],
+  imports: [MyHours, MyLeave, MyExpenses, MyEquipment, MyPayslips],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page page--wide">
@@ -44,6 +45,9 @@ type Tab = 'ore' | 'assenze' | 'spese' | 'dotazioni';
         @case ('dotazioni') {
           <app-my-equipment />
         }
+        @case ('cedolini') {
+          <app-my-payslips />
+        }
       }
     </section>
   `,
@@ -59,6 +63,9 @@ export class AreaPage {
     ...(this.session.can('EXPENSES_OWN') ? [{ id: 'spese', label: 'Note spese' } as const] : []),
     ...(this.session.can('EQUIPMENT_OWN')
       ? [{ id: 'dotazioni', label: 'Hardware e licenze' } as const]
+      : []),
+    ...(this.session.can('PAYSLIPS_OWN')
+      ? [{ id: 'cedolini', label: 'I miei cedolini' } as const]
       : []),
   ];
   protected readonly tab = signal<Tab>(this.tabs[0]?.id ?? 'ore');

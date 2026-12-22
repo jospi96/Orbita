@@ -14,5 +14,7 @@ public interface PayEntryRepository extends JpaRepository<PayEntry, UUID> {
     @Query("select e from PayEntry e join fetch e.item where e.month = :month order by e.createdAt")
     List<PayEntry> ofMonth(LocalDate month);
 
+    List<PayEntry> findByCorrectedMonth(LocalDate month);
+
     boolean existsByItemId(UUID itemId);
 }

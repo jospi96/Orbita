@@ -1,26 +1,31 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { SlipSummary } from '@core/api/generated/models';
+import { PayrollMonthResponse, SlipSummary } from '@core/api/generated/models';
 import { CedoliniService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { Modal } from '@shared/ui/modal/modal';
 import { formatMoney, formatMonth } from '@shared/util/format';
 import { monthToClose } from '@shared/util/months';
-import { kindSuffix } from './kinds';
+import { kindSuffix } from '@shared/util/slip-labels';
+import { MonthStatus } from './month-status';
 import { ProfileForm } from './profile-form';
 import { SlipDetail } from './slip-detail';
 
 /** Cedolini di un mese: totali di ognuno, avvisi e dettaglio. */
 @Component({
   selector: 'app-slips-section',
-  imports: [Alert, Modal, SlipDetail, ProfileForm],
+  imports: [MonthStatus, Alert, Modal, SlipDetail, ProfileForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
-      <app-alert tone="info">
-        Cedolini di prova, senza valore ufficiale: confrontali con le paghe attuali e fai verificare
-        le regole da un consulente del lavoro prima di usarli.
-      </app-alert>
+      @if (state(); as s) {
+        @if (!s.official) {
+          <app-alert tone="info">
+            Cedolini di prova, senza valore ufficiale: confrontali con le paghe attuali e fai
+            verificare le regole da un consulente del lavoro prima di usarli.
+          </app-alert>
+        }
+      }
       @if (error(); as message) {
         <app-alert>{{ message }}</app-alert>
       }
@@ -29,6 +34,11 @@ import { SlipDetail } from './slip-detail';
           Mese
           <input type="month" #m [value]="month()" (change)="setMonth(m.value)" />
         </label>
+        <app-month-status
+          [month]="day()"
+          [empty]="!slips().length"
+          (changed)="stateChanged($event)"
+        />
         <div class="scroll" [attr.aria-busy]="loading()">
           <table class="table">
             <thead>
@@ -104,7 +114,12 @@ import { SlipDetail } from './slip-detail';
         [label]="s.employeeName + ', ' + monthLabel() + kindSuffix(s.kind)"
         (closed)="close()"
       >
-        <app-slip-detail [month]="day()" [employeeId]="s.employeeId" [kind]="s.kind" />
+        <app-slip-detail
+          [month]="day()"
+          [employeeId]="s.employeeId"
+          [kind]="s.kind"
+          [closed]="state()?.state !== 'OPEN'"
+        />
       </app-modal>
     }
     @if (profile(); as s) {
@@ -145,6 +160,7 @@ export class SlipsSection {
   protected readonly slips = signal<SlipSummary[]>([]);
   protected readonly open = signal<SlipSummary | null>(null);
   protected readonly profile = signal<SlipSummary | null>(null);
+  protected readonly state = signal<PayrollMonthResponse | null>(null);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -164,6 +180,15 @@ export class SlipsSection {
   protected setMonth(month: string): void {
     if (month) {
       this.month.set(month);
+      this.load();
+    }
+  }
+
+  /** Alla chiusura e alla riapertura i cedolini possono cambiare. */
+  protected stateChanged(state: PayrollMonthResponse): void {
+    const before = this.state();
+    this.state.set(state);
+    if (before?.month === state.month && before.state !== state.state) {
       this.load();
     }
   }

@@ -11,7 +11,9 @@ export interface SlipResponse {
   employeeName: string;
   entries: Array<PayEntryResponse>;
   extraHours: number;
+  hiredOn: string;
   hourlyPay: number;
+  jobTitle: string | null;
   kind: 'ORDINARY' | 'THIRTEENTH' | 'FOURTEENTH';
   level: string;
   lines: Array<SlipLineResponse>;
