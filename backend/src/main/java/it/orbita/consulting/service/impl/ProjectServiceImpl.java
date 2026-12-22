@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.consulting.dao.ClientCompanyRepository;
+import it.orbita.consulting.dao.ClientInvoiceRepository;
 import it.orbita.consulting.dao.ProjectRepository;
 import it.orbita.consulting.dao.TimesheetRepository;
 import it.orbita.consulting.dto.ProjectLineRequest;
@@ -46,6 +48,7 @@ class ProjectServiceImpl implements ProjectService {
     private final ConsultantServiceImpl consultants;
     private final ConsultingNumberServiceImpl numbers;
     private final TimesheetRepository timesheets;
+    private final ClientInvoiceRepository invoices;
     private final ConsultingSettingsServiceImpl settings;
     private final ConsultingScopeServiceImpl scope;
     private final ActivityLog activities;
@@ -56,6 +59,7 @@ class ProjectServiceImpl implements ProjectService {
             ConsultantServiceImpl consultants,
             ConsultingNumberServiceImpl numbers,
             TimesheetRepository timesheets,
+            ClientInvoiceRepository invoices,
             ConsultingSettingsServiceImpl settings,
             ConsultingScopeServiceImpl scope,
             ActivityLog activities) {
@@ -64,6 +68,7 @@ class ProjectServiceImpl implements ProjectService {
         this.consultants = consultants;
         this.numbers = numbers;
         this.timesheets = timesheets;
+        this.invoices = invoices;
         this.settings = settings;
         this.scope = scope;
         this.activities = activities;
@@ -104,7 +109,8 @@ class ProjectServiceImpl implements ProjectService {
                 null,
                 offer.getStartsOn(),
                 offer.getEndsOn(),
-                null));
+                null,
+                false));
         project.replaceLines(offer.getLines().stream()
                 .map(line -> new Project.LineChange(
                         null,
@@ -128,6 +134,7 @@ class ProjectServiceImpl implements ProjectService {
         String client = clientName(request.clientId());
         Project project = require(id);
         requireUntouched(project, request);
+        requireNotInvoiced(project, request);
         apply(project, request, people);
         activities.record(ACTIVITY, "Commessa " + project.getNumber() + " modificata");
         return toResponse(projects.saveAndFlush(project), client, people);
@@ -149,6 +156,33 @@ class ProjectServiceImpl implements ProjectService {
         project.reopen();
         activities.record(ACTIVITY, "Commessa " + project.getNumber() + " riaperta");
         return toResponse(project, clientName(project.getClientId()), consultants.names());
+    }
+
+    /** Di un lavoro in fattura restano fissi il cliente, la riga e il modo di contarlo. */
+    private void requireNotInvoiced(Project project, ProjectRequest request) {
+        Set<UUID> invoiced = invoices
+                .invoiced(project.getLines().stream().map(ProjectLine::getId).toList())
+                .stream()
+                .map(ClientInvoiceRepository.Work::getLineId)
+                .collect(Collectors.toSet());
+        if (invoiced.isEmpty()) {
+            return;
+        }
+        if (!project.getClientId().equals(request.clientId())) {
+            throw new BusinessRuleException(
+                    ConsultingErrorCode.ALREADY_INVOICED,
+                    "La commessa ha gia' delle fatture: non puo' passare a un altro cliente");
+        }
+        for (ProjectLine line : project.getLines()) {
+            boolean same = request.lines().stream()
+                    .anyMatch(after -> line.getId().equals(after.id()) && line.getUnit() == after.unit());
+            if (invoiced.contains(line.getId()) && !same) {
+                throw new BusinessRuleException(
+                        ConsultingErrorCode.ALREADY_INVOICED,
+                        "\"" + line.getDescription()
+                                + "\" e' gia' in fattura: non si puo' togliere ne' passare a un'altra unita'");
+            }
+        }
     }
 
     /** Una riga con delle ore non si toglie e non passa a un'altra persona. */
@@ -188,7 +222,8 @@ class ProjectServiceImpl implements ProjectService {
                 request.purchaseOrder(),
                 request.startsOn(),
                 request.endsOn(),
-                request.notes()));
+                request.notes(),
+                request.confirmHours()));
         project.replaceLines(request.lines().stream()
                 .map(line -> new Project.LineChange(
                         line.id(),
@@ -269,6 +304,7 @@ class ProjectServiceImpl implements ProjectService {
                 p.getStartsOn(),
                 p.getEndsOn(),
                 p.getNotes(),
+                p.isConfirmHours(),
                 p.getLines().stream()
                         .map(line -> new ProjectLineResponse(
                                 line.getId(),

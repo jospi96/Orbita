@@ -312,6 +312,7 @@ class ConsultingIntegrationTest {
                 30,
                 true,
                 null,
+                null,
                 true,
                 List.of(new ClientContactDto("Bruna Neri", "Acquisti", "bruna@acme.example", null)));
     }
@@ -342,7 +343,7 @@ class ConsultingIntegrationTest {
     }
 
     private ProjectRequest project(UUID client, ProjectLineRequest... lines) {
-        return new ProjectRequest(client, ada, "Portale", "PO-7", null, null, null, List.of(lines));
+        return new ProjectRequest(client, ada, "Portale", "PO-7", null, null, null, false, List.of(lines));
     }
 
     private ProjectLineRequest line(@Nullable UUID id, String description, String budget) {

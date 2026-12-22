@@ -17,6 +17,7 @@ import {
   CATALOG_PERMISSIONS,
   CONSULTING_PERMISSIONS,
   SHOP_PERMISSIONS,
+  billsServicesOnly,
   canManageSalon,
 } from '@core/auth/home-path';
 import { ThemeService } from '@core/theme/theme.service';
@@ -56,6 +57,7 @@ export class ProfessionaleLayout {
   protected readonly groups = computed(() => {
     const session = this.session;
     const agenda = session.superAdmin() || session.canAny(AGENDA_PERMISSIONS);
+    const servicesOnly = billsServicesOnly(session);
     const groups: { label: string; links: NavLink[] }[] = [
       {
         label: '',
@@ -83,7 +85,7 @@ export class ProfessionaleLayout {
             path: '/ecommerce/fatturazione',
             label: 'Fatturazione',
             icon: 'receipt',
-            allowed: session.can('INVOICES_READ'),
+            allowed: session.can('INVOICES_READ') && !servicesOnly,
           },
           {
             path: '/magazzino',
@@ -116,9 +118,18 @@ export class ProfessionaleLayout {
         links: [
           {
             path: '/consulenza',
-            label: 'Offerte e commesse',
+            label:
+              session.can('CONSULTING_MANAGE') || session.can('CONSULTING_LEAD')
+                ? 'Offerte e commesse'
+                : 'Proposte di fattura',
             icon: 'briefcase',
             allowed: session.canAny(CONSULTING_PERMISSIONS),
+          },
+          {
+            path: '/ecommerce/fatturazione',
+            label: 'Fatturazione',
+            icon: 'receipt',
+            allowed: servicesOnly,
           },
         ],
       },

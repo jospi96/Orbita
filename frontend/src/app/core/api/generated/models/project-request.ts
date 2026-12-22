@@ -4,6 +4,7 @@
 import { ProjectLineRequest } from '../models/project-line-request';
 export interface ProjectRequest {
   clientId: string;
+  confirmHours: boolean;
   endsOn?: string;
   lines: Array<ProjectLineRequest>;
   managerId?: string;

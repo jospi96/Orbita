@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.consulting.dao.ClientCompanyRepository;
+import it.orbita.consulting.dao.ClientInvoiceRepository;
 import it.orbita.consulting.dao.InternalActivityRepository;
 import it.orbita.consulting.dao.ProjectRepository;
 import it.orbita.consulting.dao.TimesheetRepository;
@@ -60,6 +61,7 @@ class TimesheetServiceImpl implements TimesheetService {
     private static final int TEAM_HISTORY_MONTHS = 12;
 
     private final TimesheetRepository timesheets;
+    private final ClientInvoiceRepository invoices;
     private final ProjectRepository projects;
     private final ClientCompanyRepository clients;
     private final InternalActivityRepository internalActivities;
@@ -70,6 +72,7 @@ class TimesheetServiceImpl implements TimesheetService {
 
     TimesheetServiceImpl(
             TimesheetRepository timesheets,
+            ClientInvoiceRepository invoices,
             ProjectRepository projects,
             ClientCompanyRepository clients,
             InternalActivityRepository internalActivities,
@@ -78,6 +81,7 @@ class TimesheetServiceImpl implements TimesheetService {
             ActivityLog activities,
             Clock clock) {
         this.timesheets = timesheets;
+        this.invoices = invoices;
         this.projects = projects;
         this.clients = clients;
         this.internalActivities = internalActivities;
@@ -161,11 +165,14 @@ class TimesheetServiceImpl implements TimesheetService {
     @Override
     @Transactional
     public TimesheetResponse decide(UUID id, DecisionRequest decision) {
+        // Bloccate prima di leggerle: chi sta fatturando le stesse ore finisce, o aspetta.
+        timesheets.lockById(id);
         Timesheet sheet = requireOfTeam(id);
         String by = CurrentUser.displayName().orElse("Orbita");
         if (decision.approved()) {
             sheet.approve(by, clock.instant());
         } else {
+            requireNotInvoiced(sheet);
             sheet.reject(by, decision.reason(), clock.instant());
         }
         String month = MONTH.format(sheet.getMonth());
@@ -179,6 +186,19 @@ class TimesheetServiceImpl implements TimesheetService {
                 subject + ". Ha risposto " + by + "."
                         + (sheet.getReason() == null ? "" : "\nMotivo: " + sheet.getReason()));
         return toResponse(sheet);
+    }
+
+    /** Un'ora fatturata non si modifica piu'. */
+    private void requireNotInvoiced(Timesheet sheet) {
+        Set<UUID> lines = sheet.getEntries().stream()
+                .map(TimeEntry::getProjectLineId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (invoices.invoiced(lines).stream().anyMatch(work -> sheet.getMonth().equals(work.getMonthOn()))) {
+            throw new BusinessRuleException(
+                    ConsultingErrorCode.ALREADY_INVOICED,
+                    "Queste ore sono gia' in una fattura: per correggerle serve prima una nota di credito");
+        }
     }
 
     private Timesheet ofMonth(LocalDate month) {

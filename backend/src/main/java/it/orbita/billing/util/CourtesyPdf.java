@@ -59,7 +59,9 @@ public final class CourtesyPdf {
         sheet.right("Data " + DATE.format(document.getIssueDate()), RIGHT);
         sheet.row();
         sheet.left(seller.getPostalCode() + " " + seller.getCity() + " (" + seller.getProvince() + ")", MARGIN);
-        sheet.right("Ordine " + document.getOrderNumber(), RIGHT);
+        if (document.getSubject() == null) {
+            sheet.right("Ordine " + document.getOrderNumber(), RIGHT);
+        }
         sheet.row();
         sheet.left("Partita IVA IT" + seller.getVatId(), MARGIN);
         BillingDocument related = document.getRelated();
@@ -70,6 +72,9 @@ public final class CourtesyPdf {
         }
         sheet.space(2);
         recipient(document.getRecipient());
+        if (document.getSubject() != null) {
+            sheet.paragraph("Oggetto: " + document.getSubject(), TEXT);
+        }
         sheet.space(1);
     }
 
@@ -103,13 +108,14 @@ public final class CourtesyPdf {
     private void lines(BillingDocument document) throws IOException {
         tableHeader();
         for (DocumentLine line : document.getLines()) {
-            List<String> description = sheet.wrap(line.getDescription(), QUANTITY - MARGIN - 40, TEXT);
+            List<String> description = sheet.wrap(description(line), QUANTITY - MARGIN - 60, TEXT);
             if (!sheet.fits(description.size())) {
                 sheet.newPage();
                 tableHeader();
             }
             sheet.row();
-            sheet.right(Integer.toString(line.getQuantity()), QUANTITY);
+            String unit = line.getUnit() == null ? "" : " " + line.getUnit();
+            sheet.right(PdfSheet.number(line.getQuantity()) + unit, QUANTITY);
             sheet.right(PdfSheet.amount(line.getUnitPrice()), PRICE);
             sheet.right(percent(line.getRate()), RATE);
             sheet.right(PdfSheet.amount(line.getTotal()), RIGHT);
@@ -150,9 +156,29 @@ public final class CourtesyPdf {
         if (document.getStampDuty().signum() > 0) {
             amount("Imposta di bollo assolta in modo virtuale", document.getStampDuty());
         }
+        payment(document);
         if (document.getReason() != null) {
             sheet.paragraph("Motivo: " + document.getReason(), TEXT);
         }
+    }
+
+    private void payment(BillingDocument document) throws IOException {
+        if (document.getDueOn() == null) {
+            return;
+        }
+        sheet.space(1);
+        sheet.row();
+        sheet.leftBold("Da pagare entro il " + DATE.format(document.getDueOn()), MARGIN, TEXT);
+        if (document.getIban() != null) {
+            sheet.row();
+            sheet.left("Bonifico su IBAN " + document.getIban(), MARGIN);
+        }
+    }
+
+    private static String description(DocumentLine line) {
+        return line.getPurchaseOrder() == null
+                ? line.getDescription()
+                : line.getDescription() + " (vostro ordine " + line.getPurchaseOrder() + ")";
     }
 
     private static String reference(VatSummary vat) {

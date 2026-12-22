@@ -13,6 +13,7 @@ import it.orbita.consulting.model.ProjectStatus;
  * Commessa con chi ci lavora, tariffe e budget.
  *
  * @param budgetAlert vero se almeno una riga ha usato quasi tutto il budget
+ * @param confirmHours il cliente conferma le ore prima della fattura
  */
 public record ProjectResponse(
         UUID id,
@@ -28,6 +29,7 @@ public record ProjectResponse(
         @Nullable LocalDate startsOn,
         @Nullable LocalDate endsOn,
         @Nullable String notes,
+        boolean confirmHours,
         List<ProjectLineResponse> lines,
         BigDecimal total,
         boolean budgetAlert) {}

@@ -41,6 +41,7 @@ export interface CurrentUserResponse {
     | 'TEAM_APPROVE'
     | 'CONSULTING_MANAGE'
     | 'CONSULTING_LEAD'
+    | 'CONSULTING_BILLING'
     | 'TIMESHEET_OWN'
   >;
   roles: Array<

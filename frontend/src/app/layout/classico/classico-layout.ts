@@ -11,7 +11,9 @@ import { filter, map, startWith } from 'rxjs';
 import { AuthSession } from '@core/auth/auth-session';
 import {
   AGENDA_PERMISSIONS,
+  CONSULTING_PERMISSIONS,
   ECOMMERCE_PERMISSIONS,
+  billsServicesOnly,
   canManageSalon as salonAdminAllowed,
 } from '@core/auth/home-path';
 import { ThemeService } from '@core/theme/theme.service';
@@ -38,6 +40,9 @@ export class ClassicoLayout {
 
   /** Catalogo e negozio online stanno insieme sotto "E-commerce". */
   protected readonly ecommercePermissions = ECOMMERCE_PERMISSIONS;
+  protected readonly consultingPermissions = CONSULTING_PERMISSIONS;
+  /** Chi fattura solo consulenza non ha una sezione E-commerce: gli basta la fatturazione. */
+  protected readonly servicesOnly = () => billsServicesOnly(this.session);
   /** Agenda e prenotazione servono solo alle aziende con il modulo Agenda (non a un negozio). */
   protected readonly hasAgenda = () =>
     this.session.superAdmin() || this.session.canAny(AGENDA_PERMISSIONS);

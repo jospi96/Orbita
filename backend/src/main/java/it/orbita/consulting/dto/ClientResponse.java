@@ -20,6 +20,7 @@ public record ClientResponse(
         String country,
         int paymentDays,
         boolean endOfMonth,
+        @Nullable ServiceVatDto vat,
         @Nullable String notes,
         boolean active,
         List<ClientContactDto> contacts) {}

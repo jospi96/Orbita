@@ -16,6 +16,9 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import it.orbita.billing.dto.BillingSettingsDto;
+import it.orbita.billing.dto.SellerDto;
+import it.orbita.billing.service.BillingSettingsService;
 import it.orbita.consulting.dto.ActivityDto;
 import it.orbita.consulting.dto.ClientContactDto;
 import it.orbita.consulting.dto.ClientRequest;
@@ -60,6 +63,7 @@ class DemoConsultingLoader implements ApplicationRunner {
     private final ClientCompanyService clients;
     private final OfferService offers;
     private final ConsultingSettingsService settings;
+    private final BillingSettingsService billing;
     private final Clock clock;
 
     DemoConsultingLoader(
@@ -71,6 +75,7 @@ class DemoConsultingLoader implements ApplicationRunner {
             ClientCompanyService clients,
             OfferService offers,
             ConsultingSettingsService settings,
+            BillingSettingsService billing,
             Clock clock) {
         this.tenants = tenants;
         this.users = users;
@@ -80,6 +85,7 @@ class DemoConsultingLoader implements ApplicationRunner {
         this.clients = clients;
         this.offers = offers;
         this.settings = settings;
+        this.billing = billing;
         this.clock = clock;
     }
 
@@ -99,6 +105,7 @@ class DemoConsultingLoader implements ApplicationRunner {
                 "admin@consulenza-demo.it", "Admin consulenza", "Demo-admin-2026", Set.of(SystemRole.ADMIN)));
         UUID leadUser = account("elena", "Elena Marchetti", SystemRole.PROJECT_LEAD);
         UUID javaUser = account("davide", "Davide Ferri", SystemRole.CONSULTANT);
+        account("paola", "Paola Riva", SystemRole.ACCOUNTANT);
         AgreementResponse metal = agreement("METALMECCANICA_INDUSTRIA");
         AgreementResponse retail = agreement("COMMERCIO_CONFCOMMERCIO");
         UUID lead = person(
@@ -127,9 +134,28 @@ class DemoConsultingLoader implements ApplicationRunner {
                         30,
                         true,
                         null,
+                        null,
                         true,
                         List.of(new ClientContactDto("Bruna Neri", "Acquisti", "bruna.neri@example.com", null))))
                 .id();
+        billing.update(new BillingSettingsDto(
+                new SellerDto(
+                        "Consulenza Demo S.r.l.",
+                        "01234567897",
+                        null,
+                        "RF01",
+                        "Via Torino 5",
+                        "20123",
+                        "Milano",
+                        "MI",
+                        null,
+                        null),
+                false,
+                false,
+                true,
+                "N2.2",
+                null,
+                "IT60X0542811101000000123456"));
         UUID accepted = offer(
                 client,
                 lead,

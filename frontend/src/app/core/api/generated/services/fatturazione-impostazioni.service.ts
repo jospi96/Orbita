@@ -14,6 +14,8 @@ import { billingSettingsCreateSeries } from '../fn/fatturazione-impostazioni/bil
 import { BillingSettingsCreateSeries$Params } from '../fn/fatturazione-impostazioni/billing-settings-create-series';
 import { billingSettingsDeleteSeries } from '../fn/fatturazione-impostazioni/billing-settings-delete-series';
 import { BillingSettingsDeleteSeries$Params } from '../fn/fatturazione-impostazioni/billing-settings-delete-series';
+import { billingSettingsProviders } from '../fn/fatturazione-impostazioni/billing-settings-providers';
+import { BillingSettingsProviders$Params } from '../fn/fatturazione-impostazioni/billing-settings-providers';
 import { BillingSettingsResponse } from '../models/billing-settings-response';
 import { billingSettingsSeries } from '../fn/fatturazione-impostazioni/billing-settings-series';
 import { BillingSettingsSeries$Params } from '../fn/fatturazione-impostazioni/billing-settings-series';
@@ -21,14 +23,97 @@ import { billingSettingsSettings } from '../fn/fatturazione-impostazioni/billing
 import { BillingSettingsSettings$Params } from '../fn/fatturazione-impostazioni/billing-settings-settings';
 import { billingSettingsUpdate } from '../fn/fatturazione-impostazioni/billing-settings-update';
 import { BillingSettingsUpdate$Params } from '../fn/fatturazione-impostazioni/billing-settings-update';
+import { billingSettingsUpdateProvider } from '../fn/fatturazione-impostazioni/billing-settings-update-provider';
+import { BillingSettingsUpdateProvider$Params } from '../fn/fatturazione-impostazioni/billing-settings-update-provider';
 import { billingSettingsUpdateSeries } from '../fn/fatturazione-impostazioni/billing-settings-update-series';
 import { BillingSettingsUpdateSeries$Params } from '../fn/fatturazione-impostazioni/billing-settings-update-series';
+import { ExtensionResponse } from '../models/extension-response';
 import { SeriesResponse } from '../models/series-response';
 
 @Injectable({ providedIn: 'root' })
 export class FatturazioneImpostazioniService extends BaseService {
   constructor(config: ApiConfiguration, http: HttpClient) {
     super(config, http);
+  }
+
+  /** Path part for operation `billingSettingsProviders()` */
+  static readonly BillingSettingsProvidersPath = '/api/v1/billing/providers';
+
+  /**
+   * Intermediari per lo SDI.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `billingSettingsProviders()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  billingSettingsProviders$Response(
+    params?: BillingSettingsProviders$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Array<ExtensionResponse>>> {
+    const obs = billingSettingsProviders(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Intermediari per lo SDI.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `billingSettingsProviders$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  billingSettingsProviders(
+    params?: BillingSettingsProviders$Params,
+    context?: HttpContext,
+  ): Observable<Array<ExtensionResponse>> {
+    const resp = this.billingSettingsProviders$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<Array<ExtensionResponse>>): Array<ExtensionResponse> => r.body),
+    );
+  }
+
+  /** Path part for operation `billingSettingsUpdateProvider()` */
+  static readonly BillingSettingsUpdateProviderPath = '/api/v1/billing/providers/{code}';
+
+  /**
+   * Attiva, disattiva o configura un intermediario per lo SDI.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `billingSettingsUpdateProvider()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  billingSettingsUpdateProvider$Response(
+    params: BillingSettingsUpdateProvider$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<ExtensionResponse>> {
+    const obs = billingSettingsUpdateProvider(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Attiva, disattiva o configura un intermediario per lo SDI.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `billingSettingsUpdateProvider$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  billingSettingsUpdateProvider(
+    params: BillingSettingsUpdateProvider$Params,
+    context?: HttpContext,
+  ): Observable<ExtensionResponse> {
+    const resp = this.billingSettingsUpdateProvider$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<ExtensionResponse>): ExtensionResponse => r.body));
   }
 
   /** Path part for operation `billingSettingsSeries()` */

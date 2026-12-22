@@ -8,7 +8,8 @@ import org.jspecify.annotations.Nullable;
 public record DocumentLineResponse(
         @Nullable String code,
         String description,
-        int quantity,
+        BigDecimal quantity,
+        @Nullable String unit,
         BigDecimal unitPrice,
         BigDecimal total,
         BigDecimal rate) {}

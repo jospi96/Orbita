@@ -18,6 +18,14 @@ public enum ConsultingErrorCode implements ErrorCode {
     OUT_OF_GROUP(HttpStatus.UNPROCESSABLE_CONTENT),
     DUPLICATE_ACTIVITY(HttpStatus.CONFLICT),
     TIMESHEET_STATE(HttpStatus.CONFLICT),
+    /** Lavoro gia' in fattura: prima serve una nota di credito. */
+    ALREADY_INVOICED(HttpStatus.CONFLICT),
+    INVOICE_CREDITED(HttpStatus.CONFLICT),
+    /** La proposta e' cambiata mentre la si guardava. */
+    PROPOSAL_CHANGED(HttpStatus.CONFLICT),
+    INVALID_INVOICE(HttpStatus.UNPROCESSABLE_CONTENT),
+    HOURS_ANSWERED(HttpStatus.CONFLICT),
+    HOURS_CHANGED(HttpStatus.CONFLICT),
     INVALID_HOURS(HttpStatus.UNPROCESSABLE_CONTENT);
 
     private final HttpStatus status;

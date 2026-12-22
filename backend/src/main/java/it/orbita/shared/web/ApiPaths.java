@@ -63,6 +63,9 @@ public final class ApiPaths {
     /** Offerta aperta dal cliente con il link segreto. */
     public static final String PUBLIC_OFFERS = "/api/public/offers";
 
+    /** Ore da confermare, aperte dal cliente con il link segreto. */
+    public static final String PUBLIC_HOURS = "/api/public/hours";
+
     public static final String MEDIA = API_V1 + "/media";
 
     private ApiPaths() {}

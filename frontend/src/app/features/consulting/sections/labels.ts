@@ -1,4 +1,5 @@
 import { OfferLineResponse, OfferResponse } from '@core/api/generated/models';
+import { formatNumber } from '@shared/util/format';
 
 export type WorkUnit = OfferLineResponse['unit'];
 type OfferStatus = OfferResponse['status'];
@@ -17,11 +18,20 @@ const QUANTITY_LABELS: Record<WorkUnit, string> = {
   FIXED: 'a corpo',
 };
 
+const ONE_LABELS: Record<WorkUnit, string> = {
+  DAY: 'giornata',
+  HOUR: 'ora',
+  MONTH: 'mese',
+  FIXED: 'a corpo',
+};
+
 /** Quantità in parole: "20 giornate", o solo "a corpo" quando è una. */
 export function quantityLabel(line: { unit: WorkUnit; quantity: number }): string {
-  return line.unit === 'FIXED' && line.quantity === 1
-    ? QUANTITY_LABELS.FIXED
-    : `${new Intl.NumberFormat('it').format(line.quantity)} ${QUANTITY_LABELS[line.unit]}`;
+  if (line.unit === 'FIXED' && line.quantity === 1) {
+    return ONE_LABELS.FIXED;
+  }
+  const labels = line.quantity === 1 ? ONE_LABELS : QUANTITY_LABELS;
+  return `${formatNumber(line.quantity)} ${labels[line.unit]}`;
 }
 
 export const OFFER_STATUS_LABELS: Record<OfferStatus, string> = {

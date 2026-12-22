@@ -177,6 +177,11 @@ export const PERMISSION_LABELS: Record<
     label: 'Offerte e commesse del gruppo',
     hint: 'Solo offerte e commesse seguite o svolte dal proprio gruppo.',
   },
+  CONSULTING_BILLING: {
+    area: 'Consulenza',
+    label: 'Fatture dalle ore approvate',
+    hint: 'Proposte di fattura con le tariffe, emissione, storno e conferma delle ore dai clienti.',
+  },
   TIMESHEET_OWN: {
     area: 'Consulenza',
     label: 'Le proprie ore',

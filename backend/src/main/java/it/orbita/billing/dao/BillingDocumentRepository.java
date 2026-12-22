@@ -44,6 +44,7 @@ public interface BillingDocumentRepository extends JpaRepository<BillingDocument
               and (:q is null
                    or lower(d.number) like :q
                    or lower(d.orderNumber) like :q
+                   or lower(d.subject) like :q
                    or lower(d.recipient.name) like :q)
             order by d.createdAt desc
             """)

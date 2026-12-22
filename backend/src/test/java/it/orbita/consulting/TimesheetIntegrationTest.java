@@ -159,7 +159,7 @@ class TimesheetIntegrationTest {
                             null,
                             null));
             client = clients.create(new ClientRequest(
-                            "Acme", null, null, null, null, null, null, null, null, "IT", 30, true, null, true,
+                            "Acme", null, null, null, null, null, null, null, null, "IT", 30, true, null, null, true,
                             List.of()))
                     .id();
         });
@@ -435,7 +435,7 @@ class TimesheetIntegrationTest {
     }
 
     private ProjectRequest project(ProjectLineRequest... lines) {
-        return new ProjectRequest(client, null, "Portale", null, null, null, null, List.of(lines));
+        return new ProjectRequest(client, null, "Portale", null, null, null, null, false, List.of(lines));
     }
 
     private static ProjectLineRequest line(@Nullable UUID id, UUID person, String budget) {

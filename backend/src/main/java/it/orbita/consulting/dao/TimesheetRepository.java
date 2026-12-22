@@ -7,7 +7,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -35,6 +38,38 @@ public interface TimesheetRepository extends JpaRepository<Timesheet, UUID> {
     /** Righe di commessa con delle ore, anche solo in bozza. */
     @Query("select distinct e.projectLineId from Timesheet t join t.entries e where e.projectLineId in :lines")
     List<UUID> usedLines(@Param("lines") Collection<UUID> lines);
+
+    /** Ore per riga di commessa e mese, fino al mese indicato. */
+    @Query("select e.projectLineId as lineId, t.month as monthOn, sum(e.hours) as hours from Timesheet t"
+            + " join t.entries e where t.status = :status and t.month <= :until and e.projectLineId is not null"
+            + " group by e.projectLineId, t.month")
+    List<MonthHours> hoursByMonth(@Param("status") TimesheetStatus status, @Param("until") LocalDate until);
+
+    /** Ore giorno per giorno di queste righe in un mese. */
+    @Query("select e.day as dayOn, e.projectLineId as lineId, e.hours as hours from Timesheet t join t.entries e"
+            + " where t.status = :status and t.month = :month and e.projectLineId in :lines"
+            + " order by e.day, e.projectLineId")
+    List<DayHours> hoursByDay(
+            @Param("status") TimesheetStatus status,
+            @Param("month") LocalDate month,
+            @Param("lines") Collection<UUID> lines);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from Timesheet t where t.id = :id")
+    Optional<Timesheet> lockById(@Param("id") UUID id);
+
+    /** Blocca i mesi di queste persone: mentre si fattura nessuno riapre le ore. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from Timesheet t where t.employeeId in :people and t.month <= :until order by t.id")
+    List<Timesheet> lockUntil(@Param("people") Collection<UUID> people, @Param("until") LocalDate until);
+
+    interface MonthHours extends LineHours {
+        LocalDate getMonthOn();
+    }
+
+    interface DayHours extends LineHours {
+        LocalDate getDayOn();
+    }
 
     interface LineHours {
         UUID getLineId();

@@ -29,7 +29,19 @@ export const ECOMMERCE_PERMISSIONS: readonly Permission[] = [
 export const CONSULTING_PERMISSIONS: readonly Permission[] = [
   'CONSULTING_MANAGE',
   'CONSULTING_LEAD',
+  'CONSULTING_BILLING',
 ];
+
+/**
+ * Vero per chi fattura solo le prestazioni della Consulenza: in un'azienda senza negozio non servono
+ * ordini, corrispettivi e catalogo.
+ */
+export function billsServicesOnly(session: Pick<AuthSession, 'can'>): boolean {
+  return (
+    session.can('CONSULTING_BILLING') &&
+    !ECOMMERCE_PERMISSIONS.some((p) => p !== 'INVOICES_READ' && session.can(p))
+  );
+}
 /** Area personale: ore, ferie e permessi di chi ha fatto l'accesso. */
 export const AREA_PERMISSIONS: readonly Permission[] = ['TIMESHEET_OWN', 'ABSENCES_OWN'];
 /** Ore e assenze a cui rispondere. */
@@ -62,6 +74,9 @@ export function homePath(session: AuthSession): string {
   }
   if (session.superAdmin() || session.canAny(AGENDA_PERMISSIONS)) {
     return '/agenda';
+  }
+  if (billsServicesOnly(session)) {
+    return '/consulenza';
   }
   if (session.canAny(ECOMMERCE_PERMISSIONS)) {
     return ecommerceHome(session);

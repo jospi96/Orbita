@@ -3,6 +3,7 @@ package it.orbita.consulting.entity;
 import java.math.BigDecimal;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
@@ -37,6 +38,10 @@ public class ConsultingSettings extends TenantScopedEntity {
     @Column(name = "budget_alert_percent", nullable = false)
     private int budgetAlertPercent = 80;
 
+    /** IVA proposta per tutti i clienti che non ne hanno una loro. */
+    @Embedded
+    private ServiceVat vat = new ServiceVat(new BigDecimal("22.00"), null, null);
+
     // I contatori li fa avanzare ConsultingNumberServiceImpl, direttamente sul database.
     @Column(name = "offer_counter", nullable = false)
     private long offerCounter;
@@ -54,6 +59,14 @@ public class ConsultingSettings extends TenantScopedEntity {
     public void updateHours(BigDecimal newHoursPerDay, int newBudgetAlertPercent) {
         hoursPerDay = newHoursPerDay;
         budgetAlertPercent = newBudgetAlertPercent;
+    }
+
+    public void applyVat(ServiceVat newVat) {
+        vat = newVat;
+    }
+
+    public ServiceVat getVat() {
+        return vat;
     }
 
     public BigDecimal getHoursPerDay() {
