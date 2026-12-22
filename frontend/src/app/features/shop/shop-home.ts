@@ -59,7 +59,9 @@ const SLIDE_EVERY_MS = 6000;
           @for (p of products(); track p.id) {
             <app-shop-card [product]="p" />
           } @empty {
-            <p class="muted">{{ shop.t('Nessun prodotto in vendita al momento.') }}</p>
+            @if (products()) {
+              <p class="muted">{{ shop.t('Nessun prodotto in vendita al momento.') }}</p>
+            }
           }
         </div>
       </section>
@@ -259,7 +261,8 @@ export class ShopHome {
   protected readonly shop = inject(ShopState);
   protected readonly theme = inject(ThemeService);
   private readonly api = inject(NegozioOnlineService);
-  protected readonly products = signal<ShopProduct[]>([]);
+  /** Nullo finché il server non risponde: solo dopo si può dire che non c'è niente in vendita. */
+  protected readonly products = signal<ShopProduct[] | null>(null);
   private readonly track = viewChild<ElementRef<HTMLElement>>('track');
   /** Lo slider si ferma mentre il cliente ci passa sopra o lo usa da tastiera. */
   protected paused = false;
