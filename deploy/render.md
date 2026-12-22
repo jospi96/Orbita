@@ -49,7 +49,10 @@ Nessun segreto sta nel repository.
 ## Dati di prova (facoltativi)
 
 Di base il servizio parte vuoto: c'è solo il super admin. Per avere il Salone Demo e il Negozio Demo
-(servizi, staff, appuntamenti, prodotti, magazzino, vetrina) aggiungi in *Environment*:
+(servizi, staff, appuntamenti, vetrina, sconti e spedizioni) e il pacchetto di articoli del negozio
+(19 articoli tra cura dei capelli, strumenti, accessori e abbigliamento, 6 fornitori con listini e
+tempi di consegna, giacenze su 3 magazzini, articoli sotto soglia da riordinare, un ordine al
+fornitore inviato e uno in bozza) aggiungi in *Environment*:
 
 | Variabile | Valore |
 | --- | --- |

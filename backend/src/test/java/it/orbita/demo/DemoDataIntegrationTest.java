@@ -13,8 +13,10 @@ import it.orbita.ecommerce.service.DiscountAdminService;
 import it.orbita.ecommerce.service.ShippingAdminService;
 import it.orbita.ecommerce.service.ShopService;
 import it.orbita.extension.service.ExtensionService;
+import it.orbita.inventory.service.PurchaseOrderService;
 import it.orbita.inventory.service.ReorderService;
 import it.orbita.inventory.service.StockService;
+import it.orbita.inventory.service.SupplierService;
 import it.orbita.inventory.service.WarehouseService;
 import it.orbita.product.dto.PublicSearch.PublicSort;
 import it.orbita.shared.tenancy.TenantContext;
@@ -39,6 +41,12 @@ class DemoDataIntegrationTest {
 
     @Autowired
     ReorderService reorder;
+
+    @Autowired
+    SupplierService suppliers;
+
+    @Autowired
+    PurchaseOrderService purchaseOrders;
 
     @Autowired
     ShopService shop;
@@ -79,6 +87,8 @@ class DemoDataIntegrationTest {
             assertThat(warehouses.list()).hasSize(3);
             assertThat(stock.summary().value()).isPositive();
             assertThat(reorder.report().rows()).isNotEmpty();
+            assertThat(suppliers.list()).hasSizeGreaterThanOrEqualTo(6);
+            assertThat(purchaseOrders.list(null)).hasSize(2);
         });
     }
 
