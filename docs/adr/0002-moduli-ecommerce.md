@@ -21,6 +21,7 @@ L'e-commerce è diviso in moduli Spring Modulith indipendenti, con le regole del
 | `inventory` | magazzini, giacenze, movimenti, prenotazioni, lotti e seriali, fornitori e riordino | E2, E3 |
 | `ecommerce` | vetrina, carrello, checkout, ordini, preventivi, resi, sconti | E4–E6, E8 |
 | `billing` | documenti fiscali, numerazioni, corrispettivi, invio SDI tramite estensione | E7 |
+| `report` | statistiche, margini, esportazioni e invii programmati; legge gli altri moduli dai loro service | E9 |
 
 Il flusso tra moduli passa per eventi:
 

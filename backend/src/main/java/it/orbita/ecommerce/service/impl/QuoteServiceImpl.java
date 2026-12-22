@@ -41,6 +41,7 @@ import it.orbita.inventory.service.StockService;
 import it.orbita.product.dto.VariantSummary;
 import it.orbita.product.model.ProductType;
 import it.orbita.product.service.VariantLookupService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.util.Strings;
@@ -63,6 +64,7 @@ class QuoteServiceImpl implements QuoteService {
     private final StockService stock;
     private final ShopSupportServiceImpl support;
     private final ShopMessageServiceImpl messages;
+    private final ActivityLog activities;
     private final Clock clock;
 
     QuoteServiceImpl(
@@ -73,6 +75,7 @@ class QuoteServiceImpl implements QuoteService {
             StockService stock,
             ShopSupportServiceImpl support,
             ShopMessageServiceImpl messages,
+            ActivityLog activities,
             Clock clock) {
         this.quotes = quotes;
         this.storefronts = storefronts;
@@ -81,6 +84,7 @@ class QuoteServiceImpl implements QuoteService {
         this.stock = stock;
         this.support = support;
         this.messages = messages;
+        this.activities = activities;
         this.clock = clock;
     }
 
@@ -108,6 +112,7 @@ class QuoteServiceImpl implements QuoteService {
         ShopSettings current = current();
         String number = current.nextQuoteNumber();
         settings.save(current);
+        activities.record("QUOTE_CREATED", "Preventivo " + number + " creato");
         return toResponse(
                 quotes.save(new Quote(number, OrderPlacementServiceImpl.randomToken(), content, clock.instant())));
     }
@@ -117,6 +122,7 @@ class QuoteServiceImpl implements QuoteService {
     public QuoteResponse update(UUID id, QuoteRequest request) {
         Quote quote = lock(id);
         quote.update(content(request));
+        activities.record("QUOTE_CHANGED", "Preventivo " + quote.getNumber() + " modificato");
         return toResponse(quote);
     }
 
@@ -126,6 +132,7 @@ class QuoteServiceImpl implements QuoteService {
         Quote quote = lock(id);
         quote.send(today(), clock.instant());
         messages.quote(quote);
+        activities.record("QUOTE_SENT", "Preventivo " + quote.getNumber() + " inviato al cliente");
         return toResponse(quote);
     }
 
@@ -134,6 +141,7 @@ class QuoteServiceImpl implements QuoteService {
     public QuoteResponse cancel(UUID id) {
         Quote quote = lock(id);
         quote.cancel();
+        activities.record("QUOTE_CANCELLED", "Preventivo " + quote.getNumber() + " annullato");
         return toResponse(quote);
     }
 
@@ -178,6 +186,7 @@ class QuoteServiceImpl implements QuoteService {
         ShopSettings current = current();
         current.updateQuotes(request.validDays(), request.paymentMode());
         settings.save(current);
+        activities.record("QUOTE_SETTINGS_CHANGED", "Impostazioni dei preventivi modificate");
         return request;
     }
 

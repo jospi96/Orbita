@@ -4,7 +4,7 @@ import { AuthSession } from '@core/auth/auth-session';
 import { CATALOG_PERMISSIONS } from '@core/auth/home-path';
 
 /**
- * Sotto-sezioni di "E-commerce": negozio online, catalogo prodotti e fatturazione. Compare in cima
+ * Sotto-sezioni di "E-commerce": negozio online, catalogo prodotti, fatturazione e report. Compare in cima
  * alle pagine e mostra solo le voci che l'utente puo' aprire.
  */
 @Component({
@@ -60,6 +60,11 @@ export class EcommerceNav {
         path: '/ecommerce/fatturazione',
         label: 'Fatturazione',
         allowed: this.session.can('INVOICES_READ'),
+      },
+      {
+        path: '/ecommerce/report',
+        label: 'Report',
+        allowed: this.session.can('REPORTS_VIEW'),
       },
     ].filter((l) => l.allowed),
   );

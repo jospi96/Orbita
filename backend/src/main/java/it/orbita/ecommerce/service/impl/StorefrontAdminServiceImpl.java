@@ -22,6 +22,7 @@ import it.orbita.ecommerce.exception.EcommerceErrorCode;
 import it.orbita.ecommerce.service.ExchangeRateService;
 import it.orbita.ecommerce.service.StorefrontAdminService;
 import it.orbita.product.service.CatalogSettingsService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.tenancy.TenantContext;
@@ -40,6 +41,7 @@ class StorefrontAdminServiceImpl implements StorefrontAdminService {
     private final StorefrontDomainLookupServiceImpl lookup;
     private final CatalogSettingsService catalog;
     private final ExchangeRateService rates;
+    private final ActivityLog activities;
     private final MediaService media;
 
     StorefrontAdminServiceImpl(
@@ -48,13 +50,15 @@ class StorefrontAdminServiceImpl implements StorefrontAdminService {
             StorefrontDomainLookupServiceImpl lookup,
             CatalogSettingsService catalog,
             ExchangeRateService rates,
-            MediaService media) {
+            MediaService media,
+            ActivityLog activities) {
         this.storefronts = storefronts;
         this.domains = domains;
         this.lookup = lookup;
         this.catalog = catalog;
         this.rates = rates;
         this.media = media;
+        this.activities = activities;
     }
 
     @Override
@@ -81,6 +85,7 @@ class StorefrontAdminServiceImpl implements StorefrontAdminService {
                 request.defaultCurrency(),
                 request.currencies());
         apply(storefront, request);
+        activities.record("STOREFRONT_CREATED", "Insegna " + request.name() + " creata");
         return toResponse(storefronts.save(storefront));
     }
 
@@ -93,6 +98,7 @@ class StorefrontAdminServiceImpl implements StorefrontAdminService {
         storefront.setLocale(
                 request.defaultLanguage(), request.languages(), request.defaultCurrency(), request.currencies());
         apply(storefront, request);
+        activities.record("STOREFRONT_CHANGED", "Insegna " + request.name() + " modificata");
         return toResponse(storefront);
     }
 
@@ -106,6 +112,7 @@ class StorefrontAdminServiceImpl implements StorefrontAdminService {
                     EcommerceErrorCode.DOMAIN_TAKEN, "Il dominio " + normalized + " e' gia' collegato a un'insegna");
         }
         domains.save(new StorefrontDomain(id, normalized));
+        activities.record("STOREFRONT_DOMAIN_ADDED", "Dominio " + normalized + " aggiunto a " + storefront.getName());
         return toResponse(storefront);
     }
 
@@ -116,6 +123,7 @@ class StorefrontAdminServiceImpl implements StorefrontAdminService {
         domains.findByDomain(normalize(domain))
                 .filter(found -> found.getStorefrontId().equals(id))
                 .ifPresent(domains::delete);
+        activities.record("STOREFRONT_DOMAIN_REMOVED", "Dominio " + domain + " tolto da " + storefront.getName());
         return toResponse(storefront);
     }
 

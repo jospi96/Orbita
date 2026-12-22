@@ -17,6 +17,7 @@ import it.orbita.ecommerce.entity.DiscountRule;
 import it.orbita.ecommerce.exception.EcommerceErrorCode;
 import it.orbita.ecommerce.model.OrderStatus;
 import it.orbita.ecommerce.service.DiscountAdminService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 
@@ -28,11 +29,17 @@ class DiscountAdminServiceImpl implements DiscountAdminService {
     private final DiscountCodeRepository codes;
     private final DiscountRuleRepository rules;
     private final ShopOrderRepository orders;
+    private final ActivityLog activities;
 
-    DiscountAdminServiceImpl(DiscountCodeRepository codes, DiscountRuleRepository rules, ShopOrderRepository orders) {
+    DiscountAdminServiceImpl(
+            DiscountCodeRepository codes,
+            DiscountRuleRepository rules,
+            ShopOrderRepository orders,
+            ActivityLog activities) {
         this.codes = codes;
         this.rules = rules;
         this.orders = orders;
+        this.activities = activities;
     }
 
     @Override
@@ -47,6 +54,7 @@ class DiscountAdminServiceImpl implements DiscountAdminService {
         if (codes.existsByCode(code)) {
             throw duplicate("il codice " + code);
         }
+        activities.record("DISCOUNT_CHANGED", "Codice sconto " + request.code() + " creato");
         return toDto(codes.save(new DiscountCode(values(request))));
     }
 
@@ -59,13 +67,16 @@ class DiscountAdminServiceImpl implements DiscountAdminService {
             throw duplicate("il codice " + normalized);
         }
         code.update(values(request));
+        activities.record("DISCOUNT_CHANGED", "Codice sconto " + request.code() + " modificato");
         return toDto(code);
     }
 
     @Override
     @Transactional
     public void deleteCode(UUID id) {
-        codes.delete(codes.findById(id).orElseThrow(() -> new ResourceNotFoundException("Codice sconto", id)));
+        DiscountCode code = codes.findById(id).orElseThrow(() -> new ResourceNotFoundException("Codice sconto", id));
+        codes.delete(code);
+        activities.record("DISCOUNT_CHANGED", "Codice sconto " + code.getCode() + " eliminato");
     }
 
     @Override
@@ -81,6 +92,7 @@ class DiscountAdminServiceImpl implements DiscountAdminService {
         if (rules.existsByNameIgnoreCase(request.name().trim())) {
             throw duplicate("la regola " + request.name().trim());
         }
+        activities.record("DISCOUNT_CHANGED", "Regola di sconto " + request.name() + " creata");
         return toDto(rules.save(new DiscountRule(values(request))));
     }
 
@@ -92,13 +104,16 @@ class DiscountAdminServiceImpl implements DiscountAdminService {
             throw duplicate("la regola " + request.name().trim());
         }
         rule.update(values(request));
+        activities.record("DISCOUNT_CHANGED", "Regola di sconto " + request.name() + " modificata");
         return toDto(rule);
     }
 
     @Override
     @Transactional
     public void deleteRule(UUID id) {
-        rules.delete(rules.findById(id).orElseThrow(() -> new ResourceNotFoundException("Regola di sconto", id)));
+        DiscountRule rule = rules.findById(id).orElseThrow(() -> new ResourceNotFoundException("Regola di sconto", id));
+        rules.delete(rule);
+        activities.record("DISCOUNT_CHANGED", "Regola di sconto " + rule.getName() + " eliminata");
     }
 
     private static DiscountCode.Values values(DiscountCodeDto r) {

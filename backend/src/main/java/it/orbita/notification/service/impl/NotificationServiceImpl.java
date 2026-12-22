@@ -10,6 +10,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ import it.orbita.customer.service.CustomerService;
 import it.orbita.ecommerce.event.ShopMessageRequested;
 import it.orbita.notification.config.NotificationProperties;
 import it.orbita.notification.dao.NotificationRepository;
+import it.orbita.notification.entity.Attachment;
 import it.orbita.notification.entity.Notification;
 import it.orbita.notification.model.NotificationStatus;
 import it.orbita.notification.model.NotificationTemplate;
@@ -165,12 +167,20 @@ class NotificationServiceImpl implements NotificationService {
                     notification.getAppointmentId(),
                     recipient(notification),
                     notification.getSubject(),
-                    notification.getBody()));
+                    notification.getBody(),
+                    attachment(notification)));
             notification.markSent(now);
         } catch (RuntimeException ex) {
             log.warn("Invio della notifica {} fallito", notification.getId(), ex);
             notification.markFailed(ex.getMessage());
         }
+    }
+
+    private static OutgoingMessage.@Nullable File attachment(Notification notification) {
+        Attachment attachment = notification.getAttachment();
+        return attachment == null
+                ? null
+                : new OutgoingMessage.File(attachment.getName(), attachment.getMediaType(), attachment.getContent());
     }
 
     private OutgoingMessage.Recipient recipient(Notification notification) {

@@ -130,7 +130,7 @@ class ReservationServiceImpl implements ReservationService {
                         line.getWarehouseId(),
                         MovementType.SALE,
                         -line.getQuantity(),
-                        null,
+                        snapshot.averageCost(),
                         reference,
                         null,
                         LotServiceImpl.Tracking.NONE);

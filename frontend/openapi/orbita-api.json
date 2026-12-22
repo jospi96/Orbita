@@ -856,7 +856,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW" ],
               "type" : "string"
             },
             "type" : "array",
@@ -967,6 +967,69 @@
           }
         },
         "required" : [ "firstName", "id", "lastName", "onlineBookingBlocked", "registered" ],
+        "type" : "object"
+      },
+      "DashboardResponse" : {
+        "properties" : {
+          "brands" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SalesSlice"
+            },
+            "type" : "array"
+          },
+          "categories" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SalesSlice"
+            },
+            "type" : "array"
+          },
+          "channels" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SalesSlice"
+            },
+            "type" : "array"
+          },
+          "countries" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SalesSlice"
+            },
+            "type" : "array"
+          },
+          "current" : {
+            "$ref" : "#/components/schemas/PeriodTotals"
+          },
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "granularity" : {
+            "enum" : [ "DAY", "WEEK", "MONTH" ],
+            "type" : "string"
+          },
+          "previous" : {
+            "$ref" : "#/components/schemas/PeriodTotals"
+          },
+          "products" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SalesSlice"
+            },
+            "type" : "array"
+          },
+          "series" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SalesPoint"
+            },
+            "type" : "array"
+          },
+          "stock" : {
+            "$ref" : "#/components/schemas/StockTotals"
+          },
+          "to" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "brands", "categories", "channels", "countries", "current", "from", "granularity", "previous", "products", "series", "stock", "to" ],
         "type" : "object"
       },
       "DiscountCodeDto" : {
@@ -2630,6 +2693,32 @@
         "required" : [ "code", "deliveryMethods", "description", "fee", "name" ],
         "type" : "object"
       },
+      "PeriodTotals" : {
+        "properties" : {
+          "averageOrder" : {
+            "type" : "number"
+          },
+          "margin" : {
+            "type" : "number"
+          },
+          "marginPercent" : {
+            "type" : [ "number", "null" ]
+          },
+          "orders" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pieces" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sales" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "averageOrder", "margin", "marginPercent", "orders", "pieces", "sales" ],
+        "type" : "object"
+      },
       "PickingLine" : {
         "properties" : {
           "label" : {
@@ -4290,6 +4379,139 @@
         "required" : [ "available", "coverageDays", "dailySales", "incoming", "label", "leadTimeDays", "purchasePrice", "reorderThreshold", "suggested", "supplierCode", "supplierId", "supplierName", "title", "variantCode", "variantId" ],
         "type" : "object"
       },
+      "ReportColumn" : {
+        "properties" : {
+          "kind" : {
+            "enum" : [ "TEXT", "INTEGER", "MONEY", "PERCENT", "DATE" ],
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "label" ],
+        "type" : "object"
+      },
+      "ReportScheduleRequest" : {
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "format" : {
+            "enum" : [ "CSV", "XLSX" ],
+            "type" : "string"
+          },
+          "frequency" : {
+            "enum" : [ "DAILY", "WEEKLY", "MONTHLY" ],
+            "type" : "string"
+          },
+          "recipients" : {
+            "items" : {
+              "format" : "email",
+              "maxLength" : 90,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "type" : {
+            "enum" : [ "SALES_BY_PERIOD", "SALES_BY_PRODUCT", "SALES_BY_CATEGORY", "SALES_BY_BRAND", "SALES_BY_CHANNEL", "SALES_BY_COUNTRY", "MARGIN_BY_PRODUCT", "MARGIN_BY_ORDER", "STOCK_VALUE", "STALE_PRODUCTS", "LOW_STOCK", "EXPIRING_LOTS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "format", "frequency", "recipients", "type" ],
+        "type" : "object"
+      },
+      "ReportScheduleResponse" : {
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "format" : {
+            "enum" : [ "CSV", "XLSX" ],
+            "type" : "string"
+          },
+          "frequency" : {
+            "enum" : [ "DAILY", "WEEKLY", "MONTHLY" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastError" : {
+            "type" : [ "string", "null" ]
+          },
+          "lastRunAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "nextRunOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "recipients" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "SALES_BY_PERIOD", "SALES_BY_PRODUCT", "SALES_BY_CATEGORY", "SALES_BY_BRAND", "SALES_BY_CHANNEL", "SALES_BY_COUNTRY", "MARGIN_BY_PRODUCT", "MARGIN_BY_ORDER", "STOCK_VALUE", "STALE_PRODUCTS", "LOW_STOCK", "EXPIRING_LOTS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "enabled", "format", "frequency", "id", "lastError", "lastRunAt", "nextRunOn", "recipients", "title", "type" ],
+        "type" : "object"
+      },
+      "ReportTable" : {
+        "properties" : {
+          "columns" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReportColumn"
+            },
+            "type" : "array"
+          },
+          "notes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "rows" : {
+            "items" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "type" : "array"
+          },
+          "subtitle" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "totals" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "type" : {
+            "enum" : [ "SALES_BY_PERIOD", "SALES_BY_PRODUCT", "SALES_BY_CATEGORY", "SALES_BY_BRAND", "SALES_BY_CHANNEL", "SALES_BY_COUNTRY", "MARGIN_BY_PRODUCT", "MARGIN_BY_ORDER", "STOCK_VALUE", "STALE_PRODUCTS", "LOW_STOCK", "EXPIRING_LOTS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "columns", "notes", "rows", "subtitle", "title", "totals", "type" ],
+        "type" : "object"
+      },
       "RescheduleAppointmentRequest" : {
         "properties" : {
           "force" : {
@@ -4422,6 +4644,42 @@
           }
         },
         "required" : [ "label", "orderLine", "quantity", "title" ],
+        "type" : "object"
+      },
+      "SalesPoint" : {
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "orders" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sales" : {
+            "type" : "number"
+          },
+          "start" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "label", "orders", "sales", "start" ],
+        "type" : "object"
+      },
+      "SalesSlice" : {
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "pieces" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sales" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "label", "pieces", "sales" ],
         "type" : "object"
       },
       "SdiOutcomeRequest" : {
@@ -5691,6 +5949,30 @@
         "required" : [ "allowBackorder", "availableOnline", "averageCost", "label", "low", "onHand", "productCode", "productId", "productStatus", "productType", "reorderThreshold", "reserved", "title", "trackExpiry", "trackLots", "trackSerials", "trackStock", "value", "variantCode", "variantId", "warehouses" ],
         "type" : "object"
       },
+      "StockTotals" : {
+        "properties" : {
+          "expiringLots" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lowStock" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "staleProducts" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "staleValue" : {
+            "type" : "number"
+          },
+          "value" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "expiringLots", "lowStock", "staleProducts", "staleValue", "value" ],
+        "type" : "object"
+      },
       "StorefrontRequest" : {
         "properties" : {
           "active" : {
@@ -6761,6 +7043,47 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/activity" : {
+      "get" : {
+        "operationId" : "activityLatest",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 100,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ActivityResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Operazioni piu' recenti nel back office dell'azienda",
+        "tags" : [ "Registro attivita'" ]
+      }
+    },
     "/api/v1/admin/activity" : {
       "get" : {
         "operationId" : "platformSettingsActivity",
@@ -12775,6 +13098,379 @@
         },
         "summary" : "Aggiunge un membro al salone indicato",
         "tags" : [ "Piattaforma - Tenant" ]
+      }
+    },
+    "/api/v1/reports/dashboard" : {
+      "get" : {
+        "operationId" : "reportDashboard",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DashboardResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Totali, andamento e classifiche del periodo, con il confronto col periodo prima",
+        "tags" : [ "Report" ]
+      }
+    },
+    "/api/v1/reports/schedules" : {
+      "get" : {
+        "operationId" : "reportScheduleList",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReportScheduleResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Invii programmati dell'azienda",
+        "tags" : [ "Report - Invii programmati" ]
+      },
+      "post" : {
+        "operationId" : "reportScheduleCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportScheduleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportScheduleResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Programma l'invio di un report",
+        "tags" : [ "Report - Invii programmati" ]
+      }
+    },
+    "/api/v1/reports/schedules/{id}" : {
+      "delete" : {
+        "operationId" : "reportScheduleDelete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina un invio",
+        "tags" : [ "Report - Invii programmati" ]
+      },
+      "put" : {
+        "operationId" : "reportScheduleUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportScheduleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportScheduleResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica o sospende un invio",
+        "tags" : [ "Report - Invii programmati" ]
+      }
+    },
+    "/api/v1/reports/schedules/{id}/run" : {
+      "post" : {
+        "operationId" : "reportScheduleSendNow",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportScheduleResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Manda subito il report dell'ultimo periodo completo",
+        "tags" : [ "Report - Invii programmati" ]
+      }
+    },
+    "/api/v1/reports/tables/{type}" : {
+      "get" : {
+        "operationId" : "reportTable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "SALES_BY_PERIOD", "SALES_BY_PRODUCT", "SALES_BY_CATEGORY", "SALES_BY_BRAND", "SALES_BY_CHANNEL", "SALES_BY_COUNTRY", "MARGIN_BY_PRODUCT", "MARGIN_BY_ORDER", "STOCK_VALUE", "STALE_PRODUCTS", "LOW_STOCK", "EXPIRING_LOTS" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "granularity",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "DAY", "WEEK", "MONTH" ],
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "days",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportTable"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Un report come tabella",
+        "tags" : [ "Report" ]
+      }
+    },
+    "/api/v1/reports/tables/{type}/export" : {
+      "get" : {
+        "operationId" : "reportExport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "SALES_BY_PERIOD", "SALES_BY_PRODUCT", "SALES_BY_CATEGORY", "SALES_BY_BRAND", "SALES_BY_CHANNEL", "SALES_BY_COUNTRY", "MARGIN_BY_PRODUCT", "MARGIN_BY_ORDER", "STOCK_VALUE", "STALE_PRODUCTS", "LOW_STOCK", "EXPIRING_LOTS" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CSV", "XLSX" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "granularity",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "DAY", "WEEK", "MONTH" ],
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "days",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lo stesso report in CSV o Excel",
+        "tags" : [ "Report" ]
       }
     },
     "/api/v1/shop-admin/discount-codes" : {

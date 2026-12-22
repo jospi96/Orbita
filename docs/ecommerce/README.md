@@ -155,3 +155,29 @@ La pagina è **E-commerce, Fatturazione** (`/ecommerce/fatturazione`). Permessi:
 IVA per paese (permesso `STOREFRONT_MANAGE`): per ogni paese di destinazione si sceglie se ai privati si applica l'IVA italiana, quella del paese (OSS) o nessuna, e se le aziende di quel paese comprano senza IVA. Una regola vale per "tutti gli altri paesi". Il ritiro in sede ha sempre l'IVA italiana; i prodotti virtuali seguono il paese di fatturazione. Il prezzo per il cliente non cambia: cambia la parte di IVA. Un pulsante precompila i paesi UE con le aliquote ordinarie pubblicate su [europa.eu](https://europa.eu/youreurope/business/taxation/vat/vat-rules-rates).
 
 Limiti noti (E7): i file XML non sono stati validati con lo schema ufficiale dell'Agenzia delle Entrate e Aruba non è stata provata con un account vero (le API richiedono un account Premium). Le partite IVA estere si riconoscono dal prefisso, senza controllo su VIES. Il registro dei corrispettivi è interno: non li trasmette all'Agenzia. Regole OSS, codici natura e corrispettivi vanno confermati con il commercialista.
+
+## Preventivi (E8)
+
+Scheda **Preventivi** del negozio online (`/ecommerce/negozio`), permesso `STOREFRONT_MANAGE`. Il cliente apre `/shop/quote/<token>`.
+
+- L'operatore scrive cliente, righe, scadenza e messaggio, e manda il link via email (o lo copia). Un preventivo inviato si può modificare e rimandare: se il cliente ha aperto la versione vecchia, al pagamento gli si chiede di rileggerlo.
+- Ogni riga ha prezzo, sconto e spedizione suoi. Le righe del catalogo prendono codice e aliquota dal prodotto; le **righe libere** hanno descrizione, aliquota e, volendo, codice e costo.
+- Pagata una riga libera, l'articolo entra tra quelli da ordinare nel report di riordino, a meno di togliere la spunta. In fattura va con la sua descrizione e la sua aliquota.
+- Pagamento subito dal link, oppure accettazione e pagamento in seguito: si sceglie per ogni preventivo, con un valore proposto nelle impostazioni. Un preventivo accettato non scade.
+- Il cliente può chiedere una proroga, anche a preventivo scaduto; l'operatore cambia la data e rimanda.
+- L'ordine nato da un preventivo ha canale "Preventivi" e segue pagamenti, resi e fatturazione degli altri. Se si annulla prima del pagamento il preventivo torna disponibile.
+
+Limiti noti (E8): i codici sconto e le regole automatiche non valgono sui preventivi. La merce si prenota quando il cliente ordina, non quando riceve il preventivo.
+
+## Report e statistiche (E9)
+
+Pagina **E-commerce, Report** (`/ecommerce/report`), permesso `REPORTS_VIEW` (amministratore e manager). Il modulo `report` non copia dati: legge ordini, catalogo e magazzino a ogni richiesta e salva solo gli invii programmati.
+
+- Statistiche: vendite, ordini, valore medio e margine confrontati con il periodo di pari durata subito prima, andamento, classifiche per prodotto, categoria, marchio, canale e paese, situazione del magazzino. Ogni grafico apre la sua tabella.
+- Tabelle: vendite per periodo, prodotto, categoria, marchio, canale e paese; margini per prodotto e per ordine; valore del magazzino, prodotti fermi, sotto scorta, lotti in scadenza. Tutte si esportano in Excel e CSV.
+- Le vendite sono gli ordini pagati, nel giorno del pagamento e in euro, con lo sconto diviso in proporzione sulle righe. I rimborsi si tolgono dall'ordine a cui si riferiscono, anche se fatti in un altro periodo: un reso pesa sugli articoli resi, un rimborso libero su tutto l'ordine. Gli ordini annullati non contano.
+- Il margine è il ricavo senza IVA meno il costo medio ponderato del giorno della vendita, che dal rilascio di E9 si salva sul movimento di scarico; per le vendite di prima vale il costo medio attuale. Le righe libere usano il costo scritto sul preventivo. I pezzi resi ma non rimessi in magazzino restano un costo. Spedizione e supplementi sono fuori dal margine, e le righe senza un costo noto si contano a parte.
+- Invii via email: report, formato, frequenza (ogni giorno, lunedì, primo del mese) e fino a dieci destinatari. Partono dopo le 7 con l'ultimo periodo completo (`orbita.reports.cron`); se un invio fallisce si riprova ogni ora. "Invia ora" lo manda subito.
+- Registro attività: le operazioni del back office (ordini, resi, rimborsi, preventivi, prodotti, magazzino, fornitori, sconti, spedizioni, fatture, impostazioni) finiscono nel registro della piattaforma. Chi gestisce gli utenti dell'azienda (`USERS_MANAGE`) vede quelle della sua azienda nella scheda "Registro attività".
+
+Limiti noti (E9): le email partono solo con un server SMTP configurato (`ORBITA_SMTP_HOST`), altrimenti si scrivono nel log. Un periodo può durare al massimo tre anni. Un prodotto in più categorie conta in ognuna. Il registro mostra le ultime 500 voci.

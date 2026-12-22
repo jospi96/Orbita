@@ -1,6 +1,7 @@
 package it.orbita.inventory.dao;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,6 +13,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import it.orbita.inventory.entity.StockMovement;
+import it.orbita.inventory.model.MovementType;
 
 public interface StockMovementRepository extends JpaRepository<StockMovement, UUID> {
 
@@ -33,4 +35,15 @@ public interface StockMovementRepository extends JpaRepository<StockMovement, UU
             group by m.variantId
             """)
     List<Object[]> salesSince(@Param("since") Instant since);
+
+    /** Primo movimento e ultima vendita per variante: righe [variante, primo, ultima vendita]. */
+    @Query("""
+            select m.variantId, min(m.createdAt),
+                   max(case when m.type = it.orbita.inventory.model.MovementType.SALE then m.createdAt end)
+            from StockMovement m
+            group by m.variantId
+            """)
+    List<Object[]> activity();
+
+    List<StockMovement> findByTypeAndReferenceIn(MovementType type, Collection<String> references);
 }

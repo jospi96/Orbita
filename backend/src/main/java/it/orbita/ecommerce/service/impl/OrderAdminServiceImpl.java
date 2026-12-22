@@ -28,6 +28,7 @@ import it.orbita.ecommerce.model.OrderStatus;
 import it.orbita.ecommerce.service.OrderAdminService;
 import it.orbita.inventory.model.ReservationStatus;
 import it.orbita.inventory.service.ReservationService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.tenancy.TenantTransactions;
 
@@ -49,6 +50,7 @@ class OrderAdminServiceImpl implements OrderAdminService {
     private final ShopMessageServiceImpl messages;
     private final TenantTransactions transactions;
     private final ApplicationEventPublisher events;
+    private final ActivityLog activities;
     private final Clock clock;
 
     OrderAdminServiceImpl(
@@ -62,6 +64,7 @@ class OrderAdminServiceImpl implements OrderAdminService {
             ShopMessageServiceImpl messages,
             TenantTransactions transactions,
             ApplicationEventPublisher events,
+            ActivityLog activities,
             Clock clock) {
         this.settlement = settlement;
         this.refunds = refunds;
@@ -73,6 +76,7 @@ class OrderAdminServiceImpl implements OrderAdminService {
         this.views = views;
         this.transactions = transactions;
         this.events = events;
+        this.activities = activities;
         this.clock = clock;
     }
 
@@ -98,6 +102,7 @@ class OrderAdminServiceImpl implements OrderAdminService {
     public OrderResponse markPaid(UUID id) {
         ShopOrder order = find(id);
         settlement.settlePaid(order);
+        activities.record("ORDER_PAID", "Ordine " + order.getNumber() + " segnato come pagato");
         return views.toResponse(order);
     }
 
@@ -106,6 +111,7 @@ class OrderAdminServiceImpl implements OrderAdminService {
     public OrderResponse cancel(UUID id) {
         ShopOrder order = refunds.lock(id);
         cancel(order, false);
+        activities.record("ORDER_CANCELLED", "Ordine " + order.getNumber() + " annullato");
         return views.toResponse(order);
     }
 

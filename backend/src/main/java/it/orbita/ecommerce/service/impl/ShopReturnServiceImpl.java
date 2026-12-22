@@ -40,6 +40,7 @@ import it.orbita.ecommerce.model.OrderStatus;
 import it.orbita.ecommerce.model.ReturnStatus;
 import it.orbita.ecommerce.service.ShopReturnService;
 import it.orbita.inventory.service.ReservationService;
+import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.util.Strings;
@@ -58,6 +59,7 @@ class ShopReturnServiceImpl implements ShopReturnService {
     private final ReservationService reservations;
     private final OrderRefundServiceImpl refunds;
     private final ShopMessageServiceImpl messages;
+    private final ActivityLog activities;
     private final Clock clock;
 
     ShopReturnServiceImpl(
@@ -68,6 +70,7 @@ class ShopReturnServiceImpl implements ShopReturnService {
             ReservationService reservations,
             OrderRefundServiceImpl refunds,
             ShopMessageServiceImpl messages,
+            ActivityLog activities,
             Clock clock) {
         this.returns = returns;
         this.orders = orders;
@@ -76,6 +79,7 @@ class ShopReturnServiceImpl implements ShopReturnService {
         this.reservations = reservations;
         this.refunds = refunds;
         this.messages = messages;
+        this.activities = activities;
         this.clock = clock;
     }
 
@@ -151,6 +155,8 @@ class ShopReturnServiceImpl implements ShopReturnService {
             messages.order(order, "return.rejected", note == null ? "" : note);
         }
         order.addNote((request.approved() ? "Approvato" : "Rifiutato") + " il reso " + item.getNumber(), now);
+        activities.record(
+                "RETURN_DECIDED", "Reso " + item.getNumber() + (request.approved() ? " approvato" : " rifiutato"));
         return toResponse(item, order);
     }
 
@@ -174,6 +180,7 @@ class ShopReturnServiceImpl implements ShopReturnService {
                     "Reso " + item.getNumber());
         }
         order.addNote("Rientrata la merce del reso " + item.getNumber(), now);
+        activities.record("RETURN_RECEIVED", "Rientrata la merce del reso " + item.getNumber());
         return toResponse(item, order);
     }
 

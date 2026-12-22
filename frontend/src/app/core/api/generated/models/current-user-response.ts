@@ -28,6 +28,7 @@ export interface CurrentUserResponse {
     | 'STOREFRONT_MANAGE'
     | 'INVOICES_MANAGE'
     | 'INVOICES_READ'
+    | 'REPORTS_VIEW'
   >;
   roles: Array<'ADMIN' | 'MANAGER' | 'OPERATOR'>;
   superAdmin: boolean;

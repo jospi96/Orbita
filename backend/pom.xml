@@ -33,6 +33,7 @@
 		<pdfbox.version>3.0.8</pdfbox.version>
 		<mapstruct.version>1.6.3</mapstruct.version>
 		<archunit.version>1.5.1</archunit.version>
+		<fastexcel.version>0.20.4</fastexcel.version>
 		<checkstyle.version>14.5.0</checkstyle.version>
 		<palantir-java-format.version>2.103.0</palantir-java-format.version>
 		<jacoco.minimum-line-coverage>0.75</jacoco.minimum-line-coverage>
@@ -105,6 +106,13 @@
 			<!-- @Externalized: eventi pronti per un broker (ADR 0001). -->
 			<groupId>org.springframework.modulith</groupId>
 			<artifactId>spring-modulith-events-api</artifactId>
+		</dependency>
+
+		<dependency>
+			<!-- Excel dei report: scrive in streaming con poca memoria, al contrario di POI. -->
+			<groupId>org.dhatim</groupId>
+			<artifactId>fastexcel</artifactId>
+			<version>${fastexcel.version}</version>
 		</dependency>
 
 		<dependency>

@@ -1,5 +1,6 @@
 package it.orbita.ecommerce.dao;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,6 +17,8 @@ import it.orbita.ecommerce.model.ReturnStatus;
 public interface ShopReturnRepository extends JpaRepository<ShopReturn, UUID> {
 
     List<ShopReturn> findByOrderIdOrderByRequestedAtAsc(UUID orderId);
+
+    List<ShopReturn> findByOrderIdInAndStatusIn(Collection<UUID> orderIds, Collection<ReturnStatus> statuses);
 
     @Query("select r from ShopReturn r where :status is null or r.status = :status order by r.requestedAt desc")
     Page<ShopReturn> search(@Param("status") @Nullable ReturnStatus status, Pageable pageable);

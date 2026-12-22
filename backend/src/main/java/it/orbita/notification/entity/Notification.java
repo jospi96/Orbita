@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -76,6 +77,9 @@ public class Notification extends BaseEntity {
     @Column(length = 4000)
     private String body;
 
+    @Embedded
+    private @Nullable Attachment attachment;
+
     protected Notification() {}
 
     /** Messaggio diretto, gia' scritto, per un destinatario che puo' non essere in anagrafica. */
@@ -96,6 +100,11 @@ public class Notification extends BaseEntity {
         notification.subject = subject;
         notification.body = body;
         return notification;
+    }
+
+    /** Il file resta solo fino all'invio, poi non serve piu'. */
+    public void attach(Attachment file) {
+        this.attachment = file;
     }
 
     /** Destinatario di un messaggio diretto. */
@@ -120,10 +129,12 @@ public class Notification extends BaseEntity {
     public void markSent(Instant at) {
         status = NotificationStatus.SENT;
         sentAt = at;
+        attachment = null;
     }
 
     public void markFailed(String message) {
         status = NotificationStatus.FAILED;
+        attachment = null;
         error = message == null || message.length() <= MAX_ERROR_LENGTH
                 ? message
                 : message.substring(0, MAX_ERROR_LENGTH);
@@ -142,6 +153,10 @@ public class Notification extends BaseEntity {
 
     public UUID getCustomerId() {
         return customerId;
+    }
+
+    public @Nullable Attachment getAttachment() {
+        return attachment;
     }
 
     public UUID getReferenceId() {
