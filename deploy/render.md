@@ -44,9 +44,23 @@ Le imposta il Blueprint; si cambiano da *orbita > Environment*.
 | `SERVER_FORWARD_HEADERS_STRATEGY` | `framework` | IP reale del client dietro il proxy di Render |
 | `PORT` | impostata da Render | il container ascolta su quella porta (8080 in locale) |
 
-Nessun segreto sta nel repository. Per una vetrina con i dati di esempio si può aggiungere
-`SPRING_PROFILES_ACTIVE=demo`, ma crea account con password note (vedi README): non usarlo con
-dati veri.
+Nessun segreto sta nel repository.
+
+## Dati di prova (facoltativi)
+
+Di base il servizio parte vuoto: c'è solo il super admin. Per avere il Salone Demo e il Negozio Demo
+(servizi, staff, appuntamenti, prodotti, magazzino, vetrina) aggiungi in *Environment*:
+
+| Variabile | Valore |
+| --- | --- |
+| `SPRING_PROFILES_ACTIVE` | `demo` |
+
+e rifai il deploy. I dati si creano solo se nel database non c'è ancora nessun salone; ai riavvii
+successivi non vengono duplicati. Il segreto JWT e il super admin restano quelli delle variabili di
+Render. Attenzione: il profilo crea gli account demo del README (`admin@salone-demo.it`,
+`anna@salone-demo.it`, `admin@negozio-demo.it`) con password scritte nel repository, e l'indirizzo
+è pubblico. Va bene per una prova o una presentazione, non con dati veri: in quel caso ricrea il
+database senza il profilo.
 
 ## Limiti del piano gratuito
 
