@@ -11,7 +11,7 @@ import { SectorProfileResponse } from '../../models/sector-profile-response';
 import { UpdateSectorProfileRequest } from '../../models/update-sector-profile-request';
 
 export interface SectorProfileUpdate$Params {
-  sector: 'HAIRDRESSER' | 'MECHANIC' | 'RETAIL';
+  sector: 'HAIRDRESSER' | 'MECHANIC' | 'RETAIL' | 'CONSULTING';
   body: UpdateSectorProfileRequest;
 }
 

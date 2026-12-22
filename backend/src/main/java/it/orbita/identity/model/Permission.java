@@ -47,7 +47,11 @@ public enum Permission {
     /** Preventivi con link di acquisto. */
     QUOTES_MANAGE(ModuleCode.ECOMMERCE),
     /** Codici sconto e promozioni. */
-    DISCOUNTS_MANAGE(ModuleCode.ECOMMERCE);
+    DISCOUNTS_MANAGE(ModuleCode.ECOMMERCE),
+    /** Gestione personale: schede delle persone, senza dati economici. */
+    PERSONNEL_MANAGE(ModuleCode.PERSONNEL),
+    /** Contratti, stipendi, costo del lavoro e contratti nazionali. */
+    SALARIES_MANAGE(ModuleCode.PERSONNEL);
 
     /** Permessi gia' previsti ma senza ancora una funzione che li controlli: non si propongono nei profili. */
     private static final Set<Permission> NOT_IN_USE =
@@ -87,6 +91,7 @@ public enum Permission {
         return switch (this) {
             case AGENDA_EDIT_ALL, BOOKING_REJECT -> Set.of(AGENDA_VIEW_ALL);
             case INVOICES_MANAGE -> Set.of(INVOICES_READ);
+            case SALARIES_MANAGE -> Set.of(PERSONNEL_MANAGE);
             default -> Set.of();
         };
     }

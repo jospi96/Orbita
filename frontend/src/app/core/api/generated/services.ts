@@ -57,3 +57,6 @@ export { NegozioOnlineRecensioniDeiClientiService } from './services/negozio-onl
 export { VetrinaPubblicaPreventiviService } from './services/vetrina-pubblica-preventivi.service';
 export { AssistenzaService } from './services/assistenza.service';
 export { UtentiDelSaloneService } from './services/utenti-del-salone.service';
+export { PersonaleContrattiNazionaliService } from './services/personale-contratti-nazionali.service';
+export { PersonaleService } from './services/personale.service';
+export { PersonaleStipendiService } from './services/personale-stipendi.service';

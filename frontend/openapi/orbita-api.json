@@ -1,6 +1,22 @@
 {
   "components" : {
     "schemas" : {
+      "AccountOption" : {
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "email", "userId" ],
+        "type" : "object"
+      },
       "AccountOrderResponse" : {
         "properties" : {
           "cancellableUntil" : {
@@ -168,6 +184,132 @@
           }
         },
         "required" : [ "channel", "customerBlocked", "customerId", "customerName", "customerPhone", "endsAt", "forced", "id", "lines", "locationId", "operatorId", "rejectableUntil", "startsAt", "status" ],
+        "type" : "object"
+      },
+      "AgreementMinimumDto" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "level" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "validFrom" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "level", "validFrom" ],
+        "type" : "object"
+      },
+      "AgreementRequest" : {
+        "properties" : {
+          "expiresOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "hourlyDivisor" : {
+            "minimum" : 1,
+            "type" : "number"
+          },
+          "leaveHours" : {
+            "maximum" : 600,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "minimums" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AgreementMinimumDto"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "monthsPerYear" : {
+            "format" : "int32",
+            "maximum" : 16,
+            "minimum" : 12,
+            "type" : "integer"
+          },
+          "name" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "notes" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "permitHours" : {
+            "maximum" : 400,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "weeklyHours" : {
+            "maximum" : 48,
+            "minimum" : 1,
+            "type" : "number"
+          }
+        },
+        "required" : [ "hourlyDivisor", "leaveHours", "minimums", "monthsPerYear", "name", "permitHours", "weeklyHours" ],
+        "type" : "object"
+      },
+      "AgreementResponse" : {
+        "properties" : {
+          "expiresOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "hourlyDivisor" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "leaveHours" : {
+            "type" : "number"
+          },
+          "minimums" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AgreementMinimumDto"
+            },
+            "type" : "array"
+          },
+          "monthsPerYear" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "permitHours" : {
+            "type" : "number"
+          },
+          "weeklyHours" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "expiresOn", "hourlyDivisor", "id", "leaveHours", "minimums", "monthsPerYear", "name", "notes", "permitHours", "weeklyHours" ],
+        "type" : "object"
+      },
+      "AgreementTemplate" : {
+        "properties" : {
+          "agreement" : {
+            "$ref" : "#/components/schemas/AgreementRequest"
+          },
+          "code" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "agreement", "code" ],
         "type" : "object"
       },
       "ApiKeyCreatedResponse" : {
@@ -1225,6 +1367,117 @@
         "required" : [ "cartRemindersStopped", "confirmedAt", "createdAt", "email", "firstName", "id", "language", "newsletter", "requestedAt", "source", "storefrontId", "unsubscribedAt" ],
         "type" : "object"
       },
+      "ContractRequest" : {
+        "properties" : {
+          "agreementId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "basePay" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "dailyRate" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "level" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "partTimePercent" : {
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "number"
+          },
+          "seniorityPay" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "superminimum" : {
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "startsOn" ],
+        "type" : "object"
+      },
+      "ContractResponse" : {
+        "properties" : {
+          "agreementId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "agreementName" : {
+            "type" : [ "string", "null" ]
+          },
+          "basePay" : {
+            "type" : "number"
+          },
+          "current" : {
+            "type" : "boolean"
+          },
+          "dailyRate" : {
+            "type" : [ "number", "null" ]
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "level" : {
+            "type" : [ "string", "null" ]
+          },
+          "partTimePercent" : {
+            "type" : "number"
+          },
+          "seniorityPay" : {
+            "type" : "number"
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "superminimum" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "agreementId", "agreementName", "basePay", "current", "dailyRate", "endsOn", "id", "level", "partTimePercent", "seniorityPay", "startsOn", "superminimum" ],
+        "type" : "object"
+      },
+      "CostSettingsDto" : {
+        "properties" : {
+          "contributionPercent" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "holidayHours" : {
+            "maximum" : 400,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "severanceDivisor" : {
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "number"
+          }
+        },
+        "required" : [ "contributionPercent", "holidayHours", "severanceDivisor" ],
+        "type" : "object"
+      },
       "CreateLocationRequest" : {
         "properties" : {
           "address" : {
@@ -1353,7 +1606,7 @@
         "properties" : {
           "modules" : {
             "items" : {
-              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE" ],
+              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1365,7 +1618,7 @@
             "type" : "string"
           },
           "sector" : {
-            "enum" : [ "HAIRDRESSER", "MECHANIC", "RETAIL" ],
+            "enum" : [ "HAIRDRESSER", "MECHANIC", "RETAIL", "CONSULTING" ],
             "type" : "string"
           }
         },
@@ -1405,7 +1658,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1435,7 +1688,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1443,7 +1696,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES" ],
               "type" : "string"
             },
             "type" : "array",
@@ -2136,6 +2389,125 @@
         "required" : [ "domain" ],
         "type" : "object"
       },
+      "EmployeeRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "firstName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "jobTitle" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "EMPLOYEE", "EXTERNAL" ],
+            "type" : "string"
+          },
+          "lastName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "managerId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "notes" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "skills" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "taxCode" : {
+            "maxLength" : 16,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vatNumber" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "firstName", "kind", "lastName" ],
+        "type" : "object"
+      },
+      "EmployeeResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "jobTitle" : {
+            "type" : [ "string", "null" ]
+          },
+          "kind" : {
+            "enum" : [ "EMPLOYEE", "EXTERNAL" ],
+            "type" : "string"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "managerId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "skills" : {
+            "type" : [ "string", "null" ]
+          },
+          "taxCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "vatNumber" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "active", "email", "firstName", "id", "jobTitle", "kind", "lastName", "managerId", "notes", "phone", "skills", "taxCode", "userId", "vatNumber" ],
+        "type" : "object"
+      },
       "ExchangeRateResponse" : {
         "properties" : {
           "currency" : {
@@ -2509,6 +2881,36 @@
         "required" : [ "imageUrl", "productCode", "rating", "status", "title" ],
         "type" : "object"
       },
+      "LaborCost" : {
+        "properties" : {
+          "annualCost" : {
+            "type" : [ "number", "null" ]
+          },
+          "annualGross" : {
+            "type" : [ "number", "null" ]
+          },
+          "contributions" : {
+            "type" : [ "number", "null" ]
+          },
+          "dailyCost" : {
+            "type" : "number"
+          },
+          "hourlyCost" : {
+            "type" : "number"
+          },
+          "monthlyGross" : {
+            "type" : [ "number", "null" ]
+          },
+          "severance" : {
+            "type" : [ "number", "null" ]
+          },
+          "workableHours" : {
+            "type" : [ "number", "null" ]
+          }
+        },
+        "required" : [ "annualCost", "annualGross", "contributions", "dailyCost", "hourlyCost", "monthlyGross", "severance", "workableHours" ],
+        "type" : "object"
+      },
       "ListingPageResponse" : {
         "properties" : {
           "items" : {
@@ -2852,7 +3254,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES" ],
               "type" : "string"
             },
             "type" : "array",
@@ -3909,6 +4311,53 @@
         "required" : [ "channel", "currency", "customerName", "deliveryMethod", "email", "id", "invoiceRequested", "number", "paid", "paymentMethod", "placedAt", "status", "statusName", "toComplete", "total" ],
         "type" : "object"
       },
+      "PayAlertResponse" : {
+        "properties" : {
+          "agreementName" : {
+            "type" : "string"
+          },
+          "basePay" : {
+            "type" : "number"
+          },
+          "employeeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "level" : {
+            "type" : "string"
+          },
+          "minimum" : {
+            "type" : "number"
+          },
+          "upcoming" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "agreementName", "basePay", "employeeId", "employeeName", "from", "level", "minimum", "upcoming" ],
+        "type" : "object"
+      },
+      "PaySheetResponse" : {
+        "properties" : {
+          "contracts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ContractResponse"
+            },
+            "type" : "array"
+          },
+          "cost" : {
+            "$ref" : "#/components/schemas/LaborCost"
+          }
+        },
+        "required" : [ "contracts" ],
+        "type" : "object"
+      },
       "PaymentOption" : {
         "properties" : {
           "code" : {
@@ -4280,7 +4729,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES" ],
               "type" : "string"
             },
             "type" : "array",
@@ -4670,7 +5119,7 @@
         "properties" : {
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
@@ -4706,7 +5155,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE" ],
               "type" : "string"
             },
             "minItems" : 1,
@@ -4738,7 +5187,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
@@ -6289,14 +6738,14 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
             "uniqueItems" : true
           },
           "role" : {
-            "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
+            "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES" ],
             "type" : "string"
           }
         },
@@ -6358,7 +6807,7 @@
         "properties" : {
           "defaultModules" : {
             "items" : {
-              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE" ],
+              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL" ],
               "type" : "string"
             },
             "type" : "array",
@@ -6378,7 +6827,7 @@
             "type" : "string"
           },
           "sector" : {
-            "enum" : [ "HAIRDRESSER", "MECHANIC", "RETAIL" ],
+            "enum" : [ "HAIRDRESSER", "MECHANIC", "RETAIL", "CONSULTING" ],
             "type" : "string"
           }
         },
@@ -8290,7 +8739,7 @@
         "properties" : {
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES" ],
               "type" : "string"
             },
             "type" : "array",
@@ -8319,7 +8768,7 @@
           },
           "modules" : {
             "items" : {
-              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE" ],
+              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL" ],
               "type" : "string"
             },
             "type" : "array",
@@ -8329,7 +8778,7 @@
             "type" : "string"
           },
           "sector" : {
-            "enum" : [ "HAIRDRESSER", "MECHANIC", "RETAIL" ],
+            "enum" : [ "HAIRDRESSER", "MECHANIC", "RETAIL", "CONSULTING" ],
             "type" : "string"
           }
         },
@@ -8698,7 +9147,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT", "HUMAN_RESOURCES" ],
               "type" : "string"
             },
             "type" : "array",
@@ -8712,7 +9161,7 @@
         "properties" : {
           "modules" : {
             "items" : {
-              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE" ],
+              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL" ],
               "type" : "string"
             },
             "minItems" : 1,
@@ -8778,7 +9227,7 @@
         "properties" : {
           "defaultModules" : {
             "items" : {
-              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE" ],
+              "enum" : [ "AGENDA", "CASSA", "MARKETING", "ECOMMERCE", "PERSONNEL" ],
               "type" : "string"
             },
             "minItems" : 1,
@@ -9639,7 +10088,7 @@
           "name" : "sector",
           "required" : true,
           "schema" : {
-            "enum" : [ "HAIRDRESSER", "MECHANIC", "RETAIL" ],
+            "enum" : [ "HAIRDRESSER", "MECHANIC", "RETAIL", "CONSULTING" ],
             "type" : "string"
           }
         }, {
@@ -24177,6 +24626,610 @@
         },
         "summary" : "Sospende l'accesso del membro a questa azienda",
         "tags" : [ "Utenti del salone" ]
+      }
+    },
+    "/api/v1/workforce/agreements" : {
+      "get" : {
+        "operationId" : "agreementList",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AgreementResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Contratti nazionali dell'azienda",
+        "tags" : [ "Personale - Contratti nazionali" ]
+      },
+      "post" : {
+        "operationId" : "agreementCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AgreementRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgreementResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Aggiunge un contratto nazionale",
+        "tags" : [ "Personale - Contratti nazionali" ]
+      }
+    },
+    "/api/v1/workforce/agreements/templates" : {
+      "get" : {
+        "operationId" : "agreementTemplates",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AgreementTemplate"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Contratti nazionali gia' compilati da cui partire",
+        "tags" : [ "Personale - Contratti nazionali" ]
+      }
+    },
+    "/api/v1/workforce/agreements/{id}" : {
+      "delete" : {
+        "operationId" : "agreementDelete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina un contratto nazionale non usato",
+        "tags" : [ "Personale - Contratti nazionali" ]
+      },
+      "put" : {
+        "operationId" : "agreementUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AgreementRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgreementResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica regole e minimi",
+        "tags" : [ "Personale - Contratti nazionali" ]
+      }
+    },
+    "/api/v1/workforce/employees" : {
+      "get" : {
+        "operationId" : "employeeList",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EmployeeResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Elenca le persone, anche non piu' attive",
+        "tags" : [ "Personale" ]
+      },
+      "post" : {
+        "operationId" : "employeeCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmployeeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmployeeResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Aggiunge una persona",
+        "tags" : [ "Personale" ]
+      }
+    },
+    "/api/v1/workforce/employees/accounts" : {
+      "get" : {
+        "operationId" : "employeeAccounts",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AccountOption"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Account dell'azienda da collegare a una persona",
+        "tags" : [ "Personale" ]
+      }
+    },
+    "/api/v1/workforce/employees/{employeeId}/pay" : {
+      "get" : {
+        "operationId" : "paySheet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaySheetResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Contratti di una persona e costo di oggi",
+        "tags" : [ "Personale - Stipendi" ]
+      }
+    },
+    "/api/v1/workforce/employees/{employeeId}/pay/contracts" : {
+      "post" : {
+        "operationId" : "payAddContract",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ContractRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaySheetResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Aggiunge un contratto e chiude quello in corso",
+        "tags" : [ "Personale - Stipendi" ]
+      }
+    },
+    "/api/v1/workforce/employees/{employeeId}/pay/contracts/{contractId}" : {
+      "delete" : {
+        "operationId" : "payDeleteContract",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "contractId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaySheetResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Elimina un contratto inserito per errore",
+        "tags" : [ "Personale - Stipendi" ]
+      },
+      "put" : {
+        "operationId" : "payUpdateContract",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "contractId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ContractRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaySheetResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Corregge un contratto",
+        "tags" : [ "Personale - Stipendi" ]
+      }
+    },
+    "/api/v1/workforce/employees/{id}" : {
+      "put" : {
+        "operationId" : "employeeUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmployeeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmployeeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica la scheda di una persona",
+        "tags" : [ "Personale" ]
+      }
+    },
+    "/api/v1/workforce/pay/alerts" : {
+      "get" : {
+        "operationId" : "payAlerts",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PayAlertResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Persone sotto il minimo, oggi o al prossimo aumento",
+        "tags" : [ "Personale - Stipendi" ]
+      }
+    },
+    "/api/v1/workforce/pay/settings" : {
+      "get" : {
+        "operationId" : "paySettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CostSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Parametri del costo del lavoro",
+        "tags" : [ "Personale - Stipendi" ]
+      },
+      "put" : {
+        "operationId" : "payUpdateSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CostSettingsDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CostSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia i parametri del costo del lavoro",
+        "tags" : [ "Personale - Stipendi" ]
       }
     }
   },

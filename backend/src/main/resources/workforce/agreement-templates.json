@@ -1,0 +1,75 @@
+[
+  {
+    "code": "METALMECCANICA_INDUSTRIA",
+    "agreement": {
+      "name": "Metalmeccanica industria",
+      "monthsPerYear": 13,
+      "hourlyDivisor": 173,
+      "weeklyHours": 40,
+      "leaveHours": 160,
+      "permitHours": 104,
+      "expiresOn": "2028-06-30",
+      "notes": "Importi raccolti da siti di settore a dicembre 2026: confrontali con il testo ufficiale.",
+      "minimums": [
+        { "level": "D1", "validFrom": "2026-06-01", "amount": 1784.94 },
+        { "level": "D1", "validFrom": "2027-06-01", "amount": 1833.02 },
+        { "level": "D1", "validFrom": "2028-06-01", "amount": 1885.37 },
+        { "level": "D2", "validFrom": "2026-06-01", "amount": 1979.37 },
+        { "level": "D2", "validFrom": "2027-06-01", "amount": 2032.70 },
+        { "level": "D2", "validFrom": "2028-06-01", "amount": 2090.76 },
+        { "level": "C1", "validFrom": "2026-06-01", "amount": 2022.12 },
+        { "level": "C1", "validFrom": "2027-06-01", "amount": 2076.59 },
+        { "level": "C1", "validFrom": "2028-06-01", "amount": 2135.89 },
+        { "level": "C2", "validFrom": "2026-06-01", "amount": 2064.88 },
+        { "level": "C2", "validFrom": "2027-06-01", "amount": 2120.52 },
+        { "level": "C2", "validFrom": "2028-06-01", "amount": 2181.09 },
+        { "level": "C3", "validFrom": "2026-06-01", "amount": 2211.43 },
+        { "level": "C3", "validFrom": "2027-06-01", "amount": 2271.01 },
+        { "level": "C3", "validFrom": "2028-06-01", "amount": 2335.88 },
+        { "level": "B1", "validFrom": "2026-06-01", "amount": 2370.33 },
+        { "level": "B1", "validFrom": "2027-06-01", "amount": 2434.19 },
+        { "level": "B1", "validFrom": "2028-06-01", "amount": 2503.72 },
+        { "level": "B2", "validFrom": "2026-06-01", "amount": 2542.98 },
+        { "level": "B2", "validFrom": "2027-06-01", "amount": 2611.49 },
+        { "level": "B2", "validFrom": "2028-06-01", "amount": 2686.08 },
+        { "level": "B3", "validFrom": "2026-06-01", "amount": 2838.99 },
+        { "level": "B3", "validFrom": "2027-06-01", "amount": 2915.48 },
+        { "level": "B3", "validFrom": "2028-06-01", "amount": 2998.76 },
+        { "level": "A1", "validFrom": "2026-06-01", "amount": 2907.01 },
+        { "level": "A1", "validFrom": "2027-06-01", "amount": 2985.33 },
+        { "level": "A1", "validFrom": "2028-06-01", "amount": 3070.61 }
+      ]
+    }
+  },
+  {
+    "code": "COMMERCIO_CONFCOMMERCIO",
+    "agreement": {
+      "name": "Commercio (Confcommercio)",
+      "monthsPerYear": 14,
+      "hourlyDivisor": 168,
+      "weeklyHours": 40,
+      "leaveHours": 173,
+      "permitHours": 104,
+      "expiresOn": "2027-03-31",
+      "notes": "Importi raccolti da siti di settore a dicembre 2026: confrontali con il testo ufficiale. I permessi sono pieni e per aziende con più di 15 dipendenti: fino a 15 sono 88 ore. I minimi comprendono contingenza e terzo elemento, e per i quadri l'indennità di funzione.",
+      "minimums": [
+        { "level": "Quadri", "validFrom": "2026-11-01", "amount": 3047.05 },
+        { "level": "Quadri", "validFrom": "2027-02-01", "amount": 3116.49 },
+        { "level": "I", "validFrom": "2026-11-01", "amount": 2560.87 },
+        { "level": "I", "validFrom": "2027-02-01", "amount": 2623.43 },
+        { "level": "II", "validFrom": "2026-11-01", "amount": 2283.00 },
+        { "level": "II", "validFrom": "2027-02-01", "amount": 2337.11 },
+        { "level": "III", "validFrom": "2026-11-01", "amount": 2024.38 },
+        { "level": "III", "validFrom": "2027-02-01", "amount": 2070.63 },
+        { "level": "IV", "validFrom": "2026-11-01", "amount": 1818.75 },
+        { "level": "IV", "validFrom": "2027-02-01", "amount": 1858.75 },
+        { "level": "V", "validFrom": "2026-11-01", "amount": 1691.70 },
+        { "level": "V", "validFrom": "2027-02-01", "amount": 1727.84 },
+        { "level": "VI", "validFrom": "2026-11-01", "amount": 1570.16 },
+        { "level": "VI", "validFrom": "2027-02-01", "amount": 1602.60 },
+        { "level": "VII", "validFrom": "2026-11-01", "amount": 1422.27 },
+        { "level": "VII", "validFrom": "2027-02-01", "amount": 1450.05 }
+      ]
+    }
+  }
+]

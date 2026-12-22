@@ -5,7 +5,7 @@ export interface TenantResponse {
   active: boolean;
   createdAt: string;
   id: string;
-  modules: Array<'AGENDA' | 'CASSA' | 'MARKETING' | 'ECOMMERCE'>;
+  modules: Array<'AGENDA' | 'CASSA' | 'MARKETING' | 'ECOMMERCE' | 'PERSONNEL'>;
   name: string;
-  sector: 'HAIRDRESSER' | 'MECHANIC' | 'RETAIL';
+  sector: 'HAIRDRESSER' | 'MECHANIC' | 'RETAIL' | 'CONSULTING';
 }
