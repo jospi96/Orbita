@@ -38,6 +38,23 @@ export default [
         loadComponent: () => import('./shop-checkout').then((m) => m.ShopCheckoutPage),
       },
       {
+        path: 'account',
+        title: 'Il tuo account',
+        loadComponent: () => import('./shop-account').then((m) => m.ShopAccountPage),
+      },
+      {
+        path: 'account/verify',
+        title: 'Conferma email',
+        data: { purpose: 'verify' },
+        loadComponent: () => import('./shop-account-link').then((m) => m.ShopAccountLinkPage),
+      },
+      {
+        path: 'account/reset',
+        title: 'Nuova password',
+        data: { purpose: 'reset' },
+        loadComponent: () => import('./shop-account-link').then((m) => m.ShopAccountLinkPage),
+      },
+      {
         path: 'order/:token',
         title: 'Il tuo ordine',
         loadComponent: () => import('./shop-order').then((m) => m.ShopOrderPage),

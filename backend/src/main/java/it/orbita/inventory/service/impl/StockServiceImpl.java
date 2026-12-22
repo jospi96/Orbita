@@ -42,6 +42,7 @@ import it.orbita.inventory.dto.ThresholdRequest;
 import it.orbita.inventory.dto.TransferRequest;
 import it.orbita.inventory.dto.WarehouseStock;
 import it.orbita.inventory.entity.InventoryItem;
+import it.orbita.inventory.entity.SerialNumber;
 import it.orbita.inventory.entity.StockLevel;
 import it.orbita.inventory.entity.StockLot;
 import it.orbita.inventory.entity.StockMovement;
@@ -49,6 +50,7 @@ import it.orbita.inventory.entity.StockPolicy;
 import it.orbita.inventory.entity.Warehouse;
 import it.orbita.inventory.exception.InventoryErrorCode;
 import it.orbita.inventory.model.MovementType;
+import it.orbita.inventory.model.SerialStatus;
 import it.orbita.inventory.service.StockService;
 import it.orbita.inventory.service.impl.StockLedgerServiceImpl.Snapshot;
 import it.orbita.product.dto.VariantPageResponse;
@@ -274,9 +276,44 @@ class StockServiceImpl implements StockService {
 
     @Override
     public List<SerialResponse> serials(UUID variantId) {
+        return serialResponses(serialRepository.findByVariantIdOrderBySerialAsc(variantId));
+    }
+
+    @Override
+    public Map<UUID, List<SerialResponse>> soldSerials(String reference) {
+        return serialRepository.findByReferenceAndStatusOrderBySerialAsc(reference, SerialStatus.SOLD).stream()
+                .collect(Collectors.groupingBy(
+                        SerialNumber::getVariantId,
+                        Collectors.collectingAndThen(Collectors.toList(), this::serialResponses)));
+    }
+
+    @Override
+    @Transactional
+    public void swapSoldSerial(String reference, UUID variantId, String current, String replacement) {
+        Map<String, SerialNumber> pieces =
+                serialRepository.findByVariantIdAndSerialIn(variantId, List.of(current, replacement)).stream()
+                        .collect(Collectors.toMap(SerialNumber::getSerial, Function.identity()));
+        SerialNumber sold = pieces.get(current);
+        SerialNumber other = pieces.get(replacement);
+        if (sold == null || sold.getStatus() != SerialStatus.SOLD || !reference.equals(sold.getReference())) {
+            throw new BusinessRuleException(
+                    InventoryErrorCode.SERIALS_MISMATCH, "Il pezzo " + current + " non e' di " + reference);
+        }
+        if (other == null
+                || other.getStatus() != SerialStatus.IN_STOCK
+                || !other.getWarehouseId().equals(sold.getWarehouseId())) {
+            throw new BusinessRuleException(
+                    InventoryErrorCode.SERIALS_MISMATCH,
+                    "Il pezzo " + replacement + " non e' disponibile nello stesso magazzino");
+        }
+        sold.restock(sold.getWarehouseId());
+        other.sell(reference);
+    }
+
+    private List<SerialResponse> serialResponses(List<SerialNumber> found) {
         Map<UUID, String> warehouseNames =
                 warehouses.findAll().stream().collect(Collectors.toMap(Warehouse::getId, Warehouse::getName));
-        return serialRepository.findByVariantIdOrderBySerialAsc(variantId).stream()
+        return found.stream()
                 .map(s -> new SerialResponse(
                         s.getId(),
                         s.getSerial(),

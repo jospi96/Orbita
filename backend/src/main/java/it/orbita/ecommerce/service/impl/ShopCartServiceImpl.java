@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -121,6 +122,37 @@ class ShopCartServiceImpl implements ShopCartService {
     @Transactional
     public long deleteExpired() {
         return carts.deleteByExpiresAtBefore(Instant.now(clock));
+    }
+
+    /**
+     * Passa il carrello dell'ospite all'account che e' entrato, unendolo a quello che l'account aveva
+     * gia'. Restituisce il segreto del carrello da usare, nullo se non ce n'e' nessuno.
+     */
+    @Nullable
+    String joinAccount(Storefront storefront, @Nullable String guestToken, UUID accountId) {
+        Instant now = Instant.now(clock);
+        Optional<Cart> guest = Optional.ofNullable(guestToken)
+                .flatMap(carts::findByToken)
+                .filter(cart -> cart.getStorefrontId().equals(storefront.getId()) && !cart.isExpired(now))
+                // Un carrello gia' di un altro account non si tocca.
+                .filter(cart ->
+                        cart.getAccountId() == null || cart.getAccountId().equals(accountId));
+        Optional<Cart> own = carts.findFirstByAccountIdAndStorefrontIdAndExpiresAtAfterOrderByExpiresAtDesc(
+                accountId, storefront.getId(), now);
+        if (guest.isEmpty()) {
+            return own.map(Cart::getToken).orElse(null);
+        }
+        Cart cart = guest.get();
+        own.filter(other -> !other.getId().equals(cart.getId())).ifPresent(other -> {
+            if (!other.getLines().isEmpty()) {
+                cart.absorb(other.getLines(), now);
+                releaseHold(cart);
+            }
+            releaseHold(other);
+            carts.delete(other);
+        });
+        cart.assignTo(accountId);
+        return cart.getToken();
     }
 
     /** Cambiato il carrello, la merce prenotata dal checkout torna libera: il checkout la riprenota. */

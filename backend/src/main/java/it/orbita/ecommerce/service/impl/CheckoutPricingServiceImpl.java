@@ -7,7 +7,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -18,9 +17,9 @@ import it.orbita.ecommerce.dao.PickupPointRepository;
 import it.orbita.ecommerce.dao.ShippingZoneRepository;
 import it.orbita.ecommerce.dto.ShippingOption;
 import it.orbita.ecommerce.dto.ShopPrice;
-import it.orbita.ecommerce.dto.VatLine;
 import it.orbita.ecommerce.entity.Cart;
 import it.orbita.ecommerce.entity.OrderLine;
+import it.orbita.ecommerce.entity.OrderVat;
 import it.orbita.ecommerce.entity.PickupPoint;
 import it.orbita.ecommerce.entity.ShippingRate;
 import it.orbita.ecommerce.entity.ShippingZone;
@@ -39,12 +38,10 @@ import it.orbita.shared.exception.BusinessRuleException;
 /**
  * Conti del checkout. Le tariffe sono in euro e si convertono nella valuta del carrello come i
  * prezzi; la soglia di gratuita' e le tariffe a importo guardano il totale dei prodotti in euro.
- * Spedizione e supplementi prendono l'aliquota IVA piu' alta tra le righe (regola da confermare in E7).
+ * L'IVA la divide {@link OrderVatServiceImpl} secondo il paese e il tipo di cliente.
  */
 @Service
 class CheckoutPricingServiceImpl {
-
-    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
     private final ShopSupportServiceImpl support;
     private final PublicCatalogService catalog;
@@ -53,6 +50,7 @@ class CheckoutPricingServiceImpl {
     private final ExtensionService extensions;
     private final List<PaymentMethod> paymentMethods;
     private final DiscountEngineServiceImpl discountEngine;
+    private final OrderVatServiceImpl vatRules;
 
     CheckoutPricingServiceImpl(
             ShopSupportServiceImpl support,
@@ -61,7 +59,9 @@ class CheckoutPricingServiceImpl {
             PickupPointRepository pickupPoints,
             ExtensionService extensions,
             List<PaymentMethod> paymentMethods,
-            DiscountEngineServiceImpl discountEngine) {
+            DiscountEngineServiceImpl discountEngine,
+            OrderVatServiceImpl vatRules) {
+        this.vatRules = vatRules;
         this.discountEngine = discountEngine;
         this.support = support;
         this.catalog = catalog;
@@ -93,7 +93,7 @@ class CheckoutPricingServiceImpl {
             return physical() && grams != null ? grams * quantity : 0;
         }
 
-        OrderLine toLine() {
+        OrderLine toLine(OrderVatServiceImpl.VatPolicy policy) {
             String label = variant.options().stream().map(PublicOption::value).collect(Collectors.joining(" / "));
             return new OrderLine(
                     variant.id(),
@@ -104,7 +104,7 @@ class CheckoutPricingServiceImpl {
                     quantity,
                     unit,
                     total(),
-                    product.vatRate());
+                    policy.rateFor(product.vatRate()));
         }
     }
 
@@ -116,7 +116,8 @@ class CheckoutPricingServiceImpl {
             @Nullable UUID pickupPointId,
             @Nullable String paymentMethod,
             @Nullable String discountCode,
-            @Nullable String email) {}
+            @Nullable String email,
+            @Nullable String vatId) {}
 
     /** Risultato dei conti, importi nella valuta del carrello salvo {@code totalEur}. */
     record Pricing(
@@ -130,7 +131,8 @@ class CheckoutPricingServiceImpl {
             BigDecimal paymentFee,
             BigDecimal total,
             BigDecimal vatTotal,
-            List<VatLine> vat,
+            List<OrderVat> vat,
+            OrderVatServiceImpl.VatPolicy vatPolicy,
             BigDecimal totalEur) {}
 
     /** Consegna calcolata: tariffe possibili, tariffa o punto scelto, costo in euro. */
@@ -189,6 +191,10 @@ class CheckoutPricingServiceImpl {
         return active;
     }
 
+    Map<String, String> configuration(PaymentMethod method) {
+        return extensions.configuration(method.code()).orElse(Map.of());
+    }
+
     /**
      * Calcola spedizione, supplementi, totale e IVA. In modo {@code strict} (conferma dell'ordine)
      * ogni scelta mancante o non valida e' un errore; nel riepilogo si usa la scelta migliore possibile.
@@ -232,7 +238,17 @@ class CheckoutPricingServiceImpl {
 
         BigDecimal shipping = convert(delivery.costEur(), currency);
         BigDecimal fee = convert(feeEur, currency);
-        List<VatLine> vat = vat(items, discount, shipping.add(fee));
+        // Chi ritira compra in Italia, qualunque sia il suo paese.
+        OrderVatServiceImpl.VatPolicy policy =
+                vatRules.policy(method == DeliveryMethod.PICKUP ? null : choice.country(), choice.vatId());
+        List<OrderVat> vat = OrderVatServiceImpl.split(
+                items.stream()
+                        .map(item -> new OrderVatServiceImpl.Part(
+                                policy.rateFor(item.product().vatRate()), item.total()))
+                        .toList(),
+                discount,
+                shipping.add(fee),
+                policy);
         return new Pricing(
                 delivery,
                 payment,
@@ -243,8 +259,9 @@ class CheckoutPricingServiceImpl {
                 convert(delivery.extraEur(), currency),
                 fee,
                 subtotal.subtract(discount).add(shipping).add(fee),
-                vat.stream().map(VatLine::amount).reduce(BigDecimal.ZERO, BigDecimal::add),
+                vat.stream().map(OrderVat::getVat).reduce(BigDecimal.ZERO, BigDecimal::add),
                 vat,
+                policy,
                 subtotalEur.add(delivery.costEur()).add(feeEur).setScale(2, RoundingMode.HALF_UP));
     }
 
@@ -351,37 +368,6 @@ class CheckoutPricingServiceImpl {
                     EcommerceErrorCode.SHIPPING_NOT_AVAILABLE, "Non spediamo in questo paese o con questo ordine");
         }
         return rates;
-    }
-
-    /**
-     * IVA scorporata: ogni riga con la sua aliquota (lo sconto sui prodotti si ripartisce in proporzione),
-     * spedizione e supplementi con la piu' alta.
-     */
-    private static List<VatLine> vat(List<Item> items, BigDecimal discount, BigDecimal accessories) {
-        BigDecimal subtotal = items.stream().map(Item::total).reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal factor = subtotal.signum() == 0
-                ? BigDecimal.ONE
-                : BigDecimal.ONE.subtract(discount.divide(subtotal, 10, RoundingMode.HALF_UP));
-        Map<BigDecimal, BigDecimal> grossByRate = new TreeMap<>();
-        for (Item item : items) {
-            grossByRate.merge(
-                    item.product().vatRate().stripTrailingZeros(), item.total().multiply(factor), BigDecimal::add);
-        }
-        if (accessories.signum() > 0) {
-            BigDecimal top = items.stream()
-                    .map(item -> item.product().vatRate().stripTrailingZeros())
-                    .max(Comparator.naturalOrder())
-                    .orElse(BigDecimal.ZERO);
-            grossByRate.merge(top, accessories, BigDecimal::add);
-        }
-        return grossByRate.entrySet().stream()
-                .filter(e -> e.getKey().signum() > 0)
-                .map(e -> new VatLine(e.getKey(), vatIncluded(e.getValue(), e.getKey())))
-                .toList();
-    }
-
-    static BigDecimal vatIncluded(BigDecimal gross, BigDecimal rate) {
-        return gross.multiply(rate).divide(HUNDRED.add(rate), 2, RoundingMode.HALF_UP);
     }
 
     BigDecimal convert(BigDecimal euros, String currency) {

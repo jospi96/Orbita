@@ -4,9 +4,11 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
+import org.jspecify.annotations.Nullable;
+
 import it.orbita.shared.entity.TenantScopedEntity;
 
-/** Impostazioni del negozio comuni a tutte le insegne dell'azienda; per ora il contatore degli ordini. */
+/** Impostazioni del negozio comuni a tutte le insegne dell'azienda: numerazioni, resi, account e avvisi. */
 @Entity
 @Table(name = "shop_settings")
 public class ShopSettings extends TenantScopedEntity {
@@ -14,9 +16,100 @@ public class ShopSettings extends TenantScopedEntity {
     @Column(name = "order_counter", nullable = false)
     private long orderCounter;
 
+    @Column(name = "return_counter", nullable = false)
+    private long returnCounter;
+
+    @Column(name = "returns_enabled", nullable = false)
+    private boolean returnsEnabled = true;
+
+    /** Giorni dalla consegna entro cui il cliente puo' chiedere il reso (14 per legge). */
+    @Column(name = "return_days", nullable = false)
+    private int returnDays = 14;
+
+    /** Se si rende tutto l'ordine, il rimborso proposto comprende la spedizione pagata. */
+    @Column(name = "refund_shipping", nullable = false)
+    private boolean refundShipping = true;
+
+    @Column(name = "return_instructions", length = 2000)
+    private @Nullable String returnInstructions;
+
+    @Column(name = "accounts_enabled", nullable = false)
+    private boolean accountsEnabled = true;
+
+    @Column(name = "google_client_id", length = 200)
+    private @Nullable String googleClientId;
+
+    @Column(name = "notify_email", nullable = false)
+    private boolean notifyEmail = true;
+
+    @Column(name = "notify_sms", nullable = false)
+    private boolean notifySms;
+
+    @Column(name = "notify_whatsapp", nullable = false)
+    private boolean notifyWhatsapp;
+
     /** Numero del prossimo ordine (W-00001...): la versione dell'entita' evita doppioni concorrenti. */
     public String nextOrderNumber() {
         orderCounter++;
         return "W-%05d".formatted(orderCounter);
+    }
+
+    public String nextReturnNumber() {
+        returnCounter++;
+        return "R-%05d".formatted(returnCounter);
+    }
+
+    public void updateReturns(boolean enabled, int days, boolean refundShipping, @Nullable String instructions) {
+        this.returnsEnabled = enabled;
+        this.returnDays = days;
+        this.refundShipping = refundShipping;
+        this.returnInstructions = instructions;
+    }
+
+    public void updateAccounts(boolean enabled, @Nullable String googleClientId) {
+        this.accountsEnabled = enabled;
+        this.googleClientId = googleClientId;
+    }
+
+    public void updateChannels(boolean email, boolean sms, boolean whatsapp) {
+        this.notifyEmail = email;
+        this.notifySms = sms;
+        this.notifyWhatsapp = whatsapp;
+    }
+
+    public boolean isReturnsEnabled() {
+        return returnsEnabled;
+    }
+
+    public int getReturnDays() {
+        return returnDays;
+    }
+
+    public boolean isRefundShipping() {
+        return refundShipping;
+    }
+
+    public @Nullable String getReturnInstructions() {
+        return returnInstructions;
+    }
+
+    public boolean isAccountsEnabled() {
+        return accountsEnabled;
+    }
+
+    public @Nullable String getGoogleClientId() {
+        return googleClientId;
+    }
+
+    public boolean isNotifyEmail() {
+        return notifyEmail;
+    }
+
+    public boolean isNotifySms() {
+        return notifySms;
+    }
+
+    public boolean isNotifyWhatsapp() {
+        return notifyWhatsapp;
     }
 }

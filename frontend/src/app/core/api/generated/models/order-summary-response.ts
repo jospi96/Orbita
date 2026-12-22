@@ -9,6 +9,7 @@ export interface OrderSummaryResponse {
   id: string;
   invoiceRequested: boolean;
   number: string;
+  paid: boolean;
   paymentMethod: string;
   placedAt: string;
   status:
@@ -20,5 +21,6 @@ export interface OrderSummaryResponse {
     | 'DELIVERED'
     | 'CANCELLED'
     | 'REFUNDED';
+  statusName: string | null;
   total: number;
 }

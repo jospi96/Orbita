@@ -1,8 +1,11 @@
-# Profilo per l'avvio in locale con dati di prova (LocalOrbitaApplication). Mai in produzione.
+# Profilo con i dati di prova (saloni, negozio, account demo). In locale lo attiva LocalOrbitaApplication;
+# su un server si attiva con SPRING_PROFILES_ACTIVE=demo. I valori qui sotto sono solo i predefiniti per
+# lo sviluppo: le variabili d'ambiente, se impostate, vincono sempre, cosi' su un server pubblico il
+# segreto JWT resta quello vero e non quello scritto nel repository.
 orbita:
   security:
     jwt:
-      secret: segreto-solo-per-sviluppo-locale-orbita-demo
+      secret: ${ORBITA_JWT_SECRET:segreto-solo-per-sviluppo-locale-orbita-demo}
     bootstrap:
-      email: superadmin@orbita.local
-      password: Orbita-2026!
+      email: ${ORBITA_SUPERADMIN_EMAIL:superadmin@orbita.local}
+      password: ${ORBITA_SUPERADMIN_PASSWORD:Orbita-2026!}

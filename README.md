@@ -38,6 +38,8 @@ backend/src/main/java/it/orbita/
   extension/     MODULO registro e configurazione delle estensioni (pagamenti, spedizioni...)
   product/       MODULO catalogo prodotti: marchi, attributi, categorie, varianti, import CSV
   inventory/     MODULO magazzino: magazzini, giacenze, movimenti, prenotazioni, fornitori e riordino
+  ecommerce/     MODULO vetrina, carrello, checkout, ordini, resi, account cliente, regole IVA
+  billing/       MODULO fatture, note di credito, corrispettivi, invio allo SDI tramite estensione
   demo/          dati di esempio (solo profilo "demo")
 ```
 
@@ -196,6 +198,9 @@ In produzione servono queste variabili:
 | --- | --- |
 | `ORBITA_JWT_SECRET` | segreto di firma dei token, almeno 32 caratteri casuali |
 | `ORBITA_SUPERADMIN_EMAIL`, `ORBITA_SUPERADMIN_PASSWORD` | super admin creato al primo avvio, se non ne esiste uno |
+| `ORBITA_SMTP_HOST`, `ORBITA_SMTP_PORT`, `ORBITA_SMTP_USERNAME`, `ORBITA_SMTP_PASSWORD` | server di posta per le email ai clienti del negozio (porta predefinita 587 con STARTTLS); senza host le email si scrivono solo nel log |
+| `ORBITA_MAIL_FROM` | mittente delle email, obbligatorio se c'è il server di posta |
+| `ORBITA_SHOP_BASE_URL` | indirizzo dell'app per i link nelle email dei negozi senza un dominio proprio |
 | `ORBITA_REQUIRE_HTTPS` | `true` in produzione: le richieste HTTP vengono rimandate su HTTPS (con HSTS) |
 | `SERVER_FORWARD_HEADERS_STRATEGY` | `native` dietro un proxy che termina TLS, per riconoscere HTTPS e l'IP del client |
 | `ORBITA_MEDIA_DIR` | cartella delle immagini caricate (predefinita `.local-media`); PNG, JPEG, WebP e ICO per la favicon, massimo 2 MB |

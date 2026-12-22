@@ -34,12 +34,14 @@ import it.orbita.ecommerce.dto.PaymentOption;
 import it.orbita.ecommerce.dto.PickupOption;
 import it.orbita.ecommerce.dto.PlaceOrderRequest;
 import it.orbita.ecommerce.dto.ShopPrice;
+import it.orbita.ecommerce.dto.VatLine;
 import it.orbita.ecommerce.entity.Cart;
 import it.orbita.ecommerce.entity.InvoiceDetails;
 import it.orbita.ecommerce.entity.OrderAddress;
 import it.orbita.ecommerce.entity.OrderCustomer;
 import it.orbita.ecommerce.entity.OrderTotals;
 import it.orbita.ecommerce.entity.ShippingZone;
+import it.orbita.ecommerce.entity.ShopAccount;
 import it.orbita.ecommerce.entity.ShopOrder;
 import it.orbita.ecommerce.entity.ShopSettings;
 import it.orbita.ecommerce.entity.Storefront;
@@ -56,7 +58,6 @@ import it.orbita.ecommerce.service.impl.CheckoutPricingServiceImpl.Delivery;
 import it.orbita.ecommerce.service.impl.CheckoutPricingServiceImpl.Item;
 import it.orbita.ecommerce.service.impl.CheckoutPricingServiceImpl.Pricing;
 import it.orbita.ecommerce.service.impl.DiscountEngineServiceImpl.Discounts;
-import it.orbita.extension.service.ExtensionService;
 import it.orbita.inventory.dto.ReservationAllocation;
 import it.orbita.inventory.dto.ReservationLineRequest;
 import it.orbita.inventory.dto.ReservationRequest;
@@ -65,6 +66,8 @@ import it.orbita.inventory.model.ReservationStatus;
 import it.orbita.inventory.service.ReservationService;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
+import it.orbita.shared.tenancy.TenantContext;
+import it.orbita.shared.util.TaxIds;
 
 /**
  * Checkout dell'ospite: la merce resta prenotata per i minuti del magazzino (il timer del cliente),
@@ -84,8 +87,9 @@ class CheckoutServiceImpl implements CheckoutService {
     private final ReservationService reservations;
     private final ShopOrderRepository orders;
     private final ShopSettingsRepository settings;
-    private final ExtensionService extensions;
     private final OrderViewServiceImpl views;
+    private final ShopAccountTokenServiceImpl accounts;
+    private final ShopMessageServiceImpl messages;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
@@ -98,8 +102,9 @@ class CheckoutServiceImpl implements CheckoutService {
             ReservationService reservations,
             ShopOrderRepository orders,
             ShopSettingsRepository settings,
-            ExtensionService extensions,
             OrderViewServiceImpl views,
+            ShopAccountTokenServiceImpl accounts,
+            ShopMessageServiceImpl messages,
             ApplicationEventPublisher events,
             Clock clock) {
         this.carts = carts;
@@ -109,8 +114,9 @@ class CheckoutServiceImpl implements CheckoutService {
         this.reservations = reservations;
         this.orders = orders;
         this.settings = settings;
-        this.extensions = extensions;
         this.views = views;
+        this.accounts = accounts;
+        this.messages = messages;
         this.events = events;
         this.clock = clock;
     }
@@ -173,7 +179,8 @@ class CheckoutServiceImpl implements CheckoutService {
                         request.pickupPointId(),
                         request.paymentMethod(),
                         request.discountCode(),
-                        null),
+                        null,
+                        request.vatId()),
                 false);
         String currency = cart.getCurrency();
         Delivery delivery = result.delivery();
@@ -195,12 +202,16 @@ class CheckoutServiceImpl implements CheckoutService {
                 new ShopPrice(result.paymentFee(), currency),
                 new ShopPrice(result.total(), currency),
                 new ShopPrice(result.vatTotal(), currency),
-                result.vat());
+                result.vat().stream()
+                        .filter(share -> share.getVat().signum() > 0)
+                        .map(share -> new VatLine(share.getRate(), share.getVat()))
+                        .toList());
     }
 
     @Override
     @Transactional
-    public OrderResponse place(String domain, String cartToken, PlaceOrderRequest request) {
+    public OrderResponse place(
+            String domain, String cartToken, PlaceOrderRequest request, @Nullable String accountSession) {
         Storefront storefront = support.storefront(domain);
         Cart cart = cart(storefront, cartToken);
         ReservationResponse reservation = requireHold(cart);
@@ -208,20 +219,21 @@ class CheckoutServiceImpl implements CheckoutService {
         DeliveryMethod method = deliveryMethod(items, request);
         AddressDto shippingAddress = request.shippingAddress();
         String returnUrl = returnUrl(request.returnUrl(), domain);
+        InvoiceDetails invoice = invoice(request.invoice(), shippingAddress);
         Pricing result = pricing.price(
                 cart,
                 items,
                 reservation,
                 new Choice(
                         method,
-                        shippingAddress == null ? null : shippingAddress.country(),
+                        country(method, shippingAddress, invoice),
                         request.shippingRateId(),
                         request.pickupPointId(),
                         request.paymentMethod(),
                         request.discountCode(),
-                        request.email()),
+                        request.email(),
+                        invoice == null ? null : invoice.getVatId()),
                 true);
-        InvoiceDetails invoice = invoice(request.invoice(), shippingAddress);
         Delivery delivery = result.delivery();
         if (delivery.pickupPoint() != null) {
             // La merce si preleva prima dal magazzino del punto di ritiro.
@@ -249,13 +261,14 @@ class CheckoutServiceImpl implements CheckoutService {
                         result.vatTotal(),
                         result.totalEur()),
                 invoice,
-                items.stream().map(Item::toLine).toList()));
+                items.stream().map(item -> item.toLine(result.vatPolicy())).toList()));
+        order.splitVat(result.vat());
         order.useDiscountCode(result.discounts().code());
+        accounts.account(accountSession).map(ShopAccount::getId).ifPresent(order::assignTo);
         Map<String, String> action =
                 startPayment(order, result.payment(), reservation.id(), storefront, returnUrl, now);
         cart.empty(now);
-        events.publishEvent(new OrderPlaced(
-                order.getTenantId(), order.getId(), order.getNumber(), order.getStatus(), order.getPaymentMethod()));
+        announce(order, action.isEmpty());
         return views.toResponse(order, action);
     }
 
@@ -266,6 +279,32 @@ class CheckoutServiceImpl implements CheckoutService {
                 .filter(order -> order.getStorefrontId().equals(storefront.getId()))
                 .map(views::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("Ordine", "***"));
+    }
+
+    /** Un ordine da pagare online si conferma al cliente solo quando il pagamento riesce. */
+    private void announce(ShopOrder order, boolean confirmToCustomer) {
+        events.publishEvent(new OrderPlaced(
+                TenantContext.require(),
+                order.getId(),
+                order.getNumber(),
+                order.getStatus(),
+                order.getPaymentMethod()));
+        if (!confirmToCustomer) {
+            return;
+        }
+        Map<String, String> info = order.getPaymentInfo();
+        String iban = info.getOrDefault("iban", "");
+        messages.order(
+                order,
+                "order.placed",
+                iban.isEmpty()
+                        ? ""
+                        : ShopMessageServiceImpl.text(
+                                order,
+                                "order.placed.transfer",
+                                ShopMessageServiceImpl.amount(order, order.getTotal()),
+                                iban,
+                                info.getOrDefault("reference", order.getNumber())));
     }
 
     // --- passi del checkout --------------------------------------------------------------------
@@ -303,6 +342,15 @@ class CheckoutServiceImpl implements CheckoutService {
         return request.deliveryMethod();
     }
 
+    /** Paese di destinazione: i prodotti virtuali seguono l'indirizzo di fatturazione, se c'e'. */
+    private static @Nullable String country(
+            DeliveryMethod method, @Nullable AddressDto shipping, @Nullable InvoiceDetails invoice) {
+        if (method == DeliveryMethod.NONE && invoice != null) {
+            return invoice.getAddress().getCountry();
+        }
+        return shipping == null ? null : shipping.country();
+    }
+
     private static ShopOrder.OrderDelivery toDelivery(Delivery delivery, @Nullable AddressDto shippingAddress) {
         boolean shipping = delivery.method() == DeliveryMethod.SHIPPING;
         return new ShopOrder.OrderDelivery(
@@ -326,7 +374,7 @@ class CheckoutServiceImpl implements CheckoutService {
             Storefront storefront,
             @Nullable String returnUrl,
             Instant now) {
-        Map<String, String> config = extensions.configuration(method.code()).orElse(Map.of());
+        Map<String, String> config = pricing.configuration(method);
         String company = storefront.getCompanyName() != null ? storefront.getCompanyName() : storefront.getName();
         PaymentStart payment = method.start(
                 new PaymentContext(
@@ -444,8 +492,10 @@ class CheckoutServiceImpl implements CheckoutService {
         if (request == null) {
             return null;
         }
-        String taxCode = upper(request.taxCode());
-        String vatId = upper(request.vatId());
+        String taxCode = trimToNull(request.taxCode());
+        String vatId = trimToNull(request.vatId());
+        taxCode = taxCode == null ? null : TaxIds.normalize(taxCode);
+        vatId = vatId == null ? null : TaxIds.normalize(vatId);
         if (taxCode == null && vatId == null) {
             throw new BusinessRuleException(
                     EcommerceErrorCode.INVALID_INVOICE_DATA, "Per la fattura serve il codice fiscale o la partita IVA");
@@ -455,13 +505,28 @@ class CheckoutServiceImpl implements CheckoutService {
             throw new BusinessRuleException(
                     EcommerceErrorCode.INVALID_INVOICE_DATA, "Per la fattura serve l'indirizzo di fatturazione");
         }
+        if (address.country().equals("IT")) {
+            requireItalianCodes(taxCode, vatId);
+        }
         return new InvoiceDetails(
                 request.name().trim(),
                 taxCode,
-                vatId == null ? null : vatId.replace(" ", ""),
+                vatId,
                 upper(request.sdiCode()),
                 trimToNull(request.pec()),
                 toAddress(address));
+    }
+
+    /** Meglio fermarsi qui che farsi scartare la fattura: il cliente puo' ancora correggere. */
+    private static void requireItalianCodes(@Nullable String taxCode, @Nullable String vatId) {
+        if (vatId != null && !TaxIds.isVatId(vatId)) {
+            throw new BusinessRuleException(
+                    EcommerceErrorCode.INVALID_INVOICE_DATA, "La partita IVA non e' valida: controllala");
+        }
+        if (taxCode != null && !TaxIds.isTaxCode(taxCode)) {
+            throw new BusinessRuleException(
+                    EcommerceErrorCode.INVALID_INVOICE_DATA, "Il codice fiscale non e' valido: controllalo");
+        }
     }
 
     private static OrderAddress toAddress(AddressDto address) {

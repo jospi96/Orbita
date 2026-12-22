@@ -48,6 +48,15 @@ class LotServiceImpl {
         this.serials = serials;
     }
 
+    Tracking soldPieces(UUID variantId, String reference, int quantity) {
+        List<String> sold = serials.findByReferenceAndStatusOrderBySerialAsc(reference, SerialStatus.SOLD).stream()
+                .filter(serial -> serial.getVariantId().equals(variantId))
+                .limit(quantity)
+                .map(SerialNumber::getSerial)
+                .toList();
+        return new Tracking(null, null, sold);
+    }
+
     /** Merce che entra: carico, reso o rettifica in aumento. */
     void in(Snapshot snapshot, UUID warehouseId, MovementType type, int quantity, Tracking tracking) {
         UUID variantId = snapshot.variant().id();

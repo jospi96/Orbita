@@ -42,11 +42,30 @@ Le imposta il Blueprint; si cambiano da *orbita > Environment*.
 | `ORBITA_SUPERADMIN_EMAIL` / `_PASSWORD` | dalla dashboard | usati solo se non esiste ancora un super admin |
 | `ORBITA_REQUIRE_HTTPS` | `false` | Render fa già il redirect da HTTP a HTTPS |
 | `SERVER_FORWARD_HEADERS_STRATEGY` | `framework` | IP reale del client dietro il proxy di Render |
+| `ORBITA_SMTP_HOST`, `_PORT`, `_USERNAME`, `_PASSWORD`, `ORBITA_MAIL_FROM` | da aggiungere a mano | email ai clienti del negozio; senza host si scrivono solo nel log |
+| `ORBITA_SHOP_BASE_URL` | da aggiungere a mano | per i negozi senza un dominio proprio, es. `https://orbita.onrender.com`: serve ai link nelle email |
 | `PORT` | impostata da Render | il container ascolta su quella porta (8080 in locale) |
 
-Nessun segreto sta nel repository. Per una vetrina con i dati di esempio si può aggiungere
-`SPRING_PROFILES_ACTIVE=demo`, ma crea account con password note (vedi README): non usarlo con
-dati veri.
+Nessun segreto sta nel repository.
+
+## Dati di prova (facoltativi)
+
+Di base il servizio parte vuoto: c'è solo il super admin. Per avere il Salone Demo e il Negozio Demo
+(servizi, staff, appuntamenti, vetrina, sconti e spedizioni) e il pacchetto di articoli del negozio
+(19 articoli tra cura dei capelli, strumenti, accessori e abbigliamento, 6 fornitori con listini e
+tempi di consegna, giacenze su 3 magazzini, articoli sotto soglia da riordinare, un ordine al
+fornitore inviato e uno in bozza) aggiungi in *Environment*:
+
+| Variabile | Valore |
+| --- | --- |
+| `SPRING_PROFILES_ACTIVE` | `demo` |
+
+e rifai il deploy. I dati si creano solo se nel database non c'è ancora nessun salone; ai riavvii
+successivi non vengono duplicati. Il segreto JWT e il super admin restano quelli delle variabili di
+Render. Attenzione: il profilo crea gli account demo del README (`admin@salone-demo.it`,
+`anna@salone-demo.it`, `admin@negozio-demo.it`) con password scritte nel repository, e l'indirizzo
+è pubblico. Va bene per una prova o una presentazione, non con dati veri: in quel caso ricrea il
+database senza il profilo.
 
 ## Limiti del piano gratuito
 
@@ -55,6 +74,8 @@ dati veri.
 - 512 MB di RAM: è il minimo per Orbita. La JVM è tarata per starci (`JAVA_OPTS` nel `Dockerfile`:
   heap al 40%, metaspace e cache del codice limitate); in prova resta intorno ai 480 MB. Se Render
   riavvia il servizio per memoria esaurita, passa a un piano con più memoria (`standard`, 2 GB).
+- Il piano gratuito **blocca le porte SMTP** 25, 465 e 587: le email ai clienti richiedono un piano a
+  pagamento oppure un fornitore che accetta la posta su un'altra porta (per esempio la 2525).
 - Il database gratuito **scade dopo 30 giorni** e poi viene cancellato: per dati veri passa a un
   piano a pagamento (per esempio `0.1c-256mb`) prima della scadenza.
 - Il disco del container non è persistente: logo, favicon e copertine caricati

@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.ecommerce.dao.MenuItemRepository;
+import it.orbita.ecommerce.dao.ShopSettingsRepository;
 import it.orbita.ecommerce.dao.TestimonialRepository;
 import it.orbita.ecommerce.dto.ShopFooter;
 import it.orbita.ecommerce.dto.ShopMenuNode;
@@ -21,6 +22,7 @@ import it.orbita.ecommerce.dto.ShopQuery;
 import it.orbita.ecommerce.dto.ShopStorefrontResponse;
 import it.orbita.ecommerce.dto.ShopTestimonial;
 import it.orbita.ecommerce.entity.MenuItem;
+import it.orbita.ecommerce.entity.ShopSettings;
 import it.orbita.ecommerce.entity.Storefront;
 import it.orbita.ecommerce.entity.Testimonial;
 import it.orbita.ecommerce.model.MenuItemType;
@@ -42,16 +44,19 @@ class ShopServiceImpl implements ShopService {
     private final PublicCatalogService catalog;
     private final MenuItemRepository menuItems;
     private final TestimonialRepository testimonials;
+    private final ShopSettingsRepository settings;
 
     ShopServiceImpl(
             ShopSupportServiceImpl support,
             PublicCatalogService catalog,
             MenuItemRepository menuItems,
-            TestimonialRepository testimonials) {
+            TestimonialRepository testimonials,
+            ShopSettingsRepository settings) {
         this.support = support;
         this.catalog = catalog;
         this.menuItems = menuItems;
         this.testimonials = testimonials;
+        this.settings = settings;
     }
 
     @Override
@@ -59,6 +64,7 @@ class ShopServiceImpl implements ShopService {
         Storefront storefront = support.storefront(domain);
         String lang = ShopSupportServiceImpl.language(storefront, language);
         List<PublicCategory> categories = catalog.categories(lang);
+        ShopSettings rules = settings.findFirstByOrderByCreatedAtAsc().orElseGet(ShopSettings::new);
         return new ShopStorefrontResponse(
                 TenantContext.require(),
                 storefront.getId(),
@@ -81,7 +87,9 @@ class ShopServiceImpl implements ShopService {
                 testimonials.findByStorefrontIdAndActiveTrueOrderByPositionAscCreatedAtAsc(storefront.getId()).stream()
                         .filter(t -> t.getLanguage() == null || t.getLanguage().equals(lang))
                         .map(ShopServiceImpl::toShop)
-                        .toList());
+                        .toList(),
+                rules.isAccountsEnabled(),
+                rules.isAccountsEnabled() ? rules.getGoogleClientId() : null);
     }
 
     @Override

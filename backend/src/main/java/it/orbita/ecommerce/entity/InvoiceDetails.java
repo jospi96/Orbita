@@ -9,7 +9,7 @@ import jakarta.persistence.Embedded;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Dati per la fattura chiesti al checkout. La fattura vera la emette la fatturazione (E7) quando
+ * Dati per la fattura chiesti al checkout. La fattura vera la emette il modulo billing quando
  * l'ordine e' pagato; qui restano solo i dati.
  */
 @Embeddable

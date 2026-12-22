@@ -1,26 +1,19 @@
 package it.orbita.ecommerce;
 
 import java.math.BigDecimal;
-import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.event.ApplicationEvents;
@@ -45,6 +38,7 @@ import it.orbita.inventory.service.InventorySettingsService;
 import it.orbita.inventory.service.StockService;
 import it.orbita.inventory.service.WarehouseService;
 import it.orbita.shared.tenancy.TenantContext;
+import it.orbita.support.MovableClock;
 import it.orbita.support.TestTokens;
 import it.orbita.tenant.dto.CreateTenantRequest;
 import it.orbita.tenant.model.ModuleCode;
@@ -67,47 +61,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @RecordApplicationEvents
-@Import(CheckoutIntegrationTest.MovableClockConfig.class)
+@Import(MovableClock.Config.class)
 class CheckoutIntegrationTest {
 
     private static final String CATALOG = "/api/v1/catalog";
     private static final String ADMIN = "/api/v1/shop-admin";
     private static final String SHOP = "/api/v1/shop";
-
-    /** Orologio che i test spostano in avanti per far scadere checkout e bonifici. */
-    static final class MovableClock extends Clock {
-
-        private final AtomicReference<Instant> now = new AtomicReference<>(Instant.parse("2027-02-01T09:00:00Z"));
-
-        void advance(Duration duration) {
-            now.updateAndGet(instant -> instant.plus(duration));
-        }
-
-        @Override
-        public ZoneId getZone() {
-            return ZoneOffset.UTC;
-        }
-
-        @Override
-        public Clock withZone(ZoneId zone) {
-            return this;
-        }
-
-        @Override
-        public Instant instant() {
-            return now.get();
-        }
-    }
-
-    @TestConfiguration(proxyBeanMethods = false)
-    static class MovableClockConfig {
-
-        @Bean
-        @Primary
-        MovableClock movableClock() {
-            return new MovableClock();
-        }
-    }
 
     @Autowired
     MockMvc mvc;
@@ -299,11 +258,12 @@ class CheckoutIntegrationTest {
         assertThat(available()).isEqualTo(4);
 
         clock.advance(Duration.ofDays(8));
-        assertThat(orderAdmin.cancelOverdue()).isEqualTo(1);
+        // Il lavoro passa su tutte le aziende e il database e' condiviso tra le classi di test.
+        assertThat(orderAdmin.cancelOverdue()).isPositive();
 
         call(get(ADMIN + "/orders/" + order.get("id").asString()), "")
                 .andExpect(jsonPath("$.status").value("CANCELLED"));
-        assertThat(events.stream(OrderCancelled.class))
+        assertThat(events.stream(OrderCancelled.class).filter(e -> e.tenantId().equals(shop)))
                 .singleElement()
                 .satisfies(e -> assertThat(e.automatic()).isTrue());
         assertThat(available()).isEqualTo(7);

@@ -4,8 +4,8 @@ import { AuthSession } from '@core/auth/auth-session';
 import { CATALOG_PERMISSIONS } from '@core/auth/home-path';
 
 /**
- * Sotto-sezioni di "E-commerce": negozio online e catalogo prodotti. Compare in cima a entrambe le
- * pagine e mostra solo le voci che l'utente puo' aprire.
+ * Sotto-sezioni di "E-commerce": negozio online, catalogo prodotti e fatturazione. Compare in cima
+ * alle pagine e mostra solo le voci che l'utente puo' aprire.
  */
 @Component({
   selector: 'app-ecommerce-nav',
@@ -55,6 +55,11 @@ export class EcommerceNav {
         path: '/ecommerce/catalogo',
         label: 'Catalogo',
         allowed: this.session.canAny(CATALOG_PERMISSIONS),
+      },
+      {
+        path: '/ecommerce/fatturazione',
+        label: 'Fatturazione',
+        allowed: this.session.can('INVOICES_READ'),
       },
     ].filter((l) => l.allowed),
   );

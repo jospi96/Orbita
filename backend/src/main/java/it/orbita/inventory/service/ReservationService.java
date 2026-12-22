@@ -1,6 +1,7 @@
 package it.orbita.inventory.service;
 
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
@@ -41,4 +42,14 @@ public interface ReservationService {
      * scadenza. La prenotazione vecchia si rilascia: quella restituita ha un nuovo id.
      */
     ReservationResponse reallocate(UUID id, @Nullable UUID preferredWarehouseId);
+
+    /**
+     * Rimette in magazzino merce venduta con questa prenotazione (ordine annullato o reso). Torna nei
+     * magazzini da cui era partita, o in quello indicato; i pezzi con numero di serie rientrano con il loro.
+     *
+     * @param reference riferimento della vendita, lo stesso passato a {@link #confirm}
+     * @param quantities pezzi che rientrano per variante
+     * @param note motivo, scritto sui movimenti
+     */
+    void restock(UUID id, String reference, Map<UUID, Integer> quantities, @Nullable UUID warehouseId, String note);
 }

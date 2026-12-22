@@ -2,18 +2,22 @@ package it.orbita.ecommerce.service.impl;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
+import it.orbita.ecommerce.dao.CustomOrderStatusRepository;
 import it.orbita.ecommerce.dao.PickupPointRepository;
 import it.orbita.ecommerce.dto.AddressDto;
 import it.orbita.ecommerce.dto.InvoiceResponse;
 import it.orbita.ecommerce.dto.OrderLineResponse;
+import it.orbita.ecommerce.dto.OrderParcelResponse;
 import it.orbita.ecommerce.dto.OrderResponse;
 import it.orbita.ecommerce.dto.OrderSummaryResponse;
+import it.orbita.ecommerce.entity.CustomOrderStatus;
 import it.orbita.ecommerce.entity.InvoiceDetails;
 import it.orbita.ecommerce.entity.OrderAddress;
 import it.orbita.ecommerce.entity.OrderTotals;
@@ -26,9 +30,14 @@ import it.orbita.ecommerce.payment.PaymentMethod;
 class OrderViewServiceImpl {
 
     private final PickupPointRepository pickupPoints;
+    private final CustomOrderStatusRepository statuses;
     private final Map<String, PaymentMethod> paymentMethods;
 
-    OrderViewServiceImpl(PickupPointRepository pickupPoints, List<PaymentMethod> paymentMethods) {
+    OrderViewServiceImpl(
+            PickupPointRepository pickupPoints,
+            CustomOrderStatusRepository statuses,
+            List<PaymentMethod> paymentMethods) {
+        this.statuses = statuses;
         this.pickupPoints = pickupPoints;
         this.paymentMethods =
                 paymentMethods.stream().collect(Collectors.toMap(PaymentMethod::code, Function.identity()));
@@ -92,7 +101,32 @@ class OrderViewServiceImpl {
                 invoice(order.getInvoice()),
                 order.getDiscountCode(),
                 totals.getDiscount(),
+                customerStatusName(order),
+                order.getShippedAt(),
+                order.getReadyAt(),
+                order.getDeliveredAt(),
+                order.getRefundedTotal(),
+                order.getParcels().stream()
+                        .map(parcel -> new OrderParcelResponse(
+                                parcel.getCarrier(),
+                                parcel.getTrackingNumber(),
+                                parcel.getTrackingUrl(),
+                                parcel.getShippedAt()))
+                        .toList(),
                 paymentAction);
+    }
+
+    /** Stato dell'azienda, se il cliente lo puo' vedere. */
+    @Nullable
+    String customerStatusName(ShopOrder order) {
+        return customStatus(order)
+                .filter(CustomOrderStatus::isVisibleToCustomer)
+                .map(CustomOrderStatus::getName)
+                .orElse(null);
+    }
+
+    private Optional<CustomOrderStatus> customStatus(ShopOrder order) {
+        return Optional.ofNullable(order.getCustomStatusId()).flatMap(statuses::findById);
     }
 
     OrderSummaryResponse toSummary(ShopOrder order) {
@@ -101,6 +135,7 @@ class OrderViewServiceImpl {
                 order.getId(),
                 order.getNumber(),
                 order.getStatus(),
+                customStatus(order).map(CustomOrderStatus::getName).orElse(null),
                 order.getPlacedAt(),
                 order.getCustomer().getFirstName() + " " + order.getCustomer().getLastName(),
                 order.getCustomer().getEmail(),
@@ -108,7 +143,8 @@ class OrderViewServiceImpl {
                 order.getCurrency(),
                 method == null ? order.getPaymentMethod() : method.displayName(),
                 order.getDeliveryMethod(),
-                order.isInvoiceRequested());
+                order.isInvoiceRequested(),
+                order.getPaidAt() != null);
     }
 
     private static @Nullable AddressDto address(@Nullable OrderAddress address) {

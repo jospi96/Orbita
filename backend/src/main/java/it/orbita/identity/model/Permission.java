@@ -28,7 +28,11 @@ public enum Permission {
     /** Magazzino: magazzini, giacenze, movimenti, fornitori e riordino (serve anche alla cassa). */
     INVENTORY_MANAGE(ModuleCode.ECOMMERCE, ModuleCode.CASSA),
     /** Negozio online: insegne, domini, menu, recensioni e footer. */
-    STOREFRONT_MANAGE(ModuleCode.ECOMMERCE);
+    STOREFRONT_MANAGE(ModuleCode.ECOMMERCE),
+    /** Fatturazione: dati fiscali, sezionali, emissione e invio delle fatture. */
+    INVOICES_MANAGE(ModuleCode.ECOMMERCE),
+    /** Consultazione ed esportazione di fatture e corrispettivi. */
+    INVOICES_READ(ModuleCode.ECOMMERCE);
 
     /** Moduli che rendono disponibile il permesso; vuoto = sempre disponibile. */
     private final Set<ModuleCode> modules;

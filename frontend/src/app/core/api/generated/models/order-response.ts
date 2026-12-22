@@ -4,9 +4,11 @@
 import { AddressDto } from '../models/address-dto';
 import { InvoiceResponse } from '../models/invoice-response';
 import { OrderLineResponse } from '../models/order-line-response';
+import { OrderParcelResponse } from '../models/order-parcel-response';
 export interface OrderResponse {
   cancelledAt: string | null;
   currency: string;
+  deliveredAt: string | null;
   deliveryMethod: 'SHIPPING' | 'PICKUP' | 'NONE';
   discountCode: string | null;
   discountTotal: number;
@@ -19,6 +21,7 @@ export interface OrderResponse {
   note: string | null;
   number: string;
   paidAt: string | null;
+  parcels: Array<OrderParcelResponse>;
   paymentAction: {
     [key: string]: string;
   };
@@ -33,7 +36,10 @@ export interface OrderResponse {
   pickupPointAddress: string | null;
   pickupPointName: string | null;
   placedAt: string;
+  readyAt: string | null;
+  refundedTotal: number;
   shipments: number;
+  shippedAt: string | null;
   shipping: number;
   shippingAddress?: AddressDto;
   shippingRateName: string | null;
@@ -46,6 +52,7 @@ export interface OrderResponse {
     | 'DELIVERED'
     | 'CANCELLED'
     | 'REFUNDED';
+  statusName: string | null;
   subtotal: number;
   token: string;
   total: number;

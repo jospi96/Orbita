@@ -47,6 +47,7 @@ import it.orbita.inventory.model.MovementType;
 import it.orbita.inventory.service.StockService;
 import it.orbita.inventory.service.WarehouseService;
 import it.orbita.shared.tenancy.TenantContext;
+import it.orbita.support.MovableClock;
 import it.orbita.support.TestTokens;
 import it.orbita.tenant.dto.CreateTenantRequest;
 import it.orbita.tenant.model.ModuleCode;
@@ -69,7 +70,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @RecordApplicationEvents
-@Import(CheckoutIntegrationTest.MovableClockConfig.class)
+@Import(MovableClock.Config.class)
 class DiscountAndOnlinePaymentIntegrationTest {
 
     private static final String CATALOG = "/api/v1/catalog";
@@ -102,7 +103,7 @@ class DiscountAndOnlinePaymentIntegrationTest {
     JsonMapper json;
 
     @Autowired
-    CheckoutIntegrationTest.MovableClock clock;
+    MovableClock clock;
 
     @Autowired
     TenantService tenants;
@@ -331,7 +332,7 @@ class DiscountAndOnlinePaymentIntegrationTest {
                 .andExpect(status().isCreated());
         assertThat(available()).isEqualTo(28);
         clock.advance(Duration.ofMinutes(31));
-        assertThat(orderAdmin.cancelOverdue()).isEqualTo(1);
+        assertThat(orderAdmin.cancelOverdue()).isPositive();
         assertThat(available()).isEqualTo(30);
     }
 
