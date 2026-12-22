@@ -13,7 +13,7 @@ import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Service;
 
-import it.orbita.ecommerce.exception.EcommerceErrorCode;
+import it.orbita.customer.exception.CustomerErrorCode;
 import it.orbita.shared.exception.OrbitaException;
 
 /**
@@ -49,7 +49,7 @@ class GoogleIdentityServiceImpl {
         try {
             token = decoder.decode(credential);
         } catch (JwtException e) {
-            throw new OrbitaException(EcommerceErrorCode.ACCOUNT_LOGIN_FAILED, "Accesso con Google non riuscito", e);
+            throw new OrbitaException(CustomerErrorCode.ACCOUNT_LOGIN_FAILED, "Accesso con Google non riuscito", e);
         }
         String email = token.getClaimAsString("email");
         boolean valid = ISSUERS.contains(token.getClaimAsString("iss"))
@@ -59,7 +59,7 @@ class GoogleIdentityServiceImpl {
                 && email != null
                 && Boolean.TRUE.equals(token.getClaimAsBoolean("email_verified"));
         if (!valid) {
-            throw new OrbitaException(EcommerceErrorCode.ACCOUNT_LOGIN_FAILED, "Accesso con Google non riuscito");
+            throw new OrbitaException(CustomerErrorCode.ACCOUNT_LOGIN_FAILED, "Accesso con Google non riuscito");
         }
         return new GoogleIdentity(
                 token.getSubject(),

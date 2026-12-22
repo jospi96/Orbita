@@ -28,6 +28,7 @@ function order(status: OrderResponse['status']): OrderResponse {
     paymentMethodName: 'PayPal',
     paymentDueAt: '2027-03-01T10:30:00Z',
     paidAt: null,
+    cancellableUntil: null,
     cancelledAt: null,
     paymentInfo: {},
     lines: [],
@@ -149,5 +150,30 @@ describe('ShopOrderPage', () => {
     );
     expect(request.request.body.lines).toEqual([{ orderLine: 0, quantity: 1 }]);
     request.flush({ ...options, allowed: false, lines: [] });
+  });
+
+  it('cancels the order after a confirmation in the page', async () => {
+    const fixture = await open();
+    const until = '2027-03-01T11:00:00Z';
+    http
+      .expectOne((r) => r.url.endsWith('/payment/confirm') || r.method === 'POST')
+      .flush({ ...order('PROCESSING'), cancellableUntil: until });
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const click = async (text: string) => {
+      const button = Array.from(page.querySelectorAll('button')).find(
+        (b) => b.textContent?.trim() === text,
+      );
+      button!.click();
+      await fixture.whenStable();
+    };
+
+    await click('Annulla ordine');
+    http.expectNone((r) => r.url.endsWith('/cancel'));
+    await click("Sì, annulla l'ordine");
+    http.expectOne((r) => r.url.endsWith('/orders/tok-1/cancel')).flush(order('CANCELLED'));
+    await fixture.whenStable();
+    expect(page.querySelector('.status')?.textContent).toContain('Annullato');
+    expect(page.querySelector('app-shop-order-cancel')).toBeNull();
   });
 });

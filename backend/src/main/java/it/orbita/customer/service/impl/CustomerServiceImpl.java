@@ -3,7 +3,9 @@ package it.orbita.customer.service.impl;
 import java.time.Clock;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -71,6 +73,13 @@ class CustomerServiceImpl implements CustomerService {
     @Override
     public List<CustomerContact> getContacts(Collection<UUID> ids) {
         return customers.findAllById(ids).stream().map(mapper::toContact).toList();
+    }
+
+    @Override
+    public Set<UUID> idsByEmail(String email) {
+        return customers.findByEmailIgnoreCase(email).stream()
+                .map(Customer::getId)
+                .collect(Collectors.toSet());
     }
 
     @Override

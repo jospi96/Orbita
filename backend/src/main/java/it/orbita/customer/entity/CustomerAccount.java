@@ -1,4 +1,4 @@
-package it.orbita.ecommerce.entity;
+package it.orbita.customer.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,12 +10,13 @@ import it.orbita.shared.entity.TenantScopedEntity;
 import it.orbita.shared.util.Strings;
 
 /**
- * Account di un cliente del negozio, senza alcun permesso sul back office. Si entra con la password,
- * con Google o con tutti e due. Gli ordini fatti da ospite si collegano solo a un'email verificata.
+ * Account di un cliente dell'azienda, lo stesso nel negozio online e nel salone, senza alcun permesso
+ * sul back office. Si entra con la password, con Google o con tutti e due. Quello che il cliente ha
+ * fatto da ospite si collega solo a un'email verificata.
  */
 @Entity
 @Table(name = "shop_account")
-public class ShopAccount extends TenantScopedEntity {
+public class CustomerAccount extends TenantScopedEntity {
 
     @Column(nullable = false, length = 200, updatable = false)
     private String email;
@@ -38,9 +39,9 @@ public class ShopAccount extends TenantScopedEntity {
     @Column(name = "email_verified", nullable = false)
     private boolean emailVerified;
 
-    protected ShopAccount() {}
+    protected CustomerAccount() {}
 
-    public ShopAccount(String email, String firstName, String lastName, @Nullable String phone) {
+    public CustomerAccount(String email, String firstName, String lastName, @Nullable String phone) {
         this.email = email;
         updateProfile(firstName, lastName, phone);
     }

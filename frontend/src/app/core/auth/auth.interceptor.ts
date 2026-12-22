@@ -2,13 +2,13 @@ import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/comm
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, switchMap, throwError } from 'rxjs';
-import { API_BASE, isShopRequest } from '@core/api/api.config';
+import { API_BASE, isCustomerAreaRequest, isShopRequest } from '@core/api/api.config';
 import { AuthSession, PUBLIC_AUTH_PATHS } from './auth-session';
 
 /**
  * Aggiunge il token alle chiamate /api. Su 401 prova un rinnovo e ripete la richiesta una volta;
- * se anche il rinnovo fallisce chiude la sessione e porta al login. Le chiamate del negozio restano
- * senza token: l'azienda e' quella del dominio e un 401 riguarda l'account del cliente.
+ * se anche il rinnovo fallisce chiude la sessione e porta al login. Le chiamate del negozio e
+ * dell'area cliente restano senza token: le fa il cliente, e un 401 riguarda il suo account.
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const session = inject(AuthSession);
@@ -18,6 +18,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     !token ||
     !req.url.startsWith(`${API_BASE}/`) ||
     isShopRequest(req.url) ||
+    isCustomerAreaRequest(req.url) ||
     PUBLIC_AUTH_PATHS.includes(req.url)
   ) {
     return next(req);

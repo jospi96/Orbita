@@ -1,8 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
+  input,
   signal,
   untracked,
 } from '@angular/core';
@@ -13,6 +15,10 @@ import { NegozioOnlineAccountService } from '@core/api/generated/services';
 import { AuthSession } from '@core/auth/auth-session';
 import { homePath } from '@core/auth/home-path';
 import { problemCode } from '@core/errors/problem-message';
+import {
+  CustomerSupport,
+  SupportSubject,
+} from '@shared/components/customer-support/customer-support';
 import { Alert } from '@shared/ui/alert/alert';
 import { ORDER_STATUS_LABELS } from '@shared/util/order-status';
 import { Observable, catchError, map, throwError } from 'rxjs';
@@ -28,7 +34,7 @@ type Mode = 'login' | 'register' | 'forgot';
 /** Area del cliente: accesso, registrazione, ordini e dati personali. */
 @Component({
   selector: 'app-shop-account',
-  imports: [FormsModule, RouterLink, Alert, GoogleButton],
+  imports: [FormsModule, RouterLink, Alert, CustomerSupport, GoogleButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (error(); as message) {
@@ -69,11 +75,35 @@ type Mode = 'login' | 'register' | 'forgot';
             >
             <span>{{ o.statusName ?? label(o.status) }}</span>
             <span>{{ shop.format({ amount: o.total, currency: o.currency }) }}</span>
+            @if (o.cancellableUntil) {
+              <span class="muted hint">{{
+                shop.t('Puoi annullarlo fino al {0}', shop.moment(o.cancellableUntil))
+              }}</span>
+            } @else if (o.returnable) {
+              <span class="muted hint">{{
+                o.returnUntil
+                  ? shop.t('Puoi renderlo fino al {0}', date(o.returnUntil))
+                  : shop.t('Puoi chiedere il reso')
+              }}</span>
+            }
           </a>
-        } @empty {
+        }
+        @if (orders()?.length === 0) {
           <p>{{ shop.t('Non hai ancora fatto ordini.') }}</p>
         }
       </div>
+      @if (state.token(); as session) {
+        @if (shop.storefront() && orders()) {
+          <app-customer-support
+            [session]="session"
+            [subjects]="subjects()"
+            [selected]="order()"
+            [language]="shop.language() ?? 'it'"
+            [translate]="translate"
+            [problem]="problem"
+          />
+        }
+      }
       <form class="card stack" (ngSubmit)="saveProfile()">
         <h2>{{ shop.t('I tuoi dati') }}</h2>
         <p class="muted">{{ a.email }}</p>
@@ -109,6 +139,11 @@ type Mode = 'login' | 'register' | 'forgot';
                 : shop.t('Nuova password')
           }}
         </h1>
+        @if (order()) {
+          <p class="muted">
+            {{ shop.t('Accedi o crea un account per chiedere assistenza e seguire le risposte.') }}
+          </p>
+        }
         @if (shop.storefront()?.googleClientId; as clientId) {
           @if (mode() !== 'forgot') {
             <app-google-button [clientId]="clientId" (credential)="google($event)" />
@@ -211,6 +246,14 @@ type Mode = 'login' | 'register' | 'forgot';
       text-decoration: none;
       border-bottom: 1px solid color-mix(in srgb, var(--color-text) 15%, transparent);
     }
+    app-customer-support {
+      display: block;
+      margin-bottom: 1rem;
+    }
+    .hint {
+      flex-basis: 100%;
+      font-size: 0.875rem;
+    }
     .switch {
       display: flex;
       gap: 1rem;
@@ -234,8 +277,19 @@ export class ShopAccountPage {
   private readonly staff = inject(AuthSession);
   private readonly router = inject(Router);
 
+  /** Dall'indirizzo: ordine su cui si chiede assistenza. */
+  readonly order = input<string>();
   protected readonly mode = signal<Mode>('login');
-  protected readonly orders = signal<AccountOrderResponse[]>([]);
+  protected readonly orders = signal<AccountOrderResponse[] | null>(null);
+  protected readonly subjects = computed<SupportSubject[]>(() =>
+    (this.orders() ?? []).map((o) => ({
+      topic: 'ORDER',
+      reference: o.token,
+      label: this.shop.t('Ordine {0}', o.number),
+    })),
+  );
+  protected readonly translate = this.shop.t.bind(this.shop);
+  protected readonly problem = this.shop.problem.bind(this.shop);
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly sent = signal(false);
@@ -250,7 +304,7 @@ export class ShopAccountPage {
     effect(() => {
       const account = this.state.account();
       untracked(() => {
-        this.orders.set([]);
+        this.orders.set(null);
         if (account) {
           this.firstName = account.firstName;
           this.lastName = account.lastName;

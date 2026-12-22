@@ -2,6 +2,7 @@ package it.orbita.customer.service;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import it.orbita.customer.dto.CustomerContact;
@@ -21,6 +22,9 @@ public interface CustomerService {
 
     /** Recapiti di piu' clienti in una sola query (agenda dello staff). Gli id sconosciuti mancano. */
     List<CustomerContact> getContacts(Collection<UUID> ids);
+
+    /** Clienti in anagrafica con questa email: una persona puo' aver prenotato anche per altri. */
+    Set<UUID> idsByEmail(String email);
 
     /** Registra un no-show e blocca la prenotazione online alla soglia indicata. */
     void recordNoShow(UUID customerId, int blockThreshold);

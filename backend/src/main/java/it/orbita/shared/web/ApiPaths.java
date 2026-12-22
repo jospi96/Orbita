@@ -48,6 +48,12 @@ public final class ApiPaths {
     /** Registro attivita' dell'azienda corrente. */
     public static final String ACTIVITY = API_V1 + "/activity";
 
+    /** Area del cliente (account, appuntamenti, ordini, assistenza): niente token dello staff. */
+    public static final String CUSTOMER_AREA = API_V1 + "/customer-area";
+
+    /** Richieste di assistenza dei clienti, gestite dallo staff. */
+    public static final String SUPPORT = API_V1 + "/support";
+
     public static final String MEDIA = API_V1 + "/media";
 
     private ApiPaths() {}

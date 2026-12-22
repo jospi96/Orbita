@@ -1,4 +1,4 @@
-package it.orbita.ecommerce.entity;
+package it.orbita.customer.entity;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -9,13 +9,13 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 
-import it.orbita.ecommerce.model.AccountTokenPurpose;
+import it.orbita.customer.model.AccountTokenPurpose;
 import it.orbita.shared.entity.TenantScopedEntity;
 
 /** Sessione o link una tantum di un account cliente. Nel database c'e' solo l'hash del segreto. */
 @Entity
 @Table(name = "shop_account_token")
-public class ShopAccountToken extends TenantScopedEntity {
+public class CustomerAccountToken extends TenantScopedEntity {
 
     @Column(name = "account_id", nullable = false, updatable = false)
     private UUID accountId;
@@ -30,9 +30,9 @@ public class ShopAccountToken extends TenantScopedEntity {
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
 
-    protected ShopAccountToken() {}
+    protected CustomerAccountToken() {}
 
-    public ShopAccountToken(UUID accountId, AccountTokenPurpose purpose, String tokenHash, Instant expiresAt) {
+    public CustomerAccountToken(UUID accountId, AccountTokenPurpose purpose, String tokenHash, Instant expiresAt) {
         this.accountId = accountId;
         this.purpose = purpose;
         this.tokenHash = tokenHash;

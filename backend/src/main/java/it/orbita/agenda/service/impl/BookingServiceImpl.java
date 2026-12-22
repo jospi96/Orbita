@@ -137,6 +137,16 @@ class BookingServiceImpl implements BookingService {
     @Override
     @Transactional
     public AppointmentResponse book(BookAppointmentRequest request) {
+        return create(request, null);
+    }
+
+    @Override
+    @Transactional
+    public AppointmentResponse book(BookAppointmentRequest request, UUID accountId) {
+        return create(request, accountId);
+    }
+
+    private AppointmentResponse create(BookAppointmentRequest request, @Nullable UUID accountId) {
         Instant now = clock.instant();
         LocationResponse location = locations.get(request.locationId());
         BookingRules rules = rules(request.locationId());
@@ -163,7 +173,7 @@ class BookingServiceImpl implements BookingService {
                 ? TimeUtils.earliest(
                         now.plus(Duration.ofMinutes(rules.getRejectionWindowMinutes())), request.startsAt())
                 : null;
-        Appointment appointment = appointments.saveAndFlush(new Appointment(
+        Appointment created = new Appointment(
                 request.customerId(),
                 request.locationId(),
                 operator.getId(),
@@ -171,7 +181,9 @@ class BookingServiceImpl implements BookingService {
                 lines(chosen),
                 request.channel(),
                 rejectableUntil,
-                forced));
+                forced);
+        created.bookedWith(accountId);
+        Appointment appointment = appointments.saveAndFlush(created);
 
         events.publishEvent(new AppointmentBooked(
                 appointment.getTenantId(),

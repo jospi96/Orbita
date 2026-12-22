@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -29,6 +30,8 @@ import it.orbita.agenda.dto.RejectAppointmentRequest;
 import it.orbita.agenda.dto.RescheduleAppointmentRequest;
 import it.orbita.agenda.model.BookingChannel;
 import it.orbita.agenda.service.BookingService;
+import it.orbita.customer.dto.CustomerIdentity;
+import it.orbita.customer.service.CustomerAccountService;
 import it.orbita.shared.security.CurrentUser;
 import it.orbita.shared.web.ApiPaths;
 
@@ -42,8 +45,10 @@ import it.orbita.shared.web.ApiPaths;
 class AppointmentController {
 
     private final BookingService booking;
+    private final CustomerAccountService customers;
 
-    AppointmentController(BookingService booking) {
+    AppointmentController(BookingService booking, CustomerAccountService customers) {
+        this.customers = customers;
         this.booking = booking;
     }
 
@@ -52,11 +57,16 @@ class AppointmentController {
     @Operation(summary = "Prenota un appuntamento")
     @PreAuthorize(
             "(#request.channel()?.name() != 'STAFF' or hasAnyAuthority('AGENDA_EDIT_ALL', 'AGENDA_EDIT_OWN')) and (!#request.force() or hasAuthority('BOOKING_FORCE'))")
-    AppointmentResponse book(@Valid @RequestBody BookAppointmentRequest request) {
+    AppointmentResponse book(
+            @RequestHeader(name = CustomerAccountService.HEADER, required = false) @Nullable String session,
+            @Valid @RequestBody BookAppointmentRequest request) {
         if (request.channel() == BookingChannel.STAFF) {
             ownUserUnless("AGENDA_EDIT_ALL").ifPresent(user -> booking.requireOwnOperator(request.operatorId(), user));
         }
-        return booking.book(request);
+        // Una sessione scaduta non deve impedire la prenotazione: si prenota da ospite.
+        Optional<CustomerIdentity> customer =
+                request.channel() == BookingChannel.STAFF ? Optional.empty() : customers.find(session);
+        return customer.map(account -> booking.book(request, account.id())).orElseGet(() -> booking.book(request));
     }
 
     @GetMapping

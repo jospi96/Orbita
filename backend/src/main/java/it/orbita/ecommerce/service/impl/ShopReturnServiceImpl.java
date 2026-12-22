@@ -204,6 +204,17 @@ class ShopReturnServiceImpl implements ShopReturnService {
                 .toList();
     }
 
+    /** Vero se l'ordine ha ancora pezzi da rendere e i giorni non sono passati. */
+    boolean isReturnable(ShopOrder order) {
+        return isAllowed(order, settings())
+                && returnable(order).values().stream().anyMatch(left -> left > 0);
+    }
+
+    @Nullable
+    Instant returnUntil(ShopOrder order) {
+        return deadline(order, settings());
+    }
+
     // --- regole --------------------------------------------------------------------------------
 
     private ReturnOptionsResponse options(ShopOrder order) {

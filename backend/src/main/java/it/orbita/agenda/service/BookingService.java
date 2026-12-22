@@ -25,6 +25,9 @@ public interface BookingService {
     /** Crea l'appuntamento: online e' confermato subito ma rifiutabile entro la finestra configurata. */
     AppointmentResponse book(BookAppointmentRequest request);
 
+    /** Come sopra, per un cliente entrato con il suo account: l'appuntamento compare nella sua area. */
+    AppointmentResponse book(BookAppointmentRequest request, UUID accountId);
+
     AppointmentResponse get(UUID appointmentId);
 
     /**

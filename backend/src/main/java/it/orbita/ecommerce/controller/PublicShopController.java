@@ -45,6 +45,7 @@ import it.orbita.ecommerce.dto.ShopProductPage;
 import it.orbita.ecommerce.dto.ShopQuery;
 import it.orbita.ecommerce.dto.ShopStorefrontResponse;
 import it.orbita.ecommerce.service.CheckoutService;
+import it.orbita.ecommerce.service.CustomerOrderService;
 import it.orbita.ecommerce.service.OnlinePaymentService;
 import it.orbita.ecommerce.service.ShopCartService;
 import it.orbita.ecommerce.service.ShopReturnService;
@@ -68,18 +69,21 @@ class PublicShopController {
     private final CheckoutService checkout;
     private final OnlinePaymentService payments;
     private final ShopReturnService returns;
+    private final CustomerOrderService customerOrders;
 
     PublicShopController(
             ShopService shop,
             ShopCartService carts,
             CheckoutService checkout,
             OnlinePaymentService payments,
-            ShopReturnService returns) {
+            ShopReturnService returns,
+            CustomerOrderService customerOrders) {
         this.shop = shop;
         this.carts = carts;
         this.checkout = checkout;
         this.payments = payments;
         this.returns = returns;
+        this.customerOrders = customerOrders;
     }
 
     @GetMapping("/storefront")
@@ -199,6 +203,12 @@ class PublicShopController {
     @Operation(summary = "Ordine letto con il link segreto dell'ospite")
     OrderResponse order(HttpServletRequest request, @PathVariable String token) {
         return checkout.order(TenantFilter.shopDomain(request), token);
+    }
+
+    @PostMapping("/orders/{token}/cancel")
+    @Operation(summary = "Il cliente annulla un ordine non spedito, entro il tempo concesso dall'azienda")
+    OrderResponse cancelOrder(HttpServletRequest request, @PathVariable String token) {
+        return customerOrders.cancel(TenantFilter.shopDomain(request), token);
     }
 
     @GetMapping("/orders/{token}/returns")

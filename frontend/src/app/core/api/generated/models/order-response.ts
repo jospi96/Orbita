@@ -7,6 +7,7 @@ import { MarketplaceInfo } from '../models/marketplace-info';
 import { OrderLineResponse } from '../models/order-line-response';
 import { OrderParcelResponse } from '../models/order-parcel-response';
 export interface OrderResponse {
+  cancellableUntil: string | null;
   cancelledAt: string | null;
   currency: string;
   deliveredAt: string | null;

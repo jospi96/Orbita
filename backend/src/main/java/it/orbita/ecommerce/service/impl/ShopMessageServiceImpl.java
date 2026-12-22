@@ -18,12 +18,13 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
+import it.orbita.customer.dto.CustomerAccountLink;
+import it.orbita.customer.dto.CustomerIdentity;
 import it.orbita.customer.model.ContactChannel;
 import it.orbita.ecommerce.dao.ShopSettingsRepository;
 import it.orbita.ecommerce.dao.StorefrontRepository;
 import it.orbita.ecommerce.entity.OrderCustomer;
 import it.orbita.ecommerce.entity.Quote;
-import it.orbita.ecommerce.entity.ShopAccount;
 import it.orbita.ecommerce.entity.ShopOrder;
 import it.orbita.ecommerce.entity.ShopSettings;
 import it.orbita.ecommerce.entity.Storefront;
@@ -175,27 +176,33 @@ class ShopMessageServiceImpl {
         return channels;
     }
 
+    void verifyAccount(CustomerAccountLink link, Storefront storefront) {
+        account(link.account(), storefront, "account.verify", "/account/verify?token=" + link.secret());
+    }
+
+    void resetPassword(CustomerAccountLink link, Storefront storefront) {
+        account(link.account(), storefront, "account.reset", "/account/reset?token=" + link.secret());
+    }
+
     /**
      * Link una tantum per un account, solo via email. Il link porta sempre sul dominio registrato
      * dall'azienda, mai su quello scritto nella richiesta: altrimenti si potrebbe rubare il segreto.
-     *
-     * @return falso se l'azienda non ha un dominio a cui mandare il cliente
+     * Se l'azienda non ha un dominio a cui mandare il cliente non parte niente.
      */
-    boolean account(ShopAccount account, Storefront storefront, String key, String path) {
+    private void account(CustomerIdentity account, Storefront storefront, String key, String path) {
         Optional<String> url = links.page(storefront.getId(), path);
         if (url.isEmpty()) {
-            return false;
+            return;
         }
         ResourceBundle texts = texts(storefront.getDefaultLanguage());
         publish(
-                account.getId(),
-                new Recipient(account.getFirstName(), account.getEmail(), null),
+                account.id(),
+                new Recipient(account.firstName(), account.email(), null),
                 Set.of(ContactChannel.EMAIL),
                 texts,
                 texts.getString(key + ".subject").formatted(storefront.getName()),
                 List.of(texts.getString(key + ".body").formatted(storefront.getName(), url.get())),
                 storefront.getId());
-        return true;
     }
 
     /** Testo con parametri nella lingua dell'ordine, per comporre i dettagli di un avviso. */

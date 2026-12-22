@@ -3,6 +3,10 @@
     "schemas" : {
       "AccountOrderResponse" : {
         "properties" : {
+          "cancellableUntil" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "currency" : {
             "type" : "string"
           },
@@ -17,6 +21,13 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "returnUntil" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "returnable" : {
+            "type" : "boolean"
+          },
           "status" : {
             "enum" : [ "PENDING_PAYMENT", "PAID", "PROCESSING", "SHIPPED", "READY_FOR_PICKUP", "DELIVERED", "CANCELLED", "REFUNDED" ],
             "type" : "string"
@@ -29,9 +40,12 @@
           },
           "total" : {
             "type" : "number"
+          },
+          "url" : {
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "currency", "items", "number", "placedAt", "status", "statusName", "token", "total" ],
+        "required" : [ "cancellableUntil", "currency", "items", "number", "placedAt", "returnUntil", "returnable", "status", "statusName", "token", "total", "url" ],
         "type" : "object"
       },
       "ActivityResponse" : {
@@ -1421,7 +1435,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1512,6 +1526,142 @@
         "required" : [ "id", "issueDate", "number", "total", "type" ],
         "type" : "object"
       },
+      "CustomerEmailRequest" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ],
+        "type" : "object"
+      },
+      "CustomerIdentity" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "emailVerified" : {
+            "type" : "boolean"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "hasPassword" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "email", "emailVerified", "firstName", "hasPassword", "id", "lastName", "phone" ],
+        "type" : "object"
+      },
+      "CustomerLinkRequest" : {
+        "properties" : {
+          "token" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
+        "type" : "object"
+      },
+      "CustomerLoginRequest" : {
+        "properties" : {
+          "email" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "password" ],
+        "type" : "object"
+      },
+      "CustomerPasswordRequest" : {
+        "properties" : {
+          "password" : {
+            "maxLength" : 72,
+            "minLength" : 10,
+            "type" : "string"
+          },
+          "token" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "password", "token" ],
+        "type" : "object"
+      },
+      "CustomerProfileRequest" : {
+        "properties" : {
+          "firstName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "lastName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "firstName", "lastName" ],
+        "type" : "object"
+      },
+      "CustomerRegisterRequest" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "firstName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "lastName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 72,
+            "minLength" : 10,
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "firstName", "lastName", "password" ],
+        "type" : "object"
+      },
       "CustomerResponse" : {
         "properties" : {
           "firstName" : {
@@ -1532,6 +1682,63 @@
           }
         },
         "required" : [ "firstName", "id", "lastName", "onlineBookingBlocked", "registered" ],
+        "type" : "object"
+      },
+      "CustomerSession" : {
+        "properties" : {
+          "account" : {
+            "$ref" : "#/components/schemas/CustomerIdentity"
+          },
+          "expiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "account", "expiresAt", "token" ],
+        "type" : "object"
+      },
+      "CustomerSupportResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastMessageAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "messages" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SupportMessageResponse"
+            },
+            "type" : "array"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "openedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "referenceLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "OPEN", "ANSWERED", "CLOSED" ],
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "topic" : {
+            "enum" : [ "ORDER", "APPOINTMENT", "OTHER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "lastMessageAt", "messages", "number", "openedAt", "referenceLabel", "status", "subject", "topic" ],
         "type" : "object"
       },
       "DashboardResponse" : {
@@ -2814,6 +3021,47 @@
         "required" : [ "createdAt", "createdBy", "id", "note", "quantity", "reference", "title", "type", "unitCost", "variantCode", "variantId", "warehouseId", "warehouseName" ],
         "type" : "object"
       },
+      "MyAppointmentResponse" : {
+        "properties" : {
+          "cancellableUntil" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "locationName" : {
+            "type" : "string"
+          },
+          "operatorName" : {
+            "type" : "string"
+          },
+          "services" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "CONFIRMED", "RECONFIRMED", "REJECTED", "CANCELLED", "COMPLETED", "NO_SHOW" ],
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "cancellableUntil", "endsAt", "id", "locationName", "operatorName", "services", "startsAt", "status", "timeZone" ],
+        "type" : "object"
+      },
       "NewVariantRequest" : {
         "properties" : {
           "barcode" : {
@@ -2886,6 +3134,35 @@
           }
         },
         "required" : [ "email" ],
+        "type" : "object"
+      },
+      "OpenSupportRequest" : {
+        "properties" : {
+          "language" : {
+            "pattern" : "[a-z]{2}",
+            "type" : "string"
+          },
+          "message" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "reference" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "subject" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "topic" : {
+            "enum" : [ "ORDER", "APPOINTMENT", "OTHER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "message", "subject", "topic" ],
         "type" : "object"
       },
       "OpeningHoursDto" : {
@@ -3314,6 +3591,10 @@
       },
       "OrderResponse" : {
         "properties" : {
+          "cancellableUntil" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "cancelledAt" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
@@ -3458,7 +3739,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "cancelledAt", "currency", "deliveredAt", "deliveryMethod", "discountCode", "discountTotal", "email", "firstName", "id", "lastName", "lines", "note", "number", "paidAt", "parcels", "paymentAction", "paymentDueAt", "paymentFee", "paymentInfo", "paymentMethod", "paymentMethodName", "phone", "pickupPointAddress", "pickupPointName", "placedAt", "readyAt", "refundedTotal", "shipments", "shippedAt", "shipping", "shippingRateName", "status", "statusName", "subtotal", "token", "total", "vatTotal" ],
+        "required" : [ "cancellableUntil", "cancelledAt", "currency", "deliveredAt", "deliveryMethod", "discountCode", "discountTotal", "email", "firstName", "id", "lastName", "lines", "note", "number", "paidAt", "parcels", "paymentAction", "paymentDueAt", "paymentFee", "paymentInfo", "paymentMethod", "paymentMethodName", "phone", "pickupPointAddress", "pickupPointName", "placedAt", "readyAt", "refundedTotal", "shipments", "shippedAt", "shipping", "shippingRateName", "status", "statusName", "subtotal", "token", "total", "vatTotal" ],
         "type" : "object"
       },
       "OrderReviewsResponse" : {
@@ -3512,6 +3793,12 @@
           "accountsEnabled" : {
             "type" : "boolean"
           },
+          "customerCancelMinutes" : {
+            "format" : "int32",
+            "maximum" : 10080,
+            "minimum" : 0,
+            "type" : [ "integer", "null" ]
+          },
           "googleClientId" : {
             "maxLength" : 200,
             "minLength" : 0,
@@ -3544,7 +3831,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "accountsEnabled", "googleClientId", "notifyEmail", "notifySms", "notifyWhatsapp", "refundShipping", "returnDays", "returnInstructions", "returnsEnabled" ],
+        "required" : [ "accountsEnabled", "customerCancelMinutes", "googleClientId", "notifyEmail", "notifySms", "notifyWhatsapp", "refundShipping", "returnDays", "returnInstructions", "returnsEnabled" ],
         "type" : "object"
       },
       "OrderStepRequest" : {
@@ -4380,7 +4667,7 @@
         "properties" : {
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
@@ -4416,7 +4703,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
               "type" : "string"
             },
             "minItems" : 1,
@@ -4448,7 +4735,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
@@ -5952,7 +6239,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
@@ -7719,6 +8006,156 @@
         "required" : [ "active", "email", "id", "name", "notes", "phone", "vatNumber" ],
         "type" : "object"
       },
+      "SupportMessageRequest" : {
+        "properties" : {
+          "message" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "message" ],
+        "type" : "object"
+      },
+      "SupportMessageResponse" : {
+        "properties" : {
+          "authorName" : {
+            "type" : "string"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "fromStaff" : {
+            "type" : "boolean"
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "authorName", "body", "fromStaff", "sentAt" ],
+        "type" : "object"
+      },
+      "SupportPageResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SupportSummaryResponse"
+            },
+            "type" : "array"
+          },
+          "open" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "open", "page", "size", "total" ],
+        "type" : "object"
+      },
+      "SupportRequestResponse" : {
+        "properties" : {
+          "closedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "customerEmail" : {
+            "type" : "string"
+          },
+          "customerName" : {
+            "type" : "string"
+          },
+          "customerPhone" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastMessageAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "messages" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SupportMessageResponse"
+            },
+            "type" : "array"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "openedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "referenceId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "referenceLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "OPEN", "ANSWERED", "CLOSED" ],
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "topic" : {
+            "enum" : [ "ORDER", "APPOINTMENT", "OTHER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "closedAt", "customerEmail", "customerName", "customerPhone", "id", "lastMessageAt", "messages", "number", "openedAt", "referenceId", "referenceLabel", "status", "subject", "topic" ],
+        "type" : "object"
+      },
+      "SupportSummaryResponse" : {
+        "properties" : {
+          "customerName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastMessageAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "referenceLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "OPEN", "ANSWERED", "CLOSED" ],
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "topic" : {
+            "enum" : [ "ORDER", "APPOINTMENT", "OTHER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "customerName", "id", "lastMessageAt", "number", "referenceLabel", "status", "subject", "topic" ],
+        "type" : "object"
+      },
       "SwitchTenantRequest" : {
         "properties" : {
           "refreshToken" : {
@@ -9273,6 +9710,13 @@
       "post" : {
         "operationId" : "appointmentBook",
         "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
           "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
           "in" : "header",
           "name" : "X-Tenant-ID",
@@ -12978,6 +13422,621 @@
         },
         "summary" : "Sostituisce i prezzi fissi per valuta (es. {\"USD\": 29.90})",
         "tags" : [ "Catalogo - Vetrina" ]
+      }
+    },
+    "/api/v1/customer-area/account" : {
+      "get" : {
+        "operationId" : "customerAreaAccountMe",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerIdentity"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Dati dell'account",
+        "tags" : [ "Area cliente - Account" ]
+      },
+      "put" : {
+        "operationId" : "customerAreaAccountUpdate",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CustomerProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerIdentity"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia nome, cognome e telefono",
+        "tags" : [ "Area cliente - Account" ]
+      }
+    },
+    "/api/v1/customer-area/account/login" : {
+      "post" : {
+        "operationId" : "customerAreaAccountLogin",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CustomerLoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerSession"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Entra con email e password",
+        "tags" : [ "Area cliente - Account" ]
+      }
+    },
+    "/api/v1/customer-area/account/logout" : {
+      "post" : {
+        "operationId" : "customerAreaAccountLogout",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Chiude la sessione",
+        "tags" : [ "Area cliente - Account" ]
+      }
+    },
+    "/api/v1/customer-area/account/password-reset" : {
+      "post" : {
+        "operationId" : "customerAreaAccountRequestPasswordReset",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CustomerEmailRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Manda il link per una nuova password; risponde uguale anche se l'email non esiste",
+        "tags" : [ "Area cliente - Account" ]
+      }
+    },
+    "/api/v1/customer-area/account/password-reset/confirm" : {
+      "post" : {
+        "operationId" : "customerAreaAccountResetPassword",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CustomerPasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Imposta la nuova password con il segreto ricevuto",
+        "tags" : [ "Area cliente - Account" ]
+      }
+    },
+    "/api/v1/customer-area/account/register" : {
+      "post" : {
+        "operationId" : "customerAreaAccountRegister",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CustomerRegisterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerSession"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea un account ed entra",
+        "tags" : [ "Area cliente - Account" ]
+      }
+    },
+    "/api/v1/customer-area/account/verification" : {
+      "post" : {
+        "operationId" : "customerAreaAccountSendVerification",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Manda di nuovo l'email di verifica",
+        "tags" : [ "Area cliente - Account" ]
+      }
+    },
+    "/api/v1/customer-area/account/verification/confirm" : {
+      "post" : {
+        "operationId" : "customerAreaAccountVerify",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CustomerLinkRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Verifica l'email con il segreto ricevuto",
+        "tags" : [ "Area cliente - Account" ]
+      }
+    },
+    "/api/v1/customer-area/appointments" : {
+      "get" : {
+        "operationId" : "customerAppointmentMine",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MyAppointmentResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Appuntamenti del cliente, dal piu' lontano nel futuro",
+        "tags" : [ "Area cliente - Appuntamenti" ]
+      }
+    },
+    "/api/v1/customer-area/appointments/{id}/cancel" : {
+      "post" : {
+        "operationId" : "customerAppointmentCancel",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyAppointmentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Il cliente disdice, con il preavviso minimo della sede",
+        "tags" : [ "Area cliente - Appuntamenti" ]
+      }
+    },
+    "/api/v1/customer-area/orders" : {
+      "get" : {
+        "operationId" : "customerAreaOrderMine",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AccountOrderResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ordini del negozio online fatti dal cliente, dal piu' recente",
+        "tags" : [ "Area cliente - Ordini" ]
+      }
+    },
+    "/api/v1/customer-area/support" : {
+      "get" : {
+        "operationId" : "customerSupportMine",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CustomerSupportResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Richieste del cliente con i messaggi, dalla piu' recente",
+        "tags" : [ "Area cliente - Assistenza" ]
+      },
+      "post" : {
+        "operationId" : "customerSupportOpen",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OpenSupportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerSupportResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Apre una richiesta di assistenza, anche su un ordine o un appuntamento",
+        "tags" : [ "Area cliente - Assistenza" ]
+      }
+    },
+    "/api/v1/customer-area/support/{id}/close" : {
+      "post" : {
+        "operationId" : "customerSupportClose",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerSupportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Il cliente ha risolto e chiude la richiesta",
+        "tags" : [ "Area cliente - Assistenza" ]
+      }
+    },
+    "/api/v1/customer-area/support/{id}/messages" : {
+      "post" : {
+        "operationId" : "customerSupportWrite",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Shop-Account",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SupportMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerSupportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Il cliente scrive ancora: la richiesta torna da gestire",
+        "tags" : [ "Area cliente - Assistenza" ]
       }
     },
     "/api/v1/customers/identify" : {
@@ -21444,6 +22503,42 @@
         "tags" : [ "Negozio online" ]
       }
     },
+    "/api/v1/shop/orders/{token}/cancel" : {
+      "post" : {
+        "operationId" : "publicShopCancelOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Il cliente annulla un ordine non spedito, entro il tempo concesso dall'azienda",
+        "tags" : [ "Negozio online" ]
+      }
+    },
     "/api/v1/shop/orders/{token}/documents" : {
       "get" : {
         "operationId" : "customerDocumentList",
@@ -22254,6 +23349,219 @@
         },
         "summary" : "Dati del negozio: menu, categorie, footer, opinioni, lingue e valute",
         "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/support/requests" : {
+      "get" : {
+        "operationId" : "supportSearch",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "OPEN", "ANSWERED", "CLOSED" ],
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Richieste dei clienti, dall'ultimo messaggio",
+        "tags" : [ "Assistenza" ]
+      }
+    },
+    "/api/v1/support/requests/{id}" : {
+      "get" : {
+        "operationId" : "supportGet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Richiesta con i messaggi e i recapiti del cliente",
+        "tags" : [ "Assistenza" ]
+      }
+    },
+    "/api/v1/support/requests/{id}/close" : {
+      "post" : {
+        "operationId" : "supportClose",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Chiude la richiesta",
+        "tags" : [ "Assistenza" ]
+      }
+    },
+    "/api/v1/support/requests/{id}/messages" : {
+      "post" : {
+        "operationId" : "supportAnswer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SupportMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Risponde al cliente, che riceve anche un'email",
+        "tags" : [ "Assistenza" ]
+      }
+    },
+    "/api/v1/support/requests/{id}/reopen" : {
+      "post" : {
+        "operationId" : "supportReopen",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Riapre una richiesta chiusa",
+        "tags" : [ "Assistenza" ]
       }
     },
     "/api/v1/users" : {

@@ -3,6 +3,7 @@
 
 export interface OrderSettingsDto {
   accountsEnabled: boolean;
+  customerCancelMinutes: number | null;
   googleClientId: string | null;
   notifyEmail: boolean;
   notifySms: boolean;

@@ -23,6 +23,8 @@ qualche appuntamento e fattura aggiunti a mano.
   `AGENDA_EDIT_OWN` vede i propri appuntamenti.
 - **Prenota**: il cliente prenota online, senza account, scegliendo servizi, operatore e orario, con i
   colori, il logo e la copertina del salone.
+- **Area cliente** (`/prenota/account`): il cliente si registra o entra, vede i suoi appuntamenti, li disdice
+  finché il preavviso della sede lo permette, segue gli eventuali ordini e chiede assistenza.
 - **Gestione**: servizi divisi in fasi (il colore, per esempio, lascia libero l'operatore durante la posa),
   categorie e competenze, turni e priorità di proposta dello staff, sedi con i loro orari. L'admin del
   salone aggiunge, modifica e chiude da solo le sedi; una sede con appuntamenti futuri non si chiude.
@@ -44,13 +46,19 @@ qualche appuntamento e fattura aggiunti a mano.
   arriva nel gestionale. Spedizione a zone o ritiro in sede.
 - Pagamento con carta (Stripe), PayPal, bonifico o alla consegna. Codici sconto e regole automatiche.
 - Il cliente segue l'ordine da un link, chiede un reso, scarica la copia della fattura e recensisce i prodotti
-  comprati.
+  comprati. Può annullare l'ordine da solo entro un'ora, se non è ancora spedito (tempo configurabile).
 
 | Home del negozio | Scheda prodotto con varianti |
 | --- | --- |
 | ![Home del negozio](docs/screenshots/vetrina.png) | ![Scheda prodotto con varianti](docs/screenshots/prodotto.png) |
 
 ![Suggerimenti nella ricerca del negozio](docs/screenshots/ricerca.png)
+
+### Assistenza ai clienti
+
+- Dall'area cliente, nel salone o nel negozio, si apre una richiesta su un ordine, un appuntamento o altro.
+- Chi ha il permesso `SUPPORT_MANAGE` risponde da **Assistenza**. Il cliente legge la risposta nella sua area
+  e la riceve per email; può scrivere ancora o chiudere la richiesta.
 
 ### Catalogo e magazzino
 
@@ -153,7 +161,8 @@ backend/src/main/java/it/orbita/
   extension/     MODULO registro e configurazione delle estensioni (pagamenti, spedizioni...)
   product/       MODULO catalogo prodotti: marchi, attributi, categorie, varianti, import CSV
   inventory/     MODULO magazzino: magazzini, giacenze, movimenti, prenotazioni, fornitori e riordino
-  ecommerce/     MODULO vetrina, carrello, checkout, ordini, resi, account cliente, regole IVA
+  ecommerce/     MODULO vetrina, carrello, checkout, ordini, resi, regole IVA
+  helpdesk/      MODULO richieste di assistenza dei clienti e risposte dello staff
   billing/       MODULO fatture, note di credito, corrispettivi, invio allo SDI tramite estensione
   report/        MODULO statistiche, margini, esportazioni CSV ed Excel, invio periodico via email
   marketing/     MODULO iscritti, newsletter, promemoria dei carrelli abbandonati
@@ -274,6 +283,7 @@ Apri http://localhost:4200 e accedi con uno degli account demo:
 | `admin@salone-demo.it` | `Demo-admin-2026` | amministratore del Salone Demo |
 | `anna@salone-demo.it` | `Demo-staff-2026` | operatrice del Salone Demo |
 | `admin@negozio-demo.it` | `Demo-admin-2026` | amministratore del Negozio Demo (e-commerce) |
+| `giulia@clienti-demo.example` | `Demo-cliente-2026` | cliente del Salone Demo e del Negozio Demo, dalle pagine per i clienti |
 
 Dopo il login dello staff la pagina **Prenota** usa il salone dell'account. Un cliente senza
 account apre la prenotazione con il link del salone: `http://localhost:4200/prenota?salone=<id>`.
@@ -288,7 +298,8 @@ Senza Docker: `backend\\run-local.cmd` avvia PostgreSQL embedded e i dati demo.
 - Lo staff entra con email e password su `POST /api/v1/auth/login` e riceve un token di accesso
   (JWT, 15 minuti) e un refresh token (30 giorni). Ogni rinnovo su `/auth/refresh` invalida il
   refresh token usato; se ne arriva uno già usato, il backend revoca tutte le sessioni dell'utente.
-- I clienti del negozio hanno account separati e le API di `/shop` non portano mai il token dello staff. Chi
+- I clienti hanno account separati dallo staff, uno per azienda, validi sia nel negozio sia nel salone. Le API
+  di `/shop` e `/customer-area` non portano mai il token dello staff. Chi
   scrive credenziali dello staff nell'accesso del negozio finisce nel gestionale.
 - Il salone arriva dal token. Il super admin sceglie il salone con l'header `X-Tenant-ID`; le
   chiamate anonime della prenotazione online devono indicarlo, altrimenti ricevono 400.

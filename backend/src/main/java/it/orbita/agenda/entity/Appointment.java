@@ -71,6 +71,10 @@ public class Appointment extends TenantScopedEntity {
     @Column(name = "series_id")
     private UUID seriesId;
 
+    /** Account con cui il cliente ha prenotato; nullo per l'ospite e per chi ha prenotato al banco. */
+    @Column(name = "account_id")
+    private UUID accountId;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "appointment_line", joinColumns = @JoinColumn(name = "appointment_id"))
     @OrderColumn(name = "position")
@@ -168,6 +172,14 @@ public class Appointment extends TenantScopedEntity {
             throw new InvalidStateException(
                     AgendaErrorCode.INVALID_APPOINTMENT_STATE, "Operazione non consentita nello stato " + status);
         }
+    }
+
+    public void bookedWith(UUID account) {
+        this.accountId = account;
+    }
+
+    public UUID getAccountId() {
+        return accountId;
     }
 
     public UUID getCustomerId() {

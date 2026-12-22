@@ -17,6 +17,7 @@ import it.orbita.ecommerce.model.OrderStatus;
  * {@code paymentAction} c'e' solo alla conferma di un pagamento online: i dati per pagare nel browser
  * (es. {@code provider}, {@code publishableKey} e {@code clientSecret} di Stripe, {@code redirectUrl} di PayPal).
  * {@code statusName} e' lo stato aggiunto dall'azienda, se il cliente lo puo' vedere.
+ * {@code cancellableUntil} dice fino a quando il cliente puo' annullare l'ordine da solo; nullo se non puo'.
  */
 public record OrderResponse(
         UUID id,
@@ -58,4 +59,5 @@ public record OrderResponse(
         BigDecimal refundedTotal,
         List<OrderParcelResponse> parcels,
         Map<String, String> paymentAction,
-        @Nullable MarketplaceInfo marketplace) {}
+        @Nullable MarketplaceInfo marketplace,
+        @Nullable Instant cancellableUntil) {}

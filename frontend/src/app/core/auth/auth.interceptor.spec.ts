@@ -53,7 +53,12 @@ describe('authInterceptor', () => {
     expect(session.loggedIn()).toBe(false);
   });
 
-  it('leaves the shop calls without the staff token', () => {
+  it('leaves the customer calls without the staff token', () => {
+    client.get('/api/v1/customer-area/account').subscribe();
+    const area = http.expectOne('/api/v1/customer-area/account');
+    expect(area.request.headers.has('Authorization')).toBe(false);
+    area.flush({});
+
     let status = 0;
     client.post('/api/v1/shop/account/login', {}).subscribe({ error: (e) => (status = e.status) });
 

@@ -3,6 +3,36 @@
  * usata per tutte le altre lingue: un testo senza traduzione non compila.
  */
 export const SHOP_TEXTS_EN = {
+  // Annullo e assistenza
+  'Hai cambiato idea?': 'Changed your mind?',
+  "Vuoi davvero annullare l'ordine?": 'Do you really want to cancel this order?',
+  "Vuoi davvero annullare l'ordine? L'importo pagato ti viene rimborsato.":
+    'Do you really want to cancel this order? What you paid will be refunded.',
+  "Sì, annulla l'ordine": 'Yes, cancel the order',
+  'No, tienilo': 'No, keep it',
+  "Puoi annullare l'ordine fino al {0}, se non è già partito.":
+    'You can cancel this order until {0}, unless it has already shipped.',
+  'Annulla ordine': 'Cancel order',
+  'Puoi annullarlo fino al {0}': 'You can cancel it until {0}',
+  'Puoi chiedere il reso': 'You can request a return',
+  'Puoi renderlo fino al {0}': 'You can return it until {0}',
+  Assistenza: 'Support',
+  'Chiedi assistenza': 'Ask for help',
+  'Hai bisogno di aiuto? Scrivici: ti rispondiamo qui e per email.':
+    'Need help? Write to us: we will reply here and by email.',
+  'Accedi o crea un account per chiedere assistenza e seguire le risposte.':
+    'Sign in or create an account to ask for help and follow the replies.',
+  Argomento: 'Topic',
+  "Un'altra domanda": 'Another question',
+  Oggetto: 'Subject',
+  Messaggio: 'Message',
+  Tu: 'You',
+  'Scrivi un messaggio': 'Write a message',
+  Invia: 'Send',
+  'Ho risolto, chiudi la richiesta': 'Solved, close this request',
+  'In attesa di risposta': 'Waiting for a reply',
+  'Ti abbiamo risposto': 'We have replied',
+  Chiusa: 'Closed',
   // Testata, menu e fondo pagina
   Negozio: 'Shop',
   'Cerca nel negozio': 'Search the shop',
@@ -349,6 +379,10 @@ export const SHOP_PROBLEMS_EN: Partial<Record<string, string>> = {
     'Please check the invoice details: the tax code or VAT number is not valid.',
   SHOP_INVALID_DISCOUNT_CODE: 'This discount code is not valid.',
   SHOP_ORDER_STATE: 'This is no longer possible for this order.',
+  SHOP_CANCEL_NOT_ALLOWED: 'This order can no longer be cancelled.',
+  SUPPORT_TOO_MANY_MESSAGES: 'Too many messages: please try again later.',
+  SUPPORT_REQUEST_CLOSED: 'This request is closed: please open a new one.',
+  SUPPORT_INVALID_REFERENCE: 'You can only ask about your own orders.',
   SHOP_RETURN_STATE: 'This is no longer possible for this return.',
   SHOP_RETURN_NOT_ALLOWED: 'These items cannot be returned.',
   SHOP_ACCOUNT_EXISTS: 'There is already an account with this email: please sign in.',
