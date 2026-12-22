@@ -20,17 +20,20 @@ import it.orbita.inventory.service.ReservationService;
 class OrderSettlementServiceImpl {
 
     private final ReservationService reservations;
+    private final SpecialOrderRequestServiceImpl specialOrders;
     private final ApplicationEventPublisher events;
     private final ShopMessageServiceImpl messages;
     private final Clock clock;
 
     OrderSettlementServiceImpl(
             ReservationService reservations,
+            SpecialOrderRequestServiceImpl specialOrders,
             ApplicationEventPublisher events,
             ShopMessageServiceImpl messages,
             Clock clock) {
         this.messages = messages;
         this.reservations = reservations;
+        this.specialOrders = specialOrders;
         this.events = events;
         this.clock = clock;
     }
@@ -50,6 +53,7 @@ class OrderSettlementServiceImpl {
             }
         }
         order.markPaid(now);
+        specialOrders.request(order);
         events.publishEvent(new OrderPaid(order.getTenantId(), order.getId(), order.getNumber()));
         if (order.getStatus() == OrderStatus.PAID) {
             messages.order(order, "order.paid");

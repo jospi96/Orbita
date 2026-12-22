@@ -92,7 +92,7 @@ class DocumentAmountServiceImpl {
         for (OrderLineResponse item : order.lines()) {
             String description = item.label() == null ? item.title() : item.title() + " - " + item.label();
             lines.add(new DocumentLine(
-                    limit(item.variantCode(), 35),
+                    item.variantCode().isBlank() ? null : limit(item.variantCode(), 35),
                     description,
                     item.quantity(),
                     net(item.unitPrice().multiply(exchange), item.vatRate(), UNIT_SCALE),

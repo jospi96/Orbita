@@ -163,7 +163,7 @@ class ShopReturnServiceImpl implements ShopReturnService {
         item.receive(request.restock() == null ? Map.of() : request.restock(), now);
         Map<UUID, Integer> quantities = new HashMap<>();
         item.getLines().stream()
-                .filter(line -> line.getRestockQuantity() > 0)
+                .filter(line -> line.getRestockQuantity() > 0 && line.getVariantId() != null)
                 .forEach(line -> quantities.merge(line.getVariantId(), line.getRestockQuantity(), Integer::sum));
         if (!quantities.isEmpty() && order.getReservationId() != null) {
             reservations.restock(

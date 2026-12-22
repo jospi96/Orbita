@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 import it.orbita.ecommerce.model.DeliveryMethod;
+import it.orbita.ecommerce.model.OrderChannel;
 import it.orbita.ecommerce.model.OrderStatus;
 
 public record OrderSummaryResponse(
@@ -22,4 +23,5 @@ public record OrderSummaryResponse(
         String paymentMethod,
         DeliveryMethod deliveryMethod,
         boolean invoiceRequested,
-        boolean paid) {}
+        boolean paid,
+        OrderChannel channel) {}

@@ -29,6 +29,7 @@ import org.jspecify.annotations.Nullable;
 
 import it.orbita.ecommerce.exception.EcommerceErrorCode;
 import it.orbita.ecommerce.model.DeliveryMethod;
+import it.orbita.ecommerce.model.OrderChannel;
 import it.orbita.ecommerce.model.OrderStatus;
 import it.orbita.shared.entity.TenantScopedEntity;
 import it.orbita.shared.exception.BusinessRuleException;
@@ -131,6 +132,14 @@ public class ShopOrder extends TenantScopedEntity {
     @Column(name = "reservation_id")
     private @Nullable UUID reservationId;
 
+    /** Da dove arriva la vendita: serve ai report. */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private OrderChannel channel = OrderChannel.SHOP;
+
+    @Column(name = "quote_id")
+    private @Nullable UUID quoteId;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "shop_order_line", joinColumns = @JoinColumn(name = "order_id"))
     @OrderColumn(name = "position")
@@ -226,7 +235,7 @@ public class ShopOrder extends TenantScopedEntity {
     // --- transizioni ---------------------------------------------------------------------------
 
     /** Collega la prenotazione della merce e fissa lo stato iniziale secondo il metodo di pagamento. */
-    public void awaitPayment(UUID reservationId, @Nullable Instant dueAt, Map<String, String> info) {
+    public void awaitPayment(@Nullable UUID reservationId, @Nullable Instant dueAt, Map<String, String> info) {
         this.reservationId = reservationId;
         this.paymentDueAt = dueAt;
         this.paymentInfo.clear();
@@ -335,6 +344,21 @@ public class ShopOrder extends TenantScopedEntity {
 
     public void addNote(String note, Instant now) {
         record(now, note);
+    }
+
+    /** Ordine nato dal link di un preventivo. */
+    public void comeFrom(UUID quoteId, String quoteNumber, Instant now) {
+        this.channel = OrderChannel.QUOTE;
+        this.quoteId = quoteId;
+        record(now, "Dal preventivo " + quoteNumber);
+    }
+
+    public OrderChannel getChannel() {
+        return channel;
+    }
+
+    public @Nullable UUID getQuoteId() {
+        return quoteId;
     }
 
     public void assignTo(UUID accountId) {

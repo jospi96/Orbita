@@ -33,7 +33,9 @@ export { NegozioOnlineScontiService } from './services/negozio-online-sconti.ser
 export { NegozioOnlineGestioneService } from './services/negozio-online-gestione.service';
 export { NegozioOnlineEvasioneEResiService } from './services/negozio-online-evasione-e-resi.service';
 export { NegozioOnlineOrdiniESpedizioniService } from './services/negozio-online-ordini-e-spedizioni.service';
+export { NegozioOnlinePreventiviService } from './services/negozio-online-preventivi.service';
 export { NegozioOnlineAccountService } from './services/negozio-online-account.service';
 export { NegozioOnlineService } from './services/negozio-online.service';
 export { NegozioDocumentiDellOrdineService } from './services/negozio-documenti-dell-ordine.service';
+export { VetrinaPubblicaPreventiviService } from './services/vetrina-pubblica-preventivi.service';
 export { UtentiDelSaloneService } from './services/utenti-del-salone.service';

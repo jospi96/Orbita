@@ -8,7 +8,12 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ReorderResponse, ReorderRow, WarehouseResponse } from '@core/api/generated/models';
+import {
+  ReorderResponse,
+  ReorderRow,
+  SpecialOrderResponse,
+  WarehouseResponse,
+} from '@core/api/generated/models';
 import {
   MagazzinoMagazziniService,
   MagazzinoOrdiniAiFornitoriService,
@@ -16,6 +21,7 @@ import {
 } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { formatMoney } from '@shared/util/format';
 
 interface Group {
   supplierId: string | null;
@@ -48,6 +54,63 @@ interface Group {
           }
         </select>
       </label>
+      @if (report()?.specialOrders?.length) {
+        <div class="card stack">
+          <div class="row between">
+            <h2>Articoli da ordinare per una vendita</h2>
+            <button class="btn btn--ghost" type="button" (click)="download(noSupplier)">
+              Scarica CSV
+            </button>
+          </div>
+          <p class="muted">
+            Non sono in magazzino: arrivano dalle righe libere dei preventivi già confermati.
+          </p>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Articolo</th>
+                <th>Ordine</th>
+                <th class="num">Costo previsto</th>
+                <th class="num">Pezzi</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of report()?.specialOrders; track s.id) {
+                <tr>
+                  <td>
+                    {{ s.description }}
+                    @if (s.code) {
+                      <div class="muted">{{ s.code }}</div>
+                    }
+                  </td>
+                  <td>{{ s.reference }}</td>
+                  <td class="num">{{ s.unitCost === null ? '—' : money(s.unitCost, 'EUR') }}</td>
+                  <td class="num">
+                    <strong>{{ s.quantity }}</strong>
+                  </td>
+                  <td class="actions">
+                    @if (s.status === 'OPEN') {
+                      <button class="btn btn--small" type="button" (click)="mark(s, 'ORDERED')">
+                        Segna ordinato
+                      </button>
+                    } @else {
+                      <span class="badge badge--success">Ordinato</span>
+                      <button
+                        class="btn btn--small btn--ghost"
+                        type="button"
+                        (click)="mark(s, 'OPEN')"
+                      >
+                        Annulla
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
       @for (g of groups(); track g.supplierId) {
         <div class="card stack">
           <div class="row between">
@@ -137,6 +200,12 @@ export class ReorderSection {
   protected readonly warehouses = signal<WarehouseResponse[]>([]);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly money = formatMoney;
+  protected readonly noSupplier: Group = {
+    supplierId: null,
+    supplierName: 'Senza fornitore',
+    rows: [],
+  };
   protected warehouseId = '';
 
   protected readonly groups = computed<Group[]>(() => {
@@ -176,6 +245,20 @@ export class ReorderSection {
         link.click();
         URL.revokeObjectURL(url);
       },
+      error: (e: unknown) => this.error.set(problemMessage(e)),
+    });
+  }
+
+  protected mark(item: SpecialOrderResponse, status: SpecialOrderResponse['status']): void {
+    this.api.reorderChangeSpecialOrder({ id: item.id, body: { status } }).subscribe({
+      next: (saved) =>
+        this.report.update(
+          (r) =>
+            r && {
+              ...r,
+              specialOrders: r.specialOrders.map((s) => (s.id === saved.id ? saved : s)),
+            },
+        ),
       error: (e: unknown) => this.error.set(problemMessage(e)),
     });
   }

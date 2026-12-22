@@ -59,6 +59,11 @@ export default [
         title: 'Il tuo ordine',
         loadComponent: () => import('./shop-order').then((m) => m.ShopOrderPage),
       },
+      {
+        path: 'quote/:token',
+        title: 'Il tuo preventivo',
+        loadComponent: () => import('./shop-quote').then((m) => m.ShopQuotePage),
+      },
     ],
   },
 ] satisfies Routes;

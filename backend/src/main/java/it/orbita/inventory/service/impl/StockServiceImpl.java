@@ -115,6 +115,13 @@ class StockServiceImpl implements StockService {
     }
 
     @Override
+    public Map<UUID, BigDecimal> averageCosts(Collection<UUID> variantIds) {
+        return items.findByVariantIdIn(variantIds).stream()
+                .filter(item -> item.getAverageCost() != null)
+                .collect(Collectors.toMap(InventoryItem::getVariantId, InventoryItem::getAverageCost));
+    }
+
+    @Override
     public InventorySummaryResponse summary() {
         BigDecimal value = BigDecimal.ZERO;
         List<InventoryItem> costed = items.findByAverageCostNotNull();

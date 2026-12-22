@@ -19,8 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.inventory.dao.InventoryItemRepository;
-import it.orbita.inventory.dao.PurchaseOrderLineRepository;
-import it.orbita.inventory.dao.PurchaseOrderRepository;
 import it.orbita.inventory.dao.StockLevelRepository;
 import it.orbita.inventory.dao.StockMovementRepository;
 import it.orbita.inventory.dao.SupplierItemRepository;
@@ -30,14 +28,13 @@ import it.orbita.inventory.dto.InventorySettingsResponse;
 import it.orbita.inventory.dto.ReorderResponse;
 import it.orbita.inventory.dto.ReorderRow;
 import it.orbita.inventory.entity.InventoryItem;
-import it.orbita.inventory.entity.PurchaseOrder;
-import it.orbita.inventory.entity.PurchaseOrderLine;
 import it.orbita.inventory.entity.Supplier;
 import it.orbita.inventory.entity.SupplierItem;
 import it.orbita.inventory.entity.Warehouse;
-import it.orbita.inventory.model.PurchaseOrderStatus;
+import it.orbita.inventory.model.SpecialOrderStatus;
 import it.orbita.inventory.service.InventorySettingsService;
 import it.orbita.inventory.service.ReorderService;
+import it.orbita.inventory.service.SpecialOrderService;
 import it.orbita.inventory.service.impl.StockLedgerServiceImpl.Snapshot;
 import it.orbita.product.dto.VariantSummary;
 import it.orbita.product.service.VariantLookupService;
@@ -62,11 +59,12 @@ class ReorderServiceImpl implements ReorderService {
     private final InventoryItemRepository items;
     private final SupplierItemRepository supplierItems;
     private final SupplierRepository suppliers;
-    private final PurchaseOrderRepository orders;
-    private final PurchaseOrderLineRepository orderLines;
+    private final IncomingGoodsServiceImpl incomingGoods;
     private final WarehouseRepository warehouses;
+    private final SpecialOrderService specialOrders;
     private final Clock clock;
 
+    @SuppressWarnings("java:S107") // il report mette insieme vendite, giacenze, fornitori e ordini
     ReorderServiceImpl(
             StockLedgerServiceImpl ledger,
             VariantLookupService variants,
@@ -76,9 +74,9 @@ class ReorderServiceImpl implements ReorderService {
             InventoryItemRepository items,
             SupplierItemRepository supplierItems,
             SupplierRepository suppliers,
-            PurchaseOrderRepository orders,
-            PurchaseOrderLineRepository orderLines,
+            IncomingGoodsServiceImpl incomingGoods,
             WarehouseRepository warehouses,
+            SpecialOrderService specialOrders,
             Clock clock) {
         this.ledger = ledger;
         this.variants = variants;
@@ -88,9 +86,9 @@ class ReorderServiceImpl implements ReorderService {
         this.items = items;
         this.supplierItems = supplierItems;
         this.suppliers = suppliers;
-        this.orders = orders;
-        this.orderLines = orderLines;
+        this.incomingGoods = incomingGoods;
         this.warehouses = warehouses;
+        this.specialOrders = specialOrders;
         this.clock = clock;
     }
 
@@ -113,7 +111,7 @@ class ReorderServiceImpl implements ReorderService {
         Map<UUID, SupplierItem> supplierOf = preferredSuppliers(candidates);
         Map<UUID, String> supplierNames =
                 suppliers.findAll().stream().collect(Collectors.toMap(Supplier::getId, Supplier::getName));
-        Map<UUID, Integer> incoming = incoming();
+        Map<UUID, Integer> incoming = incomingGoods.incoming();
         List<Warehouse> active =
                 warehouses.findAll().stream().filter(Warehouse::isActive).toList();
         return new ReorderResponse(
@@ -132,14 +130,16 @@ class ReorderServiceImpl implements ReorderService {
                         .sorted(Comparator.comparing(
                                         (ReorderRow r) -> r.supplierName() == null ? "\uFFFF" : r.supplierName())
                                 .thenComparing(ReorderRow::variantCode))
-                        .toList());
+                        .toList(),
+                specialOrders.list());
     }
 
     @Override
     public String csv(@Nullable UUID supplierId) {
         StringBuilder out = new StringBuilder(BOM)
                 .append("codice_fornitore;codice_variante;descrizione;quantita;prezzo_unitario\n");
-        for (ReorderRow r : report().rows()) {
+        ReorderResponse report = report();
+        for (ReorderRow r : report.rows()) {
             if (!Objects.equals(r.supplierId(), supplierId)) {
                 continue;
             }
@@ -152,14 +152,21 @@ class ReorderServiceImpl implements ReorderService {
                     .append(';')
                     .append(r.suggested())
                     .append(';')
-                    .append(
-                            r.purchasePrice() == null
-                                    ? ""
-                                    : r.purchasePrice()
-                                            .setScale(2, RoundingMode.HALF_UP)
-                                            .toPlainString()
-                                            .replace('.', ','))
+                    .append(price(r.purchasePrice()))
                     .append('\n');
+        }
+        if (supplierId == null) {
+            report.specialOrders().stream()
+                    .filter(item -> item.status() == SpecialOrderStatus.OPEN)
+                    .forEach(item -> out.append(';')
+                            .append(cell(item.code()))
+                            .append(';')
+                            .append(cell(item.description()))
+                            .append(';')
+                            .append(item.quantity())
+                            .append(';')
+                            .append(price(item.unitCost()))
+                            .append('\n'));
         }
         return out.toString();
     }
@@ -226,19 +233,10 @@ class ReorderServiceImpl implements ReorderService {
         return result;
     }
 
-    /** Pezzi ordinati ai fornitori e non ancora arrivati, per variante. */
-    private Map<UUID, Integer> incoming() {
-        List<UUID> open = orders
-                .findByStatusInOrderByCreatedAtDesc(List.of(PurchaseOrderStatus.SENT, PurchaseOrderStatus.PARTIAL))
-                .stream()
-                .map(PurchaseOrder::getId)
-                .toList();
-        if (open.isEmpty()) {
-            return Map.of();
-        }
-        return orderLines.findByOrderIdIn(open).stream()
-                .collect(Collectors.groupingBy(
-                        PurchaseOrderLine::getVariantId, Collectors.summingInt(PurchaseOrderLine::getMissing)));
+    private static String price(@Nullable BigDecimal price) {
+        return price == null
+                ? ""
+                : price.setScale(2, RoundingMode.HALF_UP).toPlainString().replace('.', ',');
     }
 
     private static String cell(@Nullable String value) {

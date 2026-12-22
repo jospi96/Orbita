@@ -44,7 +44,13 @@ public enum EcommerceErrorCode implements ErrorCode {
     INVALID_RETURN_URL(HttpStatus.UNPROCESSABLE_CONTENT),
     INVALID_VAT_RULE(HttpStatus.UNPROCESSABLE_CONTENT),
     INVALID_DISCOUNT_CODE(HttpStatus.UNPROCESSABLE_CONTENT),
-    INVALID_DISCOUNT(HttpStatus.UNPROCESSABLE_CONTENT);
+    INVALID_DISCOUNT(HttpStatus.UNPROCESSABLE_CONTENT),
+    /** Il preventivo non e' in uno stato che permette l'operazione. */
+    QUOTE_STATE(HttpStatus.CONFLICT),
+    /** L'azienda ha rimandato il preventivo mentre il cliente lo guardava. */
+    QUOTE_CHANGED(HttpStatus.CONFLICT),
+    QUOTE_EXPIRED(HttpStatus.GONE),
+    INVALID_QUOTE(HttpStatus.UNPROCESSABLE_CONTENT);
 
     private final HttpStatus status;
 

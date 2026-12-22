@@ -121,7 +121,7 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
       }
       <div class="card stack">
         <h2>Riepilogo</h2>
-        @for (line of o.lines; track line.variantId) {
+        @for (line of o.lines; track $index) {
           <div class="line">
             <span
               >{{ line.quantity }} × {{ line.title }}
@@ -166,7 +166,7 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
           <h2>Ritiro</h2>
           <p>{{ o.pickupPointName }}<br />{{ o.pickupPointAddress }}</p>
         } @else if (o.shippingAddress; as a) {
-          <h2>Spedizione ({{ o.shippingRateName }})</h2>
+          <h2>Spedizione{{ o.shippingRateName ? ' (' + o.shippingRateName + ')' : '' }}</h2>
           <p>
             {{ o.firstName }} {{ o.lastName }}<br />{{ a.line }}<br />{{ a.postalCode }}
             {{ a.city }} {{ a.province }} · {{ a.country }}

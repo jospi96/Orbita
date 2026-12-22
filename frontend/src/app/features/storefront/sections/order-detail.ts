@@ -48,10 +48,12 @@ import { Observable, switchMap } from 'rxjs';
         </p>
         <table class="table">
           <tbody>
-            @for (l of o.lines; track l.variantId) {
+            @for (l of o.lines; track $index) {
               <tr>
                 <td>{{ l.quantity }} × {{ l.title }} {{ l.label ? '(' + l.label + ')' : '' }}</td>
-                <td class="muted">{{ l.variantCode }} · IVA {{ l.vatRate }}%</td>
+                <td class="muted">
+                  {{ l.variantCode ? l.variantCode + ' · ' : '' }}IVA {{ l.vatRate }}%
+                </td>
                 <td>{{ money(l.lineTotal, o.currency) }}</td>
               </tr>
             }
@@ -67,7 +69,7 @@ import { Observable, switchMap } from 'rxjs';
                   o.deliveryMethod === 'PICKUP'
                     ? 'Ritiro: ' + o.pickupPointName
                     : o.deliveryMethod === 'SHIPPING'
-                      ? 'Spedizione: ' + o.shippingRateName
+                      ? 'Spedizione' + (o.shippingRateName ? ': ' + o.shippingRateName : '')
                       : 'Nessuna consegna'
                 }}
                 @if (o.shipments > 1) {

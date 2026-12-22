@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -145,6 +146,11 @@ class VariantLookupServiceImpl implements VariantLookupService {
                 label,
                 variant.getBarcode(),
                 variant.isActive(),
-                product.getStatus());
+                product.getStatus(),
+                variant.getPrice(),
+                Map.copyOf(variant.getFixedPrices()),
+                product.getVatRate(),
+                product.getBrandId(),
+                Set.copyOf(product.getCategoryIds()));
     }
 }

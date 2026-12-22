@@ -48,6 +48,23 @@ import { PickingListResponse } from '@core/api/generated/models';
       } @empty {
         <p>Nessuna merce da prelevare.</p>
       }
+      @if (list().offStock.length) {
+        <h3>Fuori catalogo, dai preventivi</h3>
+        <table class="table">
+          <tbody>
+            @for (l of list().offStock; track $index) {
+              <tr>
+                <td>
+                  <strong>{{ l.quantity }}</strong>
+                </td>
+                <td>{{ l.title }} {{ l.label ? '(' + l.label + ')' : '' }}</td>
+                <td>{{ l.variantCode }}</td>
+                <td>{{ l.orderNumber }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
     </div>
   `,
 })
