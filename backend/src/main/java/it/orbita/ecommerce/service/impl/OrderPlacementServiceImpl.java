@@ -177,13 +177,14 @@ class OrderPlacementServiceImpl {
     }
 
     /** Un ordine da pagare online si conferma al cliente solo quando il pagamento riesce. */
-    void announce(ShopOrder order, boolean confirmToCustomer) {
+    void announce(ShopOrder order, boolean confirmToCustomer, @Nullable UUID cartId) {
         events.publishEvent(new OrderPlaced(
                 TenantContext.require(),
                 order.getId(),
                 order.getNumber(),
                 order.getStatus(),
-                order.getPaymentMethod()));
+                order.getPaymentMethod(),
+                cartId));
         if (!confirmToCustomer) {
             return;
         }

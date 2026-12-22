@@ -186,6 +186,10 @@ public class ShopOrder extends TenantScopedEntity {
     @OrderColumn(name = "position")
     private List<OrderVat> vat = new ArrayList<>();
 
+    /** Quando si e' invitato il cliente a recensire: lo si fa una volta sola. */
+    @Column(name = "review_requested_at")
+    private @Nullable Instant reviewRequestedAt;
+
     protected ShopOrder() {}
 
     public ShopOrder(
@@ -532,6 +536,26 @@ public class ShopOrder extends TenantScopedEntity {
 
     public @Nullable Instant getDeliveredAt() {
         return deliveredAt;
+    }
+
+    public @Nullable Instant getReviewRequestedAt() {
+        return reviewRequestedAt;
+    }
+
+    public void reviewRequested(Instant now) {
+        this.reviewRequestedAt = now;
+    }
+
+    /**
+     * Vero quando il cliente ha gia' in mano la merce (o e' in viaggio): solo allora puo' recensirla.
+     * I prodotti virtuali si recensiscono appena pagati.
+     */
+    public boolean isReviewable() {
+        return switch (status) {
+            case SHIPPED, DELIVERED -> true;
+            case PAID, PROCESSING -> deliveryMethod == DeliveryMethod.NONE && paidAt != null;
+            default -> false;
+        };
     }
 
     public BigDecimal getRefundedTotal() {

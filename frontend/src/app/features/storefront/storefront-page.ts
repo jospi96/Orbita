@@ -8,6 +8,7 @@ import { OrderSettingsSection } from './sections/order-settings-section';
 import { PickupSection } from './sections/pickup-section';
 import { QuotesSection } from './sections/quotes-section';
 import { ReturnsSection } from './sections/returns-section';
+import { ReviewsSection } from './sections/reviews-section';
 import { ShippingSection } from './sections/shipping-section';
 import { StorefrontsSection } from './sections/storefronts-section';
 import { TestimonialsSection } from './sections/testimonials-section';
@@ -21,6 +22,7 @@ type Tab =
   | 'insegne'
   | 'menu'
   | 'opinioni'
+  | 'recensioni'
   | 'spedizioni'
   | 'ritiro';
 
@@ -36,6 +38,7 @@ type Tab =
     StorefrontsSection,
     MenuSection,
     TestimonialsSection,
+    ReviewsSection,
     ShippingSection,
     PickupSection,
     DiscountCodesSection,
@@ -90,6 +93,9 @@ type Tab =
         @case ('menu') {
           <app-menu-section />
         }
+        @case ('recensioni') {
+          <app-reviews-section />
+        }
         @case ('opinioni') {
           <app-testimonials-section />
         }
@@ -108,6 +114,7 @@ export class StorefrontPage {
     { id: 'regole', label: 'Stati, resi e avvisi' },
     { id: 'insegne', label: 'Insegne e footer' },
     { id: 'menu', label: 'Menu' },
+    { id: 'recensioni', label: 'Recensioni' },
     { id: 'opinioni', label: 'Dicono di noi' },
   ];
   protected readonly tab = signal<Tab>('ordini');

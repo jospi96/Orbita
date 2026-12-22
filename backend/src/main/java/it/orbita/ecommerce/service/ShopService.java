@@ -1,5 +1,8 @@
 package it.orbita.ecommerce.service;
 
+import java.util.List;
+import java.util.UUID;
+
 import org.jspecify.annotations.Nullable;
 
 import it.orbita.ecommerce.dto.ShopProduct;
@@ -21,4 +24,10 @@ public interface ShopService {
     ShopProductPage products(String domain, ShopQuery query);
 
     ShopProduct product(String domain, String code, @Nullable String language, @Nullable String currency);
+
+    /** Prodotti scelti dall'azienda (es. per una newsletter), nella valuta dell'insegna; i non pubblicati mancano. */
+    List<ShopProduct> selection(UUID storefrontId, List<UUID> productIds, @Nullable String language);
+
+    /** Primi prodotti in vendita che corrispondono al testo, per sceglierli dal gestionale. */
+    List<ShopProduct> find(UUID storefrontId, String text, int max);
 }

@@ -441,6 +441,146 @@
         "required" : [ "id", "name" ],
         "type" : "object"
       },
+      "CampaignRequest" : {
+        "properties" : {
+          "body" : {
+            "maxLength" : 10000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "language" : {
+            "maxLength" : 2,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "productIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "maxItems" : 12,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "storefrontId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "subject" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "body", "productIds", "storefrontId", "subject" ],
+        "type" : "object"
+      },
+      "CampaignResponse" : {
+        "properties" : {
+          "audience" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "delivered" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "failed" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "language" : {
+            "type" : [ "string", "null" ]
+          },
+          "productIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "recipients" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "scheduledAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "SCHEDULED", "SENDING", "SENT", "CANCELLED" ],
+            "type" : "string"
+          },
+          "storefrontId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "audience", "body", "createdAt", "delivered", "failed", "id", "language", "productIds", "recipients", "scheduledAt", "sentAt", "startedAt", "status", "storefrontId", "subject" ],
+        "type" : "object"
+      },
+      "CampaignScheduleRequest" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CampaignTestRequest" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ],
+        "type" : "object"
+      },
+      "CartContactRequest" : {
+        "properties" : {
+          "allowed" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "firstName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "CartCreateRequest" : {
         "properties" : {
           "currency" : {
@@ -479,6 +619,70 @@
           }
         },
         "required" : [ "currency", "language" ],
+        "type" : "object"
+      },
+      "CartReminderPageResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CartReminderResponse"
+            },
+            "type" : "array"
+          },
+          "lastMonth" : {
+            "$ref" : "#/components/schemas/Summary"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "lastMonth", "page", "size", "total" ],
+        "type" : "object"
+      },
+      "CartReminderResponse" : {
+        "properties" : {
+          "cartTotal" : {
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "orderId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "orderNumber" : {
+            "type" : [ "string", "null" ]
+          },
+          "orderTotal" : {
+            "type" : [ "number", "null" ]
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "step" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "cartTotal", "currency", "email", "id", "orderId", "orderNumber", "orderTotal", "sentAt", "step" ],
         "type" : "object"
       },
       "CatalogSettingsRequest" : {
@@ -693,6 +897,137 @@
         "required" : [ "anyCountry", "cart", "chargeSplitShipments", "countries", "expiresAt", "needsDelivery", "paymentMethods", "pickupPoints", "shipments" ],
         "type" : "object"
       },
+      "ContactPageResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ContactResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "subscribed" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "subscribed", "total" ],
+        "type" : "object"
+      },
+      "ContactPreferences" : {
+        "properties" : {
+          "cartReminders" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "newsletter" : {
+            "enum" : [ "NONE", "PENDING", "SUBSCRIBED", "UNSUBSCRIBED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "cartReminders", "email", "newsletter" ],
+        "type" : "object"
+      },
+      "ContactPreferencesRequest" : {
+        "properties" : {
+          "cartReminders" : {
+            "type" : "boolean"
+          },
+          "newsletter" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "ContactRequest" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "firstName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "language" : {
+            "maxLength" : 2,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "storefrontId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "storefrontId" ],
+        "type" : "object"
+      },
+      "ContactResponse" : {
+        "properties" : {
+          "cartRemindersStopped" : {
+            "type" : "boolean"
+          },
+          "confirmedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "newsletter" : {
+            "enum" : [ "NONE", "PENDING", "SUBSCRIBED", "UNSUBSCRIBED" ],
+            "type" : "string"
+          },
+          "requestedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "source" : {
+            "enum" : [ "FOOTER", "CHECKOUT", "MANUAL", "CART" ],
+            "type" : "string"
+          },
+          "storefrontId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "unsubscribedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "cartRemindersStopped", "confirmedAt", "createdAt", "email", "firstName", "id", "language", "newsletter", "requestedAt", "source", "storefrontId", "unsubscribedAt" ],
+        "type" : "object"
+      },
       "CreateLocationRequest" : {
         "properties" : {
           "address" : {
@@ -856,7 +1191,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1699,6 +2034,29 @@
         "required" : [ "orderNumber" ],
         "type" : "object"
       },
+      "Item" : {
+        "properties" : {
+          "imageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "productCode" : {
+            "type" : "string"
+          },
+          "rating" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "status" : {
+            "enum" : [ "PENDING", "PUBLISHED", "REJECTED" ],
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "imageUrl", "productCode", "rating", "status", "title" ],
+        "type" : "object"
+      },
       "LocationResponse" : {
         "properties" : {
           "address" : {
@@ -1781,6 +2139,47 @@
           }
         },
         "required" : [ "expiresOn", "id", "lotCode", "quantity", "title", "variantCode", "variantId", "warehouseId", "warehouseName" ],
+        "type" : "object"
+      },
+      "MailPreview" : {
+        "properties" : {
+          "html" : {
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "html", "subject" ],
+        "type" : "object"
+      },
+      "MarketingSettingsDto" : {
+        "properties" : {
+          "cartRecoveryEnabled" : {
+            "type" : "boolean"
+          },
+          "firstReminderHours" : {
+            "format" : "int32",
+            "maximum" : 72,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "newsletterEnabled" : {
+            "type" : "boolean"
+          },
+          "secondReminderCode" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "secondReminderHours" : {
+            "format" : "int32",
+            "maximum" : 240,
+            "minimum" : 2,
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "cartRecoveryEnabled", "firstReminderHours", "newsletterEnabled", "secondReminderCode", "secondReminderHours" ],
         "type" : "object"
       },
       "MediaResponse" : {
@@ -2028,6 +2427,46 @@
           }
         },
         "required" : [ "code", "price" ],
+        "type" : "object"
+      },
+      "NewsletterInfo" : {
+        "properties" : {
+          "cartReminders" : {
+            "type" : "boolean"
+          },
+          "newsletter" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "cartReminders", "newsletter" ],
+        "type" : "object"
+      },
+      "NewsletterSubscribeRequest" : {
+        "properties" : {
+          "consent" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "firstName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "fromCheckout" : {
+            "type" : "boolean"
+          },
+          "language" : {
+            "maxLength" : 2,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ],
         "type" : "object"
       },
       "OpeningHoursDto" : {
@@ -2535,6 +2974,27 @@
           }
         },
         "required" : [ "cancelledAt", "currency", "deliveredAt", "deliveryMethod", "discountCode", "discountTotal", "email", "firstName", "id", "lastName", "lines", "note", "number", "paidAt", "parcels", "paymentAction", "paymentDueAt", "paymentFee", "paymentInfo", "paymentMethod", "paymentMethodName", "phone", "pickupPointAddress", "pickupPointName", "placedAt", "readyAt", "refundedTotal", "shipments", "shippedAt", "shipping", "shippingRateName", "status", "statusName", "subtotal", "token", "total", "vatTotal" ],
+        "type" : "object"
+      },
+      "OrderReviewsResponse" : {
+        "properties" : {
+          "author" : {
+            "type" : "string"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Item"
+            },
+            "type" : "array"
+          },
+          "moderated" : {
+            "type" : "boolean"
+          },
+          "open" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "author", "items", "moderated", "open" ],
         "type" : "object"
       },
       "OrderSerialResponse" : {
@@ -4646,6 +5106,170 @@
         "required" : [ "label", "orderLine", "quantity", "title" ],
         "type" : "object"
       },
+      "ReviewPageResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pending" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "pending", "size", "total" ],
+        "type" : "object"
+      },
+      "ReviewResponse" : {
+        "properties" : {
+          "author" : {
+            "type" : "string"
+          },
+          "body" : {
+            "type" : [ "string", "null" ]
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "orderId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "orderNumber" : {
+            "type" : "string"
+          },
+          "productCode" : {
+            "type" : "string"
+          },
+          "productId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "productTitle" : {
+            "type" : "string"
+          },
+          "publishedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "rating" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reply" : {
+            "type" : [ "string", "null" ]
+          },
+          "showOnHome" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "PUBLISHED", "REJECTED" ],
+            "type" : "string"
+          },
+          "storefrontId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "author", "body", "email", "id", "language", "orderId", "orderNumber", "productCode", "productId", "productTitle", "publishedAt", "rating", "reply", "showOnHome", "status", "storefrontId", "submittedAt", "title" ],
+        "type" : "object"
+      },
+      "ReviewSettingsDto" : {
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "moderated" : {
+            "type" : "boolean"
+          },
+          "requestDays" : {
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1,
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "enabled", "moderated", "requestDays" ],
+        "type" : "object"
+      },
+      "ReviewSubmitRequest" : {
+        "properties" : {
+          "author" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "body" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "productCode" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "rating" : {
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "title" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "productCode" ],
+        "type" : "object"
+      },
+      "ReviewUpdateRequest" : {
+        "properties" : {
+          "reply" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "showOnHome" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "PUBLISHED", "REJECTED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "status" ],
+        "type" : "object"
+      },
       "SalesPoint" : {
         "properties" : {
           "label" : {
@@ -5448,6 +6072,13 @@
           "priceFrom" : {
             "$ref" : "#/components/schemas/ShopPrice"
           },
+          "rating" : {
+            "type" : [ "number", "null" ]
+          },
+          "reviewCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "slug" : {
             "type" : "string"
           },
@@ -5465,7 +6096,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "brand", "categoryIds", "code", "description", "id", "images", "priceFrom", "slug", "title", "type", "variants" ],
+        "required" : [ "brand", "categoryIds", "code", "description", "id", "images", "priceFrom", "rating", "reviewCount", "slug", "title", "type", "variants" ],
         "type" : "object"
       },
       "ShopProductPage" : {
@@ -5604,6 +6235,59 @@
         "required" : [ "companyNote", "currency", "customerNote", "decidedAt", "id", "lines", "number", "orderId", "orderNumber", "reason", "receivedAt", "refundedAt", "requestedAt", "status", "suggestedRefund" ],
         "type" : "object"
       },
+      "ShopReview" : {
+        "properties" : {
+          "author" : {
+            "type" : "string"
+          },
+          "body" : {
+            "type" : [ "string", "null" ]
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "publishedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "rating" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reply" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "author", "body", "language", "publishedAt", "rating", "reply", "title" ],
+        "type" : "object"
+      },
+      "ShopReviewPage" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShopReview"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
       "ShopStorefrontResponse" : {
         "properties" : {
           "accountsEnabled" : {
@@ -5654,6 +6338,9 @@
           "name" : {
             "type" : "string"
           },
+          "reviewsEnabled" : {
+            "type" : "boolean"
+          },
           "storefrontId" : {
             "format" : "uuid",
             "type" : "string"
@@ -5669,7 +6356,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "accountsEnabled", "basePath", "categories", "currencies", "currency", "footer", "googleClientId", "heroImageUrl", "language", "languages", "menu", "name", "storefrontId", "tenantId", "testimonials" ],
+        "required" : [ "accountsEnabled", "basePath", "categories", "currencies", "currency", "footer", "googleClientId", "heroImageUrl", "language", "languages", "menu", "name", "reviewsEnabled", "storefrontId", "tenantId", "testimonials" ],
         "type" : "object"
       },
       "ShopTestimonial" : {
@@ -6113,6 +6800,27 @@
           }
         },
         "required" : [ "active", "address", "basePath", "companyName", "currencies", "defaultCurrency", "defaultLanguage", "domains", "email", "footerText", "heroImageUrl", "id", "languages", "name", "phone", "vatId" ],
+        "type" : "object"
+      },
+      "Summary" : {
+        "properties" : {
+          "carts" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "orders" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "reminders" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "revenue" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "carts", "orders", "reminders", "revenue" ],
         "type" : "object"
       },
       "SupplierItemRequest" : {
@@ -12788,6 +13496,749 @@
         "tags" : [ "Sedi" ]
       }
     },
+    "/api/v1/marketing/campaigns" : {
+      "get" : {
+        "operationId" : "marketingCampaigns",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CampaignResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Newsletter dalla piu' recente, con l'esito degli invii",
+        "tags" : [ "Marketing" ]
+      },
+      "post" : {
+        "operationId" : "marketingCreateCampaign",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CampaignRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CampaignResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crea una bozza di newsletter",
+        "tags" : [ "Marketing" ]
+      }
+    },
+    "/api/v1/marketing/campaigns/preview" : {
+      "post" : {
+        "operationId" : "marketingPreviewCampaign",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CampaignRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MailPreview"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Anteprima dell'email, senza salvarla",
+        "tags" : [ "Marketing" ]
+      }
+    },
+    "/api/v1/marketing/campaigns/{id}" : {
+      "delete" : {
+        "operationId" : "marketingDeleteCampaign",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina una newsletter che non sta partendo",
+        "tags" : [ "Marketing" ]
+      },
+      "get" : {
+        "operationId" : "marketingCampaign",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CampaignResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Una newsletter",
+        "tags" : [ "Marketing" ]
+      },
+      "put" : {
+        "operationId" : "marketingUpdateCampaign",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CampaignRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CampaignResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica una bozza",
+        "tags" : [ "Marketing" ]
+      }
+    },
+    "/api/v1/marketing/campaigns/{id}/cancel" : {
+      "post" : {
+        "operationId" : "marketingCancelCampaign",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CampaignResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ferma l'invio: prima della partenza la newsletter torna una bozza",
+        "tags" : [ "Marketing" ]
+      }
+    },
+    "/api/v1/marketing/campaigns/{id}/schedule" : {
+      "post" : {
+        "operationId" : "marketingScheduleCampaign",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CampaignScheduleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CampaignResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Manda la newsletter subito o alla data scelta",
+        "tags" : [ "Marketing" ]
+      }
+    },
+    "/api/v1/marketing/campaigns/{id}/test" : {
+      "post" : {
+        "operationId" : "marketingTestCampaign",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CampaignTestRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Manda la newsletter di prova a un indirizzo",
+        "tags" : [ "Marketing" ]
+      }
+    },
+    "/api/v1/marketing/cart-reminders" : {
+      "get" : {
+        "operationId" : "marketingCartReminders",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CartReminderPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Promemoria dei carrelli mandati e ordini recuperati",
+        "tags" : [ "Marketing" ]
+      }
+    },
+    "/api/v1/marketing/contacts" : {
+      "get" : {
+        "operationId" : "marketingContacts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "newsletter",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "NONE", "PENDING", "SUBSCRIBED", "UNSUBSCRIBED" ],
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Contatti filtrabili per stato dell'iscrizione, email o nome",
+        "tags" : [ "Marketing" ]
+      },
+      "post" : {
+        "operationId" : "marketingAddContact",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ContactRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Invita una persona a iscriversi: riceve l'email di conferma",
+        "tags" : [ "Marketing" ]
+      }
+    },
+    "/api/v1/marketing/contacts/export" : {
+      "get" : {
+        "operationId" : "marketingExportContacts",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Iscritti confermati in CSV",
+        "tags" : [ "Marketing" ]
+      }
+    },
+    "/api/v1/marketing/contacts/{id}" : {
+      "delete" : {
+        "operationId" : "marketingDeleteContact",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina un contatto e i suoi promemoria",
+        "tags" : [ "Marketing" ]
+      }
+    },
+    "/api/v1/marketing/contacts/{id}/unsubscribe" : {
+      "post" : {
+        "operationId" : "marketingUnsubscribeContact",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Toglie una persona dalla newsletter",
+        "tags" : [ "Marketing" ]
+      }
+    },
+    "/api/v1/marketing/products" : {
+      "get" : {
+        "operationId" : "marketingProducts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "storefrontId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "default" : "",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ids",
+          "required" : false,
+          "schema" : {
+            "default" : [ ],
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ShopProduct"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Prodotti in vendita da mettere in una newsletter, per testo o per id",
+        "tags" : [ "Marketing" ]
+      }
+    },
+    "/api/v1/marketing/settings" : {
+      "get" : {
+        "operationId" : "marketingSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MarketingSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Impostazioni di newsletter e promemoria",
+        "tags" : [ "Marketing" ]
+      },
+      "put" : {
+        "operationId" : "marketingUpdateSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MarketingSettingsDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MarketingSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Attiva newsletter e promemoria e sceglie quando mandarli",
+        "tags" : [ "Marketing" ]
+      }
+    },
+    "/api/v1/marketing/storefronts" : {
+      "get" : {
+        "operationId" : "marketingStorefronts",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/StorefrontResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Insegne che possono mandare newsletter",
+        "tags" : [ "Marketing" ]
+      }
+    },
     "/api/v1/media/{id}" : {
       "get" : {
         "operationId" : "appearanceImage",
@@ -15244,6 +16695,202 @@
         "tags" : [ "Negozio online - Evasione e resi" ]
       }
     },
+    "/api/v1/shop-admin/reviews" : {
+      "get" : {
+        "operationId" : "reviewAdminList",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "PENDING", "PUBLISHED", "REJECTED" ],
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Recensioni dalla piu' recente, filtrabili per stato",
+        "tags" : [ "Negozio online - Recensioni" ]
+      }
+    },
+    "/api/v1/shop-admin/reviews/settings" : {
+      "get" : {
+        "operationId" : "reviewAdminSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Regole delle recensioni",
+        "tags" : [ "Negozio online - Recensioni" ]
+      },
+      "put" : {
+        "operationId" : "reviewAdminUpdateSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewSettingsDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Attiva le recensioni, la moderazione e gli inviti a recensire",
+        "tags" : [ "Negozio online - Recensioni" ]
+      }
+    },
+    "/api/v1/shop-admin/reviews/{id}" : {
+      "delete" : {
+        "operationId" : "reviewAdminDelete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina una recensione",
+        "tags" : [ "Negozio online - Recensioni" ]
+      },
+      "put" : {
+        "operationId" : "reviewAdminUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Pubblica, rifiuta o mette in home una recensione e risponde al cliente",
+        "tags" : [ "Negozio online - Recensioni" ]
+      }
+    },
     "/api/v1/shop-admin/shipping-zones" : {
       "get" : {
         "operationId" : "shopOrderAdminZones",
@@ -16633,6 +18280,45 @@
         "tags" : [ "Negozio online" ]
       }
     },
+    "/api/v1/shop/carts/{token}/contact" : {
+      "put" : {
+        "operationId" : "publicShopSetContact",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CartContactRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "L'ospite accetta o toglie il promemoria del carrello via email",
+        "tags" : [ "Negozio online" ]
+      }
+    },
     "/api/v1/shop/carts/{token}/lines/{variantId}" : {
       "delete" : {
         "operationId" : "publicShopRemoveLine",
@@ -16809,6 +18495,210 @@
         },
         "summary" : "Marchi e attributi con cui filtrare i prodotti",
         "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/newsletter" : {
+      "get" : {
+        "operationId" : "publicNewsletterInfo",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NewsletterInfo"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Se il negozio offre la newsletter e il promemoria del carrello",
+        "tags" : [ "Negozio online - Newsletter" ]
+      },
+      "post" : {
+        "operationId" : "publicNewsletterSubscribe",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewsletterSubscribeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Chiede l'iscrizione: arriva un'email con il link per confermare",
+        "tags" : [ "Negozio online - Newsletter" ]
+      }
+    },
+    "/api/v1/shop/newsletter/contacts/{token}" : {
+      "get" : {
+        "operationId" : "publicNewsletterPreferences",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactPreferences"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Preferenze di chi riceve le email",
+        "tags" : [ "Negozio online - Newsletter" ]
+      },
+      "put" : {
+        "operationId" : "publicNewsletterUpdatePreferences",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ContactPreferencesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactPreferences"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia le preferenze sulle email",
+        "tags" : [ "Negozio online - Newsletter" ]
+      }
+    },
+    "/api/v1/shop/newsletter/contacts/{token}/confirm" : {
+      "post" : {
+        "operationId" : "publicNewsletterConfirm",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactPreferences"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Conferma l'iscrizione dal link dell'email",
+        "tags" : [ "Negozio online - Newsletter" ]
+      }
+    },
+    "/api/v1/shop/newsletter/contacts/{token}/unsubscribe" : {
+      "post" : {
+        "operationId" : "publicNewsletterUnsubscribe",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Disiscrizione in un clic, chiamata dai programmi di posta (RFC 8058)",
+        "tags" : [ "Negozio online - Newsletter" ]
       }
     },
     "/api/v1/shop/orders/{token}" : {
@@ -17047,6 +18937,86 @@
         "tags" : [ "Negozio online" ]
       }
     },
+    "/api/v1/shop/orders/{token}/reviews" : {
+      "get" : {
+        "operationId" : "publicReviewOfOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderReviewsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Prodotti dell'ordine da recensire e recensioni gia' scritte",
+        "tags" : [ "Negozio online - Recensioni dei clienti" ]
+      },
+      "post" : {
+        "operationId" : "publicReviewSubmit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewSubmitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderReviewsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Recensisce un prodotto dell'ordine",
+        "tags" : [ "Negozio online - Recensioni dei clienti" ]
+      }
+    },
     "/api/v1/shop/payments/{method}/webhook" : {
       "post" : {
         "operationId" : "publicShopPaymentWebhook",
@@ -17253,6 +19223,60 @@
         },
         "summary" : "Scheda prodotto con varianti, prezzi e disponibilita'",
         "tags" : [ "Negozio online" ]
+      }
+    },
+    "/api/v1/shop/products/{code}/reviews" : {
+      "get" : {
+        "operationId" : "publicReviewOfProduct",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 10,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopReviewPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Recensioni pubblicate di un prodotto",
+        "tags" : [ "Negozio online - Recensioni dei clienti" ]
       }
     },
     "/api/v1/shop/quotes/{token}" : {

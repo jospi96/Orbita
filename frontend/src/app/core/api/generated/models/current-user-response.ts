@@ -29,6 +29,7 @@ export interface CurrentUserResponse {
     | 'INVOICES_MANAGE'
     | 'INVOICES_READ'
     | 'REPORTS_VIEW'
+    | 'MARKETING_MANAGE'
   >;
   roles: Array<'ADMIN' | 'MANAGER' | 'OPERATOR'>;
   superAdmin: boolean;

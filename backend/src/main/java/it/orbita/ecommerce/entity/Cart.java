@@ -60,6 +60,16 @@ public class Cart extends TenantScopedEntity {
     @Column(name = "account_id")
     private @Nullable UUID accountId;
 
+    /** Email lasciata dall'ospite al checkout, se ha accettato il promemoria del carrello. */
+    @Column(name = "contact_email", length = 254)
+    private @Nullable String contactEmail;
+
+    @Column(name = "contact_name", length = 100)
+    private @Nullable String contactName;
+
+    @Column(name = "reminders_allowed", nullable = false)
+    private boolean remindersAllowed;
+
     protected Cart() {}
 
     public Cart(UUID storefrontId, String token, String currency, String language, Instant now) {
@@ -88,6 +98,33 @@ public class Cart extends TenantScopedEntity {
 
     public Instant getExpiresAt() {
         return expiresAt;
+    }
+
+    /** Ultima modifica delle righe o delle preferenze: da qui si conta l'abbandono. */
+    public Instant getChangedAt() {
+        return expiresAt.minus(LIFETIME);
+    }
+
+    /** L'ospite accetta il promemoria del carrello a questa email. */
+    public void allowReminders(String email, @Nullable String name) {
+        this.contactEmail = email;
+        this.contactName = name;
+        this.remindersAllowed = true;
+    }
+
+    /** L'ospite ci ripensa: la sua email non si tiene. */
+    public void forgetContact() {
+        this.contactEmail = null;
+        this.contactName = null;
+        this.remindersAllowed = false;
+    }
+
+    public @Nullable String getContactEmail() {
+        return contactEmail;
+    }
+
+    public @Nullable String getContactName() {
+        return contactName;
     }
 
     public boolean isExpired(Instant now) {
@@ -144,6 +181,7 @@ public class Cart extends TenantScopedEntity {
     public void empty(Instant now) {
         lines.clear();
         reservationId = null;
+        forgetContact();
         touch(now);
     }
 

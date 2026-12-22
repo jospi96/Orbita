@@ -6,6 +6,7 @@ import { ThemeService } from '@core/theme/theme.service';
 import { Alert } from '@shared/ui/alert/alert';
 import { Icon } from '@shared/ui/icon/icon';
 import { ShopAccountState } from './shop-account.state';
+import { ShopNewsletter } from './shop-newsletter';
 import { ShopState } from './shop.state';
 
 /**
@@ -14,7 +15,7 @@ import { ShopState } from './shop.state';
  */
 @Component({
   selector: 'app-shop-layout',
-  imports: [RouterOutlet, RouterLink, FormsModule, Alert, Icon],
+  imports: [RouterOutlet, RouterLink, FormsModule, Alert, Icon, ShopNewsletter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="shop">
@@ -132,6 +133,7 @@ import { ShopState } from './shop.state';
                 <div>{{ footer.phone }}</div>
               }
             </div>
+            <app-shop-newsletter />
             @if (footer.text) {
               <p class="note">{{ footer.text }}</p>
             }

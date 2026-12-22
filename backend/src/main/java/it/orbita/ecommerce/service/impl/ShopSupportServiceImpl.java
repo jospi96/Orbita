@@ -1,6 +1,7 @@
 package it.orbita.ecommerce.service.impl;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -13,11 +14,14 @@ import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
+import it.orbita.ecommerce.dao.ProductReviewRepository;
+import it.orbita.ecommerce.dao.ShopSettingsRepository;
 import it.orbita.ecommerce.dao.StorefrontDomainRepository;
 import it.orbita.ecommerce.dao.StorefrontRepository;
 import it.orbita.ecommerce.dto.ShopPrice;
 import it.orbita.ecommerce.dto.ShopProduct;
 import it.orbita.ecommerce.dto.ShopVariant;
+import it.orbita.ecommerce.entity.ShopSettings;
 import it.orbita.ecommerce.entity.Storefront;
 import it.orbita.ecommerce.entity.StorefrontDomain;
 import it.orbita.ecommerce.model.AvailabilityStatus;
@@ -39,16 +43,22 @@ class ShopSupportServiceImpl {
     private final StorefrontDomainRepository domains;
     private final ExchangeRateService rates;
     private final StockService stock;
+    private final ProductReviewRepository reviews;
+    private final ShopSettingsRepository settings;
 
     ShopSupportServiceImpl(
             StorefrontRepository storefronts,
             StorefrontDomainRepository domains,
             ExchangeRateService rates,
-            StockService stock) {
+            StockService stock,
+            ProductReviewRepository reviews,
+            ShopSettingsRepository settings) {
         this.storefronts = storefronts;
         this.domains = domains;
         this.rates = rates;
         this.stock = stock;
+        this.reviews = reviews;
+        this.settings = settings;
     }
 
     /** L'insegna attiva del dominio; se il dominio non e' collegato ma l'azienda ha una sola insegna attiva, quella. */
@@ -119,12 +129,38 @@ class ShopSupportServiceImpl {
                 .flatMap(product -> product.variants().stream())
                 .map(PublicVariant::id)
                 .toList());
+        Map<UUID, Rating> ratings =
+                ratings(products.stream().map(PublicProduct::id).toList());
         return products.stream()
-                .map(product -> toShop(product, currency, availability))
+                .map(product ->
+                        toShop(product, currency, availability, ratings.getOrDefault(product.id(), Rating.NONE)))
                 .toList();
     }
 
-    ShopProduct toShop(PublicProduct product, String currency, Map<UUID, AvailabilityStatus> availability) {
+    private record Rating(@Nullable BigDecimal average, long count) {
+
+        static final Rating NONE = new Rating(null, 0);
+    }
+
+    /** Voti dei prodotti; nessuno se l'azienda ha disattivato le recensioni. */
+    private Map<UUID, Rating> ratings(List<UUID> productIds) {
+        boolean enabled = settings.findFirstByOrderByCreatedAtAsc()
+                .map(ShopSettings::isReviewsEnabled)
+                .orElse(true);
+        if (productIds.isEmpty() || !enabled) {
+            return Map.of();
+        }
+        return reviews.ratings(productIds).stream()
+                .collect(Collectors.toMap(
+                        row -> (UUID) row[0],
+                        row -> new Rating(
+                                BigDecimal.valueOf(((Number) row[1]).doubleValue())
+                                        .setScale(1, RoundingMode.HALF_UP),
+                                ((Number) row[2]).longValue())));
+    }
+
+    private ShopProduct toShop(
+            PublicProduct product, String currency, Map<UUID, AvailabilityStatus> availability, Rating rating) {
         List<ShopVariant> variants = product.variants().stream()
                 .map(variant -> new ShopVariant(
                         variant.id(),
@@ -148,7 +184,9 @@ class ShopSupportServiceImpl {
                 product.categoryIds(),
                 product.images(),
                 from,
-                variants);
+                variants,
+                rating.average(),
+                rating.count());
     }
 
     static <T, K> Map<K, T> indexBy(Collection<T> items, Function<T, K> key) {

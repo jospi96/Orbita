@@ -30,6 +30,9 @@ public final class ApiPaths {
     /** Statistiche, report ed esportazioni. */
     public static final String REPORTS = API_V1 + "/reports";
 
+    /** Newsletter, iscritti e carrelli abbandonati. */
+    public static final String MARKETING = API_V1 + "/marketing";
+
     /** Registro attivita' dell'azienda corrente. */
     public static final String ACTIVITY = API_V1 + "/activity";
 

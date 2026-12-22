@@ -3,16 +3,21 @@ package it.orbita.ecommerce.service.impl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.ecommerce.dao.MenuItemRepository;
+import it.orbita.ecommerce.dao.ProductReviewRepository;
 import it.orbita.ecommerce.dao.ShopSettingsRepository;
+import it.orbita.ecommerce.dao.StorefrontRepository;
 import it.orbita.ecommerce.dao.TestimonialRepository;
 import it.orbita.ecommerce.dto.ShopFooter;
 import it.orbita.ecommerce.dto.ShopMenuNode;
@@ -26,6 +31,7 @@ import it.orbita.ecommerce.entity.ShopSettings;
 import it.orbita.ecommerce.entity.Storefront;
 import it.orbita.ecommerce.entity.Testimonial;
 import it.orbita.ecommerce.model.MenuItemType;
+import it.orbita.ecommerce.model.ReviewStatus;
 import it.orbita.ecommerce.service.ShopService;
 import it.orbita.product.dto.PublicCategory;
 import it.orbita.product.dto.PublicFilters;
@@ -45,18 +51,24 @@ class ShopServiceImpl implements ShopService {
     private final MenuItemRepository menuItems;
     private final TestimonialRepository testimonials;
     private final ShopSettingsRepository settings;
+    private final ProductReviewRepository reviews;
+    private final StorefrontRepository storefronts;
 
     ShopServiceImpl(
             ShopSupportServiceImpl support,
             PublicCatalogService catalog,
             MenuItemRepository menuItems,
             TestimonialRepository testimonials,
-            ShopSettingsRepository settings) {
+            ShopSettingsRepository settings,
+            ProductReviewRepository reviews,
+            StorefrontRepository storefronts) {
         this.support = support;
         this.catalog = catalog;
         this.menuItems = menuItems;
         this.testimonials = testimonials;
         this.settings = settings;
+        this.reviews = reviews;
+        this.storefronts = storefronts;
     }
 
     @Override
@@ -84,12 +96,31 @@ class ShopServiceImpl implements ShopService {
                         storefront.getFooterText()),
                 menu(storefront, lang, categories),
                 categories,
-                testimonials.findByStorefrontIdAndActiveTrueOrderByPositionAscCreatedAtAsc(storefront.getId()).stream()
-                        .filter(t -> t.getLanguage() == null || t.getLanguage().equals(lang))
-                        .map(ShopServiceImpl::toShop)
-                        .toList(),
+                opinions(storefront, lang, rules.isReviewsEnabled()),
                 rules.isAccountsEnabled(),
-                rules.isAccountsEnabled() ? rules.getGoogleClientId() : null);
+                rules.isAccountsEnabled() ? rules.getGoogleClientId() : null,
+                rules.isReviewsEnabled());
+    }
+
+    /** "Dicono di noi": le opinioni scritte dall'azienda e le recensioni che ha scelto per la home. */
+    private List<ShopTestimonial> opinions(Storefront storefront, String language, boolean withReviews) {
+        Stream<ShopTestimonial> written =
+                testimonials.findByStorefrontIdAndActiveTrueOrderByPositionAscCreatedAtAsc(storefront.getId()).stream()
+                        .filter(t -> t.getLanguage() == null || t.getLanguage().equals(language))
+                        .map(ShopServiceImpl::toShop);
+        Stream<ShopTestimonial> chosen = withReviews
+                ? reviews
+                        .findByStorefrontIdAndStatusAndShowOnHomeTrueOrderByPublishedAtDesc(
+                                storefront.getId(), ReviewStatus.PUBLISHED)
+                        .stream()
+                        .filter(review -> review.getLanguage().equals(language))
+                        .map(review -> new ShopTestimonial(
+                                review.getAuthor(),
+                                review.getProductTitle(),
+                                Objects.requireNonNullElse(review.getBody(), ""),
+                                review.getRating()))
+                : Stream.empty();
+        return Stream.concat(written, chosen).toList();
     }
 
     @Override
@@ -125,6 +156,36 @@ class ShopServiceImpl implements ShopService {
                 catalog.findByCode(code, lang).orElseThrow(() -> new ResourceNotFoundException("Prodotto", code));
         return support.toShop(List.of(product), ShopSupportServiceImpl.currency(storefront, currency))
                 .getFirst();
+    }
+
+    @Override
+    public List<ShopProduct> selection(UUID storefrontId, List<UUID> productIds, @Nullable String language) {
+        Storefront storefront = byId(storefrontId);
+        String lang = ShopSupportServiceImpl.language(storefront, language);
+        return support.toShop(catalog.findAll(productIds, lang), storefront.getDefaultCurrency());
+    }
+
+    @Override
+    public List<ShopProduct> find(UUID storefrontId, String text, int max) {
+        Storefront storefront = byId(storefrontId);
+        PublicSearch search = new PublicSearch(
+                text,
+                null,
+                null,
+                Set.of(),
+                null,
+                null,
+                PublicSearch.PublicSort.TITLE,
+                storefront.getDefaultLanguage(),
+                0,
+                max);
+        return support.toShop(catalog.search(search).items(), storefront.getDefaultCurrency());
+    }
+
+    private Storefront byId(UUID storefrontId) {
+        return storefronts
+                .findById(storefrontId)
+                .orElseThrow(() -> new ResourceNotFoundException("Insegna", storefrontId));
     }
 
     private List<ShopMenuNode> menu(Storefront storefront, String language, List<PublicCategory> categories) {

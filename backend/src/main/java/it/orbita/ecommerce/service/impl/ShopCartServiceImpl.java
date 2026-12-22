@@ -2,10 +2,12 @@ package it.orbita.ecommerce.service.impl;
 
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.ecommerce.dao.CartRepository;
+import it.orbita.ecommerce.dto.CartContactRequest;
 import it.orbita.ecommerce.dto.CartCreateRequest;
 import it.orbita.ecommerce.dto.CartPreferencesRequest;
 import it.orbita.ecommerce.dto.ShopCart;
@@ -36,6 +39,8 @@ import it.orbita.product.dto.PublicVariant;
 import it.orbita.product.service.PublicCatalogService;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
+import it.orbita.shared.security.AttemptLimiter;
+import it.orbita.shared.util.Strings;
 
 /** Carrello salvato sul server: l'ospite lo ritrova con il token, senza account. */
 @Service
@@ -43,6 +48,7 @@ import it.orbita.shared.exception.ResourceNotFoundException;
 class ShopCartServiceImpl implements ShopCartService {
 
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final int MAX_CONTACTS_PER_HOUR = 30;
 
     private final CartRepository carts;
     private final ShopSupportServiceImpl support;
@@ -50,6 +56,7 @@ class ShopCartServiceImpl implements ShopCartService {
     private final StockService stock;
     private final ReservationService reservations;
     private final Clock clock;
+    private final AttemptLimiter contactAttempts;
 
     ShopCartServiceImpl(
             CartRepository carts,
@@ -64,6 +71,7 @@ class ShopCartServiceImpl implements ShopCartService {
         this.catalog = catalog;
         this.stock = stock;
         this.clock = clock;
+        this.contactAttempts = new AttemptLimiter(Duration.ofHours(1), clock);
     }
 
     @Override
@@ -116,6 +124,24 @@ class ShopCartServiceImpl implements ShopCartService {
                 ShopSupportServiceImpl.language(storefront, request.language()),
                 Instant.now(clock));
         return view(cart);
+    }
+
+    /** Un limite per indirizzo evita che il promemoria serva a scrivere a sconosciuti. */
+    @Override
+    @Transactional
+    public void setContact(String domain, String token, CartContactRequest request, String clientIp) {
+        Cart cart = find(domain, token);
+        String email = Strings.trimToNull(request.email());
+        if (!request.allowed() || email == null) {
+            cart.forgetContact();
+            return;
+        }
+        if (contactAttempts.waitFor(clientIp, MAX_CONTACTS_PER_HOUR).isPositive()) {
+            throw new BusinessRuleException(
+                    EcommerceErrorCode.ACCOUNT_TOO_MANY_ATTEMPTS, "Troppe richieste: riprova piu' tardi");
+        }
+        contactAttempts.record(clientIp);
+        cart.allowReminders(email.toLowerCase(Locale.ROOT), Strings.trimToNull(request.firstName()));
     }
 
     @Override
@@ -180,7 +206,7 @@ class ShopCartServiceImpl implements ShopCartService {
     }
 
     /** Righe con i prezzi di oggi; gli articoli non piu' in vendita non compaiono (restano da togliere). */
-    private ShopCart view(Cart cart) {
+    ShopCart view(Cart cart) {
         List<ShopCartLine> lines = new ArrayList<>();
         Map<UUID, AvailabilityStatus> availability =
                 support.availability(cart.getLines().keySet());

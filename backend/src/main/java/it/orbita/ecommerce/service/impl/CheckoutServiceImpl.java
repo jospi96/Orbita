@@ -222,7 +222,7 @@ class CheckoutServiceImpl implements CheckoutService {
         Map<String, String> action =
                 placement.startPayment(order, result.payment(), reservation.id(), storefront, returnUrl, now);
         cart.empty(now);
-        placement.announce(order, action.isEmpty());
+        placement.announce(order, action.isEmpty(), cart.getId());
         return views.toResponse(order, action);
     }
 

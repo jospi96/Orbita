@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 import { ShopProduct } from '@core/api/generated/models';
 import { Icon } from '@shared/ui/icon/icon';
+import { Stars } from '@shared/ui/stars/stars';
 import { ShopState } from './shop.state';
 
 /** Scheda di un prodotto negli elenchi: foto (o immagine generica), titolo e "da" prezzo. */
 @Component({
   selector: 'app-shop-card',
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, Stars],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="card-link" [routerLink]="[shop.base, 'p', product().code, product().slug]">
@@ -23,6 +24,12 @@ import { ShopState } from './shop.state';
           <span class="brand">{{ product().brand }}</span>
         }
         <span class="title">{{ product().title }}</span>
+        @if (product().rating; as rating) {
+          <span class="rating"
+            ><app-stars [rating]="rating" />
+            <span class="muted">({{ product().reviewCount }})</span></span
+          >
+        }
         <span class="price">
           @if (product().variants.length > 1) {
             da
@@ -73,6 +80,9 @@ import { ShopState } from './shop.state';
     }
     .brand {
       color: var(--color-muted);
+      font-size: 0.85rem;
+    }
+    .rating {
       font-size: 0.85rem;
     }
     .price {

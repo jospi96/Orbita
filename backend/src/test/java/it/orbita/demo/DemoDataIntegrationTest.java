@@ -11,6 +11,7 @@ import it.orbita.ecommerce.dto.DiscountCodeDto;
 import it.orbita.ecommerce.dto.ShopQuery;
 import it.orbita.ecommerce.service.DiscountAdminService;
 import it.orbita.ecommerce.service.QuoteService;
+import it.orbita.ecommerce.service.ReviewService;
 import it.orbita.ecommerce.service.ShippingAdminService;
 import it.orbita.ecommerce.service.ShopService;
 import it.orbita.extension.service.ExtensionService;
@@ -19,6 +20,9 @@ import it.orbita.inventory.service.ReorderService;
 import it.orbita.inventory.service.StockService;
 import it.orbita.inventory.service.SupplierService;
 import it.orbita.inventory.service.WarehouseService;
+import it.orbita.marketing.service.CampaignService;
+import it.orbita.marketing.service.CartReminderService;
+import it.orbita.marketing.service.MarketingContactService;
 import it.orbita.product.dto.PublicSearch.PublicSort;
 import it.orbita.report.dto.DashboardResponse;
 import it.orbita.report.dto.ReportQuery;
@@ -70,6 +74,18 @@ class DemoDataIntegrationTest {
     @Autowired
     QuoteService quotes;
 
+    @Autowired
+    ReviewService reviews;
+
+    @Autowired
+    MarketingContactService marketingContacts;
+
+    @Autowired
+    CampaignService campaigns;
+
+    @Autowired
+    CartReminderService cartReminders;
+
     @Test
     void theDemoShopIsReadyForCheckout() {
         UUID shopId = tenants.findAll().stream()
@@ -113,7 +129,8 @@ class DemoDataIntegrationTest {
             var storefront = shop.storefront("localhost", "it", null);
             assertThat(storefront.menu()).hasSize(3);
             assertThat(storefront.footer().vatId()).isEqualTo("IT01234567890");
-            assertThat(storefront.testimonials()).hasSize(2);
+            // Due scritte dall'azienda e tre recensioni scelte per la home.
+            assertThat(storefront.testimonials()).hasSize(5);
             assertThat(shop.products(
                                     "localhost",
                                     new ShopQuery(
@@ -147,6 +164,22 @@ class DemoDataIntegrationTest {
             assertThat(month.current().margin()).isPositive();
             assertThat(month.countries()).hasSizeGreaterThan(1);
             assertThat(quotes.search(null, null, 0, 10).total()).isEqualTo(2);
+        });
+    }
+
+    @Test
+    void theDemoShopHasReviewsSubscribersAndARememberedCart() {
+        UUID shopId = tenants.findAll().stream()
+                .filter(tenant -> tenant.name().equals("Negozio Demo"))
+                .map(TenantResponse::id)
+                .findFirst()
+                .orElseThrow();
+        TenantContext.runAs(shopId, () -> {
+            assertThat(reviews.search(null, 0, 10).total()).isEqualTo(6);
+            assertThat(reviews.search(null, 0, 10).pending()).isEqualTo(1);
+            assertThat(marketingContacts.search(null, null, 0, 10).subscribed()).isEqualTo(4);
+            assertThat(campaigns.list()).hasSize(1);
+            assertThat(cartReminders.search(0, 10).total()).isEqualTo(1);
         });
     }
 }

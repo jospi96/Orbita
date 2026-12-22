@@ -80,6 +80,18 @@ public interface ShopOrderRepository extends JpaRepository<ShopOrder, UUID> {
     /** Ordini non annullati di un cliente (per email) che hanno usato il codice. */
     long countByDiscountCodeAndCustomerEmailAndStatusNot(String discountCode, String email, OrderStatus status);
 
+    /** Ordini consegnati (o spediti) nel periodo a cui non si e' ancora chiesta una recensione. */
+    @Query("""
+            select o.id from ShopOrder o
+            where o.reviewRequestedAt is null
+              and o.status in (it.orbita.ecommerce.model.OrderStatus.SHIPPED,
+                               it.orbita.ecommerce.model.OrderStatus.DELIVERED)
+              and coalesce(o.deliveredAt, o.shippedAt) >= :from
+              and coalesce(o.deliveredAt, o.shippedAt) <= :to
+            order by o.placedAt
+            """)
+    List<UUID> toReview(@Param("from") Instant from, @Param("to") Instant to, Limit limit);
+
     /** Ordini in attesa di pagamento oltre la scadenza: righe [tenant, ordine]. Senza filtro sul tenant. */
     @Query("""
             select o.tenantId, o.id from ShopOrder o

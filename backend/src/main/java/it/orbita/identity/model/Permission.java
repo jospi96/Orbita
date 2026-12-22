@@ -34,7 +34,9 @@ public enum Permission {
     /** Consultazione ed esportazione di fatture e corrispettivi. */
     INVOICES_READ(ModuleCode.ECOMMERCE),
     /** Statistiche, report di vendita e margini, esportazioni e invii programmati. */
-    REPORTS_VIEW(ModuleCode.ECOMMERCE);
+    REPORTS_VIEW(ModuleCode.ECOMMERCE),
+    /** Newsletter, iscritti e promemoria dei carrelli abbandonati. */
+    MARKETING_MANAGE(ModuleCode.MARKETING);
 
     /** Moduli che rendono disponibile il permesso; vuoto = sempre disponibile. */
     private final Set<ModuleCode> modules;

@@ -84,6 +84,12 @@ export class ProfessionaleLayout {
             allowed: session.can('INVENTORY_MANAGE'),
           },
           {
+            path: '/ecommerce/marketing',
+            label: 'Marketing',
+            icon: 'megaphone',
+            allowed: session.can('MARKETING_MANAGE'),
+          },
+          {
             path: '/ecommerce/report',
             label: 'Report',
             icon: 'chart',

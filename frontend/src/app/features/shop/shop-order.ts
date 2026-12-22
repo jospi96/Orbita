@@ -27,6 +27,7 @@ import {
   loadStripe,
 } from './online-payment';
 import { ShopDocuments } from './shop-documents';
+import { ShopOrderReviews } from './shop-order-reviews';
 import { ShopReturns } from './shop-returns';
 import { ShopState } from './shop.state';
 
@@ -41,7 +42,7 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
 /** Ordine dell'ospite, raggiunto con il link segreto: stato, istruzioni di pagamento e riepilogo. */
 @Component({
   selector: 'app-shop-order',
-  imports: [RouterLink, Alert, ShopDocuments, ShopReturns],
+  imports: [RouterLink, Alert, ShopDocuments, ShopOrderReviews, ShopReturns],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (error(); as message) {
@@ -180,6 +181,7 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
         <app-shop-documents [token]="o.token" />
       }
       @if (o.status === 'SHIPPED' || o.status === 'DELIVERED' || o.status === 'REFUNDED') {
+        <app-shop-order-reviews [token]="token()" />
         <app-shop-returns [token]="o.token" />
       }
       <p class="muted">Conserva questo link per seguire il tuo ordine.</p>

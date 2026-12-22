@@ -15,13 +15,11 @@ import java.util.Set;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import it.orbita.customer.model.ContactChannel;
 import it.orbita.ecommerce.dao.ShopSettingsRepository;
-import it.orbita.ecommerce.dao.StorefrontDomainRepository;
 import it.orbita.ecommerce.dao.StorefrontRepository;
 import it.orbita.ecommerce.entity.OrderCustomer;
 import it.orbita.ecommerce.entity.Quote;
@@ -30,6 +28,7 @@ import it.orbita.ecommerce.entity.ShopOrder;
 import it.orbita.ecommerce.entity.ShopSettings;
 import it.orbita.ecommerce.entity.Storefront;
 import it.orbita.ecommerce.event.ShopMessageRequested;
+import it.orbita.ecommerce.service.ShopLinkService;
 import it.orbita.shared.tenancy.TenantContext;
 
 /**
@@ -43,22 +42,19 @@ class ShopMessageServiceImpl {
     private static final int MAX_BODY = 4000;
 
     private final StorefrontRepository storefronts;
-    private final StorefrontDomainRepository domains;
+    private final ShopLinkService links;
     private final ShopSettingsRepository settings;
     private final ApplicationEventPublisher events;
-    private final String baseUrl;
 
     ShopMessageServiceImpl(
             StorefrontRepository storefronts,
-            StorefrontDomainRepository domains,
+            ShopLinkService links,
             ShopSettingsRepository settings,
-            ApplicationEventPublisher events,
-            @Value("${orbita.shop.base-url:}") String baseUrl) {
+            ApplicationEventPublisher events) {
         this.storefronts = storefronts;
-        this.domains = domains;
+        this.links = links;
         this.settings = settings;
         this.events = events;
-        this.baseUrl = baseUrl.replaceAll("/+$", "");
     }
 
     /**
@@ -78,7 +74,7 @@ class ShopMessageServiceImpl {
         paragraphs.add(texts.getString(key + ".body").formatted(order.getNumber()));
         paragraphs.addAll(
                 Arrays.stream(details).filter(detail -> !detail.isBlank()).toList());
-        link(order.getStorefrontId(), "/order/" + order.getToken())
+        links.page(order.getStorefrontId(), "/order/" + order.getToken())
                 .ifPresent(url -> paragraphs.add(texts.getString("order.link").formatted(url)));
         OrderCustomer customer = order.getCustomer();
         publish(
@@ -157,7 +153,7 @@ class ShopMessageServiceImpl {
 
     /** Link del preventivo; vuoto se l'insegna non ha un dominio. */
     Optional<String> quoteUrl(Quote quote) {
-        return link(quote.getStorefrontId(), "/quote/" + quote.getToken());
+        return links.page(quote.getStorefrontId(), "/quote/" + quote.getToken());
     }
 
     private static Set<ContactChannel> channels(ShopSettings current) {
@@ -181,7 +177,7 @@ class ShopMessageServiceImpl {
      * @return falso se l'azienda non ha un dominio a cui mandare il cliente
      */
     boolean account(ShopAccount account, Storefront storefront, String key, String path) {
-        Optional<String> url = link(storefront.getId(), path);
+        Optional<String> url = links.page(storefront.getId(), path);
         if (url.isEmpty()) {
             return false;
         }
@@ -238,14 +234,6 @@ class ShopMessageServiceImpl {
                 channels,
                 subject,
                 body.length() > MAX_BODY ? body.substring(0, MAX_BODY) : body));
-    }
-
-    private Optional<String> link(UUID storefrontId, String path) {
-        return domains.findByStorefrontIdOrderByDomainAsc(storefrontId).stream()
-                .findFirst()
-                .map(domain -> "https://" + domain.getDomain())
-                .or(() -> baseUrl.isBlank() ? Optional.empty() : Optional.of(baseUrl))
-                .map(root -> root + "/shop" + path);
     }
 
     private static ResourceBundle texts(String language) {

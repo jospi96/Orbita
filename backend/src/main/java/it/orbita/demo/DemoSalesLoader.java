@@ -144,7 +144,7 @@ class DemoSalesLoader implements ApplicationRunner {
         }
     }
 
-    private static OrderSettingsDto withMessages(OrderSettingsDto settings, boolean email) {
+    static OrderSettingsDto withMessages(OrderSettingsDto settings, boolean email) {
         return new OrderSettingsDto(
                 settings.returnsEnabled(),
                 settings.returnDays(),
