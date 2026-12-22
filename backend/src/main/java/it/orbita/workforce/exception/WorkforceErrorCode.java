@@ -24,7 +24,9 @@ public enum WorkforceErrorCode implements ErrorCode {
     EQUIPMENT_REQUEST_STATE(HttpStatus.CONFLICT),
     EQUIPMENT_RETURNED(HttpStatus.CONFLICT),
     LICENSE_FULL(HttpStatus.CONFLICT),
-    LICENSE_WITHOUT_RENEWAL(HttpStatus.CONFLICT);
+    LICENSE_WITHOUT_RENEWAL(HttpStatus.CONFLICT),
+    INVALID_EXPENSE(HttpStatus.UNPROCESSABLE_CONTENT),
+    EXPENSE_STATE(HttpStatus.CONFLICT);
 
     private final HttpStatus status;
 

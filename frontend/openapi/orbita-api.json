@@ -2237,7 +2237,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -3326,6 +3326,225 @@
           }
         },
         "required" : [ "currency", "rate", "rateDate", "source" ],
+        "type" : "object"
+      },
+      "ExpenseItemRequest" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "description" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "MEALS", "LODGING", "TRANSPORT", "TAXI", "CAR", "PARKING", "OTHER" ],
+            "type" : "string"
+          },
+          "km" : {
+            "minimum" : 0.1,
+            "type" : "number"
+          },
+          "rebillable" : {
+            "type" : "boolean"
+          },
+          "traceable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "day", "description", "kind" ],
+        "type" : "object"
+      },
+      "ExpenseItemResponse" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "MEALS", "LODGING", "TRANSPORT", "TAXI", "CAR", "PARKING", "OTHER" ],
+            "type" : "string"
+          },
+          "km" : {
+            "type" : [ "number", "null" ]
+          },
+          "rebillable" : {
+            "type" : "boolean"
+          },
+          "receiptName" : {
+            "type" : [ "string", "null" ]
+          },
+          "traceable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "amount", "day", "description", "id", "kind", "km", "rebillable", "receiptName", "traceable" ],
+        "type" : "object"
+      },
+      "ExpenseReportRequest" : {
+        "properties" : {
+          "allowanceDays" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "area" : {
+            "enum" : [ "NONE", "SAME_TOWN", "ITALY", "ABROAD" ],
+            "type" : "string"
+          },
+          "destination" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExpenseItemRequest"
+            },
+            "maxItems" : 200,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "targetId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "title" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "allowanceDays", "area", "endsOn", "items", "startsOn", "title" ],
+        "type" : "object"
+      },
+      "ExpenseReportResponse" : {
+        "properties" : {
+          "allowance" : {
+            "type" : "number"
+          },
+          "allowanceDays" : {
+            "type" : "number"
+          },
+          "area" : {
+            "enum" : [ "NONE", "SAME_TOWN", "ITALY", "ABROAD" ],
+            "type" : "string"
+          },
+          "decidedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "destination" : {
+            "type" : [ "string", "null" ]
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExpenseItemResponse"
+            },
+            "type" : "array"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "rebillable" : {
+            "type" : "number"
+          },
+          "reimbursedOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "SUBMITTED", "APPROVED", "REJECTED", "REIMBURSED" ],
+            "type" : "string"
+          },
+          "targetId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "targetLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "taxable" : {
+            "type" : "number"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "allowance", "allowanceDays", "area", "decidedBy", "destination", "employeeName", "endsOn", "id", "items", "reason", "rebillable", "reimbursedOn", "startsOn", "status", "targetId", "targetLabel", "taxable", "title", "total" ],
+        "type" : "object"
+      },
+      "ExpenseSettingsDto" : {
+        "properties" : {
+          "allowanceAbroad" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "allowanceItaly" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "exemptAbroad" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "exemptItaly" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "mileageRate" : {
+            "minimum" : 0.01,
+            "type" : [ "number", "null" ]
+          },
+          "receiptsRequired" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "allowanceAbroad", "allowanceItaly", "exemptAbroad", "exemptItaly", "mileageRate", "receiptsRequired" ],
         "type" : "object"
       },
       "ExtensionResponse" : {
@@ -4690,6 +4909,27 @@
           }
         },
         "required" : [ "equipment", "requests" ],
+        "type" : "object"
+      },
+      "MyExpenses" : {
+        "properties" : {
+          "reports" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExpenseReportResponse"
+            },
+            "type" : "array"
+          },
+          "settings" : {
+            "$ref" : "#/components/schemas/ExpenseSettingsDto"
+          },
+          "targets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WorkTarget"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "reports", "settings", "targets" ],
         "type" : "object"
       },
       "NewEquipmentRequest" : {
@@ -6628,7 +6868,7 @@
         "properties" : {
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -6664,7 +6904,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "minItems" : 1,
@@ -6696,7 +6936,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -8049,6 +8289,25 @@
         "required" : [ "amount" ],
         "type" : "object"
       },
+      "ReimburseRequest" : {
+        "properties" : {
+          "ids" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "maxItems" : 200,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "paidOn" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "ids", "paidOn" ],
+        "type" : "object"
+      },
       "RejectAppointmentRequest" : {
         "properties" : {
           "reason" : {
@@ -8530,7 +8789,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
+              "enum" : [ "LOCATIONS_CONFIGURE", "CATALOG_CONFIGURE", "STAFF_MANAGE", "USERS_MANAGE", "BOOKING_RULES_CONFIGURE", "AGENDA_VIEW_ALL", "AGENDA_EDIT_ALL", "AGENDA_EDIT_OWN", "BOOKING_REJECT", "BOOKING_FORCE", "ABSENCES_MANAGE", "ABSENCES_REQUEST", "CUSTOMERS_MANAGE", "CUSTOMERS_READ", "SUPPORT_MANAGE", "PRODUCTS_MANAGE", "EXTENSIONS_MANAGE", "INVENTORY_MANAGE", "STOREFRONT_MANAGE", "INVOICES_MANAGE", "INVOICES_READ", "REPORTS_VIEW", "MARKETING_MANAGE", "INTEGRATIONS_MANAGE", "ORDERS_MANAGE", "QUOTES_MANAGE", "DISCOUNTS_MANAGE", "PERSONNEL_MANAGE", "SALARIES_MANAGE", "ABSENCES_OWN", "TEAM_APPROVE", "EQUIPMENT_OWN", "EQUIPMENT_MANAGE", "EQUIPMENT_AUTHORIZE", "EXPENSES_OWN", "EXPENSES_MANAGE", "CONSULTING_MANAGE", "CONSULTING_LEAD", "CONSULTING_BILLING", "TIMESHEET_OWN" ],
               "type" : "string"
             },
             "type" : "array",
@@ -11780,6 +12039,19 @@
           }
         },
         "required" : [ "dayOfWeek", "endsAt", "id", "locationId", "operatorId", "startsAt" ],
+        "type" : "object"
+      },
+      "WorkTarget" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "label" ],
         "type" : "object"
       }
     },
@@ -29664,6 +29936,182 @@
         "tags" : [ "Personale - Dotazioni" ]
       }
     },
+    "/api/v1/workforce/expenses" : {
+      "get" : {
+        "operationId" : "expensePayable",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExpenseReportResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Note spese da rimborsare e rimborsate nell'ultimo anno",
+        "tags" : [ "Personale - Note spese" ]
+      }
+    },
+    "/api/v1/workforce/expenses/reimburse" : {
+      "post" : {
+        "operationId" : "expenseReimburse",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReimburseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Segna delle note spese come rimborsate",
+        "tags" : [ "Personale - Note spese" ]
+      }
+    },
+    "/api/v1/workforce/expenses/settings" : {
+      "get" : {
+        "operationId" : "expenseSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Regole di trasferte e note spese",
+        "tags" : [ "Personale - Note spese" ]
+      },
+      "put" : {
+        "operationId" : "expenseUpdateSettings",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExpenseSettingsDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseSettingsDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia le regole di trasferte e note spese",
+        "tags" : [ "Personale - Note spese" ]
+      }
+    },
+    "/api/v1/workforce/expenses/{id}/items/{itemId}/receipt" : {
+      "get" : {
+        "operationId" : "expenseReceipt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ricevuta di una spesa",
+        "tags" : [ "Personale - Note spese" ]
+      }
+    },
     "/api/v1/workforce/leave-accounts" : {
       "get" : {
         "operationId" : "leaveAccountAccounts",
@@ -30020,6 +30468,282 @@
         "tags" : [ "Personale - Le mie dotazioni" ]
       }
     },
+    "/api/v1/workforce/my-expenses" : {
+      "get" : {
+        "operationId" : "myExpenseMine",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyExpenses"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Le proprie note spese, con i lavori e le regole per scriverne una",
+        "tags" : [ "Personale - Le mie note spese" ]
+      },
+      "post" : {
+        "operationId" : "myExpenseCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExpenseReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseReportResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Scrive una nota spese",
+        "tags" : [ "Personale - Le mie note spese" ]
+      }
+    },
+    "/api/v1/workforce/my-expenses/{id}" : {
+      "delete" : {
+        "operationId" : "myExpenseDelete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina una nota spese non ancora mandata",
+        "tags" : [ "Personale - Le mie note spese" ]
+      },
+      "put" : {
+        "operationId" : "myExpenseUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExpenseReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica una nota spese non ancora mandata",
+        "tags" : [ "Personale - Le mie note spese" ]
+      }
+    },
+    "/api/v1/workforce/my-expenses/{id}/items/{itemId}/receipt" : {
+      "post" : {
+        "operationId" : "myExpenseAttach",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Carica la ricevuta di una spesa (PDF, JPEG o PNG)",
+        "tags" : [ "Personale - Le mie note spese" ]
+      }
+    },
+    "/api/v1/workforce/my-expenses/{id}/submit" : {
+      "post" : {
+        "operationId" : "myExpenseSubmit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Manda la nota spese al responsabile",
+        "tags" : [ "Personale - Le mie note spese" ]
+      }
+    },
+    "/api/v1/workforce/my-expenses/{id}/withdraw" : {
+      "post" : {
+        "operationId" : "myExpenseWithdraw",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Riprende una nota spese non ancora approvata",
+        "tags" : [ "Personale - Le mie note spese" ]
+      }
+    },
     "/api/v1/workforce/pay/alerts" : {
       "get" : {
         "operationId" : "payAlerts",
@@ -30358,6 +31082,85 @@
         },
         "summary" : "Approva o rifiuta una richiesta",
         "tags" : [ "Personale - Approvazione delle dotazioni" ]
+      }
+    },
+    "/api/v1/workforce/team-expenses" : {
+      "get" : {
+        "operationId" : "expenseToDecide",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExpenseReportResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Note spese in attesa di risposta",
+        "tags" : [ "Personale - Note spese" ]
+      }
+    },
+    "/api/v1/workforce/team-expenses/{id}/decision" : {
+      "post" : {
+        "operationId" : "expenseDecide",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecisionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Approva una nota spese o la rimanda indietro",
+        "tags" : [ "Personale - Note spese" ]
       }
     }
   },

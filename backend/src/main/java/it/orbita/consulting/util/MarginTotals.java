@@ -14,6 +14,7 @@ public final class MarginTotals {
     private BigDecimal internalHours = BigDecimal.ZERO;
     private BigDecimal revenue = BigDecimal.ZERO;
     private BigDecimal cost = BigDecimal.ZERO;
+    private BigDecimal expenses = BigDecimal.ZERO;
     private boolean costKnown = true;
 
     public void earn(BigDecimal amount) {
@@ -34,11 +35,19 @@ public final class MarginTotals {
         }
     }
 
+    /** Spese approvate: pesano tutte sul costo, e quelle riaddebitate anche sui ricavi. */
+    public void spend(BigDecimal amount, BigDecimal rebillable) {
+        expenses = expenses.add(amount);
+        revenue = revenue.add(rebillable);
+        cost = cost.add(amount);
+    }
+
     public void add(MarginTotals other) {
         billableHours = billableHours.add(other.billableHours);
         internalHours = internalHours.add(other.internalHours);
         revenue = revenue.add(other.revenue);
         cost = cost.add(other.cost);
+        expenses = expenses.add(other.expenses);
         costKnown &= other.costKnown;
     }
 
@@ -48,6 +57,11 @@ public final class MarginTotals {
 
     public BigDecimal internalHours() {
         return internalHours;
+    }
+
+    /** Spese comprese nel costo. */
+    public BigDecimal expenses() {
+        return money(expenses);
     }
 
     public BigDecimal revenue() {

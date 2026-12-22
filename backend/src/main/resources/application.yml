@@ -25,8 +25,8 @@ spring:
         size: 4
   servlet:
     multipart:
-      max-file-size: 3MB
-      max-request-size: 3MB
+      max-file-size: 6MB
+      max-request-size: 6MB
   jpa:
     open-in-view: false
     hibernate:

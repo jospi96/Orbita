@@ -65,6 +65,10 @@ public enum Permission {
     EQUIPMENT_MANAGE(ModuleCode.PERSONNEL),
     /** Secondo via libera alle richieste sopra il limite di spesa, e il limite stesso. */
     EQUIPMENT_AUTHORIZE(ModuleCode.PERSONNEL),
+    /** Area personale: le proprie trasferte e note spese. */
+    EXPENSES_OWN(ModuleCode.PERSONNEL),
+    /** Rimborso delle note spese approvate e regole su indennita' e chilometri. */
+    EXPENSES_MANAGE(ModuleCode.PERSONNEL),
     /** Consulenza: aziende clienti, offerte, commesse e tariffe. Non mostra gli stipendi. */
     CONSULTING_MANAGE(ModuleCode.CONSULTING),
     /** Come sopra, ma solo offerte e commesse del proprio gruppo e senza le impostazioni. */

@@ -36,11 +36,13 @@ import it.orbita.shared.tenancy.TenantContext;
 import it.orbita.tenant.service.TenantService;
 import it.orbita.workforce.dto.EmployeeSummary;
 import it.orbita.workforce.dto.EquipmentCatalogRequest;
+import it.orbita.workforce.dto.ExpenseSettingsDto;
 import it.orbita.workforce.dto.HandoverRequest;
 import it.orbita.workforce.dto.SoftwareLicenseRequest;
 import it.orbita.workforce.service.EmployeeService;
 import it.orbita.workforce.service.EquipmentService;
 import it.orbita.workforce.service.EquipmentSetupService;
+import it.orbita.workforce.service.ExpenseService;
 
 /** Con il profilo "demo" da' alla societa' di consulenza un magazzino, delle licenze e qualche dotazione. */
 @Component
@@ -58,6 +60,7 @@ class DemoEquipmentLoader implements ApplicationRunner {
     private final LoanService loans;
     private final EquipmentSetupService setup;
     private final EquipmentService equipment;
+    private final ExpenseService expenses;
     private final Clock clock;
 
     DemoEquipmentLoader(
@@ -71,6 +74,7 @@ class DemoEquipmentLoader implements ApplicationRunner {
             LoanService loans,
             EquipmentSetupService setup,
             EquipmentService equipment,
+            ExpenseService expenses,
             Clock clock) {
         this.tenants = tenants;
         this.users = users;
@@ -82,6 +86,7 @@ class DemoEquipmentLoader implements ApplicationRunner {
         this.loans = loans;
         this.setup = setup;
         this.equipment = equipment;
+        this.expenses = expenses;
         this.clock = clock;
     }
 
@@ -93,6 +98,16 @@ class DemoEquipmentLoader implements ApplicationRunner {
     }
 
     private void populateOnce() {
+        ExpenseSettingsDto rules = expenses.settings();
+        if (rules.mileageRate() == null) {
+            expenses.updateSettings(new ExpenseSettingsDto(
+                    new BigDecimal("0.45"),
+                    new BigDecimal("30"),
+                    new BigDecimal("50"),
+                    rules.exemptItaly(),
+                    rules.exemptAbroad(),
+                    rules.receiptsRequired()));
+        }
         if (!setup.licenses().isEmpty() || !warehouses.list().isEmpty()) {
             return;
         }

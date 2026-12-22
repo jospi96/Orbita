@@ -5,7 +5,6 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +13,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
@@ -37,6 +37,7 @@ import it.orbita.consulting.dto.InvoicingResponse;
 import it.orbita.consulting.entity.ClientCompany;
 import it.orbita.consulting.entity.ClientInvoice;
 import it.orbita.consulting.entity.ConsultingSettings;
+import it.orbita.consulting.entity.InvoicedExpense;
 import it.orbita.consulting.entity.InvoicedWork;
 import it.orbita.consulting.entity.Project;
 import it.orbita.consulting.entity.ProjectLine;
@@ -59,6 +60,7 @@ class InvoicingServiceImpl implements InvoicingService {
 
     private static final String ACTIVITY = "CONSULTING_INVOICE_CHANGED";
     private final BillableWorkServiceImpl billable;
+    private final ProjectExpenseServiceImpl expenses;
     private final HoursConfirmationServiceImpl confirmations;
     private final ClientInvoiceRepository invoices;
     private final ProjectRepository projects;
@@ -71,6 +73,7 @@ class InvoicingServiceImpl implements InvoicingService {
 
     InvoicingServiceImpl(
             BillableWorkServiceImpl billable,
+            ProjectExpenseServiceImpl expenses,
             HoursConfirmationServiceImpl confirmations,
             ClientInvoiceRepository invoices,
             ProjectRepository projects,
@@ -81,6 +84,7 @@ class InvoicingServiceImpl implements InvoicingService {
             ServiceInvoiceService billing,
             ActivityLog activities) {
         this.billable = billable;
+        this.expenses = expenses;
         this.confirmations = confirmations;
         this.invoices = invoices;
         this.projects = projects;
@@ -103,13 +107,18 @@ class InvoicingServiceImpl implements InvoicingService {
         Map<UUID, List<BillableWorkServiceImpl.Work>> works =
                 billable.upTo(until, all, current.getHoursPerDay()).stream()
                         .collect(Collectors.groupingBy(work -> work.project().getClientId()));
+        Map<UUID, List<ProjectExpenseServiceImpl.Rebill>> rebills = expenses.toRebill(until, all).stream()
+                .collect(Collectors.groupingBy(rebill -> rebill.project().getClientId()));
         Map<UUID, BigDecimal> waiting = waitingByClient(all, billable.waitingHours(until));
         Map<UUID, String> people = consultants.names();
         List<InvoiceProposal> proposals = clients.findAllWithContacts().stream()
-                .filter(client -> works.containsKey(client.getId()) || waiting.containsKey(client.getId()))
+                .filter(client -> works.containsKey(client.getId())
+                        || rebills.containsKey(client.getId())
+                        || waiting.containsKey(client.getId()))
                 .map(client -> proposal(
                         client,
                         works.getOrDefault(client.getId(), List.of()),
+                        rebills.getOrDefault(client.getId(), List.of()),
                         waiting.getOrDefault(client.getId(), BigDecimal.ZERO),
                         current,
                         people))
@@ -133,6 +142,7 @@ class InvoicingServiceImpl implements InvoicingService {
     private InvoiceProposal proposal(
             ClientCompany client,
             List<BillableWorkServiceImpl.Work> works,
+            List<ProjectExpenseServiceImpl.Rebill> rebills,
             BigDecimal waitingHours,
             ConsultingSettings current,
             Map<UUID, String> people) {
@@ -145,8 +155,9 @@ class InvoicingServiceImpl implements InvoicingService {
                 OfferPdf.payment(client.getPaymentDays(), client.isEndOfMonth()),
                 PaymentTerms.dueOn(billing.today(), client.getPaymentDays(), client.isEndOfMonth()),
                 waitingHours,
-                works.stream()
-                        .map(work -> toLine(work, hold(work, states), people))
+                Stream.concat(
+                                works.stream().map(work -> toLine(work, hold(work, states), people)),
+                                rebills.stream().map(rebill -> toLine(rebill, people)))
                         .toList(),
                 states.values().stream()
                         .map(HoursConfirmationServiceImpl.State::response)
@@ -201,6 +212,25 @@ class InvoicingServiceImpl implements InvoicingService {
                 hold);
     }
 
+    private static InvoiceProposalLine toLine(ProjectExpenseServiceImpl.Rebill rebill, Map<UUID, String> people) {
+        BigDecimal amount = rebill.expense().rebillable();
+        return new InvoiceProposalLine(
+                rebill.key(),
+                rebill.project().getId(),
+                HoursConfirmationServiceImpl.name(rebill.project()),
+                rebill.project().getPurchaseOrder(),
+                rebill.description(),
+                people.get(rebill.expense().employeeId()),
+                rebill.month(),
+                WorkUnit.FIXED,
+                BigDecimal.ONE,
+                amount,
+                amount,
+                null,
+                true,
+                null);
+    }
+
     @Override
     @Transactional
     public ClientInvoiceResponse issue(ClientInvoiceRequest request) {
@@ -214,6 +244,7 @@ class InvoicingServiceImpl implements InvoicingService {
         lockHours(own, until);
         ConsultingSettings current = settings.current();
         List<BillableWorkServiceImpl.Work> chosen = chosen(request, own, until, current);
+        List<ProjectExpenseServiceImpl.Rebill> rebills = chosenExpenses(request, own, until);
         List<String> missing = missing(client);
         if (!missing.isEmpty()) {
             throw invalid("Completa i dati di " + client.getName() + ": " + String.join(", ", missing));
@@ -226,7 +257,10 @@ class InvoicingServiceImpl implements InvoicingService {
                 request.subject().trim(),
                 dueOn,
                 new ServiceInvoiceRequest.Vat(vat.getRate(), vat.getNature(), vat.getNote()),
-                chosen.stream().map(work -> invoiceLine(work, people)).toList()));
+                Stream.concat(
+                                chosen.stream().map(work -> invoiceLine(work, people)),
+                                rebills.stream().map(rebill -> invoiceLine(rebill, people)))
+                        .toList()));
         ClientInvoice invoice = invoices.save(new ClientInvoice(
                 client.getId(),
                 until,
@@ -239,6 +273,12 @@ class InvoicingServiceImpl implements InvoicingService {
                                 work.month(),
                                 work.quantity(),
                                 work.line().getRate()))
+                        .toList(),
+                rebills.stream()
+                        .map(rebill -> new InvoicedExpense(
+                                rebill.expense().reportId(),
+                                rebill.project().getId(),
+                                rebill.expense().rebillable()))
                         .toList()));
         activities.record(ACTIVITY, "Fattura " + invoice.getNumber() + " emessa a " + client.getName());
         return toResponse(invoice, client.getName(), statusOf(List.of(invoice)));
@@ -255,20 +295,41 @@ class InvoicingServiceImpl implements InvoicingService {
 
     private List<BillableWorkServiceImpl.Work> chosen(
             ClientInvoiceRequest request, List<Project> own, LocalDate until, ConsultingSettings current) {
-        Set<String> keys = new HashSet<>(request.lines());
+        Set<String> keys = request.lines().stream()
+                .filter(key -> !ProjectExpenseServiceImpl.isKey(key))
+                .collect(Collectors.toSet());
         List<BillableWorkServiceImpl.Work> chosen = billable.upTo(until, own, current.getHoursPerDay()).stream()
                 .filter(work -> keys.contains(work.key()))
                 .toList();
-        if (chosen.size() != keys.size()) {
-            throw new InvalidStateException(
-                    ConsultingErrorCode.PROPOSAL_CHANGED,
-                    "La proposta e' cambiata: ricarica la pagina e ricontrolla le righe");
-        }
+        requireSame(keys, chosen);
         Map<ProjectMonth, HoursConfirmationServiceImpl.State> states = confirmationStates(chosen);
         if (chosen.stream().anyMatch(work -> hold(work, states) != null)) {
             throw invalid("Ci sono ore che il cliente non ha ancora confermato");
         }
         return chosen;
+    }
+
+    private List<ProjectExpenseServiceImpl.Rebill> chosenExpenses(
+            ClientInvoiceRequest request, List<Project> own, LocalDate until) {
+        Set<String> keys = request.lines().stream()
+                .filter(ProjectExpenseServiceImpl::isKey)
+                .collect(Collectors.toSet());
+        if (keys.isEmpty()) {
+            return List.of();
+        }
+        List<ProjectExpenseServiceImpl.Rebill> chosen = expenses.toRebill(until, own).stream()
+                .filter(rebill -> keys.contains(rebill.key()))
+                .toList();
+        requireSame(keys, chosen);
+        return chosen;
+    }
+
+    private static void requireSame(Set<String> keys, List<?> found) {
+        if (found.size() != keys.size()) {
+            throw new InvalidStateException(
+                    ConsultingErrorCode.PROPOSAL_CHANGED,
+                    "La proposta e' cambiata: ricarica la pagina e ricontrolla le righe");
+        }
     }
 
     private static ServiceInvoiceRequest.Party party(ClientCompany c) {
@@ -302,6 +363,21 @@ class InvoicingServiceImpl implements InvoicingService {
                 unit(work.line().getUnit(), work.quantity()),
                 work.line().getRate(),
                 work.project().getPurchaseOrder());
+    }
+
+    private static ServiceInvoiceRequest.Line invoiceLine(
+            ProjectExpenseServiceImpl.Rebill rebill, Map<UUID, String> people) {
+        String description = String.join(
+                ", ",
+                HoursConfirmationServiceImpl.name(rebill.project()),
+                rebill.description(),
+                people.get(rebill.expense().employeeId()));
+        return new ServiceInvoiceRequest.Line(
+                description,
+                BigDecimal.ONE,
+                unit(WorkUnit.FIXED, BigDecimal.ONE),
+                rebill.expense().rebillable(),
+                rebill.project().getPurchaseOrder());
     }
 
     private static String unit(WorkUnit unit, BigDecimal quantity) {

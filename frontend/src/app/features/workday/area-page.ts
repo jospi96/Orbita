@@ -1,15 +1,16 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { AuthSession } from '@core/auth/auth-session';
 import { MyEquipment } from './sections/my-equipment';
+import { MyExpenses } from './sections/my-expenses';
 import { MyHours } from './sections/my-hours';
 import { MyLeave } from './sections/my-leave';
 
-type Tab = 'ore' | 'assenze' | 'dotazioni';
+type Tab = 'ore' | 'assenze' | 'spese' | 'dotazioni';
 
-/** Area personale di chi lavora per l'azienda: le proprie ore, le ferie, i permessi e le dotazioni. */
+/** Area personale di chi lavora per l'azienda: le proprie ore, le ferie, le note spese e le dotazioni. */
 @Component({
   selector: 'app-area-page',
-  imports: [MyHours, MyLeave, MyEquipment],
+  imports: [MyHours, MyLeave, MyExpenses, MyEquipment],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page page--wide">
@@ -37,6 +38,9 @@ type Tab = 'ore' | 'assenze' | 'dotazioni';
         @case ('assenze') {
           <app-my-leave />
         }
+        @case ('spese') {
+          <app-my-expenses />
+        }
         @case ('dotazioni') {
           <app-my-equipment />
         }
@@ -52,6 +56,7 @@ export class AreaPage {
     ...(this.session.can('ABSENCES_OWN')
       ? [{ id: 'assenze', label: 'Ferie e permessi' } as const]
       : []),
+    ...(this.session.can('EXPENSES_OWN') ? [{ id: 'spese', label: 'Note spese' } as const] : []),
     ...(this.session.can('EQUIPMENT_OWN')
       ? [{ id: 'dotazioni', label: 'Hardware e licenze' } as const]
       : []),
