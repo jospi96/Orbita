@@ -64,7 +64,7 @@ fornitore inviato e uno in bozza) aggiungi in *Environment*:
 e rifai il deploy. I dati si creano solo se nel database non c'è ancora nessun salone; ai riavvii
 successivi non vengono duplicati. Il segreto JWT e il super admin restano quelli delle variabili di
 Render. Attenzione: il profilo crea gli account demo del README (`admin@salone-demo.it`,
-`anna@salone-demo.it`, `admin@negozio-demo.it`) con password scritte nel repository, e l'indirizzo
+`anna@salone-demo.it`, `admin@negozio-demo.it`, `admin@consulenza-demo.it`) con password scritte nel repository, e l'indirizzo
 è pubblico. Va bene per una prova o una presentazione, non con dati veri: in quel caso ricrea il
 database senza il profilo.
 

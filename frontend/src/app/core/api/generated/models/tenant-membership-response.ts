@@ -11,6 +11,7 @@ export interface TenantMembershipResponse {
     | 'ORDER_CLERK'
     | 'WAREHOUSE_KEEPER'
     | 'ACCOUNTANT'
+    | 'HUMAN_RESOURCES'
   >;
   tenantId: string;
 }

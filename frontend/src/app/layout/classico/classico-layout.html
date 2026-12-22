@@ -31,6 +31,9 @@
     @if (session.can('INVENTORY_MANAGE')) {
       <a routerLink="/magazzino" routerLinkActive="active">Magazzino</a>
     }
+    @if (session.can('PERSONNEL_MANAGE')) {
+      <a routerLink="/personale" routerLinkActive="active">Personale</a>
+    }
     @if (session.can('SUPPORT_MANAGE')) {
       <a routerLink="/assistenza" routerLinkActive="active">Assistenza</a>
     }

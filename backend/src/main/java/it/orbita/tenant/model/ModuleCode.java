@@ -5,5 +5,7 @@ public enum ModuleCode {
     AGENDA,
     CASSA,
     MARKETING,
-    ECOMMERCE
+    ECOMMERCE,
+    /** Gestione personale: persone, contratti, costo del lavoro. Serve in ogni settore. */
+    PERSONNEL
 }

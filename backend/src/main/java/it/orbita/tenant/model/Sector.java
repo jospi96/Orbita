@@ -5,5 +5,7 @@ public enum Sector {
     HAIRDRESSER,
     MECHANIC,
     /** Commercio generico: aziende che vendono prodotti fisici o virtuali, anche online. */
-    RETAIL
+    RETAIL,
+    /** Societa' di consulenza: vende il lavoro dei propri consulenti. */
+    CONSULTING
 }

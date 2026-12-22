@@ -1,0 +1,129 @@
+package it.orbita.demo;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.Set;
+import java.util.UUID;
+
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
+
+import it.orbita.identity.dto.CreateUserRequest;
+import it.orbita.identity.model.SystemRole;
+import it.orbita.identity.service.UserService;
+import it.orbita.shared.tenancy.TenantContext;
+import it.orbita.tenant.dto.CreateTenantRequest;
+import it.orbita.tenant.model.Sector;
+import it.orbita.tenant.service.TenantService;
+import it.orbita.workforce.dto.AgreementRequest;
+import it.orbita.workforce.dto.AgreementResponse;
+import it.orbita.workforce.dto.AgreementTemplate;
+import it.orbita.workforce.dto.ContractRequest;
+import it.orbita.workforce.dto.EmployeeRequest;
+import it.orbita.workforce.model.EmployeeKind;
+import it.orbita.workforce.service.AgreementService;
+import it.orbita.workforce.service.EmployeeService;
+import it.orbita.workforce.service.PayService;
+
+/** Con il profilo "demo" crea una societa' di consulenza con persone inventate, contratti e stipendi. */
+@Component
+@Profile("demo")
+@Order(10)
+class DemoConsultingLoader implements ApplicationRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(DemoConsultingLoader.class);
+    private static final String DEMO_COMPANY = "Consulenza Demo";
+
+    private final TenantService tenants;
+    private final UserService users;
+    private final AgreementService agreements;
+    private final EmployeeService employees;
+    private final PayService pay;
+    private final Clock clock;
+
+    DemoConsultingLoader(
+            TenantService tenants,
+            UserService users,
+            AgreementService agreements,
+            EmployeeService employees,
+            PayService pay,
+            Clock clock) {
+        this.tenants = tenants;
+        this.users = users;
+        this.agreements = agreements;
+        this.employees = employees;
+        this.pay = pay;
+        this.clock = clock;
+    }
+
+    @Override
+    public void run(ApplicationArguments args) {
+        if (tenants.findAll().stream().anyMatch(tenant -> tenant.name().equals(DEMO_COMPANY))) {
+            return;
+        }
+        UUID company = tenants.create(new CreateTenantRequest(DEMO_COMPANY, Sector.CONSULTING, Set.of()))
+                .id();
+        TenantContext.runAs(company, this::populate);
+        log.info("Azienda demo di consulenza creata: {}. Account: admin@consulenza-demo.it / Demo-admin-2026", company);
+    }
+
+    private void populate() {
+        users.addMember(new CreateUserRequest(
+                "admin@consulenza-demo.it", "Admin consulenza", "Demo-admin-2026", Set.of(SystemRole.ADMIN)));
+        AgreementResponse metal = agreement("METALMECCANICA_INDUSTRIA");
+        AgreementResponse retail = agreement("COMMERCIO_CONFCOMMERCIO");
+        UUID lead = person(EmployeeKind.EMPLOYEE, "Elena", "Marchetti", "Responsabile di commessa", "Analisi", null);
+        UUID java = person(EmployeeKind.EMPLOYEE, "Davide", "Ferri", "Sviluppatore senior", "Java, Spring", lead);
+        UUID web = person(EmployeeKind.EMPLOYEE, "Sofia", "Galli", "Sviluppatrice", "Angular, TypeScript", lead);
+        UUID external = person(EmployeeKind.EXTERNAL, "Luca", "Moretti", "Sistemista", "Linux, reti", lead);
+        salary(lead, metal, "B3", "2838.99", "650");
+        salary(java, metal, "C3", "2211.43", "300");
+        salary(web, retail, "III", "2024.38", "0");
+        pay.addContract(
+                external,
+                new ContractRequest(start(), null, null, null, null, null, null, null, new BigDecimal("280")));
+    }
+
+    private AgreementResponse agreement(String code) {
+        AgreementRequest template = agreements.templates().stream()
+                .filter(candidate -> candidate.code().equals(code))
+                .map(AgreementTemplate::agreement)
+                .findFirst()
+                .orElseThrow();
+        return agreements.create(template);
+    }
+
+    private UUID person(
+            EmployeeKind kind, String firstName, String lastName, String job, String skills, @Nullable UUID manager) {
+        return employees
+                .create(new EmployeeRequest(
+                        kind, firstName, lastName, null, null, null, null, job, skills, manager, null, null, true))
+                .id();
+    }
+
+    private void salary(UUID person, AgreementResponse agreement, String level, String base, String superminimum) {
+        pay.addContract(
+                person,
+                new ContractRequest(
+                        start(),
+                        null,
+                        agreement.id(),
+                        level,
+                        new BigDecimal(100),
+                        new BigDecimal(base),
+                        BigDecimal.ZERO,
+                        new BigDecimal(superminimum),
+                        null));
+    }
+
+    private LocalDate start() {
+        return LocalDate.now(clock).withDayOfYear(1);
+    }
+}

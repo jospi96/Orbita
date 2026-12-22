@@ -109,6 +109,17 @@ export class ProfessionaleLayout {
         ],
       },
       {
+        label: 'Personale',
+        links: [
+          {
+            path: '/personale',
+            label: 'Gestione personale',
+            icon: 'badge',
+            allowed: session.can('PERSONNEL_MANAGE'),
+          },
+        ],
+      },
+      {
         label: 'Clienti',
         links: [
           {

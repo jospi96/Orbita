@@ -54,6 +54,9 @@ public final class ApiPaths {
     /** Richieste di assistenza dei clienti, gestite dallo staff. */
     public static final String SUPPORT = API_V1 + "/support";
 
+    /** Gestione personale: persone, contratti e costo del lavoro. */
+    public static final String WORKFORCE = API_V1 + "/workforce";
+
     public static final String MEDIA = API_V1 + "/media";
 
     private ApiPaths() {}

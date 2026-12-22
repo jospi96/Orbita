@@ -32,6 +32,8 @@ export interface RoleResponse {
     | 'ORDERS_MANAGE'
     | 'QUOTES_MANAGE'
     | 'DISCOUNTS_MANAGE'
+    | 'PERSONNEL_MANAGE'
+    | 'SALARIES_MANAGE'
   >;
   role:
     | 'ADMIN'
@@ -41,5 +43,6 @@ export interface RoleResponse {
     | 'SHOP_MANAGER'
     | 'ORDER_CLERK'
     | 'WAREHOUSE_KEEPER'
-    | 'ACCOUNTANT';
+    | 'ACCOUNTANT'
+    | 'HUMAN_RESOURCES';
 }

@@ -16,5 +16,6 @@ export interface CreateUserRequest {
     | 'ORDER_CLERK'
     | 'WAREHOUSE_KEEPER'
     | 'ACCOUNTANT'
+    | 'HUMAN_RESOURCES'
   >;
 }

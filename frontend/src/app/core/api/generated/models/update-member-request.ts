@@ -15,5 +15,6 @@ export interface UpdateMemberRequest {
     | 'ORDER_CLERK'
     | 'WAREHOUSE_KEEPER'
     | 'ACCOUNTANT'
+    | 'HUMAN_RESOURCES'
   >;
 }

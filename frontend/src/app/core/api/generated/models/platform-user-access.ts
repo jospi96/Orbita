@@ -13,6 +13,7 @@ export interface PlatformUserAccess {
     | 'ORDER_CLERK'
     | 'WAREHOUSE_KEEPER'
     | 'ACCOUNTANT'
+    | 'HUMAN_RESOURCES'
   >;
   tenantId: string;
   tenantName: string;

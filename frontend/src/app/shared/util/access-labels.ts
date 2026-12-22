@@ -6,6 +6,7 @@ export type PermissionArea =
   | 'Clienti'
   | 'Catalogo e magazzino'
   | 'Contabilità'
+  | 'Personale'
   | 'Amministrazione';
 
 /** Aree nell'ordine in cui compaiono nella scelta dei permessi. */
@@ -15,6 +16,7 @@ export const PERMISSION_AREAS: readonly PermissionArea[] = [
   'Clienti',
   'Catalogo e magazzino',
   'Contabilità',
+  'Personale',
   'Amministrazione',
 ];
 
@@ -143,6 +145,16 @@ export const PERMISSION_LABELS: Record<
     label: 'Report e statistiche',
     hint: 'Vendite, margini, esportazioni e invii programmati.',
   },
+  PERSONNEL_MANAGE: {
+    area: 'Personale',
+    label: 'Persone',
+    hint: 'Schede di dipendenti ed esterni, senza stipendi.',
+  },
+  SALARIES_MANAGE: {
+    area: 'Personale',
+    label: 'Contratti e stipendi',
+    hint: 'Stipendi, costo del lavoro e contratti nazionali.',
+  },
   SUPPORT_MANAGE: {
     area: 'Clienti',
     label: 'Assistenza ai clienti',
@@ -163,7 +175,7 @@ export const PERMISSION_LABELS: Record<
 /** Nome e descrizione dei profili predefiniti. */
 export const ROLE_LABELS: Record<SystemRole, { label: string; hint: string }> = {
   ADMIN: { label: 'Amministratore', hint: 'Tutte le funzioni, compresi utenti e profili.' },
-  MANAGER: { label: 'Manager', hint: 'Tutte le funzioni tranne utenti e profili.' },
+  MANAGER: { label: 'Manager', hint: 'Tutte le funzioni tranne utenti, profili e stipendi.' },
   OPERATOR: { label: 'Operatore', hint: 'La propria agenda e l’assistenza ai clienti.' },
   RECEPTIONIST: {
     label: 'Reception',
@@ -176,6 +188,7 @@ export const ROLE_LABELS: Record<SystemRole, { label: string; hint: string }> = 
   ORDER_CLERK: { label: 'Addetto ordini', hint: 'Ordini, resi, preventivi e assistenza.' },
   WAREHOUSE_KEEPER: { label: 'Magazziniere', hint: 'Giacenze, movimenti e fornitori.' },
   ACCOUNTANT: { label: 'Contabile', hint: 'Fatture, corrispettivi e report.' },
+  HUMAN_RESOURCES: { label: 'Risorse umane', hint: 'Persone, contratti e stipendi.' },
 };
 
 /** Nomi dei profili di un utente, predefiniti e personalizzati, per gli elenchi. */
