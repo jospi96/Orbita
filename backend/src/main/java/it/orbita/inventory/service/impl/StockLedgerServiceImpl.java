@@ -51,6 +51,7 @@ class StockLedgerServiceImpl {
             boolean trackSerials,
             Map<UUID, Integer> onHand,
             Map<UUID, Integer> held,
+            Map<UUID, Integer> expired,
             @Nullable InventoryItem item) {
 
         int onHandTotal() {
@@ -65,13 +66,18 @@ class StockLedgerServiceImpl {
             return onHand.getOrDefault(warehouseId, 0) - held.getOrDefault(warehouseId, 0);
         }
 
+        /** Pezzi liberi che si possono vendere: quelli scaduti restano fuori. */
+        int sellable(UUID warehouseId) {
+            return free(warehouseId) - expired.getOrDefault(warehouseId, 0);
+        }
+
         /** Pezzi vendibili nei magazzini online; nullo se la giacenza non e' seguita. */
         @Nullable
         Integer availableOnline(Collection<Warehouse> online) {
             if (!trackStock) {
                 return null;
             }
-            return online.stream().mapToInt(w -> free(w.getId())).sum();
+            return online.stream().mapToInt(w -> sellable(w.getId())).sum();
         }
 
         @Nullable
@@ -144,6 +150,8 @@ class StockLedgerServiceImpl {
                         variants.stream().map(VariantSummary::productId).collect(Collectors.toSet()))
                 .stream()
                 .collect(Collectors.toMap(StockPolicy::getProductId, Function.identity()));
+        Map<UUID, Map<UUID, Integer>> expired =
+                lotService.expired(policyMap.values().stream().anyMatch(StockPolicy::isTrackLots) ? ids : List.of());
         Map<UUID, Snapshot> result = new HashMap<>();
         for (VariantSummary variant : variants) {
             StockPolicy policy = policyMap.get(variant.productId());
@@ -160,6 +168,9 @@ class StockLedgerServiceImpl {
                             policy != null && policy.isTrackSerials(),
                             onHand.getOrDefault(variant.id(), Map.of()),
                             held.getOrDefault(variant.id(), Map.of()),
+                            policy != null && policy.isTrackLots()
+                                    ? expired.getOrDefault(variant.id(), Map.of())
+                                    : Map.of(),
                             itemMap.get(variant.id())));
         }
         return result;
@@ -188,7 +199,7 @@ class StockLedgerServiceImpl {
             if (delta > 0) {
                 lotService.in(before, warehouseId, type, delta, tracking);
             } else if (delta < 0) {
-                lotService.out(before, warehouseId, -delta, reference);
+                lotService.out(before, warehouseId, type, -delta, reference);
             }
         }
         if (type == MovementType.RECEIPT && unitCost != null && delta > 0) {

@@ -1,10 +1,11 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MovementResponse, WarehouseResponse } from '@core/api/generated/models';
 import { MagazzinoGiacenzeService, MagazzinoMagazziniService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { formatMoney } from '@shared/util/format';
 import { MOVEMENT_TYPE_LABELS } from './labels';
 
 const PAGE_SIZE = 50;
@@ -12,7 +13,7 @@ const PAGE_SIZE = 50;
 /** Storico dei movimenti, dal piu' recente, filtrabile per magazzino. */
 @Component({
   selector: 'app-movements-section',
-  imports: [FormsModule, Alert, DatePipe, DecimalPipe],
+  imports: [FormsModule, Alert, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="card stack">
@@ -58,7 +59,7 @@ const PAGE_SIZE = 50;
                   {{ m.quantity > 0 ? '+' : '' }}{{ m.quantity }}
                 </td>
                 <td class="num">
-                  {{ m.unitCost === null ? '' : '€ ' + (m.unitCost | number: '1.2-4') }}
+                  {{ m.unitCost === null ? '' : money(m.unitCost, 'EUR', 4) }}
                 </td>
                 <td>{{ m.reference ?? '' }}</td>
                 <td>{{ m.note ?? '' }}</td>
@@ -107,6 +108,7 @@ const PAGE_SIZE = 50;
   `,
 })
 export class MovementsSection {
+  protected readonly money = formatMoney;
   private readonly api = inject(MagazzinoGiacenzeService);
 
   protected readonly labels = MOVEMENT_TYPE_LABELS;

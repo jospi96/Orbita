@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { problemMessage } from '@core/errors/problem-message';
 import { ShopNewsletterState } from './shop-newsletter.state';
 import { ShopState } from './shop.state';
 
@@ -12,13 +11,13 @@ import { ShopState } from './shop.state';
   template: `
     @if (state.info().newsletter) {
       <section class="newsletter" aria-labelledby="newsletter-title">
-        <strong id="newsletter-title">Newsletter</strong>
+        <strong id="newsletter-title">{{ shop.t('Newsletter') }}</strong>
         @if (sent()) {
           <p role="status">
             {{
-              it()
-                ? 'Controlla la tua email: per completare l’iscrizione apri il link che ti abbiamo mandato.'
-                : 'Check your email: open the link we sent you to complete the subscription.'
+              shop.t(
+                "Controlla la tua email: per completare l'iscrizione apri il link che ti abbiamo mandato."
+              )
             }}
           </p>
         } @else {
@@ -29,20 +28,20 @@ import { ShopState } from './shop.state';
                 type="email"
                 required
                 autocomplete="email"
-                [attr.aria-label]="it() ? 'La tua email' : 'Your email'"
-                [placeholder]="it() ? 'La tua email' : 'Your email'"
+                [attr.aria-label]="shop.t('La tua email')"
+                [placeholder]="shop.t('La tua email')"
                 [(ngModel)]="email"
               />
               <button class="btn btn--small" type="submit" [disabled]="busy() || !f.valid">
-                {{ it() ? 'Iscriviti' : 'Subscribe' }}
+                {{ shop.t('Iscriviti') }}
               </button>
             </div>
             <label class="consent">
               <input name="newsletterConsent" type="checkbox" required [(ngModel)]="consent" />
               <span>{{
-                it()
-                  ? 'Voglio ricevere novità e offerte via email. Posso disiscrivermi quando voglio.'
-                  : 'I want to receive news and offers by email. I can unsubscribe at any time.'
+                shop.t(
+                  'Voglio ricevere novità e offerte via email. Posso disiscrivermi quando voglio.'
+                )
               }}</span>
             </label>
           </form>
@@ -93,7 +92,7 @@ import { ShopState } from './shop.state';
 })
 export class ShopNewsletter {
   protected readonly state = inject(ShopNewsletterState);
-  private readonly shop = inject(ShopState);
+  protected readonly shop = inject(ShopState);
 
   protected readonly busy = signal(false);
   protected readonly sent = signal(false);
@@ -103,10 +102,6 @@ export class ShopNewsletter {
 
   constructor() {
     this.state.load();
-  }
-
-  protected it(): boolean {
-    return (this.shop.language() ?? 'it') === 'it';
   }
 
   protected send(): void {
@@ -126,7 +121,7 @@ export class ShopNewsletter {
         },
         error: (e: unknown) => {
           this.busy.set(false);
-          this.error.set(problemMessage(e));
+          this.error.set(this.shop.problem(e));
         },
       });
   }

@@ -1,6 +1,7 @@
 package it.orbita.inventory.dao;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -23,6 +24,14 @@ public interface StockLotRepository extends JpaRepository<StockLot, UUID> {
             order by case when l.expiresOn is null then 1 else 0 end, l.expiresOn, l.createdAt
             """)
     List<StockLot> available(@Param("warehouseId") UUID warehouseId, @Param("variantId") UUID variantId);
+
+    /** Pezzi scaduti delle varianti, che non si possono vendere: righe [magazzino, variante, pezzi]. */
+    @Query("""
+            select l.warehouseId, l.variantId, sum(l.quantity) from StockLot l
+            where l.variantId in :variantIds and l.quantity > 0 and l.expiresOn < :today
+            group by l.warehouseId, l.variantId
+            """)
+    List<Object[]> expiredQuantities(@Param("variantIds") Collection<UUID> variantIds, @Param("today") LocalDate today);
 
     /** Lotti con merce, filtrabili per variante e per scadenza entro una data. */
     @Query("""

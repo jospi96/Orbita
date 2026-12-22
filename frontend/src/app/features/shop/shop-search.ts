@@ -39,12 +39,12 @@ interface Suggestion {
         name="q"
         type="search"
         role="combobox"
-        aria-label="Cerca nel negozio"
+        [attr.aria-label]="shop.t('Cerca nel negozio')"
         aria-autocomplete="list"
         aria-controls="suggerimenti"
         [attr.aria-expanded]="expanded()"
         [attr.aria-activedescendant]="active() >= 0 ? 'suggerimento-' + active() : null"
-        placeholder="Cerca un prodotto"
+        [placeholder]="shop.t('Cerca un prodotto')"
         autocomplete="off"
         [ngModel]="query()"
         (ngModelChange)="suggest($event)"
@@ -54,7 +54,7 @@ interface Suggestion {
     </form>
     <p class="sr-only" role="status">
       @if (expanded()) {
-        {{ total() ? total() + ' prodotti trovati' : 'Nessun prodotto trovato' }}
+        {{ total() ? shop.t('{0} prodotti trovati', total()) : shop.t('Nessun prodotto trovato') }}
       }
     </p>
     <!-- Il mousedown non toglie il fuoco al campo: il pannello resta aperto fino al clic. -->
@@ -62,7 +62,7 @@ interface Suggestion {
       id="suggerimenti"
       class="panel"
       role="listbox"
-      aria-label="Prodotti suggeriti"
+      [attr.aria-label]="shop.t('Prodotti suggeriti')"
       [hidden]="!expanded()"
       (mousedown)="$event.preventDefault()"
     >
@@ -91,10 +91,10 @@ interface Suggestion {
               <span class="brand">{{ s.brand }}</span>
             }
           </span>
-          <span class="price">{{ s.fromPrice ? 'da ' : '' }}{{ s.price }}</span>
+          <span class="price">{{ s.fromPrice ? shop.t('da') + ' ' : '' }}{{ s.price }}</span>
         </a>
       } @empty {
-        <p class="none">Nessun prodotto trovato.</p>
+        <p class="none">{{ shop.t('Nessun prodotto trovato.') }}</p>
       }
       @if (total() > suggestions().length) {
         <a
@@ -108,7 +108,7 @@ interface Suggestion {
           [queryParams]="{ q: query().trim() }"
           (click)="close()"
         >
-          Vedi tutti i {{ total() }} risultati
+          {{ shop.t('Vedi tutti i {0} risultati', total()) }}
         </a>
       }
     </div>

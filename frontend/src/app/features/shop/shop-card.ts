@@ -26,13 +26,13 @@ import { ShopState } from './shop.state';
         <span class="title">{{ product().title }}</span>
         @if (product().rating; as rating) {
           <span class="rating"
-            ><app-stars [rating]="rating" />
+            ><app-stars [rating]="rating" [outOf]="shop.t('stelle su 5')" />
             <span class="muted">({{ product().reviewCount }})</span></span
           >
         }
         <span class="price">
           @if (product().variants.length > 1) {
-            da
+            {{ shop.t('da') }}
           }
           {{ shop.format(product().priceFrom) }}
         </span>

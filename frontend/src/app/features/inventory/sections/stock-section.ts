@@ -1,4 +1,3 @@
-import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -15,6 +14,7 @@ import {
 import { AuthSession } from '@core/auth/auth-session';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { formatMoney } from '@shared/util/format';
 
 type Action = 'RECEIPT' | 'RETURN' | 'ADJUSTMENT' | 'TRANSFER';
 type RuleKey = 'trackStock' | 'allowBackorder' | 'trackLots' | 'trackExpiry' | 'trackSerials';
@@ -24,7 +24,7 @@ const PAGE_SIZE = 25;
 /** Situazione per variante: giacenza per magazzino, disponibilita' online, soglia e movimenti. */
 @Component({
   selector: 'app-stock-section',
-  imports: [FormsModule, Alert, DecimalPipe],
+  imports: [FormsModule, Alert],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
@@ -32,7 +32,7 @@ const PAGE_SIZE = 25;
         <div class="tiles">
           <div class="card tile">
             <span class="muted">Valore del magazzino</span>
-            <strong>€ {{ s.value | number: '1.2-2' }}</strong>
+            <strong>{{ money(s.value) }}</strong>
           </div>
           <div class="card tile">
             <span class="muted">Varianti sotto scorta</span>
@@ -341,6 +341,7 @@ const PAGE_SIZE = 25;
   `,
 })
 export class StockSection {
+  protected readonly money = formatMoney;
   private readonly api = inject(MagazzinoGiacenzeService);
   private readonly warehousesApi = inject(MagazzinoMagazziniService);
   private readonly products = inject(CatalogoProdottiService);

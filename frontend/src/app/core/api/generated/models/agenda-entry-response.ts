@@ -4,6 +4,7 @@
 import { AppointmentLineResponse } from '../models/appointment-line-response';
 export interface AgendaEntryResponse {
   channel: 'WEB' | 'TELEGRAM' | 'WHATSAPP' | 'STAFF';
+  customerBlocked: boolean;
   customerId: string;
   customerName: string;
   customerPhone: string | null;

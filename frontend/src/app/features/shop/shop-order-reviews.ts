@@ -10,17 +10,18 @@ import {
 import { FormsModule } from '@angular/forms';
 import { OrderReviewsResponse } from '@core/api/generated/models';
 import { NegozioOnlineRecensioniDeiClientiService } from '@core/api/generated/services';
-import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { Stars } from '@shared/ui/stars/stars';
 
-const RATINGS = [
+const RATINGS: readonly { value: number; label: ShopText }[] = [
   { value: 5, label: '5 stelle: ottimo' },
   { value: 4, label: '4 stelle: buono' },
   { value: 3, label: '3 stelle: nella media' },
   { value: 2, label: '2 stelle: scarso' },
   { value: 1, label: '1 stella: pessimo' },
 ];
+import { ShopText } from './shop-texts';
+import { ShopState } from './shop.state';
 
 /** Recensioni dei prodotti di un ordine, dalla pagina che il cliente apre con il suo link. */
 @Component({
@@ -31,7 +32,7 @@ const RATINGS = [
     @if (options(); as o) {
       @if (o.open && o.items.length) {
         <div class="card stack">
-          <h2>Come ti sei trovato?</h2>
+          <h2>{{ shop.t('Come ti sei trovato?') }}</h2>
           @if (error(); as message) {
             <app-alert>{{ message }}</app-alert>
           }
@@ -44,14 +45,14 @@ const RATINGS = [
                 <strong>{{ item.title }}</strong>
                 @if (item.rating) {
                   <div>
-                    <app-stars [rating]="item.rating" />
+                    <app-stars [rating]="item.rating" [outOf]="shop.t('stelle su 5')" />
                     <span class="muted">
                       {{
                         item.status === 'PENDING'
-                          ? 'Grazie! La recensione sarà visibile dopo un controllo.'
+                          ? shop.t('Grazie! La recensione sarà visibile dopo un controllo.')
                           : item.status === 'PUBLISHED'
-                            ? 'Grazie per la tua recensione.'
-                            : 'La recensione non è stata pubblicata.'
+                            ? shop.t('Grazie per la tua recensione.')
+                            : shop.t('La recensione non è stata pubblicata.')
                       }}
                     </span>
                   </div>
@@ -62,29 +63,29 @@ const RATINGS = [
                       type="button"
                       (click)="write(item.productCode, o.author)"
                     >
-                      Scrivi una recensione
+                      {{ shop.t('Scrivi una recensione') }}
                     </button>
                   </div>
                 } @else {
                   <form class="stack" (ngSubmit)="send(item.productCode)" #f="ngForm">
                     <label class="field"
-                      >Voto
+                      >{{ shop.t('Voto') }}
                       <select name="rating" [(ngModel)]="rating">
                         @for (r of ratings; track r.value) {
-                          <option [ngValue]="r.value">{{ r.label }}</option>
+                          <option [ngValue]="r.value">{{ shop.t(r.label) }}</option>
                         }
                       </select>
                     </label>
                     <label class="field"
-                      >Titolo (facoltativo)
+                      >{{ shop.t('Titolo (facoltativo)') }}
                       <input name="title" maxlength="150" [(ngModel)]="title" />
                     </label>
                     <label class="field"
-                      >La tua opinione (facoltativa)
+                      >{{ shop.t('La tua opinione (facoltativa)') }}
                       <textarea name="body" rows="4" maxlength="2000" [(ngModel)]="body"></textarea>
                     </label>
                     <label class="field"
-                      >Nome che si vedrà
+                      >{{ shop.t('Nome che si vedrà') }}
                       <input name="author" required maxlength="100" [(ngModel)]="author" />
                     </label>
                     <div class="actions">
@@ -93,10 +94,10 @@ const RATINGS = [
                         type="submit"
                         [disabled]="busy() || !f.valid"
                       >
-                        Pubblica
+                        {{ shop.t('Pubblica') }}
                       </button>
                       <button class="btn btn--ghost" type="button" (click)="writing.set(null)">
-                        Annulla
+                        {{ shop.t('Annulla') }}
                       </button>
                     </div>
                   </form>
@@ -131,6 +132,7 @@ const RATINGS = [
   `,
 })
 export class ShopOrderReviews {
+  protected readonly shop = inject(ShopState);
   private readonly api = inject(NegozioOnlineRecensioniDeiClientiService);
 
   readonly token = input.required<string>();
@@ -189,7 +191,7 @@ export class ShopOrderReviews {
         },
         error: (e: unknown) => {
           this.busy.set(false);
-          this.error.set(problemMessage(e));
+          this.error.set(this.shop.problem(e));
         },
       });
   }

@@ -38,7 +38,7 @@ public record QuoteLineRequest(
         @NotNull @DecimalMin("0") @Digits(integer = 8, fraction = 2)
         BigDecimal shipping,
 
-        @NotNull @DecimalMin("0") @DecimalMax("100") @Digits(integer = 3, fraction = 2)
+        @NotNull @DecimalMin("0") @DecimalMax("30") @Digits(integer = 3, fraction = 2)
         BigDecimal vatRate,
 
         boolean physical,

@@ -7,8 +7,8 @@ import it.orbita.shared.exception.DomainValidationException;
 import it.orbita.shared.util.Strings;
 
 /**
- * Fase di un servizio. {@code occupiesOperator = false} indica un tempo di posa in cui
- * l'operatore e' libero (usato in una fase successiva della roadmap; ora l'operatore resta occupato).
+ * Fase di un servizio. {@code occupiesOperator = false} indica un tempo di posa in cui l'operatore
+ * e' libero e puo' servire un altro cliente.
  */
 @Embeddable
 public class ServicePhase {

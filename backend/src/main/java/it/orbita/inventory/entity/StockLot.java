@@ -57,6 +57,11 @@ public class StockLot extends TenantScopedEntity {
         return expiresOn;
     }
 
+    /** Il giorno della scadenza si vende ancora. */
+    public boolean isExpired(LocalDate today) {
+        return expiresOn != null && expiresOn.isBefore(today);
+    }
+
     public int getQuantity() {
         return quantity;
     }

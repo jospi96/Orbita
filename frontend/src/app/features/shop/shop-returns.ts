@@ -10,12 +10,12 @@ import {
 import { FormsModule } from '@angular/forms';
 import { ReturnOptionsResponse, ShopReturnResponse } from '@core/api/generated/models';
 import { NegozioOnlineService } from '@core/api/generated/services';
-import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { RETURN_STATUS_LABELS } from '@shared/util/return-status';
+import { ShopText } from './shop-texts';
 import { ShopState } from './shop.state';
 
-const REASONS = [
+const REASONS: readonly ShopText[] = [
   'Ho cambiato idea',
   'Taglia o misura sbagliata',
   'Articolo difettoso o rovinato',
@@ -32,7 +32,7 @@ const REASONS = [
     @if (options(); as o) {
       @if (o.allowed || o.returns.length) {
         <div class="card stack">
-          <h2>Resi</h2>
+          <h2>{{ shop.t('Resi') }}</h2>
           @if (error(); as message) {
             <app-alert>{{ message }}</app-alert>
           }
@@ -53,12 +53,12 @@ const REASONS = [
           @if (o.allowed && !open()) {
             <p class="muted">
               @if (o.until) {
-                Puoi chiedere il reso fino al {{ date(o.until) }}.
+                {{ shop.t('Puoi chiedere il reso fino al {0}.', date(o.until)) }}
               }
             </p>
             <div>
               <button class="btn btn--ghost" type="button" (click)="open.set(true)">
-                Chiedi un reso
+                {{ shop.t('Chiedi un reso') }}
               </button>
             </div>
           }
@@ -66,8 +66,14 @@ const REASONS = [
             <form class="stack" (ngSubmit)="send(o)">
               @for (l of o.lines; track l.orderLine) {
                 <label class="field"
-                  >{{ l.title }} {{ l.label ? '(' + l.label + ')' : '' }}: pezzi da rendere (fino a
-                  {{ l.quantity }})
+                  >{{
+                    shop.t(
+                      '{0} {1}: pezzi da rendere (fino a {2})',
+                      l.title,
+                      l.label ? '(' + l.label + ')' : '',
+                      l.quantity
+                    )
+                  }}
                   <input
                     type="number"
                     min="0"
@@ -77,23 +83,23 @@ const REASONS = [
                 /></label>
               }
               <label class="field"
-                >Motivo
+                >{{ shop.t('Motivo') }}
                 <select name="reason" [(ngModel)]="reason">
                   @for (r of reasons; track r) {
-                    <option [value]="r">{{ r }}</option>
+                    <option [value]="r">{{ shop.t(r) }}</option>
                   }
                 </select>
               </label>
               <label class="field"
-                >Vuoi aggiungere qualcosa? (facoltativo)
+                >{{ shop.t('Vuoi aggiungere qualcosa? (facoltativo)') }}
                 <textarea name="note" rows="2" maxlength="1000" [(ngModel)]="note"></textarea>
               </label>
               <div class="actions">
                 <button class="btn btn--primary" type="submit" [disabled]="busy()">
-                  Invia la richiesta
+                  {{ shop.t('Invia la richiesta') }}
                 </button>
                 <button class="btn btn--ghost" type="button" (click)="open.set(false)">
-                  Annulla
+                  {{ shop.t('Annulla') }}
                 </button>
               </div>
             </form>
@@ -113,7 +119,7 @@ const REASONS = [
 })
 export class ShopReturns {
   private readonly api = inject(NegozioOnlineService);
-  private readonly shop = inject(ShopState);
+  protected readonly shop = inject(ShopState);
 
   readonly token = input.required<string>();
   protected readonly options = signal<ReturnOptionsResponse | null>(null);
@@ -122,7 +128,7 @@ export class ShopReturns {
   protected readonly error = signal<string | null>(null);
   protected readonly reasons = REASONS;
   protected quantities: Record<number, number> = {};
-  protected reason = REASONS[0];
+  protected reason: string = REASONS[0];
   protected note = '';
 
   constructor() {
@@ -131,14 +137,14 @@ export class ShopReturns {
       untracked(() =>
         this.api.publicShopReturns({ token }).subscribe({
           next: (options) => this.options.set(options),
-          error: (e: unknown) => this.error.set(problemMessage(e)),
+          error: (e: unknown) => this.error.set(this.shop.problem(e)),
         }),
       );
     });
   }
 
   protected label(status: ShopReturnResponse['status']): string {
-    return RETURN_STATUS_LABELS[status];
+    return this.shop.t(RETURN_STATUS_LABELS[status] as ShopText);
   }
 
   protected send(options: ReturnOptionsResponse): void {
@@ -146,7 +152,7 @@ export class ShopReturns {
       .map((l) => ({ orderLine: l.orderLine, quantity: Number(this.quantities[l.orderLine]) || 0 }))
       .filter((l) => l.quantity > 0);
     if (!lines.length) {
-      this.error.set('Indica quanti pezzi vuoi rendere');
+      this.error.set(this.shop.t('Indica quanti pezzi vuoi rendere'));
       return;
     }
     this.busy.set(true);
@@ -166,7 +172,7 @@ export class ShopReturns {
         },
         error: (e: unknown) => {
           this.busy.set(false);
-          this.error.set(problemMessage(e));
+          this.error.set(this.shop.problem(e));
         },
       });
   }

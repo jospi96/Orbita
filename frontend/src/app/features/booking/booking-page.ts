@@ -2,7 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { finalize } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
 import {
   AppointmentResponse,
   LocationResponse,
@@ -10,7 +10,7 @@ import {
   OperatorProposalResponse,
   ServiceResponse,
 } from '@core/api/generated/models';
-import { problemMessage } from '@core/errors/problem-message';
+import { problemCode, problemMessage } from '@core/errors/problem-message';
 import { TenantStore } from '@core/tenant/tenant.store';
 import { ThemeService } from '@core/theme/theme.service';
 import { Alert } from '@shared/ui/alert/alert';
@@ -42,6 +42,10 @@ export class BookingPage {
   protected readonly slots = signal<string[] | null>(null);
   protected readonly slot = signal<string | null>(null);
   protected readonly booked = signal<AppointmentResponse | null>(null);
+  /** Servizi arrivati: solo da qui in poi un elenco vuoto vuol dire che non ce ne sono. */
+  protected readonly loaded = signal(false);
+  /** Il link non porta a un salone: niente da scegliere. */
+  protected readonly unavailable = signal(false);
   protected readonly error = signal<string | null>(null);
 
   protected customer: CustomerForm = {
@@ -52,6 +56,9 @@ export class BookingPage {
     privacyConsent: false,
     marketingConsent: false,
   };
+
+  /** Operatori o orari in arrivo: cambiando scelta la risposta vecchia non serve piu'. */
+  private request?: Subscription;
 
   /** Vero mentre identificazione e prenotazione sono in corso: evita invii doppi. */
   protected readonly submitting = signal(false);
@@ -74,20 +81,23 @@ export class BookingPage {
     }
     if (!tenants.tenantId()) {
       this.error.set('Link di prenotazione incompleto: chiedi al salone il suo link.');
+      this.unavailable.set(true);
       return;
     }
     this.api.locations().subscribe({
       next: (locations) => {
         this.locations.set(locations);
-        if (locations.length === 1) {
-          this.locationId.set(locations[0].id);
-        }
+        this.locationId.set(locations[0]?.id ?? null);
       },
-      error: (e: unknown) => this.fail(e),
+      error: (e: unknown) => this.failOpening(e, tenants),
     });
-    this.api
-      .services()
-      .subscribe({ next: (s) => this.services.set(s), error: (e: unknown) => this.fail(e) });
+    this.api.services().subscribe({
+      next: (s) => {
+        this.services.set(s);
+        this.loaded.set(true);
+      },
+      error: (e: unknown) => this.failOpening(e, tenants),
+    });
   }
 
   protected toggle(serviceId: string): void {
@@ -96,9 +106,22 @@ export class BookingPage {
       next.add(serviceId);
     }
     this.selected.set(next);
+    this.restart();
+  }
+
+  protected chooseLocation(id: string): void {
+    this.locationId.set(id);
+    this.restart();
+  }
+
+  /** Con altri servizi o un'altra sede operatore e orario scelti prima non valgono piu'. */
+  private restart(): void {
+    this.request?.unsubscribe();
     this.proposal.set(null);
     this.operator.set(null);
+    this.otherSearch.set('');
     this.slots.set(null);
+    this.slot.set(null);
   }
 
   protected findOperators(): void {
@@ -106,7 +129,9 @@ export class BookingPage {
     if (!locationId || this.selected().size === 0) {
       return;
     }
-    this.api.operators(locationId, [...this.selected()]).subscribe({
+    this.error.set(null);
+    this.restart();
+    this.request = this.api.operators(locationId, [...this.selected()]).subscribe({
       next: (p) => this.proposal.set(p),
       error: (e: unknown) => this.fail(e),
     });
@@ -132,7 +157,9 @@ export class BookingPage {
       return;
     }
     this.slot.set(null);
-    this.api.slots(locationId, op.id, this.date(), [...this.selected()]).subscribe({
+    this.slots.set(null);
+    this.request?.unsubscribe();
+    this.request = this.api.slots(locationId, op.id, this.date(), [...this.selected()]).subscribe({
       next: (s) => this.slots.set(s),
       error: (e: unknown) => this.fail(e),
     });
@@ -159,6 +186,23 @@ export class BookingPage {
       })
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({ next: (a) => this.booked.set(a), error: (e: unknown) => this.fail(e) });
+  }
+
+  /** Sede e servizi non si leggono: di solito il link ha un codice sbagliato o di un'azienda che non c'e' piu'. */
+  private failOpening(error: unknown, tenants: TenantStore): void {
+    this.unavailable.set(true);
+    if (problemCode(error) === 'MALFORMED_REQUEST') {
+      tenants.clear();
+      this.error.set('Questo link di prenotazione non è valido: chiedi al salone quello giusto.');
+      return;
+    }
+    if (problemCode(error) === 'TENANT_SUSPENDED') {
+      this.error.set(
+        'A questo link non si può prenotare: controllalo o chiedi al salone quello giusto.',
+      );
+      return;
+    }
+    this.fail(error);
   }
 
   private fail(error: unknown): void {

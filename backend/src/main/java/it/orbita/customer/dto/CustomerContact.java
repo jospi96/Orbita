@@ -14,4 +14,5 @@ public record CustomerContact(
         String phone,
         @Nullable String email,
         ContactChannel preferredChannel,
-        @Nullable String telegramChatId) {}
+        @Nullable String telegramChatId,
+        boolean onlineBookingBlocked) {}

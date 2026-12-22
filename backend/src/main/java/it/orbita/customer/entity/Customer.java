@@ -9,6 +9,8 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 
+import org.jspecify.annotations.Nullable;
+
 import it.orbita.customer.model.ContactChannel;
 import it.orbita.shared.entity.TenantScopedEntity;
 import it.orbita.shared.util.PhoneNumbers;
@@ -84,6 +86,24 @@ public class Customer extends TenantScopedEntity {
     /** Chiave di confronto per nome e cognome: spazi esterni e maiuscole non contano. */
     public static String matchKey(String firstName, String lastName) {
         return (firstName.strip() + "|" + lastName.strip()).toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Aggiunge i dati lasciati in una nuova prenotazione. Il consenso si aggiunge soltanto: una casella
+     * non spuntata non e' una revoca.
+     *
+     * @param replaceEmail vero se un'email diversa prende il posto di quella presente
+     * @return vero se qualcosa e' cambiato
+     */
+    public boolean complete(@Nullable String newEmail, boolean consent, boolean replaceEmail) {
+        String given = Strings.trimToNull(newEmail);
+        boolean emailChanges = given != null && !given.equals(email) && (email == null || replaceEmail);
+        boolean consentChanges = consent && !marketingConsent;
+        if (emailChanges) {
+            email = given;
+        }
+        marketingConsent = marketingConsent || consent;
+        return emailChanges || consentChanges;
     }
 
     /** Registra un no-show; alla soglia blocca la prenotazione online (lo staff puo' ancora prenotare). */

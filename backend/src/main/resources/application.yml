@@ -59,13 +59,16 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,modulith
+        include: health,info
 
+# La documentazione descrive tutte le API: spenta di base, si accende in sviluppo con ORBITA_API_DOCS=true.
 springdoc:
   default-produces-media-type: application/json
   api-docs:
+    enabled: ${ORBITA_API_DOCS:false}
     path: /v3/api-docs
   swagger-ui:
+    enabled: ${ORBITA_API_DOCS:false}
     path: /swagger-ui.html
   paths-to-match: /api/**
   # API pubblica e cataloghi hanno la loro guida (docs/ecommerce/api-pubblica.md): il client del frontend non li usa.

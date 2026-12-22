@@ -33,7 +33,7 @@ import { ShopState } from './shop.state';
             @if (shop.storefront(); as sf) {
               @if (sf.languages.length > 1) {
                 <select
-                  aria-label="Lingua"
+                  [attr.aria-label]="shop.t('Lingua')"
                   [ngModel]="shop.language()"
                   (ngModelChange)="shop.setLanguage($event)"
                 >
@@ -44,7 +44,7 @@ import { ShopState } from './shop.state';
               }
               @if (sf.currencies.length > 1) {
                 <select
-                  aria-label="Valuta"
+                  [attr.aria-label]="shop.t('Valuta')"
                   [ngModel]="shop.currency()"
                   (ngModelChange)="shop.setCurrency($event)"
                 >
@@ -57,10 +57,14 @@ import { ShopState } from './shop.state';
             @if (shop.storefront()?.accountsEnabled) {
               <a class="account" [routerLink]="[shop.base, 'account']">
                 <app-icon name="user" />
-                <span>{{ account.account()?.firstName ?? 'Accedi' }}</span>
+                <span>{{ account.account()?.firstName ?? shop.t('Accedi') }}</span>
               </a>
             }
-            <a class="cart" [routerLink]="[shop.base, 'cart']" aria-label="Carrello">
+            <a
+              class="cart"
+              [routerLink]="[shop.base, 'cart']"
+              [attr.aria-label]="shop.t('Carrello')"
+            >
               <app-icon name="cart" />
               @if (shop.cartCount()) {
                 <span class="count">{{ shop.cartCount() }}</span>
@@ -70,7 +74,7 @@ import { ShopState } from './shop.state';
         </div>
       </header>
       @if (shop.storefront()?.menu; as menu) {
-        <nav class="menu" aria-label="Menu del negozio">
+        <nav class="menu" [attr.aria-label]="shop.t('Menu del negozio')">
           <div class="menu-inner">
             @for (item of menu; track item.label) {
               <div class="item">
@@ -112,7 +116,7 @@ import { ShopState } from './shop.state';
                 <div>{{ footer.address }}</div>
               }
               @if (footer.vatId) {
-                <div>P.IVA {{ footer.vatId }}</div>
+                <div>{{ shop.t('P.IVA {0}', footer.vatId) }}</div>
               }
             </div>
             <div>

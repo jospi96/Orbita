@@ -20,6 +20,7 @@ import jakarta.persistence.Table;
 import it.orbita.agenda.exception.AgendaErrorCode;
 import it.orbita.agenda.model.AppointmentStatus;
 import it.orbita.agenda.model.BookingChannel;
+import it.orbita.agenda.model.WorkSpan;
 import it.orbita.shared.entity.TenantScopedEntity;
 import it.orbita.shared.exception.DomainValidationException;
 import it.orbita.shared.exception.InvalidStateException;
@@ -63,6 +64,10 @@ public class Appointment extends TenantScopedEntity {
     @Column(nullable = false)
     private boolean forced;
 
+    /** Vero se durante l'appuntamento c'e' una posa, in cui l'operatore puo' servire un altro cliente. */
+    @Column(name = "has_pause", nullable = false)
+    private boolean hasPause;
+
     @Column(name = "series_id")
     private UUID seriesId;
 
@@ -94,6 +99,12 @@ public class Appointment extends TenantScopedEntity {
         this.channel = channel;
         this.rejectableUntil = rejectableUntil;
         this.forced = forced;
+        this.hasPause = lines.stream().anyMatch(AppointmentLine::hasPause);
+    }
+
+    /** Minuti dall'inizio in cui l'operatore e' occupato. */
+    public List<WorkSpan> workSpans() {
+        return AppointmentLine.workSpans(lines);
     }
 
     public int totalDurationMinutes() {
@@ -133,8 +144,13 @@ public class Appointment extends TenantScopedEntity {
         status = AppointmentStatus.CANCELLED;
     }
 
-    public void markNoShow() {
+    public void markNoShow(Instant now) {
         requireActive();
+        if (startsAt.isAfter(now)) {
+            throw new InvalidStateException(
+                    AgendaErrorCode.INVALID_APPOINTMENT_STATE,
+                    "L'appuntamento non e' ancora iniziato: non si puo' segnare l'assenza");
+        }
         status = AppointmentStatus.NO_SHOW;
     }
 

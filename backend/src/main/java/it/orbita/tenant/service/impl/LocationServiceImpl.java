@@ -1,5 +1,6 @@
 package it.orbita.tenant.service.impl;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -7,10 +8,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.shared.activity.ActivityLog;
+import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.tenant.dao.LocationRepository;
 import it.orbita.tenant.dto.CreateLocationRequest;
 import it.orbita.tenant.dto.LocationResponse;
+import it.orbita.tenant.dto.OpeningHoursDto;
 import it.orbita.tenant.dto.UpdateLocationRequest;
 import it.orbita.tenant.dto.UpdateOpeningHoursRequest;
 import it.orbita.tenant.entity.Location;
@@ -54,6 +57,7 @@ class LocationServiceImpl implements LocationService {
     @Override
     @Transactional
     public LocationResponse create(CreateLocationRequest request) {
+        requireNoOverlap(request.openingHoursOrEmpty());
         Location location = new Location(request.name(), request.address());
         location.replaceOpeningHours(
                 request.openingHoursOrEmpty().stream().map(mapper::toEntity).toList());
@@ -93,10 +97,24 @@ class LocationServiceImpl implements LocationService {
     @Override
     @Transactional
     public LocationResponse updateOpeningHours(UUID id, UpdateOpeningHoursRequest request) {
+        requireNoOverlap(request.openingHours());
         Location location = find(id);
         location.replaceOpeningHours(
                 request.openingHours().stream().map(mapper::toEntity).toList());
         return mapper.toResponse(location);
+    }
+
+    private static void requireNoOverlap(List<OpeningHoursDto> hours) {
+        List<OpeningHoursDto> sorted = hours.stream()
+                .sorted(Comparator.comparing(OpeningHoursDto::dayOfWeek).thenComparing(OpeningHoursDto::opensAt))
+                .toList();
+        for (int i = 1; i < sorted.size(); i++) {
+            OpeningHoursDto previous = sorted.get(i - 1);
+            OpeningHoursDto current = sorted.get(i);
+            if (previous.dayOfWeek() == current.dayOfWeek() && current.opensAt().isBefore(previous.closesAt())) {
+                throw new BusinessRuleException("Nello stesso giorno ci sono fasce di apertura sovrapposte");
+            }
+        }
     }
 
     private Location find(UUID id) {

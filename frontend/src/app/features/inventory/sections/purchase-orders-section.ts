@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -10,6 +10,7 @@ import { MagazzinoOrdiniAiFornitoriService } from '@core/api/generated/services'
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { Observable } from 'rxjs';
+import { formatMoney } from '@shared/util/format';
 import { PURCHASE_ORDER_STATUS_LABELS } from './labels';
 
 interface ArrivalDraft {
@@ -22,7 +23,7 @@ interface ArrivalDraft {
 /** Ordini ai fornitori: bozza, invio, carico della merce arrivata (anche parziale). */
 @Component({
   selector: 'app-purchase-orders-section',
-  imports: [FormsModule, Alert, DatePipe, DecimalPipe],
+  imports: [FormsModule, Alert, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
@@ -56,7 +57,7 @@ interface ArrivalDraft {
                 <td>{{ o.supplierName }}</td>
                 <td>{{ o.warehouseName }}</td>
                 <td>{{ statusLabels[o.status] }}</td>
-                <td class="num">€ {{ o.total | number: '1.2-2' }}</td>
+                <td class="num">{{ money(o.total) }}</td>
                 <td class="actions">
                   <button class="btn btn--small btn--ghost" type="button" (click)="open(o)">
                     Apri
@@ -140,7 +141,9 @@ interface ArrivalDraft {
                     <td>{{ l.supplierCode ?? '' }}</td>
                     <td class="num">{{ l.quantity }}</td>
                     <td class="num">{{ l.receivedQuantity }}</td>
-                    <td class="num">{{ l.unitCost === null ? '' : '€ ' + l.unitCost }}</td>
+                    <td class="num">
+                      {{ l.unitCost === null ? '' : money(l.unitCost, 'EUR', 4) }}
+                    </td>
                     @if (receivable(o)) {
                       <td>
                         @if (l.receivedQuantity < l.quantity) {
@@ -229,6 +232,7 @@ interface ArrivalDraft {
   `,
 })
 export class PurchaseOrdersSection {
+  protected readonly money = formatMoney;
   private readonly api = inject(MagazzinoOrdiniAiFornitoriService);
 
   /** Ordine da aprire subito, es. appena creato dal riordino. */

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -28,6 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import it.orbita.inventory.dto.Availability;
 import it.orbita.inventory.dto.InventorySettingsRequest;
+import it.orbita.inventory.dto.LotResponse;
 import it.orbita.inventory.dto.MovementRequest;
 import it.orbita.inventory.dto.ReservationAllocation;
 import it.orbita.inventory.dto.ReservationLineRequest;
@@ -60,6 +62,7 @@ import it.orbita.tenant.service.TenantService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -344,5 +347,37 @@ class InventoryIntegrationTest {
                 List.of(new TranslationDto("it", code, null)),
                 new BigDecimal("19.90"),
                 null);
+    }
+
+    @Test
+    void expiredLotsAreNotSoldAndLeaveWithAnAdjustment() {
+        as(() -> {
+            UUID cream = products.create(product("CREMA", ProductType.PHYSICAL)).id();
+            UUID variant = products.get(cream).variants().getFirst().id();
+            stock.updatePolicy(cream, new StockPolicyRequest(true, false, true, true, false));
+            LocalDate today = LocalDate.now(clock);
+            receiveLot(variant, "VECCHIO", today.minusDays(1), 3);
+            receiveLot(variant, "NUOVO", today.plusYears(1), 5);
+
+            assertThat(available(variant)).isEqualTo(5);
+            assertThatThrownBy(() -> reserve("cart-9", variant, 6)).hasMessageContaining("disponibili 5");
+            reservations.confirm(reserve("cart-9", variant, 2).id(), "ORD-9");
+            assertThat(stock.lots(variant, null))
+                    .extracting(LotResponse::lotCode, LotResponse::quantity)
+                    .containsExactly(tuple("VECCHIO", 3), tuple("NUOVO", 3));
+
+            stock.record(new MovementRequest(
+                    MovementType.ADJUSTMENT, main, variant, 3, null, "Merce scaduta", null, null, null));
+            assertThat(stock.lots(variant, null))
+                    .extracting(LotResponse::lotCode, LotResponse::quantity)
+                    .containsExactly(tuple("NUOVO", 3));
+            assertThat(available(variant)).isEqualTo(3);
+            return null;
+        });
+    }
+
+    private void receiveLot(UUID variant, String lot, LocalDate expiresOn, int quantity) {
+        stock.record(
+                new MovementRequest(MovementType.RECEIPT, main, variant, quantity, null, null, lot, expiresOn, null));
     }
 }

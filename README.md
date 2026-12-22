@@ -278,7 +278,8 @@ Apri http://localhost:4200 e accedi con uno degli account demo:
 Dopo il login dello staff la pagina **Prenota** usa il salone dell'account. Un cliente senza
 account apre la prenotazione con il link del salone: `http://localhost:4200/prenota?salone=<id>`.
 
-Le API sono sotto `/api/v1`. Documentazione: http://localhost:8080/swagger-ui.html
+Le API sono sotto `/api/v1`. Con `ORBITA_API_DOCS=true` la documentazione è su
+http://localhost:8080/swagger-ui.html; di base è spenta, così sul sito pubblicato non la vede chiunque.
 
 Senza Docker: `backend\\run-local.cmd` avvia PostgreSQL embedded e i dati demo.
 

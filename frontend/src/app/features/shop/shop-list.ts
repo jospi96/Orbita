@@ -13,7 +13,6 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { PublicFilters, ShopProduct } from '@core/api/generated/models';
 import { NegozioOnlineService } from '@core/api/generated/services';
-import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { Icon } from '@shared/ui/icon/icon';
 import { ShopCard } from './shop-card';
@@ -41,27 +40,32 @@ const PAGE_SIZE = 12;
         (click)="filtersOpen.set(!filtersOpen())"
       >
         <app-icon name="sliders" />
-        Filtri e ordine
+        {{ shop.t('Filtri e ordine') }}
       </button>
-      <aside id="filtri" class="filters" [class.open]="filtersOpen()" aria-label="Filtri">
+      <aside
+        id="filtri"
+        class="filters"
+        [class.open]="filtersOpen()"
+        [attr.aria-label]="shop.t('Filtri')"
+      >
         <label class="field">
-          Ordina per
+          {{ shop.t('Ordina per') }}
           <select name="sort" [ngModel]="sort()" (ngModelChange)="sort.set($event); page.set(0)">
-            <option value="TITLE">Nome</option>
-            <option value="PRICE_ASC">Prezzo crescente</option>
-            <option value="PRICE_DESC">Prezzo decrescente</option>
+            <option value="TITLE">{{ shop.t('Nome') }}</option>
+            <option value="PRICE_ASC">{{ shop.t('Prezzo crescente') }}</option>
+            <option value="PRICE_DESC">{{ shop.t('Prezzo decrescente') }}</option>
           </select>
         </label>
         @if (filters(); as f) {
           @if (f.brands.length) {
             <label class="field">
-              Marchio
+              {{ shop.t('Marchio') }}
               <select
                 name="brand"
                 [ngModel]="brand()"
                 (ngModelChange)="brand.set($event); page.set(0)"
               >
-                <option [ngValue]="null">Tutti</option>
+                <option [ngValue]="null">{{ shop.t('Tutti') }}</option>
                 @for (b of f.brands; track b.id) {
                   <option [ngValue]="b.id">{{ b.name }}</option>
                 }
@@ -82,7 +86,7 @@ const PAGE_SIZE = 12;
         }
         <div class="price">
           <label class="field">
-            Prezzo da
+            {{ shop.t('Prezzo da') }}
             <input
               type="number"
               min="0"
@@ -92,7 +96,7 @@ const PAGE_SIZE = 12;
             />
           </label>
           <label class="field">
-            a
+            {{ shop.t('a') }}
             <input
               type="number"
               min="0"
@@ -104,23 +108,23 @@ const PAGE_SIZE = 12;
         </div>
       </aside>
       <section>
-        <p class="muted">{{ total() }} prodotti</p>
+        <p class="muted">{{ shop.t('{0} prodotti', total()) }}</p>
         <div class="grid">
           @for (p of products(); track p.id) {
             <app-shop-card [product]="p" />
           } @empty {
-            <p class="muted">Nessun prodotto trovato.</p>
+            <p class="muted">{{ shop.t('Nessun prodotto trovato.') }}</p>
           }
         </div>
         @if (pages() > 1) {
-          <nav class="pager" aria-label="Pagine">
+          <nav class="pager" [attr.aria-label]="shop.t('Pagine')">
             <button
               type="button"
               class="btn"
               [disabled]="page() === 0"
               (click)="page.set(page() - 1)"
             >
-              Precedente
+              {{ shop.t('Precedente') }}
             </button>
             <span>{{ page() + 1 }} / {{ pages() }}</span>
             <button
@@ -129,7 +133,7 @@ const PAGE_SIZE = 12;
               [disabled]="page() + 1 >= pages()"
               (click)="page.set(page() + 1)"
             >
-              Successiva
+              {{ shop.t('Successiva') }}
             </button>
           </nav>
         }
@@ -218,7 +222,9 @@ export class ShopList {
       return `Risultati per "${q}"`;
     }
     const id = this.category();
-    return this.shop.storefront()?.categories.find((c) => c.id === id)?.name ?? 'Prodotti';
+    return (
+      this.shop.storefront()?.categories.find((c) => c.id === id)?.name ?? this.shop.t('Prodotti')
+    );
   });
 
   constructor() {
@@ -254,7 +260,7 @@ export class ShopList {
             this.products.set(result.items);
             this.total.set(result.total);
           },
-          error: (e: unknown) => this.error.set(problemMessage(e)),
+          error: (e: unknown) => this.error.set(this.shop.problem(e)),
         });
     });
   }

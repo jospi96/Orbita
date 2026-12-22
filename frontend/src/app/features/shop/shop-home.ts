@@ -40,12 +40,12 @@ const SLIDE_EVERY_MS = 6000;
           <h1>{{ sf.name }}</h1>
         }
         <a class="btn btn--primary" [routerLink]="[shop.base, 'search']">
-          {{ sf.language === 'it' ? 'Vedi tutti i prodotti' : 'Browse all products' }}
+          {{ shop.t('Vedi tutti i prodotti') }}
         </a>
       </section>
       @if (topCategories().length) {
         <section>
-          <h2>Categorie</h2>
+          <h2>{{ shop.t('Categorie') }}</h2>
           <div class="chips">
             @for (c of topCategories(); track c.id) {
               <a class="chip" [routerLink]="[shop.base, 'c', c.id, c.slug]">{{ c.name }}</a>
@@ -54,24 +54,24 @@ const SLIDE_EVERY_MS = 6000;
         </section>
       }
       <section>
-        <h2>{{ sf.language === 'it' ? 'In vetrina' : 'Featured' }}</h2>
+        <h2>{{ shop.t('In vetrina') }}</h2>
         <div class="grid">
           @for (p of products(); track p.id) {
             <app-shop-card [product]="p" />
           } @empty {
-            <p class="muted">Nessun prodotto in vendita al momento.</p>
+            <p class="muted">{{ shop.t('Nessun prodotto in vendita al momento.') }}</p>
           }
         </div>
       </section>
       @if (sf.testimonials.length) {
         <section>
-          <h2>{{ sf.language === 'it' ? 'Dicono di noi' : 'What people say' }}</h2>
+          <h2>{{ shop.t('Dicono di noi') }}</h2>
           <div class="slider">
             @if (sf.testimonials.length > 4) {
               <button
                 type="button"
                 class="nav prev"
-                [attr.aria-label]="sf.language === 'it' ? 'Opinioni precedenti' : 'Previous'"
+                [attr.aria-label]="shop.t('Opinioni precedenti')"
                 (click)="slide(-1)"
               >
                 <app-icon name="chevron-left" />
@@ -81,7 +81,7 @@ const SLIDE_EVERY_MS = 6000;
               #track
               class="quotes"
               tabindex="0"
-              [attr.aria-label]="sf.language === 'it' ? 'Dicono di noi' : 'What people say'"
+              [attr.aria-label]="shop.t('Dicono di noi')"
               (mouseenter)="paused = true"
               (mouseleave)="paused = false"
               (focusin)="paused = true"
@@ -90,7 +90,7 @@ const SLIDE_EVERY_MS = 6000;
               @for (t of sf.testimonials; track t.author + t.body) {
                 <blockquote>
                   @if (t.rating) {
-                    <div class="stars" [attr.aria-label]="t.rating + ' stelle su 5'">
+                    <div class="stars" [attr.aria-label]="t.rating + ' ' + shop.t('stelle su 5')">
                       {{ '★'.repeat(t.rating) }}{{ '☆'.repeat(5 - t.rating) }}
                     </div>
                   }
@@ -108,7 +108,7 @@ const SLIDE_EVERY_MS = 6000;
               <button
                 type="button"
                 class="nav next"
-                [attr.aria-label]="sf.language === 'it' ? 'Opinioni successive' : 'Next'"
+                [attr.aria-label]="shop.t('Opinioni successive')"
                 (click)="slide(1)"
               >
                 <app-icon name="chevron-right" />

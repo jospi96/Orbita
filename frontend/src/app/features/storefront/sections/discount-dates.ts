@@ -1,3 +1,5 @@
+import { formatDate, formatMoney } from '@shared/util/format';
+
 /** Date dei periodi di validita' degli sconti: il giorno scelto vale dall'inizio alla fine, in ora locale. */
 
 export function dayStart(day: string): string | null {
@@ -27,8 +29,8 @@ export function toDay(iso: string | null, end = false): string {
 }
 
 export function period(startsAt: string | null, endsAt: string | null): string {
-  const from = startsAt ? `dal ${toDay(startsAt)}` : '';
-  const to = endsAt ? `al ${toDay(endsAt, true)}` : '';
+  const from = startsAt ? `dal ${formatDate(toDay(startsAt))}` : '';
+  const to = endsAt ? `al ${formatDate(toDay(endsAt, true))}` : '';
   return [from, to].filter(Boolean).join(' ') || 'sempre';
 }
 
@@ -45,5 +47,5 @@ export function discountValue(type: string | null, amount: number | null): strin
   if (type === 'PERCENT') {
     return `−${amount ?? 0}%`;
   }
-  return `−${amount ?? 0} €`;
+  return `−${formatMoney(amount ?? 0)}`;
 }

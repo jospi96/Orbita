@@ -31,10 +31,12 @@ COPY --from=backend /app/app.jar app.jar
 COPY deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 USER orbita
-# Memoria tarata sul piano free di Render (512 MB): heap al 40% del container, il resto serve a
-# metaspace, codice compilato e thread. Con piu' RAM l'heap cresce in proporzione.
+# Memoria tarata sul piano free di Render (512 MB): heap al 35% del container, il resto serve a
+# metaspace, codice compilato e thread. Sotto carico il processo resta intorno a 450 MB. Con piu' RAM
+# l'heap cresce in proporzione; i thread di Tomcat si alzano con SERVER_TOMCAT_THREADS_MAX.
 ENV ORBITA_MEDIA_DIR=/data/media \
     MALLOC_ARENA_MAX=2 \
-    JAVA_OPTS="-XX:MaxRAMPercentage=40 -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=48m -XX:TieredStopAtLevel=1 -Xss512k -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
+    SERVER_TOMCAT_THREADS_MAX=40 \
+    JAVA_OPTS="-XX:MaxRAMPercentage=35 -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=48m -XX:TieredStopAtLevel=1 -Xss512k -XX:+UseSerialGC -Djdk.nio.maxCachedBufferSize=65536 -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]

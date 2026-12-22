@@ -12,12 +12,13 @@ import { AccountOrderResponse } from '@core/api/generated/models';
 import { NegozioOnlineAccountService } from '@core/api/generated/services';
 import { AuthSession } from '@core/auth/auth-session';
 import { homePath } from '@core/auth/home-path';
-import { problemCode, problemMessage } from '@core/errors/problem-message';
+import { problemCode } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { ORDER_STATUS_LABELS } from '@shared/util/order-status';
 import { Observable, catchError, map, throwError } from 'rxjs';
 import { GoogleButton } from './google-button';
 import { ShopAccountState } from './shop-account.state';
+import { ShopText } from './shop-texts';
 import { ShopState } from './shop.state';
 
 const LOGIN_FAILED = 'SHOP_ACCOUNT_LOGIN_FAILED';
@@ -35,24 +36,32 @@ type Mode = 'login' | 'register' | 'forgot';
     }
     @if (state.account(); as a) {
       <div class="page-header">
-        <h1>Ciao {{ a.firstName }}</h1>
-        <button class="btn btn--ghost" type="button" (click)="state.logout()">Esci</button>
+        <h1>{{ shop.t('Ciao {0}', a.firstName) }}</h1>
+        <button class="btn btn--ghost" type="button" (click)="state.logout()">
+          {{ shop.t('Esci') }}
+        </button>
       </div>
       @if (!a.emailVerified) {
         <div class="card stack">
           <p>
-            Conferma la tua email con il link che ti abbiamo mandato a {{ a.email }}: così vedi
-            anche gli ordini fatti prima senza account.
+            {{
+              shop.t(
+                'Conferma la tua email con il link che ti abbiamo mandato a {0}: così vedi anche gli ordini fatti prima senza account.',
+                a.email
+              )
+            }}
           </p>
           @if (sent()) {
-            <p role="status">Email inviata.</p>
+            <p role="status">{{ shop.t('Email inviata.') }}</p>
           } @else {
-            <button class="btn btn--small" type="button" (click)="resend()">Manda di nuovo</button>
+            <button class="btn btn--small" type="button" (click)="resend()">
+              {{ shop.t('Manda di nuovo') }}
+            </button>
           }
         </div>
       }
       <div class="card stack">
-        <h2>I tuoi ordini</h2>
+        <h2>{{ shop.t('I tuoi ordini') }}</h2>
         @for (o of orders(); track o.token) {
           <a class="order" [routerLink]="[shop.base, 'order', o.token]">
             <span
@@ -62,25 +71,30 @@ type Mode = 'login' | 'register' | 'forgot';
             <span>{{ shop.format({ amount: o.total, currency: o.currency }) }}</span>
           </a>
         } @empty {
-          <p>Non hai ancora fatto ordini.</p>
+          <p>{{ shop.t('Non hai ancora fatto ordini.') }}</p>
         }
       </div>
       <form class="card stack" (ngSubmit)="saveProfile()">
-        <h2>I tuoi dati</h2>
+        <h2>{{ shop.t('I tuoi dati') }}</h2>
         <p class="muted">{{ a.email }}</p>
         <label class="field"
-          >Nome <input name="firstName" required maxlength="100" [(ngModel)]="firstName"
+          >{{ shop.t('Nome') }}
+          <input name="firstName" required maxlength="100" [(ngModel)]="firstName"
         /></label>
         <label class="field"
-          >Cognome <input name="lastName" required maxlength="100" [(ngModel)]="lastName"
+          >{{ shop.t('Cognome') }}
+          <input name="lastName" required maxlength="100" [(ngModel)]="lastName"
         /></label>
         <label class="field"
-          >Telefono <input name="phone" type="tel" maxlength="50" [(ngModel)]="phone"
+          >{{ shop.t('Telefono') }}
+          <input name="phone" type="tel" maxlength="50" [(ngModel)]="phone"
         /></label>
         <div class="actions">
-          <button class="btn btn--primary" type="submit" [disabled]="busy()">Salva</button>
+          <button class="btn btn--primary" type="submit" [disabled]="busy()">
+            {{ shop.t('Salva') }}
+          </button>
           @if (saved()) {
-            <span role="status">Salvato.</span>
+            <span role="status">{{ shop.t('Salvato.') }}</span>
           }
         </div>
       </form>
@@ -89,10 +103,10 @@ type Mode = 'login' | 'register' | 'forgot';
         <h1>
           {{
             mode() === 'login'
-              ? 'Accedi'
+              ? shop.t('Accedi')
               : mode() === 'register'
-                ? 'Crea un account'
-                : 'Nuova password'
+                ? shop.t('Crea un account')
+                : shop.t('Nuova password')
           }}
         </h1>
         @if (shop.storefront()?.googleClientId; as clientId) {
@@ -102,26 +116,36 @@ type Mode = 'login' | 'register' | 'forgot';
         }
         @if (mode() === 'forgot' && sent()) {
           <p role="status">
-            Se c'è un account con questa email, ti abbiamo mandato il link per scegliere una nuova
-            password.
+            {{
+              shop.t(
+                "Se c'è un account con questa email, ti abbiamo mandato il link per scegliere una nuova password."
+              )
+            }}
           </p>
         } @else {
           <form class="stack" (ngSubmit)="submit()" #f="ngForm">
             <label class="field"
-              >Email
+              >{{ shop.t('Email') }}
               <input name="email" type="email" autocomplete="email" required [(ngModel)]="email"
             /></label>
             @if (mode() === 'register') {
               <label class="field"
-                >Nome <input name="firstName" required maxlength="100" [(ngModel)]="firstName"
+                >{{ shop.t('Nome') }}
+                <input name="firstName" required maxlength="100" [(ngModel)]="firstName"
               /></label>
               <label class="field"
-                >Cognome <input name="lastName" required maxlength="100" [(ngModel)]="lastName"
+                >{{ shop.t('Cognome') }}
+                <input name="lastName" required maxlength="100" [(ngModel)]="lastName"
               /></label>
             }
             @if (mode() !== 'forgot') {
               <label class="field"
-                >Password {{ mode() === 'register' ? '(almeno 10 caratteri)' : '' }}
+                >{{
+                  shop.t(
+                    'Password {0}',
+                    mode() === 'register' ? shop.t('(almeno 10 caratteri)') : ''
+                  )
+                }}
                 <input
                   name="password"
                   type="password"
@@ -135,30 +159,38 @@ type Mode = 'login' | 'register' | 'forgot';
             <button class="btn btn--primary" type="submit" [disabled]="busy() || !f.valid">
               {{
                 mode() === 'login'
-                  ? 'Accedi'
+                  ? shop.t('Accedi')
                   : mode() === 'register'
-                    ? 'Crea account'
-                    : 'Mandami il link'
+                    ? shop.t('Crea account')
+                    : shop.t('Mandami il link')
               }}
             </button>
           </form>
         }
         <div class="switch">
           @if (mode() !== 'login') {
-            <button class="link" type="button" (click)="show('login')">Ho già un account</button>
+            <button class="link" type="button" (click)="show('login')">
+              {{ shop.t('Ho già un account') }}
+            </button>
           }
           @if (mode() !== 'register') {
-            <button class="link" type="button" (click)="show('register')">Crea un account</button>
+            <button class="link" type="button" (click)="show('register')">
+              {{ shop.t('Crea un account') }}
+            </button>
           }
           @if (mode() === 'login') {
             <button class="link" type="button" (click)="show('forgot')">
-              Password dimenticata
+              {{ shop.t('Password dimenticata') }}
             </button>
           }
         </div>
       </div>
     } @else if (shop.storefront()) {
-      <p>Questo negozio non usa gli account: segui il tuo ordine con il link ricevuto.</p>
+      <p>
+        {{
+          shop.t('Questo negozio non usa gli account: segui il tuo ordine con il link ricevuto.')
+        }}
+      </p>
     }
   `,
   styles: `
@@ -278,7 +310,7 @@ export class ShopAccountPage {
   }
 
   protected label(status: AccountOrderResponse['status']): string {
-    return ORDER_STATUS_LABELS[status];
+    return this.shop.t(ORDER_STATUS_LABELS[status] as ShopText);
   }
 
   protected date(iso: string): string {
@@ -310,7 +342,7 @@ export class ShopAccountPage {
   private loadOrders(): void {
     this.api.shopAccountOrders(this.state.header()).subscribe({
       next: (orders) => this.orders.set(orders),
-      error: (e: unknown) => this.error.set(problemMessage(e)),
+      error: (e: unknown) => this.error.set(this.shop.problem(e)),
     });
   }
 
@@ -324,7 +356,7 @@ export class ShopAccountPage {
       },
       error: (e: unknown) => {
         this.busy.set(false);
-        this.error.set(problemMessage(e));
+        this.error.set(this.shop.problem(e));
       },
     });
   }

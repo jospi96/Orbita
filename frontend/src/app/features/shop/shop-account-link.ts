@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } fro
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NegozioOnlineAccountService } from '@core/api/generated/services';
-import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { ShopAccountState } from './shop-account.state';
 import { ShopState } from './shop.state';
@@ -14,7 +13,7 @@ import { ShopState } from './shop.state';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="card stack box">
-      <h1>{{ purpose() === 'verify' ? 'Conferma email' : 'Nuova password' }}</h1>
+      <h1>{{ purpose() === 'verify' ? shop.t('Conferma email') : shop.t('Nuova password') }}</h1>
       @if (error(); as message) {
         <app-alert>{{ message }}</app-alert>
       }
@@ -22,14 +21,14 @@ import { ShopState } from './shop.state';
         <p role="status">
           {{
             purpose() === 'verify'
-              ? 'La tua email è confermata.'
-              : 'Password cambiata: ora puoi accedere.'
+              ? shop.t('La tua email è confermata.')
+              : shop.t('Password cambiata: ora puoi accedere.')
           }}
         </p>
       } @else if (purpose() === 'reset') {
         <form class="stack" (ngSubmit)="reset()" #f="ngForm">
           <label class="field"
-            >Nuova password (almeno 10 caratteri)
+            >{{ shop.t('Nuova password (almeno 10 caratteri)') }}
             <input
               name="password"
               type="password"
@@ -40,11 +39,13 @@ import { ShopState } from './shop.state';
               [(ngModel)]="password"
           /></label>
           <button class="btn btn--primary" type="submit" [disabled]="busy() || !f.valid">
-            Cambia password
+            {{ shop.t('Cambia password') }}
           </button>
         </form>
       }
-      <p><a [routerLink]="[shop.base, 'account']">Vai al tuo account</a></p>
+      <p>
+        <a [routerLink]="[shop.base, 'account']">{{ shop.t('Vai al tuo account') }}</a>
+      </p>
     </div>
   `,
   styles: `
@@ -75,7 +76,7 @@ export class ShopAccountLinkPage implements OnInit {
           this.done.set(true);
           this.state.account.update((a) => (a ? { ...a, emailVerified: true } : a));
         },
-        error: (e: unknown) => this.error.set(problemMessage(e)),
+        error: (e: unknown) => this.error.set(this.shop.problem(e)),
       });
     }
   }
@@ -94,7 +95,7 @@ export class ShopAccountLinkPage implements OnInit {
         },
         error: (e: unknown) => {
           this.busy.set(false);
-          this.error.set(problemMessage(e));
+          this.error.set(this.shop.problem(e));
         },
       });
   }

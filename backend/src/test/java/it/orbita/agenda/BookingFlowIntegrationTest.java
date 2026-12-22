@@ -170,8 +170,9 @@ class BookingFlowIntegrationTest {
                 .extracting(line -> line.serviceName())
                 .containsExactly("Taglio donna test", "Colore test");
         assertThat(appointment.rejectableUntil()).isAfter(NOW);
+        // Resta libero solo l'orario che cade nella posa finale del colore.
         assertThat(booking.freeSlots(location, anna, TUESDAY, cutAndColor, true))
-                .isEmpty();
+                .containsExactly(Instant.parse("2027-01-12T10:15:00Z"));
         assertThatThrownBy(() -> booking.book(request))
                 .isInstanceOf(OrbitaException.class)
                 .extracting(ex -> ((OrbitaException) ex).getErrorCode())
@@ -189,7 +190,7 @@ class BookingFlowIntegrationTest {
         var slots = booking.freeSlots(location, anna, TUESDAY, cut, false);
         for (int i = 0; i < 2; i++) {
             var appointment = booking.book(new BookAppointmentRequest(
-                    giulia, location, anna, slots.get(i * 4), cut, BookingChannel.STAFF, false));
+                    giulia, location, anna, NOW.minusSeconds((i + 1) * 7200L), cut, BookingChannel.STAFF, true));
             booking.markNoShow(appointment.id());
         }
         assertThat(customers.get(giulia).onlineBookingBlocked()).isTrue();
@@ -197,6 +198,9 @@ class BookingFlowIntegrationTest {
         var online =
                 new BookAppointmentRequest(giulia, location, anna, slots.getLast(), cut, BookingChannel.WEB, false);
         assertThatThrownBy(() -> booking.book(online)).hasMessageContaining("bloccata");
+        customers.unblockOnlineBooking(giulia);
+        var future = booking.book(online);
+        assertThatThrownBy(() -> booking.markNoShow(future.id())).hasMessageContaining("non e' ancora iniziato");
     }
 
     @Test
@@ -232,5 +236,19 @@ class BookingFlowIntegrationTest {
         assertThat(booking.reschedule(appointment.id(), new RescheduleAppointmentRequest(anna, outsideShift, true))
                         .forced())
                 .isTrue();
+    }
+
+    @Test
+    void duplicatedNamesAndOverlappingOpeningHoursAreRefused() {
+        assertThatThrownBy(() -> catalog.createCategory(new CategoryRequest(" donna TEST ", 1)))
+                .hasMessageContaining("Esiste gia'");
+        catalog.createSkill(new SkillRequest("Trucco", null));
+        assertThatThrownBy(() -> catalog.createSkill(new SkillRequest("trucco", null)))
+                .hasMessageContaining("esiste gia'");
+        var hours = List.of(
+                new OpeningHoursDto(DayOfWeek.TUESDAY, LocalTime.of(9, 0), LocalTime.of(13, 0)),
+                new OpeningHoursDto(DayOfWeek.TUESDAY, LocalTime.of(12, 0), LocalTime.of(18, 0)));
+        assertThatThrownBy(() -> locations.create(new CreateLocationRequest("Doppia", null, hours)))
+                .hasMessageContaining("sovrapposte");
     }
 }
