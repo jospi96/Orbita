@@ -6,6 +6,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -63,6 +65,9 @@ class UserManagementIntegrationTest {
     @Autowired
     UserService users;
 
+    @Autowired
+    JdbcTemplate jdbc;
+
     private UUID shop;
     private String adminEmail;
     private UUID adminId;
@@ -74,6 +79,13 @@ class UserManagementIntegrationTest {
         adminEmail = email("admin");
         adminId = member(shop, adminEmail, SystemRole.ADMIN);
         admin = login(adminEmail);
+    }
+
+    /** Il database e' condiviso: altri test provano il primo avvio, quando un super admin non esiste ancora. */
+    @AfterEach
+    void removeSuperAdmins() {
+        jdbc.update("delete from refresh_token where user_id in (select id from user_account where super_admin)");
+        jdbc.update("delete from user_account where super_admin");
     }
 
     @Test
