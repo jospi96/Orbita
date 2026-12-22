@@ -2,6 +2,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ShopAccountSessionResponse } from '@core/api/generated/models';
+import { Router, provideRouter } from '@angular/router';
+import { tokenResponse } from '@core/testing/fixtures';
+import { ShopAccountPage } from './shop-account';
 import { ShopAccountState } from './shop-account.state';
 
 const SESSION: ShopAccountSessionResponse = {
@@ -74,5 +77,60 @@ describe('ShopAccountState', () => {
 
     expect(state.account()).toBeNull();
     expect(localStorage.getItem('orbita.shop.cart')).toBeNull();
+  });
+});
+
+describe('ShopAccountPage', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    http.verify();
+    localStorage.clear();
+  });
+
+  /** Prova ad accedere con credenziali che il negozio non conosce. */
+  function loginRefusedByShop() {
+    const page = TestBed.createComponent(ShopAccountPage).componentInstance as unknown as {
+      email: string;
+      password: string;
+      submit(): void;
+      error(): string | null;
+    };
+    page.email = 'admin@negozio.it';
+    page.password = 'segreta-123';
+    page.submit();
+    http
+      .expectOne((r) => r.url.endsWith('/shop/account/login'))
+      .flush(
+        { code: 'SHOP_ACCOUNT_LOGIN_FAILED', detail: 'Email o password non corretti' },
+        { status: 401, statusText: 'Unauthorized' },
+      );
+    return page;
+  }
+
+  it('opens the back office when the credentials belong to the staff', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const page = loginRefusedByShop();
+    http.expectOne('/api/v1/auth/login').flush(tokenResponse({ permissions: [] }));
+
+    expect(navigate).toHaveBeenCalled();
+    expect(page.error()).toBeNull();
+  });
+
+  it('shows the answer of the shop when nobody knows the credentials', () => {
+    const page = loginRefusedByShop();
+    http
+      .expectOne('/api/v1/auth/login')
+      .flush({ detail: 'Altro' }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(page.error()).toBe('Email o password non corretti');
   });
 });

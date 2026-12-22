@@ -277,6 +277,8 @@ Senza Docker: `backend\\run-local.cmd` avvia PostgreSQL embedded e i dati demo.
 - Lo staff entra con email e password su `POST /api/v1/auth/login` e riceve un token di accesso
   (JWT, 15 minuti) e un refresh token (30 giorni). Ogni rinnovo su `/auth/refresh` invalida il
   refresh token usato; se ne arriva uno già usato, il backend revoca tutte le sessioni dell'utente.
+- I clienti del negozio hanno account separati e le API di `/shop` non portano mai il token dello staff. Chi
+  scrive credenziali dello staff nell'accesso del negozio finisce nel gestionale.
 - Il salone arriva dal token. Il super admin sceglie il salone con l'header `X-Tenant-ID`; le
   chiamate anonime della prenotazione online devono indicarlo, altrimenti ricevono 400.
 - Un profilo è un insieme di permessi (`Permission`). Quelli predefiniti stanno in `SystemRole` e sono uguali

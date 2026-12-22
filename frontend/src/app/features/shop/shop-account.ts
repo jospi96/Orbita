@@ -7,16 +7,20 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AccountOrderResponse } from '@core/api/generated/models';
 import { NegozioOnlineAccountService } from '@core/api/generated/services';
-import { problemMessage } from '@core/errors/problem-message';
+import { AuthSession } from '@core/auth/auth-session';
+import { homePath } from '@core/auth/home-path';
+import { problemCode, problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { ORDER_STATUS_LABELS } from '@shared/util/order-status';
-import { Observable } from 'rxjs';
+import { Observable, catchError, map, throwError } from 'rxjs';
 import { GoogleButton } from './google-button';
 import { ShopAccountState } from './shop-account.state';
 import { ShopState } from './shop.state';
+
+const LOGIN_FAILED = 'SHOP_ACCOUNT_LOGIN_FAILED';
 
 type Mode = 'login' | 'register' | 'forgot';
 
@@ -195,6 +199,8 @@ export class ShopAccountPage {
   protected readonly shop = inject(ShopState);
   protected readonly state = inject(ShopAccountState);
   private readonly api = inject(NegozioOnlineAccountService);
+  private readonly staff = inject(AuthSession);
+  private readonly router = inject(Router);
 
   protected readonly mode = signal<Mode>('login');
   protected readonly orders = signal<AccountOrderResponse[]>([]);
@@ -235,7 +241,7 @@ export class ShopAccountPage {
         this.sent.set(true),
       );
     } else if (this.mode() === 'login') {
-      this.run(this.state.login(this.email, this.password), () => (this.password = ''));
+      this.run(this.login(), () => (this.password = ''));
     } else {
       const { email, password, firstName, lastName } = this;
       this.run(
@@ -278,6 +284,26 @@ export class ShopAccountPage {
   protected date(iso: string): string {
     return new Intl.DateTimeFormat(this.shop.language() ?? 'it', { dateStyle: 'medium' }).format(
       new Date(iso),
+    );
+  }
+
+  /**
+   * Entra come cliente. Se le credenziali non sono di un cliente ma dello staff si apre il gestionale:
+   * i due tipi di account sono separati, ma chi scrive dati giusti deve entrare da qualsiasi pagina.
+   */
+  private login(): Observable<void> {
+    const { email, password } = this;
+    return this.state.login(email, password).pipe(
+      map(() => undefined),
+      catchError((error: unknown) =>
+        problemCode(error) === LOGIN_FAILED
+          ? this.staff.login(email, password).pipe(
+              map(() => void this.router.navigateByUrl(homePath(this.staff))),
+              // Nemmeno dello staff: vale la risposta del negozio.
+              catchError(() => throwError(() => error)),
+            )
+          : throwError(() => error),
+      ),
     );
   }
 
