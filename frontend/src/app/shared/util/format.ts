@@ -1,6 +1,12 @@
-/** Importi e date come li scrive il back office, in italiano. */
-export function formatMoney(amount: number, currency: string): string {
-  return new Intl.NumberFormat('it', { style: 'currency', currency }).format(amount);
+/** Importi e date come li scrive il back office, in italiano: "1.486,14 €". */
+export function formatMoney(amount: number, currency = 'EUR', maximumFractionDigits = 2): string {
+  return new Intl.NumberFormat('it', {
+    style: 'currency',
+    currency,
+    // In italiano il punto delle migliaia di solito manca sotto 10.000: qui c'e' sempre.
+    useGrouping: true,
+    maximumFractionDigits,
+  }).format(amount);
 }
 
 export function formatDateTime(iso: string): string {

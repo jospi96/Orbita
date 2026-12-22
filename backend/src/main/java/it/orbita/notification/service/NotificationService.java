@@ -3,6 +3,7 @@ package it.orbita.notification.service;
 import it.orbita.agenda.event.AppointmentBooked;
 import it.orbita.agenda.event.AppointmentCancelled;
 import it.orbita.agenda.event.AppointmentRejected;
+import it.orbita.agenda.event.AppointmentRescheduled;
 import it.orbita.ecommerce.event.ShopMessageRequested;
 
 /** Programmazione e invio delle notifiche ai clienti finali. */
@@ -10,6 +11,9 @@ public interface NotificationService {
 
     /** Conferma immediata, richiesta di riconferma N giorni prima e promemoria la mattina stessa. */
     void scheduleForBooking(AppointmentBooked event);
+
+    /** Avvisa del nuovo orario e sposta i promemoria. */
+    void handleReschedule(AppointmentRescheduled event);
 
     /** Annulla i promemoria in coda e avvisa il cliente del rifiuto. */
     void handleRejection(AppointmentRejected event);

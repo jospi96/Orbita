@@ -11,6 +11,23 @@
         @if (e.customerPhone) {
           <a [href]="'tel:' + e.customerPhone">{{ e.customerPhone }}</a>
         }
+        @if (blocked()) {
+          <div class="muted">
+            Non può prenotare online per le troppe assenze.
+            @if (canUnblock) {
+              <button
+                class="btn btn--ghost btn--small"
+                type="button"
+                [disabled]="busy()"
+                (click)="unblock()"
+              >
+                Sblocca le prenotazioni online
+              </button>
+            }
+          </div>
+        } @else if (unblocked()) {
+          <div class="muted">Ora può di nuovo prenotare online.</div>
+        }
       </dd>
       <dt>Quando</dt>
       <dd>{{ e.startsAt | date: 'EEEE d MMMM, HH:mm' }}-{{ e.endsAt | date: 'HH:mm' }}</dd>

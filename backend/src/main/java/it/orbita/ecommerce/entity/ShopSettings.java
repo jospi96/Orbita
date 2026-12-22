@@ -16,6 +16,7 @@ import it.orbita.shared.entity.TenantScopedEntity;
 @Table(name = "shop_settings")
 public class ShopSettings extends TenantScopedEntity {
 
+    // I contatori li fa avanzare ShopNumberServiceImpl, direttamente sul database.
     @Column(name = "order_counter", nullable = false)
     private long orderCounter;
 
@@ -72,22 +73,6 @@ public class ShopSettings extends TenantScopedEntity {
     /** Giorni dopo la consegna in cui invitare il cliente a recensire; nullo = nessun invito. */
     @Column(name = "review_request_days")
     private @Nullable Integer reviewRequestDays;
-
-    /** Numero del prossimo ordine (W-00001...): la versione dell'entita' evita doppioni concorrenti. */
-    public String nextOrderNumber() {
-        orderCounter++;
-        return "W-%05d".formatted(orderCounter);
-    }
-
-    public String nextReturnNumber() {
-        returnCounter++;
-        return "R-%05d".formatted(returnCounter);
-    }
-
-    public String nextQuoteNumber() {
-        quoteCounter++;
-        return "P-%05d".formatted(quoteCounter);
-    }
 
     public void updateQuotes(int validDays, QuotePaymentMode paymentMode) {
         this.quoteValidDays = validDays;

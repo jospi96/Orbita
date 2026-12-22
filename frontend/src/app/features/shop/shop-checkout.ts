@@ -17,7 +17,6 @@ import {
   PlaceOrderRequest,
 } from '@core/api/generated/models';
 import { NegozioOnlineService } from '@core/api/generated/services';
-import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { Observable, of, switchMap } from 'rxjs';
 import { Address, Delivery, emptyAddress, emptyInvoice, invoiceBody, vatCountry } from './buyer';
@@ -37,33 +36,38 @@ import { ShopState } from './shop.state';
   imports: [FormsModule, RouterLink, Alert, ShopAddressFields, ShopInvoiceFields],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1>Pagamento</h1>
+    <h1>{{ shop.t('Pagamento') }}</h1>
     @if (error(); as message) {
       <app-alert>{{ message }}</app-alert>
     }
     @if (checkout(); as c) {
       <div class="timer" [class.timer--late]="secondsLeft() < 120" role="timer">
         @if (secondsLeft() > 0) {
-          Abbiamo tenuto da parte i tuoi articoli per <strong>{{ timeLeft() }}</strong>.
+          {{ shop.t('Abbiamo tenuto da parte i tuoi articoli per') }}
+          <strong>{{ timeLeft() }}</strong>.
         } @else {
-          Il tempo è scaduto e gli articoli sono tornati disponibili.
-          <button type="button" class="btn btn--small" (click)="start()">Riprova</button>
+          {{ shop.t('Il tempo è scaduto e gli articoli sono tornati disponibili.') }}
+          <button type="button" class="btn btn--small" (click)="start()">
+            {{ shop.t('Riprova') }}
+          </button>
         }
       </div>
       <form class="layout" (ngSubmit)="place()" #f="ngForm">
         <div class="steps">
           <fieldset class="card stack">
-            <legend>I tuoi dati</legend>
+            <legend>{{ shop.t('I tuoi dati') }}</legend>
             @if (account.account(); as a) {
-              <p class="muted">Sei entrato come {{ a.email }}.</p>
+              <p class="muted">{{ shop.t('Sei entrato come {0}.', a.email) }}</p>
             } @else if (shop.storefront()?.accountsEnabled) {
               <p class="muted">
-                Hai già un account? <a [routerLink]="[shop.base, 'account']">Accedi</a>, altrimenti
-                compra come ospite.
+                {{ shop.t('Hai già un account?') }}
+                <a [routerLink]="[shop.base, 'account']">{{ shop.t('Accedi') }}</a>{{
+                  shop.t(', altrimenti compra come ospite.')
+                }}
               </p>
             }
             <label class="field"
-              >Email
+              >{{ shop.t('Email') }}
               <input
                 name="email"
                 type="email"
@@ -73,23 +77,24 @@ import { ShopState } from './shop.state';
             /></label>
             <div class="row">
               <label class="field"
-                >Nome <input name="firstName" required [(ngModel)]="firstName"
+                >{{ shop.t('Nome') }} <input name="firstName" required [(ngModel)]="firstName"
               /></label>
               <label class="field"
-                >Cognome <input name="lastName" required [(ngModel)]="lastName"
+                >{{ shop.t('Cognome') }} <input name="lastName" required [(ngModel)]="lastName"
               /></label>
             </div>
             <label class="field"
-              >Telefono (facoltativo) <input name="phone" type="tel" [(ngModel)]="phone"
+              >{{ shop.t('Telefono (facoltativo)') }}
+              <input name="phone" type="tel" [(ngModel)]="phone"
             /></label>
             @if (!account.loggedIn() && shop.storefront()?.accountsEnabled) {
               <label class="choice">
                 <input type="checkbox" name="wantsAccount" [(ngModel)]="wantsAccount" />
-                Crea un account per ritrovare i tuoi ordini
+                {{ shop.t('Crea un account per ritrovare i tuoi ordini') }}
               </label>
               @if (wantsAccount) {
                 <label class="field"
-                  >Password (almeno 10 caratteri)
+                  >{{ shop.t('Password (almeno 10 caratteri)') }}
                   <input
                     name="password"
                     type="password"
@@ -109,20 +114,20 @@ import { ShopState } from './shop.state';
                   [(ngModel)]="cartReminder"
                   (change)="updateReminder()"
                 />
-                Se non completo l'ordine ricordamelo via email
+                {{ shop.t("Se non completo l'ordine ricordamelo via email") }}
               </label>
             }
             @if (emails.info().newsletter) {
               <label class="choice">
                 <input type="checkbox" name="wantsNewsletter" [(ngModel)]="wantsNewsletter" />
-                Voglio ricevere novità e offerte via email
+                {{ shop.t('Voglio ricevere novità e offerte via email') }}
               </label>
             }
           </fieldset>
 
           @if (c.needsDelivery) {
             <fieldset class="card stack">
-              <legend>Consegna</legend>
+              <legend>{{ shop.t('Consegna') }}</legend>
               <label class="choice">
                 <input
                   type="radio"
@@ -131,7 +136,7 @@ import { ShopState } from './shop.state';
                   [ngModel]="delivery()"
                   (ngModelChange)="setDelivery($event)"
                 />
-                Spedizione all'indirizzo
+                {{ shop.t("Spedizione all'indirizzo") }}
               </label>
               @if (c.pickupPoints.length) {
                 <label class="choice">
@@ -142,7 +147,7 @@ import { ShopState } from './shop.state';
                     [ngModel]="delivery()"
                     (ngModelChange)="setDelivery($event)"
                   />
-                  Ritiro in sede
+                  {{ shop.t('Ritiro in sede') }}
                 </label>
               }
               @if (delivery() === 'SHIPPING') {
@@ -166,14 +171,24 @@ import { ShopState } from './shop.state';
                       </label>
                     }
                   } @else {
-                    <p class="warn">Non spediamo in questo paese.</p>
+                    <p class="warn">{{ shop.t('Non spediamo in questo paese.') }}</p>
                   }
                   @if (q.shipments > 1) {
                     <p class="note">
-                      Gli articoli partono da {{ q.shipments }} magazzini diversi e arrivano in
-                      {{ q.shipments }} pacchi.
+                      {{
+                        shop.t(
+                          'Gli articoli partono da {0} magazzini diversi e arrivano in {1} pacchi.',
+                          q.shipments,
+                          q.shipments
+                        )
+                      }}
                       @if (q.extraShipmentsCharge.amount > 0) {
-                        Le spedizioni in più costano {{ shop.format(q.extraShipmentsCharge) }}.
+                        {{
+                          shop.t(
+                            'Le spedizioni in più costano {0}.',
+                            shop.format(q.extraShipmentsCharge)
+                          )
+                        }}
                       }
                     </p>
                   }
@@ -190,7 +205,7 @@ import { ShopState } from './shop.state';
                     />
                     <span>
                       <strong>{{ p.name }}</strong> ·
-                      {{ p.fee.amount > 0 ? shop.format(p.fee) : 'gratis' }}<br />
+                      {{ p.fee.amount > 0 ? shop.format(p.fee) : shop.t('gratis') }}<br />
                       <span class="muted">{{ p.address }}</span>
                       @if (p.openingHours) {
                         <br /><span class="muted">{{ p.openingHours }}</span>
@@ -203,7 +218,7 @@ import { ShopState } from './shop.state';
           }
 
           <fieldset class="card stack">
-            <legend>Pagamento</legend>
+            <legend>{{ shop.t('Pagamento') }}</legend>
             @for (m of payments(); track m.code) {
               <label class="choice">
                 <input
@@ -214,20 +229,24 @@ import { ShopState } from './shop.state';
                   (ngModelChange)="setPayment($event)"
                 />
                 <span>
-                  <strong>{{ m.name }}</strong>
+                  <strong>{{ shop.paymentName(m.code, m.name) }}</strong>
                   @if (m.fee.amount > 0) {
-                    · supplemento {{ shop.format(m.fee) }}
+                    {{ shop.t('· supplemento {0}', shop.format(m.fee)) }}
                   }
-                  <br /><span class="muted">{{ m.description }}</span>
+                  <br /><span class="muted">{{
+                    shop.paymentDescription(m.code, m.description)
+                  }}</span>
                 </span>
               </label>
             } @empty {
-              <p class="warn">Il negozio non ha ancora attivato metodi di pagamento.</p>
+              <p class="warn">
+                {{ shop.t('Il negozio non ha ancora attivato metodi di pagamento.') }}
+              </p>
             }
           </fieldset>
 
           <fieldset class="card stack">
-            <legend>Fattura</legend>
+            <legend>{{ shop.t('Fattura') }}</legend>
             <label class="choice">
               <input
                 type="checkbox"
@@ -235,7 +254,7 @@ import { ShopState } from './shop.state';
                 [ngModel]="wantsInvoice"
                 (ngModelChange)="setInvoice($event)"
               />
-              Voglio la fattura
+              {{ shop.t('Voglio la fattura') }}
             </label>
             @if (wantsInvoice) {
               <app-shop-invoice-fields
@@ -248,13 +267,13 @@ import { ShopState } from './shop.state';
           </fieldset>
 
           <label class="field"
-            >Note per il negozio (facoltative)
+            >{{ shop.t('Note per il negozio (facoltative)') }}
             <textarea name="note" rows="2" [(ngModel)]="note"></textarea>
           </label>
         </div>
 
         <aside class="card summary">
-          <h2>Riepilogo</h2>
+          <h2>{{ shop.t('Riepilogo') }}</h2>
           @for (line of c.cart.lines; track line.variantId) {
             <div class="line">
               <span>{{ line.quantity }} × {{ line.title }}</span>
@@ -263,59 +282,67 @@ import { ShopState } from './shop.state';
           }
           <div class="code">
             <label class="field"
-              >Codice sconto
+              >{{ shop.t('Codice sconto') }}
               <input name="discountCode" [(ngModel)]="discountInput" autocomplete="off"
             /></label>
-            <button type="button" class="btn btn--small" (click)="applyCode()">Applica</button>
+            <button type="button" class="btn btn--small" (click)="applyCode()">
+              {{ shop.t('Applica') }}
+            </button>
           </div>
           @if (quote(); as q) {
             @if (q.discountError) {
               <p class="warn">{{ q.discountError }}</p>
             }
             <div class="line">
-              <span>Prodotti</span><span>{{ shop.format(q.subtotal) }}</span>
+              <span>{{ shop.t('Prodotti') }}</span><span>{{ shop.format(q.subtotal) }}</span>
             </div>
             @for (d of q.discounts; track d.label) {
               <div class="line discount">
                 <span>{{ d.label }}</span>
                 <span>{{
-                  d.amount.amount > 0 ? '−' + shop.format(d.amount) : 'spedizione gratis'
+                  d.amount.amount > 0 ? '−' + shop.format(d.amount) : shop.t('spedizione gratis')
                 }}</span>
               </div>
             }
             @if (c.needsDelivery) {
               <div class="line">
-                <span>{{ delivery() === 'PICKUP' ? 'Ritiro' : 'Spedizione' }}</span>
-                <span>{{ q.shipping.amount > 0 ? shop.format(q.shipping) : 'gratis' }}</span>
+                <span>{{ delivery() === 'PICKUP' ? shop.t('Ritiro') : shop.t('Spedizione') }}</span>
+                <span>{{
+                  q.shipping.amount > 0 ? shop.format(q.shipping) : shop.t('gratis')
+                }}</span>
               </div>
             }
             @if (q.paymentFee.amount > 0) {
               <div class="line">
-                <span>Supplemento pagamento</span><span>{{ shop.format(q.paymentFee) }}</span>
+                <span>{{ shop.t('Supplemento pagamento') }}</span><span>{{
+                  shop.format(q.paymentFee)
+                }}</span>
               </div>
             }
             <div class="line total">
-              <span>Totale</span><span>{{ shop.format(q.total) }}</span>
+              <span>{{ shop.t('Totale') }}</span><span>{{ shop.format(q.total) }}</span>
             </div>
-            <p class="muted">di cui IVA {{ shop.format(q.vatTotal) }}</p>
+            <p class="muted">{{ shop.t('di cui IVA {0}', shop.format(q.vatTotal)) }}</p>
           }
           <label class="choice">
             <input type="checkbox" name="terms" required [(ngModel)]="termsAccepted" />
-            Accetto le condizioni di vendita
+            {{ shop.t('Accetto le condizioni di vendita') }}
           </label>
           <button
             class="btn btn--primary"
             type="submit"
             [disabled]="busy() || secondsLeft() <= 0 || !f.valid || !paymentMethod()"
           >
-            Conferma l'ordine
+            {{ shop.t("Conferma l'ordine") }}
           </button>
         </aside>
       </form>
     } @else if (!error()) {
-      <p>Preparo il pagamento…</p>
+      <p>{{ shop.t('Preparo il pagamento…') }}</p>
     }
-    <p><a [routerLink]="[shop.base, 'cart']">Torna al carrello</a></p>
+    <p>
+      <a [routerLink]="[shop.base, 'cart']">{{ shop.t('Torna al carrello') }}</a>
+    </p>
   `,
   styles: `
     .timer {
@@ -486,7 +513,7 @@ export class ShopCheckoutPage implements OnInit {
         }
         this.refreshQuote();
       },
-      error: (e: unknown) => this.error.set(problemMessage(e)),
+      error: (e: unknown) => this.error.set(this.shop.problem(e)),
     });
   }
 
@@ -621,7 +648,7 @@ export class ShopCheckoutPage implements OnInit {
       },
       error: (e: unknown) => {
         this.busy.set(false);
-        this.error.set(problemMessage(e));
+        this.error.set(this.shop.problem(e));
       },
     });
   }
@@ -651,7 +678,7 @@ export class ShopCheckoutPage implements OnInit {
       })
       .subscribe({
         next: (quote) => this.quote.set(quote),
-        error: (e: unknown) => this.error.set(problemMessage(e)),
+        error: (e: unknown) => this.error.set(this.shop.problem(e)),
       });
   }
 }

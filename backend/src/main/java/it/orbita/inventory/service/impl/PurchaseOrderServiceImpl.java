@@ -229,7 +229,7 @@ class PurchaseOrderServiceImpl implements PurchaseOrderService {
     }
 
     private String nextNumber() {
-        InventorySettings current = settings.findFirstByOrderByCreatedAtAsc().orElseGet(InventorySettings::new);
+        InventorySettings current = settings.lock().orElseGet(InventorySettings::new);
         String number = current.nextPurchaseOrderNumber();
         settings.save(current);
         return number;

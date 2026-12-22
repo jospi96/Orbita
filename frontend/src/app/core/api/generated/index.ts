@@ -566,6 +566,8 @@ export type { CatalogSettingsUpdate$Params as CatalogSettingsUpdate$Params } fro
 export { catalogSettingsUpdate as catalogSettingsUpdate } from './fn/catalogo-lingue/catalog-settings-update';
 export type { CustomerIdentify$Params as CustomerIdentify$Params } from './fn/clienti/customer-identify';
 export { customerIdentify as customerIdentify } from './fn/clienti/customer-identify';
+export type { CustomerUnblock$Params as CustomerUnblock$Params } from './fn/clienti/customer-unblock';
+export { customerUnblock as customerUnblock } from './fn/clienti/customer-unblock';
 export type { ExtensionList$Params as ExtensionList$Params } from './fn/estensioni/extension-list';
 export { extensionList as extensionList } from './fn/estensioni/extension-list';
 export type { ExtensionUpdate$Params as ExtensionUpdate$Params } from './fn/estensioni/extension-update';

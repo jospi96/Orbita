@@ -11,14 +11,14 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ShopProduct, ShopVariant } from '@core/api/generated/models';
 import { NegozioOnlineService } from '@core/api/generated/services';
-import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { Icon } from '@shared/ui/icon/icon';
 import { Stars } from '@shared/ui/stars/stars';
 import { ShopReviews } from './shop-reviews';
+import { ShopText } from './shop-texts';
 import { ShopState } from './shop.state';
 
-const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
+const STOCK_LABELS: Record<ShopVariant['availability'], ShopText> = {
   IN_STOCK: 'Disponibile',
   LOW_STOCK: 'Ultimi pezzi',
   BACKORDER: 'Su ordinazione',
@@ -70,9 +70,10 @@ const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
             <h1>{{ p.title }}</h1>
             @if (p.rating) {
               <div>
-                <app-stars [rating]="p.rating" />
+                <app-stars [rating]="p.rating" [outOf]="shop.t('stelle su 5')" />
                 <span class="muted"
-                  >{{ p.reviewCount }} {{ p.reviewCount === 1 ? 'recensione' : 'recensioni' }}</span
+                  >{{ p.reviewCount }}
+                  {{ p.reviewCount === 1 ? shop.t('recensione') : shop.t('recensioni') }}</span
                 >
               </div>
             }
@@ -90,11 +91,11 @@ const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
           }
           @if (variant(); as v) {
             <div class="stock" [class.out]="v.availability === 'OUT_OF_STOCK'">
-              {{ stockLabels[v.availability] }} <span class="muted">· {{ v.code }}</span>
+              {{ shop.t(stockLabels[v.availability]) }} <span class="muted">· {{ v.code }}</span>
             </div>
             <div class="row">
               <label class="field qty">
-                Quantità
+                {{ shop.t('Quantità') }}
                 <input type="number" min="1" max="99" [(ngModel)]="quantity" />
               </label>
               <button
@@ -103,16 +104,16 @@ const STOCK_LABELS: Record<ShopVariant['availability'], string> = {
                 [disabled]="busy() || v.availability === 'OUT_OF_STOCK'"
                 (click)="add(v)"
               >
-                Aggiungi al carrello
+                {{ shop.t('Aggiungi al carrello') }}
               </button>
             </div>
           } @else {
-            <app-alert>Questa combinazione non è disponibile.</app-alert>
+            <app-alert>{{ shop.t('Questa combinazione non è disponibile.') }}</app-alert>
           }
           @if (added()) {
             <app-alert tone="success">
-              Aggiunto al carrello.
-              <a [routerLink]="[shop.base, 'cart']">Vai al carrello</a>
+              {{ shop.t('Aggiunto al carrello.') }}
+              <a [routerLink]="[shop.base, 'cart']">{{ shop.t('Vai al carrello') }}</a>
             </app-alert>
           }
           @if (p.description) {
@@ -292,7 +293,7 @@ export class ShopProductPage {
               Object.fromEntries((first?.options ?? []).map((o) => [o.attributeId, o.valueId])),
             );
           },
-          error: (e: unknown) => this.error.set(problemMessage(e)),
+          error: (e: unknown) => this.error.set(this.shop.problem(e)),
         });
     });
   }
@@ -316,7 +317,7 @@ export class ShopProductPage {
       },
       error: (e: unknown) => {
         this.busy.set(false);
-        this.error.set(problemMessage(e));
+        this.error.set(this.shop.problem(e));
       },
     });
   }

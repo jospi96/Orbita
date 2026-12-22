@@ -23,9 +23,13 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 })
 export class Stars {
   readonly rating = input.required<number>();
+  /** Seguito del numero nel testo per chi non vede le stelle, nella lingua della pagina. */
+  readonly outOf = input('stelle su 5');
 
   private readonly rounded = computed(() => Math.min(5, Math.max(0, Math.round(this.rating()))));
   protected readonly full = computed(() => '★'.repeat(this.rounded()));
   protected readonly empty = computed(() => '★'.repeat(5 - this.rounded()));
-  protected readonly label = computed(() => `${this.rating().toLocaleString('it')} stelle su 5`);
+  protected readonly label = computed(
+    () => `${this.rating().toLocaleString('it')} ${this.outOf()}`,
+  );
 }

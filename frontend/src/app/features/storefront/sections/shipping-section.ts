@@ -4,6 +4,7 @@ import { ShippingRateDto, ShippingZoneResponse } from '@core/api/generated/model
 import { NegozioOnlineOrdiniESpedizioniService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { formatMoney } from '@shared/util/format';
 
 interface ZoneDraft {
   id: string | null;
@@ -64,7 +65,7 @@ const newRate = (position: number): ShippingRateDto => ({
                 </div>
                 <div>
                   @for (r of z.rates; track r.id) {
-                    <span class="badge">{{ r.name }}: {{ r.price }} €</span>
+                    <span class="badge">{{ r.name }}: {{ money(r.price) }}</span>
                   }
                 </div>
               </td>
@@ -188,6 +189,7 @@ const newRate = (position: number): ShippingRateDto => ({
   `,
 })
 export class ShippingSection implements OnInit {
+  protected readonly money = formatMoney;
   private readonly api = inject(NegozioOnlineOrdiniESpedizioniService);
 
   protected readonly zones = signal<ShippingZoneResponse[]>([]);

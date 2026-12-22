@@ -182,7 +182,7 @@ class ReorderServiceImpl implements ReorderService {
         if (s == null || !s.trackStock()) {
             return null;
         }
-        int available = active.stream().mapToInt(w -> s.free(w.getId())).sum();
+        int available = active.stream().mapToInt(w -> s.sellable(w.getId())).sum();
         BigDecimal daily = BigDecimal.valueOf(sold)
                 .divide(BigDecimal.valueOf(config.reorderPeriodDays()), 2, RoundingMode.HALF_UP);
         int lead = supplier == null ? 0 : supplier.getLeadTimeDays();

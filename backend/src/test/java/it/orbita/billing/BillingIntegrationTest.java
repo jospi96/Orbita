@@ -17,6 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -68,6 +69,9 @@ class BillingIntegrationTest {
 
     @Autowired
     JsonMapper json;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     @Autowired
     TenantService tenants;
@@ -349,10 +353,11 @@ class BillingIntegrationTest {
 
     @Test
     void incompleteDataLeaveAnIssueToFixWithoutUsingANumber() throws Exception {
-        String invoice = """
-                ,"invoice":{"name":"Anna Rossi","taxCode":"%s",
-                 "address":{"line":"Via Po 1","postalCode":"101","city":"Torino","country":"IT"}}""".formatted(TAX_CODE);
-        shop.paidOrder("anna@example.com", 1, invoice);
+        // Il checkout ferma i CAP sbagliati: qui l'ordine e' di prima che li controllasse.
+        JsonNode order = shop.order("anna@example.com", 1, "PAYMENT_BANK_TRANSFER", PRIVATE_INVOICE, null);
+        String id = order.get("id").asString();
+        jdbc.update("update shop_order set bill_postal_code = '101' where id = ?", UUID.fromString(id));
+        shop.staff(post("/api/v1/shop-admin/orders/" + id + "/payment"), "").andExpect(status().isOk());
         eventually(() -> issues().andExpect(jsonPath("$", hasSize(1))));
         JsonNode issue = shop.read(issues()).get(0);
         assertThat(issue.get("message").asString()).contains("CAP");

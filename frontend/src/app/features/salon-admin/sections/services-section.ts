@@ -119,6 +119,7 @@ function emptyDraft(): ServiceDraft {
                   [name]="'phase-min-' + i"
                   type="number"
                   min="5"
+                  max="720"
                   step="5"
                   required
                   [(ngModel)]="p.durationMinutes"

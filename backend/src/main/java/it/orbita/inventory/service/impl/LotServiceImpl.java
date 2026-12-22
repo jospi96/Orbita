@@ -1,9 +1,13 @@
 package it.orbita.inventory.service.impl;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
@@ -22,7 +26,8 @@ import it.orbita.shared.exception.BusinessRuleException;
 
 /**
  * Lotti, scadenze e numeri di serie, per i prodotti che li seguono. Le uscite prelevano dal lotto
- * che scade prima (FEFO) e i numeri di serie dal pezzo entrato per primo.
+ * che scade prima (FEFO) e i numeri di serie dal pezzo entrato per primo. La merce scaduta non si
+ * vende: resta in magazzino finche' non la si toglie con una rettifica, che la preleva per prima.
  */
 @Service
 @Transactional
@@ -42,10 +47,24 @@ class LotServiceImpl {
 
     private final StockLotRepository lots;
     private final SerialNumberRepository serials;
+    private final Clock clock;
 
-    LotServiceImpl(StockLotRepository lots, SerialNumberRepository serials) {
+    LotServiceImpl(StockLotRepository lots, SerialNumberRepository serials, Clock clock) {
         this.lots = lots;
         this.serials = serials;
+        this.clock = clock;
+    }
+
+    /** Pezzi scaduti per variante e magazzino. */
+    Map<UUID, Map<UUID, Integer>> expired(Collection<UUID> variantIds) {
+        Map<UUID, Map<UUID, Integer>> result = new HashMap<>();
+        if (!variantIds.isEmpty()) {
+            for (Object[] row : lots.expiredQuantities(variantIds, LocalDate.now(clock))) {
+                result.computeIfAbsent((UUID) row[1], k -> new HashMap<>())
+                        .put((UUID) row[0], ((Number) row[2]).intValue());
+            }
+        }
+        return result;
     }
 
     Tracking soldPieces(UUID variantId, String reference, int quantity) {
@@ -78,7 +97,8 @@ class LotServiceImpl {
     }
 
     /** Merce che esce (vendita o rettifica in calo): lotti FEFO e numeri di serie piu' vecchi. */
-    List<Taken> out(Snapshot snapshot, UUID warehouseId, int quantity, @Nullable String reference) {
+    List<Taken> out(Snapshot snapshot, UUID warehouseId, MovementType type, int quantity, @Nullable String reference) {
+        LocalDate today = LocalDate.now(clock);
         UUID variantId = snapshot.variant().id();
         List<Taken> taken = new ArrayList<>();
         if (snapshot.trackLots()) {
@@ -86,6 +106,9 @@ class LotServiceImpl {
             for (StockLot lot : lots.available(warehouseId, variantId)) {
                 if (missing == 0) {
                     break;
+                }
+                if (type == MovementType.SALE && lot.isExpired(today)) {
+                    continue;
                 }
                 int take = Math.min(lot.getQuantity(), missing);
                 lot.add(-take);

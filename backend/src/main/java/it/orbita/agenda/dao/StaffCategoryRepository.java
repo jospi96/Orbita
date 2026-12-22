@@ -10,4 +10,6 @@ import it.orbita.agenda.entity.StaffCategory;
 public interface StaffCategoryRepository extends JpaRepository<StaffCategory, UUID> {
 
     List<StaffCategory> findAllByOrderBySortOrderAsc();
+
+    boolean existsByNameIgnoreCase(String name);
 }

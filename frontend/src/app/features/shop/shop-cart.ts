@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ShopCartLine } from '@core/api/generated/models';
-import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { Icon } from '@shared/ui/icon/icon';
 import { ShopState } from './shop.state';
@@ -12,7 +11,7 @@ import { ShopState } from './shop.state';
   imports: [RouterLink, Alert, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1>Carrello</h1>
+    <h1>{{ shop.t('Carrello') }}</h1>
     @if (error(); as message) {
       <app-alert>{{ message }}</app-alert>
     }
@@ -22,10 +21,10 @@ import { ShopState } from './shop.state';
           <table class="lines table">
             <thead>
               <tr>
-                <th>Prodotto</th>
-                <th class="unit">Prezzo</th>
-                <th>Quantità</th>
-                <th>Totale</th>
+                <th>{{ shop.t('Prodotto') }}</th>
+                <th class="unit">{{ shop.t('Prezzo') }}</th>
+                <th>{{ shop.t('Quantità') }}</th>
+                <th>{{ shop.t('Totale') }}</th>
                 <th></th>
               </tr>
             </thead>
@@ -51,7 +50,9 @@ import { ShopState } from './shop.state';
                         }
                       </div>
                       @if (line.availability === 'OUT_OF_STOCK') {
-                        <div class="warn">Non più disponibile: toglilo dal carrello.</div>
+                        <div class="warn">
+                          {{ shop.t('Non più disponibile: toglilo dal carrello.') }}
+                        </div>
                       }
                     </div>
                   </td>
@@ -60,7 +61,7 @@ import { ShopState } from './shop.state';
                     <div class="qty">
                       <button
                         type="button"
-                        [attr.aria-label]="'Meno ' + line.title"
+                        [attr.aria-label]="shop.t('Meno {0}', line.title)"
                         [disabled]="busy()"
                         (click)="change(line, -1)"
                       >
@@ -69,7 +70,7 @@ import { ShopState } from './shop.state';
                       <span>{{ line.quantity }}</span>
                       <button
                         type="button"
-                        [attr.aria-label]="'Più ' + line.title"
+                        [attr.aria-label]="shop.t('Più {0}', line.title)"
                         [disabled]="busy()"
                         (click)="change(line, 1)"
                       >
@@ -85,7 +86,7 @@ import { ShopState } from './shop.state';
                       [disabled]="busy()"
                       (click)="set(line, 0)"
                     >
-                      Togli
+                      {{ shop.t('Togli') }}
                     </button>
                   </td>
                 </tr>
@@ -94,19 +95,25 @@ import { ShopState } from './shop.state';
           </table>
           <div class="summary card">
             <div class="total">
-              <span>Totale</span> <span>{{ shop.format(cart.subtotal) }}</span>
+              <span>{{ shop.t('Totale') }}</span> <span>{{ shop.format(cart.subtotal) }}</span>
             </div>
-            <p class="muted">IVA inclusa. La spedizione si calcola al pagamento.</p>
-            <a class="btn btn--primary" [routerLink]="[shop.base, 'checkout']"
-              >Procedi al pagamento</a
-            >
+            <p class="muted">{{ shop.t('IVA inclusa. La spedizione si calcola al pagamento.') }}</p>
+            <a class="btn btn--primary" [routerLink]="[shop.base, 'checkout']">{{
+              shop.t('Procedi al pagamento')
+            }}</a>
           </div>
         </div>
       } @else {
-        <p>Il carrello è vuoto. <a [routerLink]="shop.base">Torna al negozio</a></p>
+        <p>
+          {{ shop.t('Il carrello è vuoto.') }}
+          <a [routerLink]="shop.base">{{ shop.t('Torna al negozio') }}</a>
+        </p>
       }
     } @else {
-      <p>Il carrello è vuoto. <a [routerLink]="shop.base">Torna al negozio</a></p>
+      <p>
+        {{ shop.t('Il carrello è vuoto.') }}
+        <a [routerLink]="shop.base">{{ shop.t('Torna al negozio') }}</a>
+      </p>
     }
   `,
   styles: `
@@ -247,7 +254,7 @@ export class ShopCartPage {
       next: () => this.busy.set(false),
       error: (e: unknown) => {
         this.busy.set(false);
-        this.error.set(problemMessage(e));
+        this.error.set(this.shop.problem(e));
       },
     });
   }

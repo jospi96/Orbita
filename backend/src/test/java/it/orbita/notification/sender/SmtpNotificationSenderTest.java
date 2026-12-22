@@ -69,8 +69,8 @@ class SmtpNotificationSenderTest {
     }
 
     @Test
-    void remindersWithoutTextAreOnlyLogged() {
-        sender.send(message(null));
+    void anEmailWithoutTextIsADeliveryError() {
+        assertThatThrownBy(() -> sender.send(message(null))).isInstanceOf(NotificationDeliveryException.class);
 
         verifyNoInteractions(mail);
     }

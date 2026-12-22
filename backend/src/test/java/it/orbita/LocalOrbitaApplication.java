@@ -20,6 +20,7 @@ public final class LocalOrbitaApplication {
     private LocalOrbitaApplication() {}
 
     public static void main(String[] args) {
+        System.setProperty("ORBITA_API_DOCS", "true");
         SpringApplication.from(OrbitaApplication::main)
                 .with(LocalDatabase.class)
                 .withAdditionalProfiles("demo")

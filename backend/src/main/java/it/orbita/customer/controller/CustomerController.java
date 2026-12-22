@@ -1,7 +1,11 @@
 package it.orbita.customer.controller;
 
+import java.util.UUID;
+
 import jakarta.validation.Valid;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,5 +35,12 @@ class CustomerController {
     @Operation(summary = "Ritrova o crea il cliente da telefono, nome e cognome")
     CustomerResponse identify(@Valid @RequestBody IdentifyCustomerRequest request) {
         return customers.identify(request);
+    }
+
+    @PostMapping("/{id}/unblock")
+    @Operation(summary = "Riapre la prenotazione online a un cliente bloccato per troppe assenze")
+    @PreAuthorize("hasAuthority('AGENDA_EDIT_ALL')")
+    CustomerResponse unblock(@PathVariable UUID id) {
+        return customers.unblockOnlineBooking(id);
     }
 }

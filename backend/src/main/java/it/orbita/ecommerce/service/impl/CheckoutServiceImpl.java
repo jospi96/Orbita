@@ -177,6 +177,7 @@ class CheckoutServiceImpl implements CheckoutService {
         DeliveryMethod method =
                 OrderPlacementServiceImpl.deliveryMethod(CheckoutPricingServiceImpl.needsDelivery(items), request);
         AddressDto shippingAddress = request.shippingAddress();
+        OrderPlacementServiceImpl.requireValidAddresses(method, request);
         String returnUrl = OrderPlacementServiceImpl.returnUrl(request.returnUrl(), domain);
         InvoiceDetails invoice = OrderPlacementServiceImpl.invoice(request.invoice(), shippingAddress);
         Pricing result = pricing.price(
@@ -193,15 +194,17 @@ class CheckoutServiceImpl implements CheckoutService {
                         request.email(),
                         invoice == null ? null : invoice.getVatId()),
                 true);
+        Instant now = clock.instant();
+        ShopOrder.OrderHeader header =
+                placement.header(storefront.getId(), cart.getCurrency(), cart.getLanguage(), now);
         Delivery delivery = result.delivery();
         if (delivery.pickupPoint() != null) {
             // La merce si preleva prima dal magazzino del punto di ritiro.
             reservation = reservations.reallocate(
                     reservation.id(), delivery.pickupPoint().getWarehouseId());
         }
-        Instant now = clock.instant();
         ShopOrder order = orders.save(new ShopOrder(
-                placement.header(storefront.getId(), cart.getCurrency(), cart.getLanguage(), now),
+                header,
                 OrderPlacementServiceImpl.customer(request),
                 Strings.trimToNull(request.note()),
                 toDelivery(delivery, shippingAddress),

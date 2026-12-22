@@ -55,6 +55,7 @@ class ShopReturnServiceImpl implements ShopReturnService {
     private final ShopReturnRepository returns;
     private final ShopOrderRepository orders;
     private final ShopSettingsRepository settings;
+    private final ShopNumberServiceImpl numbers;
     private final ShopSupportServiceImpl support;
     private final ReservationService reservations;
     private final OrderRefundServiceImpl refunds;
@@ -66,6 +67,7 @@ class ShopReturnServiceImpl implements ShopReturnService {
             ShopReturnRepository returns,
             ShopOrderRepository orders,
             ShopSettingsRepository settings,
+            ShopNumberServiceImpl numbers,
             ShopSupportServiceImpl support,
             ReservationService reservations,
             OrderRefundServiceImpl refunds,
@@ -75,6 +77,7 @@ class ShopReturnServiceImpl implements ShopReturnService {
         this.returns = returns;
         this.orders = orders;
         this.settings = settings;
+        this.numbers = numbers;
         this.support = support;
         this.reservations = reservations;
         this.refunds = refunds;
@@ -115,13 +118,12 @@ class ShopReturnServiceImpl implements ShopReturnService {
             lines.add(new ReturnLine(position, order.getLines().get(position).getVariantId(), quantity));
         });
         ShopReturn created = returns.save(new ShopReturn(
-                current.nextReturnNumber(),
+                numbers.nextReturn(),
                 order.getId(),
                 request.reason(),
                 Strings.trimToNull(request.note()),
                 lines,
                 clock.instant()));
-        settings.save(current);
         order.addNote("Richiesto il reso " + created.getNumber(), clock.instant());
         messages.order(order, "return.requested");
         return options(order);

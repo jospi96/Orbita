@@ -17,13 +17,18 @@ import it.orbita.agenda.dto.SkillResponse;
 import it.orbita.agenda.entity.ServiceOffering;
 import it.orbita.agenda.entity.Skill;
 import it.orbita.agenda.entity.StaffCategory;
+import it.orbita.agenda.exception.AgendaErrorCode;
 import it.orbita.agenda.mapper.CatalogMapper;
 import it.orbita.agenda.service.CatalogService;
+import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 
 @Service
 @Transactional(readOnly = true)
 class CatalogServiceImpl implements CatalogService {
+
+    /** Una giornata di lavoro: di piu' non entrerebbe in nessun turno. */
+    private static final int MAX_SERVICE_MINUTES = 720;
 
     private final StaffCategoryRepository categories;
     private final SkillRepository skills;
@@ -49,7 +54,11 @@ class CatalogServiceImpl implements CatalogService {
     @Override
     @Transactional
     public CategoryResponse createCategory(CategoryRequest request) {
-        return mapper.toResponse(categories.save(new StaffCategory(request.name(), request.sortOrder())));
+        String name = request.name().strip();
+        if (categories.existsByNameIgnoreCase(name)) {
+            throw new BusinessRuleException(AgendaErrorCode.DUPLICATE_NAME, "Esiste gia' una categoria " + name);
+        }
+        return mapper.toResponse(categories.save(new StaffCategory(name, request.sortOrder())));
     }
 
     @Override
@@ -63,7 +72,12 @@ class CatalogServiceImpl implements CatalogService {
         if (request.categoryId() != null && !categories.existsById(request.categoryId())) {
             throw new ResourceNotFoundException("Categoria", request.categoryId());
         }
-        return mapper.toResponse(skills.save(new Skill(request.name(), request.categoryId())));
+        String name = request.name().strip();
+        if (skills.existsByNameIgnoreCaseAndCategoryId(name, request.categoryId())) {
+            throw new BusinessRuleException(
+                    AgendaErrorCode.DUPLICATE_NAME, "In questa categoria esiste gia' la competenza " + name);
+        }
+        return mapper.toResponse(skills.save(new Skill(name, request.categoryId())));
     }
 
     @Override
@@ -85,6 +99,11 @@ class CatalogServiceImpl implements CatalogService {
                 request.price(),
                 request.phases().stream().map(mapper::toEntity).toList(),
                 skillIds);
+        if (service.totalDurationMinutes() > MAX_SERVICE_MINUTES) {
+            throw new BusinessRuleException(
+                    AgendaErrorCode.SERVICE_TOO_LONG,
+                    "Un servizio puo' durare al massimo " + MAX_SERVICE_MINUTES / 60 + " ore");
+        }
         return mapper.toResponse(services.save(service));
     }
 }

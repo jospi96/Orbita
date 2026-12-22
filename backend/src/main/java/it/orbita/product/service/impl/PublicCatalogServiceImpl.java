@@ -102,10 +102,15 @@ class PublicCatalogServiceImpl implements PublicCatalogService {
 
     @Override
     public PublicFilters filters() {
+        // Solo quello che porta a un prodotto in vendita: bozze e articoli tolti non devono comparire.
+        Set<UUID> usedBrands = products.publishedBrandIds();
+        Set<UUID> usedValues = variants.publishedValueIds();
         List<PublicFilters.Brand> brandList = brands.findAllByOrderByNameAsc().stream()
+                .filter(brand -> usedBrands.contains(brand.getId()))
                 .map(brand -> new PublicFilters.Brand(brand.getId(), brand.getName()))
                 .toList();
         Map<UUID, List<AttributeValue>> valuesByAttribute = values.findAllByOrderBySortOrderAscValueAsc().stream()
+                .filter(value -> usedValues.contains(value.getId()))
                 .collect(Collectors.groupingBy(AttributeValue::getAttributeId));
         List<PublicFilters.Attribute> attributeList = attributes.findAllByOrderBySortOrderAscNameAsc().stream()
                 .filter(attribute -> valuesByAttribute.containsKey(attribute.getId()))

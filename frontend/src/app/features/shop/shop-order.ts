@@ -13,7 +13,6 @@ import {
 import { RouterLink } from '@angular/router';
 import { OrderResponse } from '@core/api/generated/models';
 import { NegozioOnlineService } from '@core/api/generated/services';
-import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { ORDER_STATUS_LABELS } from '@shared/util/order-status';
 import {
@@ -29,9 +28,10 @@ import {
 import { ShopDocuments } from './shop-documents';
 import { ShopOrderReviews } from './shop-order-reviews';
 import { ShopReturns } from './shop-returns';
+import { ShopText } from './shop-texts';
 import { ShopState } from './shop.state';
 
-const PAYMENT_INFO_LABELS: Record<string, string> = {
+const PAYMENT_INFO_LABELS: Record<string, ShopText> = {
   beneficiary: 'Intestatario',
   iban: 'IBAN',
   bank: 'Banca',
@@ -49,79 +49,97 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
       <app-alert>{{ message }}</app-alert>
     }
     @if (order(); as o) {
-      <h1>Ordine {{ o.number }}</h1>
+      <h1>{{ shop.t('Ordine {0}', o.number) }}</h1>
       <p class="status">
-        Stato: <strong>{{ o.statusName ?? statusLabel(o.status) }}</strong>
+        {{ shop.t('Stato:') }} <strong>{{ o.statusName ?? statusLabel(o.status) }}</strong>
       </p>
       @if (o.status === 'PENDING_PAYMENT' && online(o)) {
         <div class="card stack">
-          <h2>Completa il pagamento: {{ o.paymentMethodName }}</h2>
+          <h2>{{ shop.t('Completa il pagamento: {0}', paymentName(o)) }}</h2>
           @if (action()?.['provider'] === 'stripe') {
             <div #stripeHost></div>
             <button class="btn btn--primary" type="button" [disabled]="busy()" (click)="pay()">
-              Paga {{ shop.format({ amount: o.total, currency: o.currency }) }}
+              {{ shop.t('Paga {0}', shop.format({ amount: o.total, currency: o.currency })) }}
             </button>
           } @else if (action()?.['provider'] === 'paypal') {
-            <p>Il pagamento con PayPal non risulta ancora completato.</p>
-            <a class="btn btn--primary" [href]="action()?.['redirectUrl']">Paga con PayPal</a>
+            <p>{{ shop.t('Il pagamento con PayPal non risulta ancora completato.') }}</p>
+            <a class="btn btn--primary" [href]="action()?.['redirectUrl']">{{
+              shop.t('Paga con PayPal')
+            }}</a>
           } @else {
-            <p>Il pagamento non risulta ancora completato.</p>
+            <p>{{ shop.t('Il pagamento non risulta ancora completato.') }}</p>
           }
           @if (o.paymentDueAt) {
             <p class="muted">
-              Gli articoli restano da parte fino alle {{ time(o.paymentDueAt) }}: dopo l'ordine si
-              annulla.
+              {{
+                shop.t(
+                  "Gli articoli restano da parte fino alle {0}: dopo l'ordine si annulla.",
+                  time(o.paymentDueAt)
+                )
+              }}
             </p>
           }
         </div>
       } @else if (o.status === 'PENDING_PAYMENT' && infoKeys(o).length) {
         <div class="card stack">
-          <h2>Come pagare: {{ o.paymentMethodName }}</h2>
+          <h2>{{ shop.t('Come pagare: {0}', paymentName(o)) }}</h2>
           <dl>
             @for (key of infoKeys(o); track key) {
               <dt>{{ infoLabel(key) }}</dt>
               <dd>{{ o.paymentInfo[key] }}</dd>
             }
-            <dt>Importo</dt>
+            <dt>{{ shop.t('Importo') }}</dt>
             <dd>{{ shop.format({ amount: o.total, currency: o.currency }) }}</dd>
           </dl>
           @if (o.paymentDueAt) {
             <p>
-              Paga entro il {{ date(o.paymentDueAt) }}: dopo l'ordine si annulla e gli articoli
-              tornano in vendita.
+              {{
+                shop.t(
+                  "Paga entro il {0}: dopo l'ordine si annulla e gli articoli tornano in vendita.",
+                  date(o.paymentDueAt)
+                )
+              }}
             </p>
           }
         </div>
       } @else if (o.status === 'PAID') {
-        <p>Grazie! Abbiamo ricevuto il pagamento e prepariamo il tuo ordine.</p>
+        <p>{{ shop.t('Grazie! Abbiamo ricevuto il pagamento e prepariamo il tuo ordine.') }}</p>
       } @else if (o.status === 'PROCESSING') {
         <p>
-          Stiamo preparando il tuo ordine.
+          {{ shop.t('Stiamo preparando il tuo ordine.') }}
           @if (!o.paidAt) {
-            Pagherai con {{ o.paymentMethodName }}.
+            {{ shop.t('Pagherai con {0}.', paymentName(o)) }}
           }
         </p>
       } @else if (o.status === 'READY_FOR_PICKUP') {
-        <p>Puoi passare a ritirarlo da {{ o.pickupPointName }}.</p>
+        <p>{{ shop.t('Puoi passare a ritirarlo da {0}.', o.pickupPointName) }}</p>
       }
       @if (o.parcels.length) {
         <div class="card stack">
-          <h2>Dov'è il pacco</h2>
+          <h2>{{ shop.t("Dov'è il pacco") }}</h2>
           @for (p of o.parcels; track $index) {
             <p>
-              Spedito il {{ date(p.shippedAt) }}{{ p.carrier ? ' con ' + p.carrier : '' }}.
+              {{
+                shop.t(
+                  'Spedito il {0}{1}.',
+                  date(p.shippedAt),
+                  p.carrier ? shop.t(' con {0}', p.carrier) : ''
+                )
+              }}
               @if (p.trackingNumber) {
-                Numero di spedizione {{ p.trackingNumber }}.
+                {{ shop.t('Numero di spedizione {0}.', p.trackingNumber) }}
               }
               @if (p.trackingUrl) {
-                <a [href]="p.trackingUrl" target="_blank" rel="noopener">Segui il pacco</a>
+                <a [href]="p.trackingUrl" target="_blank" rel="noopener">{{
+                  shop.t('Segui il pacco')
+                }}</a>
               }
             </p>
           }
         </div>
       }
       <div class="card stack">
-        <h2>Riepilogo</h2>
+        <h2>{{ shop.t('Riepilogo') }}</h2>
         @for (line of o.lines; track $index) {
           <div class="line">
             <span
@@ -135,46 +153,53 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
         }
         @if (o.discountTotal > 0) {
           <div class="line">
-            <span>Sconti{{ o.discountCode ? ' (codice ' + o.discountCode + ')' : '' }}</span>
+            <span>{{
+              shop.t('Sconti{0}', o.discountCode ? shop.t(' (codice {0})', o.discountCode) : '')
+            }}</span>
             <span>−{{ shop.format({ amount: o.discountTotal, currency: o.currency }) }}</span>
           </div>
         }
         @if (o.deliveryMethod !== 'NONE') {
           <div class="line">
-            <span>{{ o.deliveryMethod === 'PICKUP' ? 'Ritiro' : 'Spedizione' }}</span>
+            <span>{{
+              o.deliveryMethod === 'PICKUP' ? shop.t('Ritiro') : shop.t('Spedizione')
+            }}</span>
             <span>{{ shop.format({ amount: o.shipping, currency: o.currency }) }}</span>
           </div>
         }
         @if (o.paymentFee > 0) {
           <div class="line">
-            <span>Supplemento pagamento</span>
+            <span>{{ shop.t('Supplemento pagamento') }}</span>
             <span>{{ shop.format({ amount: o.paymentFee, currency: o.currency }) }}</span>
           </div>
         }
         <div class="line total">
-          <span>Totale</span
-          ><span>{{ shop.format({ amount: o.total, currency: o.currency }) }}</span>
+          <span>{{ shop.t('Totale') }}</span><span>{{
+            shop.format({ amount: o.total, currency: o.currency })
+          }}</span>
         </div>
         @if (o.refundedTotal > 0) {
           <div class="line">
-            <span>Rimborsato</span>
+            <span>{{ shop.t('Rimborsato') }}</span>
             <span>−{{ shop.format({ amount: o.refundedTotal, currency: o.currency }) }}</span>
           </div>
         }
       </div>
       <div class="card stack">
         @if (o.deliveryMethod === 'PICKUP') {
-          <h2>Ritiro</h2>
+          <h2>{{ shop.t('Ritiro') }}</h2>
           <p>{{ o.pickupPointName }}<br />{{ o.pickupPointAddress }}</p>
         } @else if (o.shippingAddress; as a) {
-          <h2>Spedizione{{ o.shippingRateName ? ' (' + o.shippingRateName + ')' : '' }}</h2>
+          <h2>
+            {{ shop.t('Spedizione{0}', o.shippingRateName ? ' (' + o.shippingRateName + ')' : '') }}
+          </h2>
           <p>
             {{ o.firstName }} {{ o.lastName }}<br />{{ a.line }}<br />{{ a.postalCode }}
             {{ a.city }} {{ a.province }} · {{ a.country }}
           </p>
         }
         @if (o.invoice) {
-          <p class="muted">Fattura richiesta a nome di {{ o.invoice.name }}.</p>
+          <p class="muted">{{ shop.t('Fattura richiesta a nome di {0}.', o.invoice.name) }}</p>
         }
       </div>
       @if (o.paidAt) {
@@ -184,9 +209,11 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
         <app-shop-order-reviews [token]="token()" />
         <app-shop-returns [token]="o.token" />
       }
-      <p class="muted">Conserva questo link per seguire il tuo ordine.</p>
+      <p class="muted">{{ shop.t('Conserva questo link per seguire il tuo ordine.') }}</p>
     }
-    <p><a [routerLink]="shop.base">Torna al negozio</a></p>
+    <p>
+      <a [routerLink]="shop.base">{{ shop.t('Torna al negozio') }}</a>
+    </p>
   `,
   styles: `
     .line {
@@ -243,6 +270,10 @@ export class ShopOrderPage {
     inject(DestroyRef).onDestroy(() => this.stripe?.element.destroy());
   }
 
+  protected paymentName(order: OrderResponse): string {
+    return this.shop.paymentName(order.paymentMethod, order.paymentMethodName);
+  }
+
   protected online(order: OrderResponse): boolean {
     return ONLINE_PAYMENT_METHODS.includes(order.paymentMethod);
   }
@@ -263,7 +294,7 @@ export class ShopOrderPage {
       .then((result) => {
         if (result.error) {
           this.busy.set(false);
-          this.error.set(result.error.message ?? 'Il pagamento non è riuscito');
+          this.error.set(result.error.message ?? this.shop.t('Il pagamento non è riuscito'));
           return;
         }
         this.confirm(this.token());
@@ -280,7 +311,7 @@ export class ShopOrderPage {
           this.confirm(token);
         }
       },
-      error: (e: unknown) => this.error.set(problemMessage(e)),
+      error: (e: unknown) => this.error.set(this.shop.problem(e)),
     });
   }
 
@@ -292,7 +323,7 @@ export class ShopOrderPage {
       },
       error: (e: unknown) => {
         this.busy.set(false);
-        this.error.set(problemMessage(e));
+        this.error.set(this.shop.problem(e));
       },
     });
   }
@@ -323,7 +354,7 @@ export class ShopOrderPage {
   }
 
   protected statusLabel(status: OrderResponse['status']): string {
-    return ORDER_STATUS_LABELS[status];
+    return this.shop.t(ORDER_STATUS_LABELS[status] as ShopText);
   }
 
   protected infoKeys(order: OrderResponse): string[] {
@@ -331,7 +362,8 @@ export class ShopOrderPage {
   }
 
   protected infoLabel(key: string): string {
-    return PAYMENT_INFO_LABELS[key] ?? key;
+    const label = PAYMENT_INFO_LABELS[key];
+    return label ? this.shop.t(label) : key;
   }
 
   protected time(iso: string): string {

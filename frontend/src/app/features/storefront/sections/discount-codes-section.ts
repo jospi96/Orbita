@@ -4,6 +4,7 @@ import { DiscountCodeDto } from '@core/api/generated/models';
 import { NegozioOnlineScontiService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { formatMoney } from '@shared/util/format';
 import {
   DISCOUNT_TYPE_LABELS,
   dayEnd,
@@ -51,9 +52,9 @@ interface Draft {
                   <span class="badge">Disattivo</span>
                 }
                 <div class="muted">
-                  {{ c.description }} Valido {{ validity(c) }}
+                  {{ c.description ? c.description + ' · ' : '' }}Valido {{ validity(c) }}
                   @if (c.minSubtotal) {
-                    · spesa minima {{ c.minSubtotal }} €
+                    · spesa minima {{ money(c.minSubtotal) }}
                   }
                 </div>
                 <div class="muted">
@@ -164,6 +165,7 @@ interface Draft {
   `,
 })
 export class DiscountCodesSection implements OnInit {
+  protected readonly money = formatMoney;
   private readonly api = inject(NegozioOnlineScontiService);
 
   protected readonly types: DiscountCodeDto['type'][] = ['PERCENT', 'AMOUNT', 'FREE_SHIPPING'];

@@ -123,7 +123,7 @@ describe('Report', () => {
     request.flush(TABLE);
     await fixture.whenStable();
 
-    expect(text(fixture)).toContain('1234,50 €');
+    expect(text(fixture)).toContain('1.234,50 €');
     expect(text(fixture)).toContain('39,0%');
     expect(text(fixture)).toContain('22/12/26');
     expect(text(fixture)).toContain('senza un costo noto');

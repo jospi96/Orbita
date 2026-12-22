@@ -18,6 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import it.orbita.agenda.event.AppointmentBooked;
 import it.orbita.agenda.event.AppointmentCancelled;
+import it.orbita.agenda.event.AppointmentRescheduled;
 import it.orbita.customer.dto.CustomerContact;
 import it.orbita.customer.model.ContactChannel;
 import it.orbita.customer.service.CustomerService;
@@ -58,6 +59,7 @@ class NotificationServiceImplTest {
     private final PlatformSettingsService platformSettings = mock(PlatformSettingsService.class);
     private final UUID tenantId = UUID.randomUUID();
     private final UUID customerId = UUID.randomUUID();
+    private final AppointmentTextServiceImpl texts = mock(AppointmentTextServiceImpl.class);
     private NotificationServiceImpl service;
 
     @BeforeEach
@@ -71,6 +73,7 @@ class NotificationServiceImplTest {
                 customers,
                 List.of(email),
                 new NotificationProperties(Duration.ofMinutes(1), LocalTime.of(8, 0)),
+                texts,
                 platformSettings,
                 Clock.fixed(NOW, ZoneOffset.UTC));
         lenient()
@@ -82,7 +85,11 @@ class NotificationServiceImplTest {
                         "+393331234567",
                         "giulia@example.com",
                         ContactChannel.TELEGRAM,
-                        null));
+                        null,
+                        false));
+        lenient()
+                .when(texts.write(any(), any(), any(), any()))
+                .thenReturn(new AppointmentTextServiceImpl.Text("Oggetto", "Testo"));
     }
 
     @Test
@@ -209,5 +216,48 @@ class NotificationServiceImplTest {
                 "WEB",
                 2,
                 "Europe/Rome");
+    }
+
+    @Test
+    void reschedulingMovesTheRemindersAndTellsTheCustomer() {
+        var appointmentId = UUID.randomUUID();
+        var old = new Notification(
+                tenantId, customerId, appointmentId, ContactChannel.EMAIL, NotificationTemplate.DAY_REMINDER, NOW);
+        when(notifications.findByAppointmentIdAndStatus(appointmentId, NotificationStatus.PENDING))
+                .thenReturn(List.of(old));
+
+        service.handleReschedule(new AppointmentRescheduled(
+                tenantId,
+                appointmentId,
+                customerId,
+                UUID.randomUUID(),
+                Instant.parse("2027-01-20T14:00:00Z"),
+                Instant.parse("2027-01-26T14:00:00Z"),
+                2,
+                "Europe/Rome"));
+
+        assertThat(old.getStatus()).isEqualTo(NotificationStatus.CANCELLED);
+        var saved = ArgumentCaptor.forClass(Notification.class);
+        verify(notifications, atLeastOnce()).save(saved.capture());
+        assertThat(saved.getAllValues())
+                .extracting(Notification::getTemplate, Notification::getScheduledAt)
+                .containsExactly(
+                        tuple(NotificationTemplate.APPOINTMENT_RESCHEDULED, NOW),
+                        tuple(NotificationTemplate.RECONFIRMATION_REQUEST, Instant.parse("2027-01-24T14:00:00Z")),
+                        tuple(NotificationTemplate.DAY_REMINDER, Instant.parse("2027-01-26T07:00:00Z")));
+    }
+
+    @Test
+    void appointmentMessagesAreSentWithTheirText() {
+        when(notifications.findTop100ByStatusAndScheduledAtLessThanEqualOrderByScheduledAtAsc(
+                        NotificationStatus.PENDING, NOW))
+                .thenReturn(List.of(notification(ContactChannel.EMAIL)));
+
+        service.dispatchDue();
+
+        var sent = ArgumentCaptor.forClass(OutgoingMessage.class);
+        verify(email).send(sent.capture());
+        assertThat(sent.getValue().subject()).isEqualTo("Oggetto");
+        assertThat(sent.getValue().body()).isEqualTo("Testo");
     }
 }

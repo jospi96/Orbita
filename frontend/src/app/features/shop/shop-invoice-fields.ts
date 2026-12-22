@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, inject } from '@angular/core';
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { Address, InvoiceForm } from './buyer';
 import { ShopAddressFields } from './shop-address-fields';
+import { ShopState } from './shop.state';
 
 /** Dati per la fattura dentro il form che li ospita. */
 @Component({
@@ -12,21 +13,28 @@ import { ShopAddressFields } from './shop-address-fields';
   template: `
     @let i = invoice();
     <label class="field"
-      >Ragione sociale o nome e cognome <input name="billName" required [(ngModel)]="i.name"
+      >{{ shop.t('Ragione sociale o nome e cognome') }}
+      <input name="billName" required [(ngModel)]="i.name"
     /></label>
     <div class="row">
-      <label class="field">Codice fiscale <input name="taxCode" [(ngModel)]="i.taxCode" /></label>
       <label class="field"
-        >Partita IVA <input name="vatId" [(ngModel)]="i.vatId" (change)="vatChanged.emit()"
+        >{{ shop.t('Codice fiscale') }} <input name="taxCode" [(ngModel)]="i.taxCode"
+      /></label>
+      <label class="field"
+        >{{ shop.t('Partita IVA') }}
+        <input name="vatId" [(ngModel)]="i.vatId" (change)="vatChanged.emit()"
       /></label>
     </div>
     <div class="row">
       <label class="field"
-        >Codice destinatario SDI <input name="sdiCode" maxlength="7" [(ngModel)]="i.sdiCode"
+        >{{ shop.t('Codice destinatario SDI') }}
+        <input name="sdiCode" maxlength="7" [(ngModel)]="i.sdiCode"
       /></label>
-      <label class="field">PEC <input name="pec" type="email" [(ngModel)]="i.pec" /></label>
+      <label class="field"
+        >{{ shop.t('PEC') }} <input name="pec" type="email" [(ngModel)]="i.pec"
+      /></label>
     </div>
-    <p class="muted">Serve il codice fiscale o la partita IVA.</p>
+    <p class="muted">{{ shop.t('Serve il codice fiscale o la partita IVA.') }}</p>
     @if (askAddress()) {
       <app-shop-address-fields
         [address]="billing()"
@@ -55,6 +63,7 @@ import { ShopAddressFields } from './shop-address-fields';
   `,
 })
 export class ShopInvoiceFields {
+  protected readonly shop = inject(ShopState);
   readonly invoice = input.required<InvoiceForm>();
   readonly billing = input.required<Address>();
   /** L'indirizzo si chiede solo quando non c'è quello di spedizione. */

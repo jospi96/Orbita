@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import it.orbita.agenda.event.AppointmentBooked;
 import it.orbita.agenda.event.AppointmentCancelled;
 import it.orbita.agenda.event.AppointmentRejected;
+import it.orbita.agenda.event.AppointmentRescheduled;
 import it.orbita.customer.dto.CustomerContact;
 import it.orbita.customer.model.ContactChannel;
 import it.orbita.customer.service.CustomerService;
@@ -46,6 +47,7 @@ class NotificationServiceImpl implements NotificationService {
     private final CustomerService customers;
     private final Map<ContactChannel, NotificationSender> senders;
     private final NotificationProperties properties;
+    private final AppointmentTextServiceImpl appointmentTexts;
     private final PlatformSettingsService platformSettings;
     private final Clock clock;
 
@@ -54,12 +56,14 @@ class NotificationServiceImpl implements NotificationService {
             CustomerService customers,
             List<NotificationSender> senders,
             NotificationProperties properties,
+            AppointmentTextServiceImpl appointmentTexts,
             PlatformSettingsService platformSettings,
             Clock clock) {
         this.notifications = notifications;
         this.customers = customers;
         this.senders = senders.stream().collect(Collectors.toMap(NotificationSender::channel, Function.identity()));
         this.properties = properties;
+        this.appointmentTexts = appointmentTexts;
         this.platformSettings = platformSettings;
         this.clock = clock;
     }
@@ -75,30 +79,63 @@ class NotificationServiceImpl implements NotificationService {
                 ContactChannel.EMAIL,
                 NotificationTemplate.BOOKING_CONFIRMED,
                 now);
+        scheduleReminders(
+                new Visit(
+                        event.tenantId(),
+                        event.appointmentId(),
+                        event.startsAt(),
+                        event.reconfirmationDaysBefore(),
+                        event.timeZone()),
+                customer);
+    }
 
-        Instant reconfirmAt = event.startsAt().minus(Duration.ofDays(event.reconfirmationDaysBefore()));
+    @Override
+    public void handleReschedule(AppointmentRescheduled event) {
+        cancelPending(event.appointmentId());
+        notifyNow(
+                event.tenantId(),
+                event.customerId(),
+                event.appointmentId(),
+                NotificationTemplate.APPOINTMENT_RESCHEDULED);
+        scheduleReminders(
+                new Visit(
+                        event.tenantId(),
+                        event.appointmentId(),
+                        event.startsAt(),
+                        event.reconfirmationDaysBefore(),
+                        event.timeZone()),
+                customers.getContact(event.customerId()));
+    }
+
+    /** Dati di un appuntamento che servono a programmare i promemoria. */
+    private record Visit(
+            UUID tenantId, UUID appointmentId, Instant startsAt, int reconfirmationDaysBefore, String timeZone) {}
+
+    private void scheduleReminders(Visit visit, CustomerContact customer) {
+        Instant now = clock.instant();
+        Instant reconfirmAt = visit.startsAt().minus(Duration.ofDays(visit.reconfirmationDaysBefore()));
         if (reconfirmAt.isAfter(now)) {
             schedule(
-                    event.tenantId(),
+                    visit.tenantId(),
                     customer.id(),
-                    event.appointmentId(),
+                    visit.appointmentId(),
                     ContactChannel.EMAIL,
                     NotificationTemplate.RECONFIRMATION_REQUEST,
                     reconfirmAt);
         }
 
-        ZoneId zone = ZoneId.of(event.timeZone());
-        Instant reminderAt = event.startsAt()
+        ZoneId zone = ZoneId.of(visit.timeZone());
+        Instant reminderAt = visit.startsAt()
                 .atZone(zone)
                 .toLocalDate()
                 .atTime(properties.dayReminderTime())
                 .atZone(zone)
                 .toInstant();
-        if (reminderAt.isAfter(now) && reminderAt.isBefore(event.startsAt())) {
+        if (reminderAt.isAfter(now) && reminderAt.isBefore(visit.startsAt())) {
             schedule(
-                    event.tenantId(),
+                    visit.tenantId(),
                     customer.id(),
-                    event.appointmentId(),
+                    visit.appointmentId(),
                     customer.preferredChannel(),
                     NotificationTemplate.DAY_REMINDER,
                     reminderAt);
@@ -160,14 +197,30 @@ class NotificationServiceImpl implements NotificationService {
             return;
         }
         try {
+            OutgoingMessage.Recipient recipient = recipient(notification);
+            if (notification.getChannel() == ContactChannel.EMAIL && recipient.email() == null) {
+                notification.markFailed("Il cliente non ha un indirizzo email");
+                return;
+            }
+            String subject = notification.getSubject();
+            String body = notification.getBody();
+            if (body == null && notification.getAppointmentId() != null) {
+                var text = appointmentTexts.write(
+                        notification.getTemplate(),
+                        notification.getTenantId(),
+                        notification.getAppointmentId(),
+                        recipient.name());
+                subject = text.subject();
+                body = text.body();
+            }
             sender.send(new OutgoingMessage(
                     notification.getId(),
                     notification.getTenantId(),
                     notification.getTemplate(),
                     notification.getAppointmentId(),
-                    recipient(notification),
-                    notification.getSubject(),
-                    notification.getBody(),
+                    recipient,
+                    subject,
+                    body,
                     attachment(notification),
                     html(notification)));
             notification.markSent(now);

@@ -12,6 +12,7 @@ import {
 } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { formatMoney } from '@shared/util/format';
 import {
   DISCOUNT_TYPE_LABELS,
   dayEnd,
@@ -264,7 +265,7 @@ export class DiscountRulesSection implements OnInit {
     if (rule.kind === 'BUY_X_PAY_Y') {
       return `compri ${rule.buyQuantity} paghi ${rule.payQuantity}`;
     }
-    return `${discountValue(rule.type, rule.amount)} sopra ${rule.minSubtotal} €`;
+    return `${discountValue(rule.type, rule.amount)} sopra ${formatMoney(rule.minSubtotal ?? 0)}`;
   }
 
   protected scope(rule: DiscountRuleDto): string {

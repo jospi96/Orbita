@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,8 +19,10 @@ import it.orbita.agenda.dto.WorkShiftResponse;
 import it.orbita.agenda.entity.Operator;
 import it.orbita.agenda.entity.Skill;
 import it.orbita.agenda.entity.WorkShift;
+import it.orbita.agenda.exception.AgendaErrorCode;
 import it.orbita.agenda.mapper.StaffMapper;
 import it.orbita.agenda.service.StaffService;
+import it.orbita.identity.service.UserService;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.ResourceNotFoundException;
 
@@ -31,13 +34,19 @@ class StaffServiceImpl implements StaffService {
     private final OperatorRepository operators;
     private final SkillRepository skills;
     private final WorkShiftRepository shifts;
+    private final UserService users;
     private final StaffMapper mapper;
 
     StaffServiceImpl(
-            OperatorRepository operators, SkillRepository skills, WorkShiftRepository shifts, StaffMapper mapper) {
+            OperatorRepository operators,
+            SkillRepository skills,
+            WorkShiftRepository shifts,
+            UserService users,
+            StaffMapper mapper) {
         this.operators = operators;
         this.skills = skills;
         this.shifts = shifts;
+        this.users = users;
         this.mapper = mapper;
     }
 
@@ -55,6 +64,7 @@ class StaffServiceImpl implements StaffService {
     @Transactional
     public OperatorResponse updateOperator(UUID operatorId, UpdateOperatorRequest request) {
         Operator operator = find(operatorId);
+        requireFreeMember(operator, request.userId());
         operator.update(
                 request.displayName(),
                 request.priority(),
@@ -118,6 +128,15 @@ class StaffServiceImpl implements StaffService {
         if (!operator.worksAt(request.locationId())) {
             throw new BusinessRuleException("L'operatore non lavora nella sede indicata");
         }
+        boolean overlaps = shifts
+                .findByOperatorIdAndLocationIdAndDayOfWeek(operatorId, request.locationId(), request.dayOfWeek())
+                .stream()
+                .anyMatch(shift -> shift.getStartsAt().isBefore(request.endsAt())
+                        && request.startsAt().isBefore(shift.getEndsAt()));
+        if (overlaps) {
+            throw new BusinessRuleException(
+                    AgendaErrorCode.SHIFT_OVERLAP, "Questo turno si sovrappone a un altro dello stesso giorno");
+        }
         WorkShift shift = new WorkShift(
                 operatorId, request.locationId(), request.dayOfWeek(), request.startsAt(), request.endsAt());
         return mapper.toResponse(shifts.save(shift));
@@ -127,6 +146,22 @@ class StaffServiceImpl implements StaffService {
     public List<WorkShiftResponse> listShifts(UUID operatorId) {
         find(operatorId);
         return mapper.toShiftResponses(shifts.findByOperatorIdOrderByDayOfWeekAscStartsAtAsc(operatorId));
+    }
+
+    /** L'account deve essere di un membro dell'azienda e di un solo operatore. */
+    private void requireFreeMember(Operator operator, @Nullable UUID userId) {
+        if (userId == null || userId.equals(operator.getUserId())) {
+            return;
+        }
+        if (users.listMembers().stream().noneMatch(member -> member.userId().equals(userId))) {
+            throw new BusinessRuleException(
+                    AgendaErrorCode.OPERATOR_ACCOUNT_NOT_VALID, "L'account scelto non fa parte di questa azienda");
+        }
+        operators.findByUserId(userId).stream().findFirst().ifPresent(other -> {
+            throw new BusinessRuleException(
+                    AgendaErrorCode.OPERATOR_ACCOUNT_NOT_VALID,
+                    "L'account e' gia' collegato a " + other.getDisplayName());
+        });
     }
 
     private Set<UUID> requireExistingSkills(Set<UUID> skillIds) {

@@ -19,11 +19,16 @@
         </p>
       }
     </div>
-  } @else {
+  } @else if (loaded() && services().length === 0) {
+    <app-alert tone="info">
+      Qui non ci sono servizi da prenotare online. Se cercavi un salone, apri il link che ti ha
+      dato.
+    </app-alert>
+  } @else if (!unavailable()) {
     @if (locations().length > 1) {
       <label class="card step">
         <span>Sede</span>
-        <select [ngModel]="locationId()" (ngModelChange)="locationId.set($event)">
+        <select [ngModel]="locationId()" (ngModelChange)="chooseLocation($event)">
           @for (l of locations(); track l.id) {
             <option [value]="l.id">{{ l.name }}</option>
           }
@@ -40,8 +45,6 @@
           <span class="meta">{{ s.durationMinutes }} min</span>
           <span class="price">{{ s.price | currency: 'EUR' }}</span>
         </label>
-      } @empty {
-        <p class="note">Nessun servizio disponibile.</p>
       }
       @if (selected().size > 0) {
         <p class="total">Totale: {{ totalMinutes() }} min · {{ totalPrice() | currency: 'EUR' }}</p>
@@ -97,7 +100,8 @@
             <button type="button" class="btn" [class.active]="slot() === s" (click)="slot.set(s)">
               {{ s | date: 'HH:mm' }}
             </button>
-          } @empty {
+          }
+          @if (slots()?.length === 0) {
             <p class="note">Nessun orario libero in questo giorno.</p>
           }
         </div>

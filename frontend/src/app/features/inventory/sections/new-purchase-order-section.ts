@@ -170,7 +170,7 @@ export interface DraftLine {
                     name="pVat"
                     type="number"
                     min="0"
-                    max="100"
+                    max="30"
                     required
                     [(ngModel)]="p.vatRate"
                   />

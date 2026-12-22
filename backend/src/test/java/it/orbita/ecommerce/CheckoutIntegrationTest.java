@@ -3,9 +3,14 @@ package it.orbita.ecommerce;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.function.Supplier;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -429,5 +434,40 @@ class CheckoutIntegrationTest {
 
     private UUID id(ResultActions result) throws Exception {
         return UUID.fromString(placed(result).get("id").asString());
+    }
+
+    @Test
+    void customersOrderingTogetherAllGetTheirOwnNumber() throws Exception {
+        List<String> carts = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            String cart = cartWith(1);
+            shop(post(SHOP + "/carts/" + cart + "/checkout"), "").andExpect(status().isOk());
+            carts.add(cart);
+        }
+        List<Future<JsonNode>> results = new ArrayList<>();
+        try (ExecutorService pool = Executors.newFixedThreadPool(carts.size())) {
+            for (String cart : carts) {
+                results.add(pool.submit(() -> placed(
+                        shop(post(SHOP + "/carts/" + cart + "/orders"), shippingOrder("PAYMENT_BANK_TRANSFER")))));
+            }
+        }
+        Set<String> numbers = new TreeSet<>();
+        for (Future<JsonNode> result : results) {
+            numbers.add(result.get().path("number").asString());
+        }
+        assertThat(numbers).containsExactly("W-00001", "W-00002", "W-00003", "W-00004");
+    }
+
+    @Test
+    void wrongPostalCodesAndProvincesAreRefused() throws Exception {
+        String cart = cartWith(1);
+        shop(post(SHOP + "/carts/" + cart + "/checkout"), "").andExpect(status().isOk());
+        for (String wrong : List.of("\"postalCode\":\"ABC\"", "\"postalCode\":\"10100\",\"province\":\"ZZZZ\"")) {
+            shop(
+                            post(SHOP + "/carts/" + cart + "/orders"),
+                            shippingOrder("PAYMENT_BANK_TRANSFER").replace("\"postalCode\":\"10100\"", wrong))
+                    .andExpect(status().isUnprocessableContent())
+                    .andExpect(jsonPath("$.code").value("SHOP_INVALID_ADDRESS"));
+        }
     }
 }

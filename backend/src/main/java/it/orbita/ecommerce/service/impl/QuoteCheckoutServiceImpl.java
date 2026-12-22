@@ -192,6 +192,7 @@ class QuoteCheckoutServiceImpl implements QuoteCheckoutService {
         PlaceOrderRequest choice = request.order();
         DeliveryMethod method = OrderPlacementServiceImpl.deliveryMethod(quote.needsDelivery(), choice);
         AddressDto address = choice.shippingAddress();
+        OrderPlacementServiceImpl.requireValidAddresses(method, choice);
         String returnUrl = OrderPlacementServiceImpl.returnUrl(choice.returnUrl(), domain);
         InvoiceDetails invoice = OrderPlacementServiceImpl.invoice(choice.invoice(), address);
         Totals totals = totals(
@@ -202,11 +203,13 @@ class QuoteCheckoutServiceImpl implements QuoteCheckoutService {
                 choice.paymentMethod(),
                 invoice == null ? null : invoice.getVatId(),
                 true);
-        ReservationResponse reservation = reserve(quote, totals.pickupPoint());
         Instant now = clock.instant();
+        ShopOrder.OrderHeader header =
+                placement.header(storefront.getId(), quote.getCurrency(), quote.getLanguage(), now);
+        ReservationResponse reservation = reserve(quote, totals.pickupPoint());
         boolean shipped = method == DeliveryMethod.SHIPPING;
         ShopOrder order = orders.save(new ShopOrder(
-                placement.header(storefront.getId(), quote.getCurrency(), quote.getLanguage(), now),
+                header,
                 OrderPlacementServiceImpl.customer(choice),
                 Strings.trimToNull(choice.note()),
                 new ShopOrder.OrderDelivery(

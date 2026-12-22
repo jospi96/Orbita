@@ -1,6 +1,7 @@
 package it.orbita.product.dao;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -25,4 +26,11 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
 
     @Query("select count(p) > 0 from Product p where :attributeId member of p.attributeIds")
     boolean usesAttribute(@Param("attributeId") UUID attributeId);
+
+    /** Marchi che hanno almeno un prodotto in vendita online. */
+    @Query("""
+            select distinct p.brandId from Product p
+            where p.brandId is not null and p.status = it.orbita.product.model.ProductStatus.PUBLISHED
+            """)
+    Set<UUID> publishedBrandIds();
 }

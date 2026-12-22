@@ -26,5 +26,5 @@ public record MarketplaceLineCompletion(
         @NotNull @DecimalMin("0") @Digits(integer = 10, fraction = 2)
         BigDecimal unitPrice,
 
-        @Nullable @DecimalMin("0") @DecimalMax("100") @Digits(integer = 3, fraction = 2)
+        @Nullable @DecimalMin("0") @DecimalMax("30") @Digits(integer = 3, fraction = 2)
         BigDecimal vatRate) {}

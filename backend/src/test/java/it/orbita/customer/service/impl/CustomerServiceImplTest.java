@@ -101,4 +101,18 @@ class CustomerServiceImplTest {
     private static IdentifyCustomerRequest request(String firstName, String lastName, String phone) {
         return new IdentifyCustomerRequest(firstName, lastName, phone, null, true, false);
     }
+
+    @Test
+    void aReturningCustomerCompletesTheCardButCannotReplaceTheEmail() {
+        var giulia = TestEntities.withRandomId(new Customer("Giulia", "Rossi", "+393331234567", null, false, NOW));
+        when(customers.findByPhoneAndMatchKey("+393331234567", "giulia|rossi")).thenReturn(Optional.of(giulia));
+        when(customers.saveAndFlush(giulia)).thenReturn(giulia);
+
+        service.identify(new IdentifyCustomerRequest("Giulia", "Rossi", "3331234567", "g@example.com", true, true));
+        service.identify(
+                new IdentifyCustomerRequest("Giulia", "Rossi", "3331234567", "altra@example.com", true, false));
+
+        assertThat(giulia.getEmail()).isEqualTo("g@example.com");
+        assertThat(giulia.isMarketingConsent()).isTrue();
+    }
 }
