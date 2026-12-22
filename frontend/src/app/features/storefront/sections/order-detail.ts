@@ -37,12 +37,7 @@ import { OrderCompletion } from './order-completion';
     @if (data(); as d) {
       @let o = d.order;
       <div class="card stack">
-        <div class="page-header">
-          <h2>Ordine {{ o.number }} · {{ statusLabel() }}</h2>
-          <button class="btn btn--ghost btn--small" type="button" (click)="closed.emit()">
-            Chiudi
-          </button>
-        </div>
+        <h2>Ordine {{ o.number }} · {{ statusLabel() }}</h2>
         @if (o.marketplace; as m) {
           <p>
             <span class="badge">{{ m.name }}</span> Ordine {{ m.orderId }} su {{ m.name }}. Al
@@ -409,7 +404,6 @@ export class OrderDetail {
   protected readonly seesInvoices = inject(AuthSession).can('INVOICES_READ');
 
   readonly orderId = input.required<string>();
-  readonly closed = output();
   /** L'ordine e' cambiato: l'elenco va riletto. */
   readonly changed = output();
 

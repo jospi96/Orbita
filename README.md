@@ -68,7 +68,8 @@ qualche appuntamento e fattura aggiunti a mano.
 ### Ordini e preventivi
 
 - **Ordini**: stati di base più quelli dell'azienda, lista di prelievo, spedizioni in più colli, annulli, resi
-  con approvazione e rimborsi totali o parziali.
+  con approvazione e rimborsi totali o parziali. L'ordine si apre a tutta pagina e un pulsante riporta alla
+  lista, con i filtri di prima.
 - **Preventivi**: prezzo, sconto e spedizione riga per riga, anche per articoli fuori catalogo. Il cliente
   compra dal link che riceve e può chiedere una proroga.
 
