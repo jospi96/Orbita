@@ -129,12 +129,16 @@ class StorefrontIntegrationTest {
                 .andExpect(status().isOk());
         virtual("GUIDA", "Guida ai capelli", "10.00", "PUBLISHED");
 
-        for (var search : Map.of("seta v", "SHAMPOO", "nutri", "SHAMPOO", "guida", "GUIDA")
+        for (var search : Map.of(
+                        "seta v", "SHAMPOO", "nutri", "SHAMPOO", "Shampoo  seta viva", "SHAMPOO", "guida", "GUIDA")
                 .entrySet()) {
             mvc.perform(get(SHOP + "/products").header("X-Shop-Domain", domain).param("q", search.getKey()))
                     .andExpect(jsonPath("$.items", hasSize(1)))
                     .andExpect(jsonPath("$.items[0].code").value(search.getValue()));
         }
+        // Le parole devono esserci tutte, nello stesso prodotto.
+        mvc.perform(get(SHOP + "/products").header("X-Shop-Domain", domain).param("q", "seta guida"))
+                .andExpect(jsonPath("$.items", hasSize(0)));
     }
 
     @Test
