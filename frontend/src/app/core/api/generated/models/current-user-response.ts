@@ -29,8 +29,20 @@ export interface CurrentUserResponse {
     | 'INVOICES_MANAGE'
     | 'INVOICES_READ'
     | 'REPORTS_VIEW'
+    | 'ORDERS_MANAGE'
+    | 'QUOTES_MANAGE'
+    | 'DISCOUNTS_MANAGE'
   >;
-  roles: Array<'ADMIN' | 'MANAGER' | 'OPERATOR'>;
+  roles: Array<
+    | 'ADMIN'
+    | 'MANAGER'
+    | 'OPERATOR'
+    | 'RECEPTIONIST'
+    | 'SHOP_MANAGER'
+    | 'ORDER_CLERK'
+    | 'WAREHOUSE_KEEPER'
+    | 'ACCOUNTANT'
+  >;
   superAdmin: boolean;
   tenantId: string | null;
 }

@@ -1,5 +1,7 @@
 package it.orbita.identity.controller;
 
+import java.util.UUID;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import it.orbita.identity.dto.ChangePasswordRequest;
 import it.orbita.identity.dto.CurrentUserResponse;
 import it.orbita.identity.dto.LoginRequest;
 import it.orbita.identity.dto.RefreshRequest;
@@ -63,13 +66,21 @@ class AuthController {
         auth.logout(request.refreshToken());
     }
 
+    @PostMapping("/password")
+    @Operation(summary = "Cambia la propria password, chiude le altre sessioni e restituisce token nuovi")
+    TokenResponse changePassword(@Valid @RequestBody ChangePasswordRequest request, HttpServletRequest http) {
+        return auth.changePassword(
+                currentUserId(), TenantContext.current().orElse(null), request, http.getRemoteAddr());
+    }
+
     @GetMapping("/me")
     @Operation(summary = "Utente collegato, ruoli e permessi nel salone corrente")
     CurrentUserResponse me() {
-        return auth.me(
-                CurrentUser.id()
-                        .orElseThrow(() ->
-                                new OrbitaException(CommonErrorCode.AUTHENTICATION_REQUIRED, "Accesso richiesto")),
-                TenantContext.current().orElse(null));
+        return auth.me(currentUserId(), TenantContext.current().orElse(null));
+    }
+
+    private static UUID currentUserId() {
+        return CurrentUser.id()
+                .orElseThrow(() -> new OrbitaException(CommonErrorCode.AUTHENTICATION_REQUIRED, "Accesso richiesto"));
     }
 }

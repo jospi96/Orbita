@@ -1,13 +1,14 @@
 package it.orbita.identity.model;
 
+import java.util.EnumSet;
 import java.util.Set;
 
 import it.orbita.tenant.model.ModuleCode;
 
 /** Permessi granulari. I ruoli sono insiemi di permessi (vedi analisi funzionale, sezione Ruoli). */
 public enum Permission {
-    // Senza modulo: valgono in ogni azienda.
-    LOCATIONS_CONFIGURE,
+    // Le sedi con i loro orari si configurano solo nella gestione del salone.
+    LOCATIONS_CONFIGURE(ModuleCode.AGENDA),
     CATALOG_CONFIGURE(ModuleCode.AGENDA),
     STAFF_MANAGE(ModuleCode.AGENDA),
     USERS_MANAGE,
@@ -27,14 +28,24 @@ public enum Permission {
     EXTENSIONS_MANAGE(ModuleCode.ECOMMERCE),
     /** Magazzino: magazzini, giacenze, movimenti, fornitori e riordino (serve anche alla cassa). */
     INVENTORY_MANAGE(ModuleCode.ECOMMERCE, ModuleCode.CASSA),
-    /** Negozio online: insegne, domini, menu, recensioni e footer. */
+    /** Configurazione del negozio online: insegne, domini, menu, spedizioni, ritiro, stati e regole IVA. */
     STOREFRONT_MANAGE(ModuleCode.ECOMMERCE),
     /** Fatturazione: dati fiscali, sezionali, emissione e invio delle fatture. */
     INVOICES_MANAGE(ModuleCode.ECOMMERCE),
     /** Consultazione ed esportazione di fatture e corrispettivi. */
     INVOICES_READ(ModuleCode.ECOMMERCE),
     /** Statistiche, report di vendita e margini, esportazioni e invii programmati. */
-    REPORTS_VIEW(ModuleCode.ECOMMERCE);
+    REPORTS_VIEW(ModuleCode.ECOMMERCE),
+    /** Ordini del negozio: evasione, spedizioni, pagamenti, resi e rimborsi. */
+    ORDERS_MANAGE(ModuleCode.ECOMMERCE),
+    /** Preventivi con link di acquisto. */
+    QUOTES_MANAGE(ModuleCode.ECOMMERCE),
+    /** Codici sconto e promozioni. */
+    DISCOUNTS_MANAGE(ModuleCode.ECOMMERCE);
+
+    /** Permessi gia' previsti ma senza ancora una funzione che li controlli: non si propongono nei profili. */
+    private static final Set<Permission> NOT_IN_USE =
+            Set.of(BOOKING_RULES_CONFIGURE, ABSENCES_MANAGE, ABSENCES_REQUEST, CUSTOMERS_MANAGE, CUSTOMERS_READ);
 
     /** Moduli che rendono disponibile il permesso; vuoto = sempre disponibile. */
     private final Set<ModuleCode> modules;
@@ -46,5 +57,31 @@ public enum Permission {
     /** Vero se il permesso vale in un'azienda con questi moduli attivi (alcuni servono solo a certi moduli). */
     public boolean availableWith(Set<ModuleCode> active) {
         return modules.isEmpty() || modules.stream().anyMatch(active::contains);
+    }
+
+    /** Vero se il permesso dipende da un modulo, cioe' non vale in ogni azienda. */
+    public boolean moduleSpecific() {
+        return !modules.isEmpty();
+    }
+
+    /** Vero se il permesso si puo' scegliere in un profilo personalizzato. */
+    public boolean assignable() {
+        return !NOT_IN_USE.contains(this);
+    }
+
+    /** I permessi indicati piu' quelli senza cui non servirebbero, per esempio modificare senza vedere. */
+    public static Set<Permission> withImplied(Set<Permission> chosen) {
+        Set<Permission> all = EnumSet.noneOf(Permission.class);
+        all.addAll(chosen);
+        chosen.forEach(permission -> all.addAll(permission.implied()));
+        return all;
+    }
+
+    private Set<Permission> implied() {
+        return switch (this) {
+            case AGENDA_EDIT_ALL, BOOKING_REJECT -> Set.of(AGENDA_VIEW_ALL);
+            case INVOICES_MANAGE -> Set.of(INVOICES_READ);
+            default -> Set.of();
+        };
     }
 }

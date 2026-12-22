@@ -46,6 +46,7 @@ class ProductController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyAuthority('PRODUCTS_MANAGE', 'STOREFRONT_MANAGE', 'DISCOUNTS_MANAGE')")
     @Operation(summary = "Cerca i prodotti per codice o titolo")
     ProductPageResponse search(
             @RequestParam(required = false) @Nullable String q,

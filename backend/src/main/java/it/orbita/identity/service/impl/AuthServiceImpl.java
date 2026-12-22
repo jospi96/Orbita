@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import it.orbita.identity.dao.MembershipRepository;
 import it.orbita.identity.dao.RefreshTokenRepository;
 import it.orbita.identity.dao.UserAccountRepository;
+import it.orbita.identity.dto.ChangePasswordRequest;
 import it.orbita.identity.dto.CurrentUserResponse;
 import it.orbita.identity.dto.LoginRequest;
 import it.orbita.identity.dto.TenantMembershipResponse;
@@ -25,6 +26,7 @@ import it.orbita.identity.entity.UserAccount;
 import it.orbita.identity.exception.IdentityErrorCode;
 import it.orbita.identity.model.Permission;
 import it.orbita.identity.model.SystemRole;
+import it.orbita.identity.security.PasswordPolicy;
 import it.orbita.identity.security.TokenIssuer;
 import it.orbita.identity.service.AuthService;
 import it.orbita.shared.exception.OrbitaException;
@@ -50,6 +52,7 @@ class AuthServiceImpl implements AuthService {
     private final TenantTransactions transactions;
     private final Clock clock;
     private final LoginThrottleServiceImpl throttle;
+    private final SessionServiceImpl sessions;
 
     /** Hash di una password qualsiasi: il login costa uguale anche se l'email non esiste. */
     private final String dummyHash;
@@ -63,7 +66,8 @@ class AuthServiceImpl implements AuthService {
             TenantService tenants,
             TenantTransactions transactions,
             Clock clock,
-            LoginThrottleServiceImpl throttle) {
+            LoginThrottleServiceImpl throttle,
+            SessionServiceImpl sessions) {
         this.users = users;
         this.memberships = memberships;
         this.refreshTokens = refreshTokens;
@@ -73,6 +77,7 @@ class AuthServiceImpl implements AuthService {
         this.transactions = transactions;
         this.clock = clock;
         this.throttle = throttle;
+        this.sessions = sessions;
         this.dummyHash = passwords.encode(UUID.randomUUID().toString());
     }
 
@@ -125,6 +130,24 @@ class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    public TokenResponse changePassword(UUID userId, UUID tenantId, ChangePasswordRequest request, String clientIp) {
+        return transactions.acrossTenants(() -> {
+            UserAccount user = activeUser(userId);
+            throttle.check(user.getEmail(), clientIp);
+            if (user.getPasswordHash() == null
+                    || !passwords.matches(request.currentPassword(), user.getPasswordHash())) {
+                throttle.failed(user.getEmail(), clientIp);
+                throw new OrbitaException(
+                        IdentityErrorCode.WRONG_CURRENT_PASSWORD, "La password attuale non e' corretta");
+            }
+            throttle.succeeded(user.getEmail());
+            user.changePassword(passwords.encode(PasswordPolicy.requireStrong(request.newPassword())));
+            sessions.revokeAll(userId);
+            return issue(user, chooseTenant(user, tenantId));
+        });
+    }
+
+    @Override
     public CurrentUserResponse me(UUID userId, UUID tenantId) {
         return transactions.acrossTenants(() -> profile(activeUser(userId), tenantId));
     }
@@ -139,10 +162,7 @@ class AuthServiceImpl implements AuthService {
                 .findByTokenHash(TokenIssuer.hash(refreshToken))
                 .filter(token -> token.getRevokedAt() != null)
                 .map(token -> {
-                    Instant now = clock.instant();
-                    refreshTokens
-                            .findByUserIdAndRevokedAtIsNull(token.getUserId())
-                            .forEach(other -> other.revoke(now));
+                    sessions.revokeAll(token.getUserId());
                     return true;
                 })
                 .orElse(false));
@@ -168,7 +188,7 @@ class AuthServiceImpl implements AuthService {
             }
             return requested;
         }
-        List<Membership> all = memberships.findByUserId(user.getId());
+        List<Membership> all = activeMemberships(user);
         if (requested != null) {
             return all.stream()
                     .map(Membership::getTenantId)
@@ -194,7 +214,7 @@ class AuthServiceImpl implements AuthService {
     }
 
     private CurrentUserResponse profile(UserAccount user, UUID tenantId) {
-        List<Membership> all = memberships.findByUserId(user.getId());
+        List<Membership> all = activeMemberships(user);
         Set<SystemRole> roles = EnumSet.noneOf(SystemRole.class);
         Set<Permission> permissions = EnumSet.noneOf(Permission.class);
         if (user.isSuperAdmin()) {
@@ -223,6 +243,13 @@ class AuthServiceImpl implements AuthService {
                 roles,
                 permissions,
                 tenantsOfUser);
+    }
+
+    /** Le aziende in cui l'utente puo' entrare: un accesso sospeso conta come assente. */
+    private List<Membership> activeMemberships(UserAccount user) {
+        return memberships.findByUserId(user.getId()).stream()
+                .filter(Membership::isActive)
+                .toList();
     }
 
     private UserAccount activeUser(UUID userId) {

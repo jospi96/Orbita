@@ -30,6 +30,8 @@ export { MagazzinoFornitoriService } from './services/magazzino-fornitori.servic
 export { MagazzinoMagazziniService } from './services/magazzino-magazzini.service';
 export { SediService } from './services/sedi.service';
 export { PiattaformaTenantService } from './services/piattaforma-tenant.service';
+export { PiattaformaUtentiService } from './services/piattaforma-utenti.service';
+export { ProfiliDiAccessoService } from './services/profili-di-accesso.service';
 export { ReportService } from './services/report.service';
 export { ReportInviiProgrammatiService } from './services/report-invii-programmati.service';
 export { NegozioOnlineScontiService } from './services/negozio-online-sconti.service';

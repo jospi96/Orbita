@@ -22,7 +22,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import it.orbita.identity.dto.CreateUserRequest;
 import it.orbita.identity.dto.MemberResponse;
-import it.orbita.identity.dto.UpdateRolesRequest;
+import it.orbita.identity.dto.SetPasswordRequest;
+import it.orbita.identity.dto.UpdateMemberRequest;
 import it.orbita.identity.service.UserService;
 import it.orbita.shared.web.ApiPaths;
 
@@ -52,10 +53,29 @@ class UserController {
         return users.addMember(request);
     }
 
-    @PutMapping("/{userId}/roles")
-    @Operation(summary = "Sostituisce i ruoli del membro")
-    MemberResponse updateRoles(@PathVariable UUID userId, @Valid @RequestBody UpdateRolesRequest request) {
-        return users.updateRoles(userId, request);
+    @PutMapping("/{userId}")
+    @Operation(summary = "Modifica dati e profili del membro")
+    MemberResponse update(@PathVariable UUID userId, @Valid @RequestBody UpdateMemberRequest request) {
+        return users.updateMember(userId, request);
+    }
+
+    @PutMapping("/{userId}/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Reimposta la password del membro e chiude le sue sessioni")
+    void setPassword(@PathVariable UUID userId, @Valid @RequestBody SetPasswordRequest request) {
+        users.setPassword(userId, request);
+    }
+
+    @PostMapping("/{userId}/suspend")
+    @Operation(summary = "Sospende l'accesso del membro a questa azienda")
+    MemberResponse suspend(@PathVariable UUID userId) {
+        return users.suspendMember(userId);
+    }
+
+    @PostMapping("/{userId}/activate")
+    @Operation(summary = "Riattiva l'accesso del membro")
+    MemberResponse activate(@PathVariable UUID userId) {
+        return users.activateMember(userId);
     }
 
     @DeleteMapping("/{userId}")

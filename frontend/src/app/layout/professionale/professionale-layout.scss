@@ -128,6 +128,8 @@
 }
 
 .user {
+  color: inherit;
+  text-decoration: none;
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -191,6 +193,10 @@
       color: var(--color-primary);
     }
   }
+}
+
+.user:hover {
+  text-decoration: underline;
 }
 
 .cover {

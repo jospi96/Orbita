@@ -62,6 +62,7 @@ class ShopAdminController {
     }
 
     @GetMapping("/storefronts")
+    @PreAuthorize("hasAnyAuthority('STOREFRONT_MANAGE', 'ORDERS_MANAGE', 'QUOTES_MANAGE', 'INVOICES_MANAGE')")
     @Operation(summary = "Elenca le insegne")
     List<StorefrontResponse> list() {
         return storefronts.list();
@@ -151,6 +152,7 @@ class ShopAdminController {
     }
 
     @GetMapping("/exchange-rates")
+    @PreAuthorize("hasAnyAuthority('STOREFRONT_MANAGE', 'PRODUCTS_MANAGE')")
     @Operation(summary = "Cambi dall'euro in uso per le valute del negozio")
     List<ExchangeRateResponse> exchangeRates() {
         return rates.list();

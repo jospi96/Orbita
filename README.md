@@ -82,7 +82,9 @@ qualche appuntamento e fattura aggiunti a mano.
 - **Impostazioni** (super admin): aspetto con anteprima dal vivo, logo, favicon e copertina; saloni e
   aziende; template di settore; parametri globali; registro attività.
 - Due template grafici, Professionale e Classico, con colori, carattere e bordi modificabili.
-- Ruoli e permessi: amministratore, manager e operatore ([dettagli](#accesso-e-permessi)).
+- **Utenti e profili**: ogni azienda crea e modifica i suoi utenti, sceglie tra i profili predefiniti o ne
+  crea di propri scegliendo i permessi; il super admin vede e gestisce tutti gli account
+  ([dettagli](#accesso-e-permessi)).
 
 | Aspetto e template | Servizi del salone |
 | --- | --- |
@@ -121,7 +123,7 @@ backend/src/main/java/it/orbita/
     util/          PhoneNumbers, TimeUtils, Strings
     web/           GlobalExceptionHandler (RFC 9457), ApiPaths
   tenant/        CORE  tenant, settore, moduli attivi, sedi e orari
-  identity/      CORE  account, appartenenza ai tenant, ruoli e permessi (service in fase 2)
+  identity/      CORE  account, appartenenza ai tenant, profili e permessi
   customer/      CORE  clienti finali, consensi, no-show
   notification/  CORE  notifiche programmate dagli eventi dei moduli
   appearance/    CORE  tema per piattaforma e salone, template grafico, immagini caricate
@@ -191,7 +193,7 @@ frontend/src/app/
   layout/        template grafici: registro, host e una cartella per template (professionale/, classico/)
   features/      una cartella per area, caricata in lazy con il suo <feature>.routes.ts:
                  booking, login, agenda, salon-admin, settings, catalog, inventory,
-                 storefront, billing, reports, shop (negozio pubblico)
+                 storefront, billing, reports, users, account, shop (negozio pubblico)
 ```
 
 #### Tema e template
@@ -263,8 +265,17 @@ Senza Docker: `backend\\run-local.cmd` avvia PostgreSQL embedded e i dati demo.
   refresh token usato; se ne arriva uno già usato, il backend revoca tutte le sessioni dell'utente.
 - Il salone arriva dal token. Il super admin sceglie il salone con l'header `X-Tenant-ID`; le
   chiamate anonime della prenotazione online devono indicarlo, altrimenti ricevono 400.
-- I ruoli (`ADMIN`, `MANAGER`, `OPERATOR`) sono insiemi di permessi (`Permission`). I controller li
-  controllano con `@PreAuthorize`; `PreAuthorizeAuthoritiesTest` fallisce se un permesso è scritto male.
+- Un profilo è un insieme di permessi (`Permission`). Quelli predefiniti stanno in `SystemRole` e sono uguali
+  ovunque; quelli personalizzati (`AccessProfile`) appartengono all'azienda. Un utente può averne più d'uno.
+  I controller controllano i permessi con `@PreAuthorize`; `PreAuthorizeAuthoritiesTest` fallisce se un
+  permesso è scritto male o se un permesso proposto nei profili non è controllato da nessuna API.
+- Utenti e profili si gestiscono con `USERS_MANAGE`, ma nessuno può dare permessi che non ha, toccare chi ne
+  ha di più o cambiare i propri profili. L'ultimo amministratore attivo non si può togliere.
+- L'account è unico per tutta la piattaforma. Se una persona lavora in più aziende, ciascuna decide solo i
+  profili e l'accesso da sé: email e password le cambiano la persona o il super admin.
+- Un cambio di profilo o una sospensione vale dal rinnovo del token, quindi entro 15 minuti.
+- Con la sola "propria agenda" (`AGENDA_EDIT_OWN`) si lavora solo sugli appuntamenti dell'operatore
+  collegato all'account, anche chiamando direttamente le API.
 - Pubbliche senza login: sedi, servizi, operatori e orari liberi, identificazione del cliente,
   prenotazione online (canale diverso da `STAFF`, senza forzatura), tema in uso e immagini.
 - Solo super admin: `/api/v1/platform/**` (saloni, sospensione, moduli attivi) e `/api/v1/admin/**`

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthSession } from '@core/auth/auth-session';
-import { CATALOG_PERMISSIONS } from '@core/auth/home-path';
+import { CATALOG_PERMISSIONS, SHOP_PERMISSIONS } from '@core/auth/home-path';
 
 /**
  * Sotto-sezioni di "E-commerce": negozio online, catalogo prodotti, fatturazione e report. Compare in cima
@@ -49,7 +49,7 @@ export class EcommerceNav {
       {
         path: '/ecommerce/negozio',
         label: 'Negozio online',
-        allowed: this.session.can('STOREFRONT_MANAGE'),
+        allowed: this.session.canAny(SHOP_PERMISSIONS),
       },
       {
         path: '/ecommerce/catalogo',

@@ -47,6 +47,13 @@ public class UserAccount extends BaseEntity {
         this.passwordHash = Strings.requireText(passwordHash, "Password");
     }
 
+    /** Dati anagrafici e di accesso; il telefono e' facoltativo. */
+    public void updateDetails(String newEmail, String newDisplayName, String newPhone) {
+        email = Strings.requireText(newEmail, "Email").toLowerCase(Locale.ROOT);
+        displayName = Strings.requireText(newDisplayName, "Nome visualizzato");
+        phone = Strings.trimToNull(newPhone);
+    }
+
     public void grantSuperAdmin() {
         superAdmin = true;
     }

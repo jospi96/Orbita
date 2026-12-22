@@ -102,6 +102,7 @@ class ShopOrderAdminController {
     }
 
     @GetMapping("/orders")
+    @PreAuthorize("hasAuthority('ORDERS_MANAGE')")
     @Operation(summary = "Ordini dal piu' recente, filtrabili per stato e per numero, email o cognome")
     OrderPageResponse orders(
             @RequestParam(required = false) @Nullable OrderStatus status,
@@ -112,18 +113,21 @@ class ShopOrderAdminController {
     }
 
     @GetMapping("/orders/{id}")
+    @PreAuthorize("hasAuthority('ORDERS_MANAGE')")
     @Operation(summary = "Dettaglio di un ordine")
     OrderResponse order(@PathVariable UUID id) {
         return orders.get(id);
     }
 
     @PostMapping("/orders/{id}/payment")
+    @PreAuthorize("hasAuthority('ORDERS_MANAGE')")
     @Operation(summary = "Segna come arrivato il pagamento (es. bonifico): la merce prenotata si scarica")
     OrderResponse markPaid(@PathVariable UUID id) {
         return orders.markPaid(id);
     }
 
     @PostMapping("/orders/{id}/cancel")
+    @PreAuthorize("hasAuthority('ORDERS_MANAGE')")
     @Operation(summary = "Annulla un ordine non ancora partito: la merce torna disponibile e l'incassato si rimborsa")
     OrderResponse cancel(@PathVariable UUID id) {
         return orders.cancel(id);

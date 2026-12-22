@@ -39,6 +39,7 @@ class ProductCategoryController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyAuthority('PRODUCTS_MANAGE', 'STOREFRONT_MANAGE', 'DISCOUNTS_MANAGE')")
     @Operation(summary = "Elenca le categorie con il loro percorso")
     List<ProductCategoryResponse> list() {
         return categories.list();
