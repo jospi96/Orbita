@@ -1,36 +1,6 @@
 {
   "components" : {
     "schemas" : {
-      "Access" : {
-        "properties" : {
-          "active" : {
-            "type" : "boolean"
-          },
-          "profiles" : {
-            "items" : {
-              "type" : "string"
-            },
-            "type" : "array"
-          },
-          "roles" : {
-            "items" : {
-              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
-              "type" : "string"
-            },
-            "type" : "array",
-            "uniqueItems" : true
-          },
-          "tenantId" : {
-            "format" : "uuid",
-            "type" : "string"
-          },
-          "tenantName" : {
-            "type" : "string"
-          }
-        },
-        "required" : [ "active", "profiles", "roles", "tenantId", "tenantName" ],
-        "type" : "object"
-      },
       "AccountOrderResponse" : {
         "properties" : {
           "currency" : {
@@ -3121,6 +3091,36 @@
         "required" : [ "emailEnabled", "minBookingNoticeMinutes", "minCancellationNoticeHours", "reconfirmationDaysBefore", "rejectionWindowMinutes", "smsEnabled", "telegramEnabled", "whatsappEnabled" ],
         "type" : "object"
       },
+      "PlatformUserAccess" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "profiles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "ADMIN", "MANAGER", "OPERATOR", "RECEPTIONIST", "SHOP_MANAGER", "ORDER_CLERK", "WAREHOUSE_KEEPER", "ACCOUNTANT" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "tenantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "tenantName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "profiles", "roles", "tenantId", "tenantName" ],
+        "type" : "object"
+      },
       "PlatformUserPageResponse" : {
         "properties" : {
           "items" : {
@@ -3149,7 +3149,7 @@
         "properties" : {
           "access" : {
             "items" : {
-              "$ref" : "#/components/schemas/Access"
+              "$ref" : "#/components/schemas/PlatformUserAccess"
             },
             "type" : "array"
           },

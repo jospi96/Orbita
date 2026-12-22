@@ -11,14 +11,20 @@ import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
 import { MemberResponse } from '../models/member-response';
+import { userActivate } from '../fn/utenti-del-salone/user-activate';
+import { UserActivate$Params } from '../fn/utenti-del-salone/user-activate';
 import { userAdd } from '../fn/utenti-del-salone/user-add';
 import { UserAdd$Params } from '../fn/utenti-del-salone/user-add';
 import { userList } from '../fn/utenti-del-salone/user-list';
 import { UserList$Params } from '../fn/utenti-del-salone/user-list';
 import { userRemove } from '../fn/utenti-del-salone/user-remove';
 import { UserRemove$Params } from '../fn/utenti-del-salone/user-remove';
-import { userUpdateRoles } from '../fn/utenti-del-salone/user-update-roles';
-import { UserUpdateRoles$Params } from '../fn/utenti-del-salone/user-update-roles';
+import { userSetPassword } from '../fn/utenti-del-salone/user-set-password';
+import { UserSetPassword$Params } from '../fn/utenti-del-salone/user-set-password';
+import { userSuspend } from '../fn/utenti-del-salone/user-suspend';
+import { UserSuspend$Params } from '../fn/utenti-del-salone/user-suspend';
+import { userUpdate } from '../fn/utenti-del-salone/user-update';
+import { UserUpdate$Params } from '../fn/utenti-del-salone/user-update';
 
 @Injectable({ providedIn: 'root' })
 export class UtentiDelSaloneService extends BaseService {
@@ -100,6 +106,42 @@ export class UtentiDelSaloneService extends BaseService {
     return resp.pipe(map((r: StrictHttpResponse<MemberResponse>): MemberResponse => r.body));
   }
 
+  /** Path part for operation `userUpdate()` */
+  static readonly UserUpdatePath = '/api/v1/users/{userId}';
+
+  /**
+   * Modifica dati e profili del membro.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `userUpdate()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  userUpdate$Response(
+    params: UserUpdate$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<MemberResponse>> {
+    const obs = userUpdate(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Modifica dati e profili del membro.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `userUpdate$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  userUpdate(params: UserUpdate$Params, context?: HttpContext): Observable<MemberResponse> {
+    const resp = this.userUpdate$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<MemberResponse>): MemberResponse => r.body));
+  }
+
   /** Path part for operation `userRemove()` */
   static readonly UserRemovePath = '/api/v1/users/{userId}';
 
@@ -136,42 +178,111 @@ export class UtentiDelSaloneService extends BaseService {
     return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
   }
 
-  /** Path part for operation `userUpdateRoles()` */
-  static readonly UserUpdateRolesPath = '/api/v1/users/{userId}/roles';
+  /** Path part for operation `userActivate()` */
+  static readonly UserActivatePath = '/api/v1/users/{userId}/activate';
 
   /**
-   * Sostituisce i ruoli del membro.
+   * Riattiva l'accesso del membro.
    *
    *
    *
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `userUpdateRoles()` instead.
+   * To access only the response body, use `userActivate()` instead.
    *
-   * This method sends `application/json` and handles request body of type `application/json`.
+   * This method doesn't expect any request body.
    */
-  userUpdateRoles$Response(
-    params: UserUpdateRoles$Params,
+  userActivate$Response(
+    params: UserActivate$Params,
     context?: HttpContext,
   ): Observable<StrictHttpResponse<MemberResponse>> {
-    const obs = userUpdateRoles(this.http, this.rootUrl, params, context);
+    const obs = userActivate(this.http, this.rootUrl, params, context);
     return obs;
   }
 
   /**
-   * Sostituisce i ruoli del membro.
+   * Riattiva l'accesso del membro.
    *
    *
    *
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `userUpdateRoles$Response()` instead.
+   * To access the full response (for headers, for example), `userActivate$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  userActivate(params: UserActivate$Params, context?: HttpContext): Observable<MemberResponse> {
+    const resp = this.userActivate$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<MemberResponse>): MemberResponse => r.body));
+  }
+
+  /** Path part for operation `userSetPassword()` */
+  static readonly UserSetPasswordPath = '/api/v1/users/{userId}/password';
+
+  /**
+   * Reimposta la password del membro e chiude le sue sessioni.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `userSetPassword()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  userUpdateRoles(
-    params: UserUpdateRoles$Params,
+  userSetPassword$Response(
+    params: UserSetPassword$Params,
     context?: HttpContext,
-  ): Observable<MemberResponse> {
-    const resp = this.userUpdateRoles$Response(params, context);
+  ): Observable<StrictHttpResponse<void>> {
+    const obs = userSetPassword(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Reimposta la password del membro e chiude le sue sessioni.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `userSetPassword$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  userSetPassword(params: UserSetPassword$Params, context?: HttpContext): Observable<void> {
+    const resp = this.userSetPassword$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
+  }
+
+  /** Path part for operation `userSuspend()` */
+  static readonly UserSuspendPath = '/api/v1/users/{userId}/suspend';
+
+  /**
+   * Sospende l'accesso del membro a questa azienda.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `userSuspend()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  userSuspend$Response(
+    params: UserSuspend$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<MemberResponse>> {
+    const obs = userSuspend(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Sospende l'accesso del membro a questa azienda.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `userSuspend$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  userSuspend(params: UserSuspend$Params, context?: HttpContext): Observable<MemberResponse> {
+    const resp = this.userSuspend$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<MemberResponse>): MemberResponse => r.body));
   }
 }

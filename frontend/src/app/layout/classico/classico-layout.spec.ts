@@ -62,13 +62,7 @@ describe('ClassicoLayout', () => {
           tenantId: 't2',
           superAdmin: false,
           roles: ['ADMIN'],
-          permissions: [
-            'PRODUCTS_MANAGE',
-            'EXTENSIONS_MANAGE',
-            'INVENTORY_MANAGE',
-            'USERS_MANAGE',
-            'LOCATIONS_CONFIGURE',
-          ],
+          permissions: ['PRODUCTS_MANAGE', 'EXTENSIONS_MANAGE', 'INVENTORY_MANAGE', 'USERS_MANAGE'],
           memberships: [],
         },
       }),
@@ -83,6 +77,7 @@ describe('ClassicoLayout', () => {
     expect(Array.from(nav.querySelectorAll('a')).map((a) => a.textContent?.trim())).toEqual([
       'E-commerce',
       'Magazzino',
+      'Utenti',
     ]);
   });
 });

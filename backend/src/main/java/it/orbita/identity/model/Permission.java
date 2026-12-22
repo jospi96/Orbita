@@ -7,8 +7,8 @@ import it.orbita.tenant.model.ModuleCode;
 
 /** Permessi granulari. I ruoli sono insiemi di permessi (vedi analisi funzionale, sezione Ruoli). */
 public enum Permission {
-    // Senza modulo: valgono in ogni azienda.
-    LOCATIONS_CONFIGURE,
+    // Le sedi con i loro orari si configurano solo nella gestione del salone.
+    LOCATIONS_CONFIGURE(ModuleCode.AGENDA),
     CATALOG_CONFIGURE(ModuleCode.AGENDA),
     STAFF_MANAGE(ModuleCode.AGENDA),
     USERS_MANAGE,

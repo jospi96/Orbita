@@ -74,6 +74,13 @@ export class AuthSession {
       .pipe(map((tokens) => this.store(tokens)));
   }
 
+  /** Cambia la propria password: il backend chiude le altre sessioni e manda token nuovi per questa. */
+  changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.api
+      .authChangePassword({ body: { currentPassword, newPassword } })
+      .pipe(map((tokens) => this.store(tokens)));
+  }
+
   logout(): void {
     const refreshToken = this.session()?.refreshToken;
     if (refreshToken) {

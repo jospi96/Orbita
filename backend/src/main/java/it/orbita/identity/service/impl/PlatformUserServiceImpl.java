@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import it.orbita.identity.dao.MembershipRepository;
 import it.orbita.identity.dao.UserAccountRepository;
 import it.orbita.identity.dto.CreateSuperAdminRequest;
+import it.orbita.identity.dto.PlatformUserAccess;
 import it.orbita.identity.dto.PlatformUserPageResponse;
 import it.orbita.identity.dto.PlatformUserResponse;
 import it.orbita.identity.dto.SetPasswordRequest;
@@ -187,13 +188,13 @@ class PlatformUserServiceImpl implements PlatformUserService {
                         byUser.getOrDefault(user.getId(), List.of()).stream()
                                 .map(membership -> access(membership, names))
                                 .sorted(Comparator.comparing(
-                                        PlatformUserResponse.Access::tenantName, String.CASE_INSENSITIVE_ORDER))
+                                        PlatformUserAccess::tenantName, String.CASE_INSENSITIVE_ORDER))
                                 .toList()))
                 .toList();
     }
 
-    private static PlatformUserResponse.Access access(Membership membership, Map<UUID, String> names) {
-        return new PlatformUserResponse.Access(
+    private static PlatformUserAccess access(Membership membership, Map<UUID, String> names) {
+        return new PlatformUserAccess(
                 membership.getTenantId(),
                 names.getOrDefault(membership.getTenantId(), ""),
                 membership.isActive(),
