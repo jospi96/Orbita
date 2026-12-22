@@ -122,7 +122,7 @@ class PublicCatalogServiceImpl implements PublicCatalogService {
         filters.add(ProductSpecifications.hasStatus(ProductStatus.PUBLISHED));
         String text = Strings.trimToNull(search.query());
         if (text != null) {
-            filters.add(ProductSpecifications.matches(text));
+            filters.add(ProductSpecifications.matches(text).or(ProductSpecifications.brandMatches(text)));
         }
         if (search.categoryId() != null) {
             filters.add(ProductSpecifications.inAnyCategory(withDescendants(search.categoryId())));

@@ -9,6 +9,7 @@ import jakarta.persistence.criteria.Subquery;
 
 import org.springframework.data.jpa.domain.Specification;
 
+import it.orbita.product.entity.Brand;
 import it.orbita.product.entity.Product;
 import it.orbita.product.entity.ProductTranslation;
 import it.orbita.product.model.ProductStatus;
@@ -34,7 +35,7 @@ public final class ProductSpecifications {
 
     /** Codice o titolo (in qualsiasi lingua) che contiene il testo, senza distinzione di maiuscole. */
     public static Specification<Product> matches(String text) {
-        String pattern = "%" + text.toLowerCase(Locale.ROOT).replace("%", "\\%").replace("_", "\\_") + "%";
+        String pattern = containing(text);
         return (root, query, cb) -> {
             Subquery<UUID> sub = query.subquery(UUID.class);
             Root<Product> inner = sub.from(Product.class);
@@ -42,6 +43,20 @@ public final class ProductSpecifications {
             sub.select(inner.get("id"))
                     .where(cb.equal(inner, root), cb.like(cb.lower(translation.get("title")), pattern, '\\'));
             return cb.or(cb.like(cb.lower(root.get("code")), pattern, '\\'), cb.exists(sub));
+        };
+    }
+
+    /** Nome del marchio che contiene il testo, senza distinzione di maiuscole. */
+    public static Specification<Product> brandMatches(String text) {
+        String pattern = containing(text);
+        return (root, query, cb) -> {
+            Subquery<UUID> sub = query.subquery(UUID.class);
+            Root<Brand> brand = sub.from(Brand.class);
+            sub.select(brand.get("id"))
+                    .where(
+                            cb.equal(brand.get("id"), root.get("brandId")),
+                            cb.like(cb.lower(brand.get("name")), pattern, '\\'));
+            return cb.exists(sub);
         };
     }
 
@@ -54,5 +69,9 @@ public final class ProductSpecifications {
             sub.select(inner.get("id")).where(cb.equal(inner, root), category.in(categoryIds));
             return cb.exists(sub);
         };
+    }
+
+    private static String containing(String text) {
+        return "%" + text.toLowerCase(Locale.ROOT).replace("%", "\\%").replace("_", "\\_") + "%";
     }
 }
