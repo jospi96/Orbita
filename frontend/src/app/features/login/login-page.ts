@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthSession } from '@core/auth/auth-session';
+import { TenantStore } from '@core/tenant/tenant.store';
 import { homePath } from '@core/auth/home-path';
 import { problemCode, problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
@@ -60,6 +61,7 @@ const INVALID_CREDENTIALS = 'IDENTITY_INVALID_CREDENTIALS';
 export class LoginPage {
   private readonly session = inject(AuthSession);
   private readonly router = inject(Router);
+  private readonly tenant = inject(TenantStore);
 
   /** Pagina da riaprire dopo l'accesso (query param). */
   readonly redirect = input<string>();
@@ -79,7 +81,10 @@ export class LoginPage {
       .login(this.email, this.password)
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
-        next: () => void this.router.navigateByUrl(this.redirect() || homePath(this.session)),
+        next: () =>
+          void this.router.navigateByUrl(
+            this.redirect() || homePath(this.session, !!this.tenant.tenantId()),
+          ),
         error: (e: unknown) =>
           this.error.set(
             problemCode(e) === INVALID_CREDENTIALS

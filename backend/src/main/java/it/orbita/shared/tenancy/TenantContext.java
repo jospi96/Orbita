@@ -23,7 +23,8 @@ public final class TenantContext {
 
     public static UUID require() {
         return current()
-                .orElseThrow(() -> new OrbitaException(CommonErrorCode.TENANT_REQUIRED, "Nessun tenant nel contesto"));
+                .orElseThrow(() -> new OrbitaException(
+                        CommonErrorCode.TENANT_REQUIRED, "Scegli prima un salone o un negozio dal selettore in alto"));
     }
 
     public static void set(UUID tenantId) {

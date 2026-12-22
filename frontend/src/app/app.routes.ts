@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 import { AuthSession } from '@core/auth/auth-session';
+import { TenantStore } from '@core/tenant/tenant.store';
 import { ecommerceHome, homePath } from '@core/auth/home-path';
 import { TemplateHost } from '@layout/template-host';
 
@@ -18,7 +19,8 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         // Pagina iniziale secondo i moduli dell'azienda (un negozio non ha l'agenda).
-        redirectTo: () => inject(Router).parseUrl(homePath(inject(AuthSession))),
+        redirectTo: () =>
+          inject(Router).parseUrl(homePath(inject(AuthSession), !!inject(TenantStore).tenantId())),
       },
       { path: 'prenota', loadChildren: () => import('@features/booking/booking.routes') },
       { path: 'login', loadChildren: () => import('@features/login/login.routes') },

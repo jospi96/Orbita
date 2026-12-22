@@ -26,11 +26,16 @@ export function ecommerceHome(session: AuthSession): string {
 
 /**
  * Pagina iniziale secondo i moduli dell'azienda: l'agenda per chi ce l'ha, altrimenti catalogo o
- * magazzino (sezione E-commerce). Chi non ha fatto l'accesso vede la prenotazione online.
+ * magazzino (sezione E-commerce). Chi non ha fatto l'accesso vede la prenotazione online. Il super
+ * admin senza un salone scelto parte dalle impostazioni della piattaforma: le altre pagine lavorano
+ * su un salone o un negozio.
  */
-export function homePath(session: AuthSession): string {
+export function homePath(session: AuthSession, tenantChosen = true): string {
   if (!session.loggedIn()) {
     return '/prenota';
+  }
+  if (session.superAdmin() && !tenantChosen) {
+    return '/impostazioni';
   }
   if (session.superAdmin() || session.canAny(AGENDA_PERMISSIONS)) {
     return '/agenda';
