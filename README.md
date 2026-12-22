@@ -36,10 +36,12 @@ qualche appuntamento e fattura aggiunti a mano.
 
 ### Negozio online
 
-- Vetrina pubblica sotto `/shop` con menu, più lingue e valute, varianti e carrello salvato. La ricerca
-  propone i prodotti con foto e prezzo mentre si scrive.
-  Un'azienda può avere più insegne, ognuna con i suoi domini.
-- Acquisto da ospite o con un account, anche con Google. Spedizione a zone o ritiro in sede.
+- Vetrina pubblica sotto `/shop` con menu, più lingue e valute, varianti e carrello salvato. Un'azienda
+  può avere più insegne, ognuna con i suoi domini.
+- **Ricerca con suggerimenti**: dalla seconda lettera propone fino a sei prodotti con foto, marchio e prezzo,
+  anche da tastiera. Trova per nome, codice e marchio, anche combinati («seta viva shampoo»).
+- Acquisto da ospite o con un account, anche con Google. Chi dello staff usa per sbaglio l'accesso del negozio
+  arriva nel gestionale. Spedizione a zone o ritiro in sede.
 - Pagamento con carta (Stripe), PayPal, bonifico o alla consegna. Codici sconto e regole automatiche.
 - Il cliente segue l'ordine da un link, chiede un reso, scarica la copia della fattura e recensisce i prodotti
   comprati.
@@ -47,6 +49,8 @@ qualche appuntamento e fattura aggiunti a mano.
 | Home del negozio | Scheda prodotto con varianti |
 | --- | --- |
 | ![Home del negozio](docs/screenshots/vetrina.png) | ![Scheda prodotto con varianti](docs/screenshots/prodotto.png) |
+
+![Suggerimenti nella ricerca del negozio](docs/screenshots/ricerca.png)
 
 ### Catalogo e magazzino
 
