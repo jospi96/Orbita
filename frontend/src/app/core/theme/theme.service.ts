@@ -7,7 +7,7 @@ import { TenantStore } from '@core/tenant/tenant.store';
 import { themeVariables } from './theme-css';
 import { FONT_CHOICES, ThemeTokens, UiTemplateCode } from './theme.model';
 
-const DEFAULT_TEMPLATE: UiTemplateCode = 'CLASSICO';
+const DEFAULT_TEMPLATE: UiTemplateCode = 'PROFESSIONALE';
 
 /**
  * Tema corrente: lo carica dal backend per il salone su cui si lavora e lo applica come variabili
@@ -80,7 +80,7 @@ export class ThemeService {
     this.loadedFonts.add(family);
     const link = this.document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@400;600;700&display=swap`;
+    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@400;500;600;700&display=swap`;
     this.document.head.appendChild(link);
   }
 

@@ -1,0 +1,272 @@
+:host {
+  --sidebar: 15.5rem;
+
+  display: block;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar);
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+
+  nav {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0.5rem 0.75rem;
+    overflow-y: auto;
+  }
+
+  nav a {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    min-height: 2.4rem;
+    padding: 0.4rem 0.7rem;
+    border-radius: var(--radius);
+    color: color-mix(in srgb, var(--color-text) 78%, transparent);
+    font-size: 0.925rem;
+    font-weight: 500;
+    text-decoration: none;
+
+    app-icon {
+      color: var(--color-muted);
+    }
+
+    &:hover {
+      background: var(--color-hover);
+      color: var(--color-text);
+    }
+
+    &.active {
+      background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      color: var(--color-primary);
+      font-weight: 600;
+
+      app-icon {
+        color: inherit;
+      }
+    }
+  }
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.1rem 0.75rem;
+}
+
+.switcher {
+  padding: 0 0.75rem 0.5rem;
+}
+
+.group {
+  padding: 1rem 0.7rem 0.3rem;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.brand {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  min-width: 0;
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+
+  img {
+    height: 2rem;
+    max-width: 8rem;
+    object-fit: contain;
+  }
+
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.monogram,
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.monogram {
+  border-radius: calc(var(--radius) * 0.75);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.avatar {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-text) 9%, transparent);
+}
+
+.account {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.75rem 0.75rem 0.75rem 1.1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.user {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-hover);
+    color: var(--color-text);
+  }
+}
+
+.mobile-bar,
+.close {
+  display: none;
+}
+
+.public-bar {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+
+  nav {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  nav a {
+    padding: 0.45rem 0.8rem;
+    border-radius: var(--radius);
+    color: var(--color-text);
+    font-size: 0.925rem;
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--color-hover);
+    }
+
+    &.active {
+      color: var(--color-primary);
+    }
+  }
+}
+
+.cover {
+  height: 200px;
+  background-size: cover;
+  background-position: center;
+}
+
+.content {
+  padding: 2rem 1rem 3rem;
+}
+
+.body--staff {
+  margin-left: var(--sidebar);
+
+  .content {
+    padding: 1.75rem 2rem 3rem;
+  }
+}
+
+@media (max-width: 960px) {
+  .mobile-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    background: rgb(15 23 28 / 45%);
+  }
+
+  .sidebar {
+    width: min(18rem, 85vw);
+    // Fuori schermo e fuori dal giro del tasto Tab finche' il menu e' chiuso.
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform 0.2s ease-out,
+      visibility 0.2s;
+
+    &.open {
+      visibility: visible;
+      transform: none;
+    }
+  }
+
+  .close {
+    display: grid;
+  }
+
+  .body--staff {
+    margin-left: 0;
+
+    .content {
+      padding: 1.25rem 1rem 3rem;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .public-bar {
+    padding: 0.6rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none;
+  }
+}

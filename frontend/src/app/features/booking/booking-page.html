@@ -32,12 +32,13 @@
     }
 
     <fieldset class="card step">
-      <legend>1. Servizi</legend>
+      <legend>Servizi</legend>
       @for (s of services(); track s.id) {
-        <label class="service">
+        <label class="service" [class.selected]="selected().has(s.id)">
           <input type="checkbox" [checked]="selected().has(s.id)" (change)="toggle(s.id)" />
           <span class="name">{{ s.name }}</span>
-          <span class="meta">{{ s.durationMinutes }} min · {{ s.price | currency: 'EUR' }}</span>
+          <span class="meta">{{ s.durationMinutes }} min</span>
+          <span class="price">{{ s.price | currency: 'EUR' }}</span>
         </label>
       } @empty {
         <p class="note">Nessun servizio disponibile.</p>
@@ -52,7 +53,7 @@
 
     @if (proposal(); as p) {
       <fieldset class="card step">
-        <legend>2. Operatore</legend>
+        <legend>Operatore</legend>
         @if (p.proposed.length === 0) {
           <p class="note">Nessun operatore può eseguire tutti i servizi scelti.</p>
         }
@@ -89,7 +90,7 @@
 
     @if (operator()) {
       <fieldset class="card step">
-        <legend>3. Giorno e orario</legend>
+        <legend>Giorno e orario</legend>
         <input type="date" [ngModel]="date()" (ngModelChange)="date.set($event); loadSlots()" />
         <div class="choices">
           @for (s of slots() ?? []; track s) {
@@ -106,17 +107,47 @@
     @if (slot()) {
       <form class="card step" (ngSubmit)="confirm()" #f="ngForm">
         <fieldset>
-          <legend>4. I tuoi dati</legend>
-          <input name="firstName" placeholder="Nome" required [(ngModel)]="customer.firstName" />
-          <input name="lastName" placeholder="Cognome" required [(ngModel)]="customer.lastName" />
-          <input name="phone" placeholder="Telefono" required [(ngModel)]="customer.phone" />
-          <input
-            name="email"
-            type="email"
-            placeholder="Email"
-            required
-            [(ngModel)]="customer.email"
-          />
+          <legend>I tuoi dati</legend>
+          <div class="grid-2">
+            <label class="field">
+              Nome
+              <input
+                name="firstName"
+                autocomplete="given-name"
+                required
+                [(ngModel)]="customer.firstName"
+              />
+            </label>
+            <label class="field">
+              Cognome
+              <input
+                name="lastName"
+                autocomplete="family-name"
+                required
+                [(ngModel)]="customer.lastName"
+              />
+            </label>
+            <label class="field">
+              Telefono
+              <input
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                required
+                [(ngModel)]="customer.phone"
+              />
+            </label>
+            <label class="field">
+              Email
+              <input
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                [(ngModel)]="customer.email"
+              />
+            </label>
+          </div>
           <label class="check">
             <input name="privacy" type="checkbox" required [(ngModel)]="customer.privacyConsent" />
             Accetto l'informativa privacy

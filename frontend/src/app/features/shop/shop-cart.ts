@@ -3,12 +3,13 @@ import { RouterLink } from '@angular/router';
 import { ShopCartLine } from '@core/api/generated/models';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
+import { Icon } from '@shared/ui/icon/icon';
 import { ShopState } from './shop.state';
 
 /** Carrello: quantita', rimozione e totale, poi il checkout. */
 @Component({
   selector: 'app-shop-cart',
-  imports: [RouterLink, Alert],
+  imports: [RouterLink, Alert, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>Carrello</h1>
@@ -17,83 +18,89 @@ import { ShopState } from './shop.state';
     }
     @if (shop.cart(); as cart) {
       @if (cart.lines.length) {
-        <table class="lines">
-          <thead>
-            <tr>
-              <th>Prodotto</th>
-              <th>Prezzo</th>
-              <th>Quantità</th>
-              <th>Totale</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (line of cart.lines; track line.variantId) {
+        <div class="layout">
+          <table class="lines table">
+            <thead>
               <tr>
-                <td class="product">
-                  @if (line.imageUrl) {
-                    <img [src]="line.imageUrl" alt="" />
-                  } @else {
-                    <span class="thumb" aria-hidden="true">🛍️</span>
-                  }
-                  <div>
-                    <a [routerLink]="[shop.base, 'p', line.productCode, line.slug]">{{
-                      line.title
-                    }}</a>
-                    <div class="muted">
-                      @for (o of line.options; track o.valueId; let last = $last) {
-                        {{ o.attribute }}: {{ o.value }}
-                        @if (!last) {
-                          ·
+                <th>Prodotto</th>
+                <th class="unit">Prezzo</th>
+                <th>Quantità</th>
+                <th>Totale</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of cart.lines; track line.variantId) {
+                <tr>
+                  <td class="product">
+                    @if (line.imageUrl) {
+                      <img [src]="line.imageUrl" alt="" />
+                    } @else {
+                      <span class="thumb"><app-icon name="image" /></span>
+                    }
+                    <div>
+                      <a [routerLink]="[shop.base, 'p', line.productCode, line.slug]">{{
+                        line.title
+                      }}</a>
+                      <div class="muted">
+                        @for (o of line.options; track o.valueId; let last = $last) {
+                          {{ o.attribute }}: {{ o.value }}
+                          @if (!last) {
+                            ·
+                          }
                         }
+                      </div>
+                      @if (line.availability === 'OUT_OF_STOCK') {
+                        <div class="warn">Non più disponibile: toglilo dal carrello.</div>
                       }
                     </div>
-                    @if (line.availability === 'OUT_OF_STOCK') {
-                      <div class="warn">Non più disponibile: toglilo dal carrello.</div>
-                    }
-                  </div>
-                </td>
-                <td>{{ shop.format(line.unitPrice) }}</td>
-                <td class="qty">
-                  <button
-                    type="button"
-                    [attr.aria-label]="'Meno ' + line.title"
-                    [disabled]="busy()"
-                    (click)="change(line, -1)"
-                  >
-                    −
-                  </button>
-                  <span>{{ line.quantity }}</span>
-                  <button
-                    type="button"
-                    [attr.aria-label]="'Più ' + line.title"
-                    [disabled]="busy()"
-                    (click)="change(line, 1)"
-                  >
-                    +
-                  </button>
-                </td>
-                <td>{{ shop.format(line.lineTotal) }}</td>
-                <td>
-                  <button
-                    type="button"
-                    class="btn btn--ghost"
-                    [disabled]="busy()"
-                    (click)="set(line, 0)"
-                  >
-                    Togli
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-        <div class="summary">
-          <div class="total">Totale: {{ shop.format(cart.subtotal) }}</div>
-          <p class="muted">IVA inclusa. La spedizione si calcola al pagamento.</p>
-          <a class="btn btn--primary" [routerLink]="[shop.base, 'checkout']"
-            >Procedi al pagamento</a
-          >
+                  </td>
+                  <td class="unit">{{ shop.format(line.unitPrice) }}</td>
+                  <td>
+                    <div class="qty">
+                      <button
+                        type="button"
+                        [attr.aria-label]="'Meno ' + line.title"
+                        [disabled]="busy()"
+                        (click)="change(line, -1)"
+                      >
+                        −
+                      </button>
+                      <span>{{ line.quantity }}</span>
+                      <button
+                        type="button"
+                        [attr.aria-label]="'Più ' + line.title"
+                        [disabled]="busy()"
+                        (click)="change(line, 1)"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </td>
+                  <td>{{ shop.format(line.lineTotal) }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn btn--ghost"
+                      [disabled]="busy()"
+                      (click)="set(line, 0)"
+                    >
+                      Togli
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <div class="summary card">
+            <div class="total">
+              <span>Totale</span> <span>{{ shop.format(cart.subtotal) }}</span>
+            </div>
+            <p class="muted">IVA inclusa. La spedizione si calcola al pagamento.</p>
+            <a class="btn btn--primary" [routerLink]="[shop.base, 'checkout']"
+              >Procedi al pagamento</a
+            >
+          </div>
         </div>
       } @else {
         <p>Il carrello è vuoto. <a [routerLink]="shop.base">Torna al negozio</a></p>
@@ -103,49 +110,124 @@ import { ShopState } from './shop.state';
     }
   `,
   styles: `
-    .lines {
-      width: 100%;
-      border-collapse: collapse;
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      gap: 2.5rem;
+      align-items: start;
     }
-    th,
-    td {
-      text-align: left;
-      padding: 0.6rem 0.4rem;
-      border-bottom: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+    .lines thead th {
+      background: none;
+    }
+    .lines th:first-child,
+    .lines td:first-child {
+      padding-left: 0;
+    }
+    .lines td {
+      padding-block: 1rem;
     }
     .product {
       display: flex;
-      gap: 0.8rem;
+      gap: 1rem;
       align-items: center;
+    }
+    .product a {
+      color: inherit;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .product a:hover {
+      color: var(--color-primary);
+      text-decoration: underline;
     }
     .product img,
     .thumb {
-      width: 4rem;
-      height: 4rem;
+      flex: none;
+      width: 4.5rem;
+      height: 4.5rem;
       object-fit: cover;
       border-radius: var(--radius);
       display: grid;
       place-items: center;
-      background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+      background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface));
+      color: color-mix(in srgb, var(--color-text) 28%, transparent);
+    }
+    .qty {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius);
     }
     .qty span {
-      display: inline-block;
-      min-width: 2rem;
+      min-width: 1.75rem;
       text-align: center;
     }
+    .qty button {
+      width: 2.25rem;
+      height: 2.25rem;
+      border: 0;
+      border-radius: var(--radius);
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .qty button:hover:not(:disabled) {
+      background: var(--color-hover);
+    }
     .summary {
-      margin-top: 1.5rem;
-      text-align: right;
+      display: grid;
+      gap: 0.75rem;
+    }
+    .summary p {
+      margin: 0;
+      font-size: 0.875rem;
+    }
+    .summary .btn {
+      min-height: 3rem;
     }
     .total {
-      font-size: 1.4rem;
-      font-weight: 700;
-    }
-    .muted {
-      opacity: 0.7;
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.2rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
     .warn {
-      color: #b00020;
+      color: var(--color-danger);
+    }
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+      }
+    }
+    @media (max-width: 640px) {
+      .lines,
+      .lines tbody {
+        display: block;
+      }
+      .lines thead,
+      .unit {
+        display: none;
+      }
+      .lines tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        justify-content: space-between;
+        padding-block: 1rem;
+        border-bottom: 1px solid var(--color-border);
+      }
+      .lines td {
+        padding: 0;
+        border: 0;
+      }
+      .lines .product {
+        flex-basis: 100%;
+      }
     }
   `,
 })

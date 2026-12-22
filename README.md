@@ -94,8 +94,8 @@ frontend/src/app/
     tenant/      salone corrente e header X-Tenant-ID
     errors/      messaggi dai Problem Details del backend
     theme/       tema corrente applicato come variabili CSS, font e favicon
-  shared/        componenti e funzioni riusabili (app-alert, app-modal, giorni della settimana)
-  layout/        template grafici: registro, host e una cartella per template (classico/)
+  shared/        componenti e funzioni riusabili (app-alert, app-modal, app-icon, giorni della settimana)
+  layout/        template grafici: registro, host e una cartella per template (professionale/, classico/)
   features/      una cartella per area, caricata in lazy con il suo <feature>.routes.ts:
                  booking, login, agenda, salon-admin, settings
 ```
@@ -107,6 +107,7 @@ eredita quello della piattaforma). `GET /api/v1/appearance` restituisce il tema 
 lo applica come variabili CSS (`--color-primary`, `--color-surface`, `--font-family`, `--radius`...)
 e i componenti usano solo quelle.
 
+I template sono due: **Professionale** (predefinito, menu laterale) e **Classico** (barra in alto).
 Il template decide la forma dell'interfaccia: layout e stile dei componenti condivisi. Per
 aggiungerne uno: un valore nuovo in `UiTemplate` (backend), una cartella in `layout/` con il suo
 componente di layout, una voce in `layout/template.registry.ts` e un foglio in
@@ -235,7 +236,6 @@ cd frontend; npm run lint; npm run format:check; npm test
 ## Prossimi passi
 
 - Accesso dei clienti con OTP sul telefono, per disdire e riconfermare da soli.
-- Secondo template grafico, per verificare il cambio al volo su un caso reale.
 - Archiviazione delle immagini su storage a oggetti (S3 o compatibile) dietro `MediaStorage`.
 - Invio reale delle notifiche: email (SMTP) e bot Telegram.
 - Appuntamenti ricorrenti e lista d'attesa lato API.

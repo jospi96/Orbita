@@ -11,6 +11,6 @@ export interface ThemeRequest {
   radiusPx?: number;
   secondaryColor: string;
   surfaceColor: string;
-  template: 'CLASSICO';
+  template: 'PROFESSIONALE' | 'CLASSICO';
   textColor: string;
 }

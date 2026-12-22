@@ -365,7 +365,7 @@ import { Observable, switchMap } from 'rxjs';
       gap: 0.6rem;
     }
     .warn {
-      color: var(--color-danger, #b00020);
+      color: var(--color-danger);
     }
     .card + .card,
     .card + form {

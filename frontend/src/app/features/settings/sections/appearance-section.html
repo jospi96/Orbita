@@ -128,7 +128,11 @@
   <aside class="side">
     <div class="card stack sticky">
       <h2>Anteprima</h2>
-      <div class="preview" [style]="previewStyle()">
+      <div
+        class="preview"
+        [class.preview--side]="form()?.template === 'PROFESSIONALE'"
+        [style]="previewStyle()"
+      >
         <div class="preview-bar">
           @if (imageUrls()['LOGO']; as logo) {
             <img [src]="logo" alt="" />
@@ -137,16 +141,18 @@
           <span class="preview-link">Prenota</span>
           <span class="preview-link active">Agenda</span>
         </div>
-        @if (imageUrls()['COVER']; as cover) {
-          <div class="preview-cover" [style.background-image]="'url(' + cover + ')'"></div>
-        }
-        <div class="preview-body">
-          <div class="preview-card">
-            <strong>Taglio donna</strong>
-            <span>45 min · 30,00 €</span>
-            <div class="preview-actions">
-              <span class="preview-btn primary">Prenota</span>
-              <span class="preview-btn secondary">Dettagli</span>
+        <div class="preview-main">
+          @if (imageUrls()['COVER']; as cover) {
+            <div class="preview-cover" [style.background-image]="'url(' + cover + ')'"></div>
+          }
+          <div class="preview-body">
+            <div class="preview-card">
+              <strong>Taglio donna</strong>
+              <span>45 min · 30,00 €</span>
+              <div class="preview-actions">
+                <span class="preview-btn primary">Prenota</span>
+                <span class="preview-btn secondary">Dettagli</span>
+              </div>
             </div>
           </div>
         </div>

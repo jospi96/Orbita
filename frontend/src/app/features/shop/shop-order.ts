@@ -207,9 +207,6 @@ const PAYMENT_INFO_LABELS: Record<string, string> = {
     dd {
       margin: 0;
     }
-    .muted {
-      opacity: 0.7;
-    }
     .card {
       margin-bottom: 1rem;
     }

@@ -1,0 +1,149 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
+import { AuthSession } from '@core/auth/auth-session';
+import { AGENDA_PERMISSIONS, CATALOG_PERMISSIONS, canManageSalon } from '@core/auth/home-path';
+import { ThemeService } from '@core/theme/theme.service';
+import { LayoutRouteData } from '@layout/layout-route-data';
+import { TenantSwitcher } from '@shared/components/tenant-switcher/tenant-switcher';
+import { Icon, IconName } from '@shared/ui/icon/icon';
+
+interface NavLink {
+  path: string;
+  label: string;
+  icon: IconName;
+  allowed: boolean;
+}
+
+/**
+ * Template "Professionale": lo staff lavora con un menu laterale fisso (a scomparsa su telefono),
+ * chi non ha fatto l'accesso vede solo una barra essenziale in alto.
+ */
+@Component({
+  selector: 'app-professionale-layout',
+  imports: [NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, TenantSwitcher, Icon],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'menuOpen.set(false)' },
+  templateUrl: './professionale-layout.html',
+  styleUrl: './professionale-layout.scss',
+})
+export class ProfessionaleLayout {
+  protected readonly session = inject(AuthSession);
+  protected readonly theme = inject(ThemeService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly menuOpen = signal(false);
+
+  /** Voci del menu per area: solo quelle che l'utente puo' aprire. */
+  protected readonly groups = computed(() => {
+    const session = this.session;
+    const agenda = session.superAdmin() || session.canAny(AGENDA_PERMISSIONS);
+    const groups: { label: string; links: NavLink[] }[] = [
+      {
+        label: '',
+        links: [
+          { path: '/agenda', label: 'Agenda', icon: 'calendar', allowed: agenda },
+          { path: '/prenota', label: 'Prenota', icon: 'calendar-plus', allowed: agenda },
+        ],
+      },
+      {
+        label: 'E-commerce',
+        links: [
+          {
+            path: '/ecommerce/negozio',
+            label: 'Negozio online',
+            icon: 'store',
+            allowed: session.can('STOREFRONT_MANAGE'),
+          },
+          {
+            path: '/ecommerce/catalogo',
+            label: 'Catalogo',
+            icon: 'tag',
+            allowed: session.canAny(CATALOG_PERMISSIONS),
+          },
+          {
+            path: '/ecommerce/fatturazione',
+            label: 'Fatturazione',
+            icon: 'receipt',
+            allowed: session.can('INVOICES_READ'),
+          },
+          {
+            path: '/magazzino',
+            label: 'Magazzino',
+            icon: 'box',
+            allowed: session.can('INVENTORY_MANAGE'),
+          },
+        ],
+      },
+      {
+        label: 'Amministrazione',
+        links: [
+          {
+            path: '/gestione',
+            label: 'Gestione',
+            icon: 'scissors',
+            allowed: canManageSalon(session),
+          },
+          {
+            path: '/impostazioni',
+            label: 'Impostazioni',
+            icon: 'sliders',
+            allowed: session.superAdmin(),
+          },
+        ],
+      },
+    ];
+    return groups
+      .map((g) => ({ ...g, links: g.links.filter((l) => l.allowed) }))
+      .filter((g) => g.links.length > 0);
+  });
+
+  private readonly navigationEnd = this.router.events.pipe(
+    filter((event) => event instanceof NavigationEnd),
+  );
+
+  /** Copertina visibile se la rotta foglia la chiede. */
+  protected readonly showCover = toSignal(
+    this.navigationEnd.pipe(
+      // Il layout arriva in lazy loading, spesso a navigazione gia' finita: si legge subito la rotta.
+      startWith(null),
+      map(() => this.leafData().cover === true),
+    ),
+    { initialValue: false },
+  );
+
+  constructor() {
+    this.navigationEnd.pipe(takeUntilDestroyed()).subscribe(() => this.menuOpen.set(false));
+  }
+
+  protected initials(name: string): string {
+    const words = name.split(/\s+/).filter(Boolean);
+    return words
+      .slice(0, 2)
+      .map((w) => w[0].toUpperCase())
+      .join('');
+  }
+
+  protected logout(): void {
+    this.session.logout();
+    void this.router.navigate(['/prenota']);
+  }
+
+  private leafData(): LayoutRouteData {
+    let current = this.route.snapshot;
+    while (current.firstChild) {
+      current = current.firstChild;
+    }
+    return current.data as LayoutRouteData;
+  }
+}

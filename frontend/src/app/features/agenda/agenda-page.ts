@@ -24,8 +24,8 @@ import {
 } from '@core/api/generated/services';
 import { AuthSession } from '@core/auth/auth-session';
 import { problemMessage } from '@core/errors/problem-message';
-import { readableOn } from '@core/theme/theme-css';
 import { Alert } from '@shared/ui/alert/alert';
+import { Icon } from '@shared/ui/icon/icon';
 import { operatorColor } from '@shared/util/operator-colors';
 import { dayOfWeek } from '@shared/util/week-days';
 import {
@@ -52,13 +52,13 @@ interface Column {
   entries: Placed<AgendaEntryResponse>[];
 }
 
-const PX_PER_MINUTE = 1.8;
+const PX_PER_MINUTE = 2;
 const FALLBACK_COLOR = '#64748B';
 
 /** Agenda dello staff: giorno per operatore o settimana della sede. */
 @Component({
   selector: 'app-agenda-page',
-  imports: [FormsModule, DatePipe, Alert, AppointmentDetail, NewAppointment],
+  imports: [FormsModule, DatePipe, Alert, Icon, AppointmentDetail, NewAppointment],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './agenda-page.html',
   styleUrl: './agenda-page.scss',
@@ -175,6 +175,19 @@ export class AgendaPage {
     });
   });
 
+  /**
+   * Larghezze delle colonne. Nella settimana un giorno con appuntamenti affiancati si allarga, cosi'
+   * i nomi restano leggibili; i giorni vuoti cedono spazio.
+   */
+  protected readonly tracks = computed(() => {
+    const week = this.view() === 'week';
+    const widths = this.columns().map((c) => {
+      const lanes = Math.max(0, ...c.entries.map((e) => e.lanes));
+      return week ? Math.max(6, lanes * 4.5) : 9;
+    });
+    return widths.map((rem) => `minmax(${rem}rem, ${week ? rem : 1}fr)`).join(' ') || '1fr';
+  });
+
   protected readonly title = computed(() => {
     const days = this.days();
     if (days.length === 1) {
@@ -243,8 +256,9 @@ export class AgendaPage {
     return this.colors().get(entry.operatorId) ?? FALLBACK_COLOR;
   }
 
-  protected textColor(entry: AgendaEntryResponse): string {
-    return readableOn(this.color(entry));
+  /** Vista giorno: la chiave della colonna e' l'operatore. */
+  protected columnColor(operatorId: string): string {
+    return this.colors().get(operatorId) ?? FALLBACK_COLOR;
   }
 
   protected operatorName(id: string): string {
