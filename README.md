@@ -36,7 +36,8 @@ qualche appuntamento e fattura aggiunti a mano.
 
 ### Negozio online
 
-- Vetrina pubblica sotto `/shop` con menu, più lingue e valute, ricerca, varianti e carrello salvato.
+- Vetrina pubblica sotto `/shop` con menu, più lingue e valute, varianti e carrello salvato. La ricerca
+  propone i prodotti con foto e prezzo mentre si scrive.
   Un'azienda può avere più insegne, ognuna con i suoi domini.
 - Acquisto da ospite o con un account, anche con Google. Spedizione a zone o ritiro in sede.
 - Pagamento con carta (Stripe), PayPal, bonifico o alla consegna. Codici sconto e regole automatiche.
