@@ -19,6 +19,20 @@ type Base = CustomOrderStatusDto['baseStatus'];
     }
     @if (settings(); as s) {
       <form class="card stack" (ngSubmit)="saveSettings(s)">
+        <h2>Annullo da parte del cliente</h2>
+        <label class="field"
+          >Minuti dall'ordine in cui il cliente può annullarlo, se non è ancora spedito
+          <input
+            name="customerCancelMinutes"
+            type="number"
+            min="0"
+            max="10080"
+            required
+            [(ngModel)]="s.customerCancelMinutes"
+          />
+          <small>Con 0 il cliente non può annullare da solo.</small>
+        </label>
+
         <h2>Resi</h2>
         <label class="check">
           <input type="checkbox" name="returnsEnabled" [(ngModel)]="s.returnsEnabled" />

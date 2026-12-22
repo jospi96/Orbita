@@ -22,6 +22,8 @@ public enum Permission {
     ABSENCES_REQUEST(ModuleCode.AGENDA),
     CUSTOMERS_MANAGE,
     CUSTOMERS_READ,
+    /** Richieste di assistenza dei clienti, dal negozio e dal salone. */
+    SUPPORT_MANAGE,
     /** Catalogo prodotti: marchi, attributi, categorie, prodotti, varianti, import. */
     PRODUCTS_MANAGE(ModuleCode.ECOMMERCE),
     /** Attivazione e configurazione delle estensioni (pagamenti, SDI, marketplace...). */

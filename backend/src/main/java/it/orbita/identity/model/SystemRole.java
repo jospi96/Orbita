@@ -24,6 +24,7 @@ public enum SystemRole {
             Permission.ABSENCES_MANAGE,
             Permission.CUSTOMERS_MANAGE,
             Permission.CUSTOMERS_READ,
+            Permission.SUPPORT_MANAGE,
             Permission.PRODUCTS_MANAGE,
             Permission.EXTENSIONS_MANAGE,
             Permission.INVENTORY_MANAGE,
@@ -36,14 +37,19 @@ public enum SystemRole {
             Permission.ORDERS_MANAGE,
             Permission.QUOTES_MANAGE,
             Permission.DISCOUNTS_MANAGE)),
-    OPERATOR(EnumSet.of(Permission.AGENDA_EDIT_OWN, Permission.ABSENCES_REQUEST, Permission.CUSTOMERS_READ)),
+    OPERATOR(EnumSet.of(
+            Permission.AGENDA_EDIT_OWN,
+            Permission.ABSENCES_REQUEST,
+            Permission.CUSTOMERS_READ,
+            Permission.SUPPORT_MANAGE)),
     /** Agenda di tutti, senza configurare il salone. */
     RECEPTIONIST(EnumSet.of(
             Permission.AGENDA_VIEW_ALL,
             Permission.AGENDA_EDIT_ALL,
             Permission.BOOKING_REJECT,
             Permission.CUSTOMERS_MANAGE,
-            Permission.CUSTOMERS_READ)),
+            Permission.CUSTOMERS_READ,
+            Permission.SUPPORT_MANAGE)),
     /** Negozio online, catalogo e magazzino. */
     SHOP_MANAGER(EnumSet.of(
             Permission.STOREFRONT_MANAGE,
@@ -52,9 +58,10 @@ public enum SystemRole {
             Permission.DISCOUNTS_MANAGE,
             Permission.PRODUCTS_MANAGE,
             Permission.INVENTORY_MANAGE,
+            Permission.SUPPORT_MANAGE,
             Permission.REPORTS_VIEW)),
-    /** Ordini, resi e preventivi, senza toccare catalogo e configurazione. */
-    ORDER_CLERK(EnumSet.of(Permission.ORDERS_MANAGE, Permission.QUOTES_MANAGE)),
+    /** Ordini, resi, preventivi e assistenza, senza toccare catalogo e configurazione. */
+    ORDER_CLERK(EnumSet.of(Permission.ORDERS_MANAGE, Permission.QUOTES_MANAGE, Permission.SUPPORT_MANAGE)),
     WAREHOUSE_KEEPER(EnumSet.of(Permission.INVENTORY_MANAGE)),
     /** Fatture, corrispettivi e report. */
     ACCOUNTANT(EnumSet.of(Permission.INVOICES_MANAGE, Permission.INVOICES_READ, Permission.REPORTS_VIEW));

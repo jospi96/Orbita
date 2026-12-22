@@ -22,6 +22,8 @@ export class ShopAccountState {
   private readonly session = signal<string | null>(localStorage.getItem(SESSION_KEY));
   readonly account = signal<ShopAccountResponse | null>(null);
   readonly loggedIn = computed(() => this.account() !== null);
+  /** Segreto della sessione, per i componenti che fanno le loro chiamate. */
+  readonly token = this.session.asReadonly();
   /** Parametro con la sessione, da unire a quelli delle chiamate. */
   readonly header = computed(() => ({ 'X-Shop-Account': this.session() ?? undefined }));
 

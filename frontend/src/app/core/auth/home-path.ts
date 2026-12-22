@@ -63,6 +63,9 @@ export function homePath(session: AuthSession): string {
   if (canManageSalon(session)) {
     return '/gestione';
   }
+  if (session.can('SUPPORT_MANAGE')) {
+    return '/assistenza';
+  }
   return session.can('USERS_MANAGE') ? '/utenti' : '/account';
 }
 

@@ -7,7 +7,20 @@
   </a>
   <nav aria-label="Navigazione principale">
     @if (hasAgenda() || !session.loggedIn()) {
-      <a routerLink="/prenota" routerLinkActive="active">Prenota</a>
+      <a
+        routerLink="/prenota"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{
+          paths: 'exact',
+          queryParams: 'ignored',
+          matrixParams: 'ignored',
+          fragment: 'ignored',
+        }"
+        >Prenota</a
+      >
+    }
+    @if (!session.loggedIn()) {
+      <a routerLink="/prenota/account" routerLinkActive="active">Area cliente</a>
     }
     @if (hasAgenda()) {
       <a routerLink="/agenda" routerLinkActive="active">Agenda</a>
@@ -17,6 +30,9 @@
     }
     @if (session.can('INVENTORY_MANAGE')) {
       <a routerLink="/magazzino" routerLinkActive="active">Magazzino</a>
+    }
+    @if (session.can('SUPPORT_MANAGE')) {
+      <a routerLink="/assistenza" routerLinkActive="active">Assistenza</a>
     }
     @if (canManageSalon()) {
       <a routerLink="/gestione" routerLinkActive="active">Gestione</a>
@@ -36,7 +52,7 @@
       <a class="user" routerLink="/account" title="Il mio account">{{ user.displayName }}</a>
       <button type="button" class="btn btn--ghost" (click)="logout()">Esci</button>
     } @else {
-      <a routerLink="/login" routerLinkActive="active">Accedi</a>
+      <a routerLink="/login" routerLinkActive="active">Staff</a>
     }
   </div>
 </header>

@@ -155,7 +155,8 @@ class DemoSalesLoader implements ApplicationRunner {
                 settings.googleClientId(),
                 email,
                 email && settings.notifySms(),
-                email && settings.notifyWhatsapp());
+                email && settings.notifyWhatsapp(),
+                settings.customerCancelMinutes());
     }
 
     private void placeOrders() {

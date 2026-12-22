@@ -56,7 +56,7 @@ import it.orbita.tenant.service.TenantService;
 class DemoDataLoader implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoDataLoader.class);
-    private static final String DEMO_TENANT = "Salone Demo";
+    static final String DEMO_TENANT = "Salone Demo";
     private static final Set<DayOfWeek> WORKDAYS = EnumSet.range(DayOfWeek.TUESDAY, DayOfWeek.SATURDAY);
 
     private record DemoOperator(String name, int priority, List<String> skills) {}

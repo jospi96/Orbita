@@ -1,21 +1,21 @@
-package it.orbita.ecommerce.job;
+package it.orbita.customer.job;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import it.orbita.ecommerce.service.ShopAccountService;
+import it.orbita.customer.service.CustomerAccountService;
 
 /** Cancella le sessioni e i link scaduti degli account cliente, per tutte le aziende. */
 @Component
-class ShopAccountCleanupJob {
+class CustomerAccountCleanupJob {
 
-    private static final Logger LOG = LoggerFactory.getLogger(ShopAccountCleanupJob.class);
+    private static final Logger LOG = LoggerFactory.getLogger(CustomerAccountCleanupJob.class);
 
-    private final ShopAccountService accounts;
+    private final CustomerAccountService accounts;
 
-    ShopAccountCleanupJob(ShopAccountService accounts) {
+    CustomerAccountCleanupJob(CustomerAccountService accounts) {
         this.accounts = accounts;
     }
 

@@ -172,7 +172,8 @@ class DemoCheckoutLoader implements ApplicationRunner {
                 rules.googleClientId(),
                 rules.notifyEmail(),
                 rules.notifySms(),
-                rules.notifyWhatsapp()));
+                rules.notifyWhatsapp(),
+                rules.customerCancelMinutes()));
         log.info("Stato \"In confezionamento\" e istruzioni per i resi nel negozio demo");
     }
 

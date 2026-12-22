@@ -109,6 +109,17 @@ export class ProfessionaleLayout {
         ],
       },
       {
+        label: 'Clienti',
+        links: [
+          {
+            path: '/assistenza',
+            label: 'Assistenza',
+            icon: 'support',
+            allowed: session.can('SUPPORT_MANAGE'),
+          },
+        ],
+      },
+      {
         label: 'Amministrazione',
         links: [
           {

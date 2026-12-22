@@ -45,7 +45,4 @@ public interface ShopAccountService {
 
     /** Cambia la password con il link ricevuto e chiude le sessioni aperte. */
     void resetPassword(ShopPasswordChangeRequest request);
-
-    /** Cancella sessioni e link scaduti, per tutte le aziende. */
-    long deleteExpired();
 }

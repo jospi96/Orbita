@@ -1,12 +1,18 @@
 import { Permission, SystemRole } from '@core/auth/auth.models';
 
 export type PermissionArea =
-  'Agenda e salone' | 'Negozio online' | 'Catalogo e magazzino' | 'Contabilità' | 'Amministrazione';
+  | 'Agenda e salone'
+  | 'Negozio online'
+  | 'Clienti'
+  | 'Catalogo e magazzino'
+  | 'Contabilità'
+  | 'Amministrazione';
 
 /** Aree nell'ordine in cui compaiono nella scelta dei permessi. */
 export const PERMISSION_AREAS: readonly PermissionArea[] = [
   'Agenda e salone',
   'Negozio online',
+  'Clienti',
   'Catalogo e magazzino',
   'Contabilità',
   'Amministrazione',
@@ -137,6 +143,11 @@ export const PERMISSION_LABELS: Record<
     label: 'Report e statistiche',
     hint: 'Vendite, margini, esportazioni e invii programmati.',
   },
+  SUPPORT_MANAGE: {
+    area: 'Clienti',
+    label: 'Assistenza ai clienti',
+    hint: 'Leggere le richieste di assistenza e rispondere.',
+  },
   LOCATIONS_CONFIGURE: {
     area: 'Agenda e salone',
     label: 'Sedi e orari',
@@ -153,10 +164,16 @@ export const PERMISSION_LABELS: Record<
 export const ROLE_LABELS: Record<SystemRole, { label: string; hint: string }> = {
   ADMIN: { label: 'Amministratore', hint: 'Tutte le funzioni, compresi utenti e profili.' },
   MANAGER: { label: 'Manager', hint: 'Tutte le funzioni tranne utenti e profili.' },
-  OPERATOR: { label: 'Operatore', hint: 'Solo la propria agenda.' },
-  RECEPTIONIST: { label: 'Reception', hint: 'Agenda di tutto il salone, senza configurazione.' },
-  SHOP_MANAGER: { label: 'Responsabile negozio', hint: 'Negozio, catalogo, magazzino e report.' },
-  ORDER_CLERK: { label: 'Addetto ordini', hint: 'Ordini, resi e preventivi.' },
+  OPERATOR: { label: 'Operatore', hint: 'La propria agenda e l’assistenza ai clienti.' },
+  RECEPTIONIST: {
+    label: 'Reception',
+    hint: 'Agenda di tutto il salone e assistenza, senza configurazione.',
+  },
+  SHOP_MANAGER: {
+    label: 'Responsabile negozio',
+    hint: 'Negozio, catalogo, magazzino, report e assistenza.',
+  },
+  ORDER_CLERK: { label: 'Addetto ordini', hint: 'Ordini, resi, preventivi e assistenza.' },
   WAREHOUSE_KEEPER: { label: 'Magazziniere', hint: 'Giacenze, movimenti e fornitori.' },
   ACCOUNTANT: { label: 'Contabile', hint: 'Fatture, corrispettivi e report.' },
 };

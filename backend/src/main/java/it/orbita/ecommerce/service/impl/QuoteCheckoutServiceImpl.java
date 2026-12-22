@@ -14,6 +14,8 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import it.orbita.customer.dto.CustomerIdentity;
+import it.orbita.customer.service.CustomerAccountService;
 import it.orbita.ecommerce.dao.QuoteRepository;
 import it.orbita.ecommerce.dao.ShopOrderRepository;
 import it.orbita.ecommerce.dto.AddressDto;
@@ -37,7 +39,6 @@ import it.orbita.ecommerce.entity.PickupPoint;
 import it.orbita.ecommerce.entity.Quote;
 import it.orbita.ecommerce.entity.QuoteLine;
 import it.orbita.ecommerce.entity.ShippingZone;
-import it.orbita.ecommerce.entity.ShopAccount;
 import it.orbita.ecommerce.entity.ShopOrder;
 import it.orbita.ecommerce.entity.Storefront;
 import it.orbita.ecommerce.exception.EcommerceErrorCode;
@@ -70,7 +71,7 @@ class QuoteCheckoutServiceImpl implements QuoteCheckoutService {
     private final OrderPlacementServiceImpl placement;
     private final ReservationService reservations;
     private final OrderViewServiceImpl views;
-    private final ShopAccountTokenServiceImpl accounts;
+    private final CustomerAccountService accounts;
     private final ShopMessageServiceImpl messages;
     private final Clock clock;
 
@@ -84,7 +85,7 @@ class QuoteCheckoutServiceImpl implements QuoteCheckoutService {
             OrderPlacementServiceImpl placement,
             ReservationService reservations,
             OrderViewServiceImpl views,
-            ShopAccountTokenServiceImpl accounts,
+            CustomerAccountService accounts,
             ShopMessageServiceImpl messages,
             Clock clock) {
         this.quotes = quotes;
@@ -238,7 +239,7 @@ class QuoteCheckoutServiceImpl implements QuoteCheckoutService {
                         .toList()));
         order.splitVat(totals.vat());
         order.comeFrom(quote.getId(), quote.getNumber(), now);
-        accounts.account(accountSession).map(ShopAccount::getId).ifPresent(order::assignTo);
+        accounts.find(accountSession).map(CustomerIdentity::id).ifPresent(order::assignTo);
         Map<String, String> action = placement.startPayment(
                 order, totals.payment(), reservation == null ? null : reservation.id(), storefront, returnUrl, now);
         quote.ordered(order.getId(), order.getNumber());

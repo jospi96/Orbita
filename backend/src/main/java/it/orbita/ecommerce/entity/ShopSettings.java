@@ -41,6 +41,10 @@ public class ShopSettings extends TenantScopedEntity {
     @Column(name = "return_days", nullable = false)
     private int returnDays = 14;
 
+    /** Minuti dall'acquisto entro cui il cliente annulla da solo un ordine non spedito; zero = mai. */
+    @Column(name = "customer_cancel_minutes", nullable = false)
+    private int customerCancelMinutes = 60;
+
     /** Se si rende tutto l'ordine, il rimborso proposto comprende la spedizione pagata. */
     @Column(name = "refund_shipping", nullable = false)
     private boolean refundShipping = true;
@@ -121,6 +125,14 @@ public class ShopSettings extends TenantScopedEntity {
 
     public @Nullable Integer getReviewRequestDays() {
         return reviewRequestDays;
+    }
+
+    public void updateCustomerCancel(int minutes) {
+        this.customerCancelMinutes = minutes;
+    }
+
+    public int getCustomerCancelMinutes() {
+        return customerCancelMinutes;
     }
 
     public boolean isReturnsEnabled() {

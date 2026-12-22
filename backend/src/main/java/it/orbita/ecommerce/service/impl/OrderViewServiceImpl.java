@@ -1,5 +1,8 @@
 package it.orbita.ecommerce.service.impl;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -11,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import it.orbita.ecommerce.dao.CustomOrderStatusRepository;
 import it.orbita.ecommerce.dao.PickupPointRepository;
+import it.orbita.ecommerce.dao.ShopSettingsRepository;
 import it.orbita.ecommerce.dto.AddressDto;
 import it.orbita.ecommerce.dto.InvoiceResponse;
 import it.orbita.ecommerce.dto.MarketplaceInfo;
@@ -25,6 +29,8 @@ import it.orbita.ecommerce.entity.OrderAddress;
 import it.orbita.ecommerce.entity.OrderTotals;
 import it.orbita.ecommerce.entity.PickupPoint;
 import it.orbita.ecommerce.entity.ShopOrder;
+import it.orbita.ecommerce.entity.ShopSettings;
+import it.orbita.ecommerce.model.OrderChannel;
 import it.orbita.ecommerce.payment.PaymentMethod;
 
 /** Trasforma gli ordini nelle risposte delle API, per il cliente e per il back office. */
@@ -33,12 +39,18 @@ class OrderViewServiceImpl {
 
     private final PickupPointRepository pickupPoints;
     private final CustomOrderStatusRepository statuses;
+    private final ShopSettingsRepository settings;
+    private final Clock clock;
     private final Map<String, PaymentMethod> paymentMethods;
 
     OrderViewServiceImpl(
             PickupPointRepository pickupPoints,
             CustomOrderStatusRepository statuses,
+            ShopSettingsRepository settings,
+            Clock clock,
             List<PaymentMethod> paymentMethods) {
+        this.settings = settings;
+        this.clock = clock;
         this.statuses = statuses;
         this.pickupPoints = pickupPoints;
         this.paymentMethods =
@@ -115,7 +127,24 @@ class OrderViewServiceImpl {
                                 parcel.getShippedAt()))
                         .toList(),
                 paymentAction,
-                marketplace(order));
+                marketplace(order),
+                cancellableUntil(order));
+    }
+
+    /**
+     * Fino a quando il cliente puo' annullare l'ordine da solo; nullo se non puo' (piu'). Gli ordini dei
+     * marketplace si annullano li'.
+     */
+    @Nullable
+    Instant cancellableUntil(ShopOrder order) {
+        if (order.getChannel() == OrderChannel.MARKETPLACE || !order.getStatus().isBeforeShipping()) {
+            return null;
+        }
+        int minutes = settings.findFirstByOrderByCreatedAtAsc()
+                .orElseGet(ShopSettings::new)
+                .getCustomerCancelMinutes();
+        Instant until = order.getPlacedAt().plus(Duration.ofMinutes(minutes));
+        return until.isAfter(clock.instant()) ? until : null;
     }
 
     /** Stato dell'azienda, se il cliente lo puo' vedere. */

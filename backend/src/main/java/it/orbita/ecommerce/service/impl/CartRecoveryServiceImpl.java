@@ -11,13 +11,13 @@ import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import it.orbita.customer.dto.CustomerIdentity;
+import it.orbita.customer.service.CustomerAccountService;
 import it.orbita.ecommerce.dao.CartRepository;
-import it.orbita.ecommerce.dao.ShopAccountRepository;
 import it.orbita.ecommerce.dao.ShopOrderRepository;
 import it.orbita.ecommerce.dto.AbandonedCart;
 import it.orbita.ecommerce.dto.ShopCart;
 import it.orbita.ecommerce.entity.Cart;
-import it.orbita.ecommerce.entity.ShopAccount;
 import it.orbita.ecommerce.service.CartRecoveryService;
 import it.orbita.shared.exception.ResourceNotFoundException;
 
@@ -26,13 +26,13 @@ import it.orbita.shared.exception.ResourceNotFoundException;
 class CartRecoveryServiceImpl implements CartRecoveryService {
 
     private final CartRepository carts;
-    private final ShopAccountRepository accounts;
+    private final CustomerAccountService accounts;
     private final ShopOrderRepository orders;
     private final ShopCartServiceImpl cartViews;
 
     CartRecoveryServiceImpl(
             CartRepository carts,
-            ShopAccountRepository accounts,
+            CustomerAccountService accounts,
             ShopOrderRepository orders,
             ShopCartServiceImpl cartViews) {
         this.carts = carts;
@@ -80,8 +80,8 @@ class CartRecoveryServiceImpl implements CartRecoveryService {
         Optional<Contact> account = accountId == null
                 ? Optional.empty()
                 : accounts.findById(accountId)
-                        .filter(ShopAccount::isEmailVerified)
-                        .map(found -> new Contact(found.getEmail(), found.getFirstName()));
+                        .filter(CustomerIdentity::emailVerified)
+                        .map(found -> new Contact(found.email(), found.firstName()));
         return account.or(() -> cart.getContactEmail() == null
                 ? Optional.empty()
                 : Optional.of(new Contact(cart.getContactEmail(), cart.getContactName())));

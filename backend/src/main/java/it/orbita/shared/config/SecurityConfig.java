@@ -90,6 +90,9 @@ public class SecurityConfig {
                         // Vetrina: catalogo e carrello si usano senza account (il carrello e' protetto dal suo token).
                         .requestMatchers(ApiPaths.SHOP + "/**")
                         .permitAll()
+                        // Area cliente: ogni servizio controlla la sessione dell'account.
+                        .requestMatchers(ApiPaths.CUSTOMER_AREA + "/**")
+                        .permitAll()
                         .requestMatchers(ApiPaths.PLATFORM + "/**", ApiPaths.ADMIN + "/**")
                         .hasAuthority(OrbitaClaims.ROLE_SUPER_ADMIN)
                         .requestMatchers(ApiPaths.API_V1 + "/**")

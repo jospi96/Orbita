@@ -44,7 +44,11 @@ describe('ProfessionaleLayout', () => {
     await fixture.whenStable();
     const header = (fixture.nativeElement as HTMLElement).querySelector('header')!;
     const links = header.querySelectorAll('nav a');
-    expect(Array.from(links).map((a) => a.textContent?.trim())).toEqual(['Prenota', 'Accedi']);
+    expect(Array.from(links).map((a) => a.textContent?.trim())).toEqual([
+      'Prenota',
+      'Area cliente',
+      'Staff',
+    ]);
     expect(header.querySelector('.brand .name')?.textContent?.trim()).toBe('Salone Demo');
     expect(document.documentElement.style.getPropertyValue('--color-primary')).toBe('#4F46E5');
   });

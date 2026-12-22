@@ -55,6 +55,9 @@ class OrderSettingsServiceImpl implements OrderSettingsService {
                 request.returnDays(),
                 request.refundShipping(),
                 Strings.trimToNull(request.returnInstructions()));
+        if (request.customerCancelMinutes() != null) {
+            current.updateCustomerCancel(request.customerCancelMinutes());
+        }
         current.updateAccounts(request.accountsEnabled(), Strings.trimToNull(request.googleClientId()));
         current.updateChannels(request.notifyEmail(), request.notifySms(), request.notifyWhatsapp());
         activities.record("ORDER_SETTINGS_CHANGED", "Impostazioni di ordini e resi modificate");
@@ -146,6 +149,7 @@ class OrderSettingsServiceImpl implements OrderSettingsService {
                 settings.getGoogleClientId(),
                 settings.isNotifyEmail(),
                 settings.isNotifySms(),
-                settings.isNotifyWhatsapp());
+                settings.isNotifyWhatsapp(),
+                settings.getCustomerCancelMinutes());
     }
 }
