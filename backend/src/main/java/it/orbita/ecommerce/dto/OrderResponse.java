@@ -57,4 +57,5 @@ public record OrderResponse(
         @Nullable Instant deliveredAt,
         BigDecimal refundedTotal,
         List<OrderParcelResponse> parcels,
-        Map<String, String> paymentAction) {}
+        Map<String, String> paymentAction,
+        @Nullable MarketplaceInfo marketplace) {}

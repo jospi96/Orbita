@@ -23,6 +23,7 @@ import org.springframework.stereotype.Component;
 import it.orbita.ecommerce.dto.AddressDto;
 import it.orbita.ecommerce.dto.CartCreateRequest;
 import it.orbita.ecommerce.dto.CheckoutQuoteRequest;
+import it.orbita.ecommerce.dto.OrderQuery;
 import it.orbita.ecommerce.dto.OrderResponse;
 import it.orbita.ecommerce.dto.OrderSettingsDto;
 import it.orbita.ecommerce.dto.PlaceOrderRequest;
@@ -131,7 +132,7 @@ class DemoSalesLoader implements ApplicationRunner {
     }
 
     private void populate() {
-        if (orders.search(null, EMAIL_DOMAIN, 0, 1).total() > 0) {
+        if (orders.search(OrderQuery.of(null, EMAIL_DOMAIN), 0, 1).total() > 0) {
             return;
         }
         OrderSettingsDto usual = orderSettings.get();
@@ -144,7 +145,7 @@ class DemoSalesLoader implements ApplicationRunner {
         }
     }
 
-    private static OrderSettingsDto withMessages(OrderSettingsDto settings, boolean email) {
+    static OrderSettingsDto withMessages(OrderSettingsDto settings, boolean email) {
         return new OrderSettingsDto(
                 settings.returnsEnabled(),
                 settings.returnDays(),

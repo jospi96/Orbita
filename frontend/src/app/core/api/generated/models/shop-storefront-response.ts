@@ -18,6 +18,7 @@ export interface ShopStorefrontResponse {
   languages: Array<string>;
   menu: Array<ShopMenuNode>;
   name: string;
+  reviewsEnabled: boolean;
   storefrontId: string;
   tenantId: string;
   testimonials: Array<ShopTestimonial>;

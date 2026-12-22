@@ -50,7 +50,9 @@ public enum EcommerceErrorCode implements ErrorCode {
     /** L'azienda ha rimandato il preventivo mentre il cliente lo guardava. */
     QUOTE_CHANGED(HttpStatus.CONFLICT),
     QUOTE_EXPIRED(HttpStatus.GONE),
-    INVALID_QUOTE(HttpStatus.UNPROCESSABLE_CONTENT);
+    INVALID_QUOTE(HttpStatus.UNPROCESSABLE_CONTENT),
+    /** Recensioni disattivate, ordine non ancora partito o prodotto gia' recensito. */
+    REVIEW_NOT_ALLOWED(HttpStatus.UNPROCESSABLE_CONTENT);
 
     private final HttpStatus status;
 

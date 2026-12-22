@@ -31,6 +31,8 @@ public enum SystemRole {
             Permission.INVOICES_MANAGE,
             Permission.INVOICES_READ,
             Permission.REPORTS_VIEW,
+            Permission.MARKETING_MANAGE,
+            Permission.INTEGRATIONS_MANAGE,
             Permission.ORDERS_MANAGE,
             Permission.QUOTES_MANAGE,
             Permission.DISCOUNTS_MANAGE)),

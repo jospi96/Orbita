@@ -13,6 +13,7 @@ import it.orbita.product.dto.PublicCategory;
  *
  * @param heroImageUrl immagine della home al posto del nome dell'insegna; nulla se non c'e'
  * @param accountsEnabled se il cliente puo' registrarsi
+ * @param reviewsEnabled se si vedono e si scrivono recensioni dei prodotti
  * @param googleClientId client ID per "Accedi con Google"; nullo se non e' configurato
  */
 public record ShopStorefrontResponse(
@@ -30,4 +31,5 @@ public record ShopStorefrontResponse(
         List<PublicCategory> categories,
         List<ShopTestimonial> testimonials,
         boolean accountsEnabled,
-        @Nullable String googleClientId) {}
+        @Nullable String googleClientId,
+        boolean reviewsEnabled) {}

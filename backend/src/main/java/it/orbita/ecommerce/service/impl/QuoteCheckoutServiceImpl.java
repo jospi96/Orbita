@@ -239,7 +239,7 @@ class QuoteCheckoutServiceImpl implements QuoteCheckoutService {
         Map<String, String> action = placement.startPayment(
                 order, totals.payment(), reservation == null ? null : reservation.id(), storefront, returnUrl, now);
         quote.ordered(order.getId(), order.getNumber());
-        placement.announce(order, action.isEmpty());
+        placement.announce(order, action.isEmpty(), null);
         return views.toResponse(order, action);
     }
 

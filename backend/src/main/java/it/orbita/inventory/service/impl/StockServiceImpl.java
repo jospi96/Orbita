@@ -119,6 +119,11 @@ class StockServiceImpl implements StockService {
     }
 
     @Override
+    public StockRowResponse row(UUID variantId) {
+        return toRow(snapshot(variantId), ledger.onlineWarehouses());
+    }
+
+    @Override
     public Map<UUID, BigDecimal> averageCosts(Collection<UUID> variantIds) {
         return items.findByVariantIdIn(variantIds).stream()
                 .filter(item -> item.getAverageCost() != null)

@@ -13,12 +13,14 @@ import it.orbita.ecommerce.dao.CustomOrderStatusRepository;
 import it.orbita.ecommerce.dao.PickupPointRepository;
 import it.orbita.ecommerce.dto.AddressDto;
 import it.orbita.ecommerce.dto.InvoiceResponse;
+import it.orbita.ecommerce.dto.MarketplaceInfo;
 import it.orbita.ecommerce.dto.OrderLineResponse;
 import it.orbita.ecommerce.dto.OrderParcelResponse;
 import it.orbita.ecommerce.dto.OrderResponse;
 import it.orbita.ecommerce.dto.OrderSummaryResponse;
 import it.orbita.ecommerce.entity.CustomOrderStatus;
 import it.orbita.ecommerce.entity.InvoiceDetails;
+import it.orbita.ecommerce.entity.MarketplaceOrigin;
 import it.orbita.ecommerce.entity.OrderAddress;
 import it.orbita.ecommerce.entity.OrderTotals;
 import it.orbita.ecommerce.entity.PickupPoint;
@@ -56,7 +58,6 @@ class OrderViewServiceImpl {
                         .findById(order.getPickupPointId())
                         .map(PickupPoint::getAddress)
                         .orElse(null);
-        PaymentMethod method = paymentMethods.get(order.getPaymentMethod());
         return new OrderResponse(
                 order.getId(),
                 order.getNumber(),
@@ -76,7 +77,7 @@ class OrderViewServiceImpl {
                 pickupAddress,
                 order.getShipments(),
                 order.getPaymentMethod(),
-                method == null ? order.getPaymentMethod() : method.displayName(),
+                paymentName(order),
                 order.getPaymentDueAt(),
                 order.getPaidAt(),
                 order.getCancelledAt(),
@@ -113,7 +114,8 @@ class OrderViewServiceImpl {
                                 parcel.getTrackingUrl(),
                                 parcel.getShippedAt()))
                         .toList(),
-                paymentAction);
+                paymentAction,
+                marketplace(order));
     }
 
     /** Stato dell'azienda, se il cliente lo puo' vedere. */
@@ -130,22 +132,37 @@ class OrderViewServiceImpl {
     }
 
     OrderSummaryResponse toSummary(ShopOrder order) {
-        PaymentMethod method = paymentMethods.get(order.getPaymentMethod());
         return new OrderSummaryResponse(
                 order.getId(),
                 order.getNumber(),
                 order.getStatus(),
                 customStatus(order).map(CustomOrderStatus::getName).orElse(null),
                 order.getPlacedAt(),
-                order.getCustomer().getFirstName() + " " + order.getCustomer().getLastName(),
+                (order.getCustomer().getFirstName() + " " + order.getCustomer().getLastName()).strip(),
                 order.getCustomer().getEmail(),
                 order.getTotal(),
                 order.getCurrency(),
-                method == null ? order.getPaymentMethod() : method.displayName(),
+                paymentName(order),
                 order.getDeliveryMethod(),
                 order.isInvoiceRequested(),
                 order.getPaidAt() != null,
-                order.getChannel());
+                order.getChannel(),
+                marketplace(order),
+                order.isToComplete());
+    }
+
+    /** Sui marketplace incassa il canale: il suo nome vale come metodo di pagamento. */
+    private String paymentName(ShopOrder order) {
+        if (order.getMarketplace() != null) {
+            return order.getMarketplace().getName();
+        }
+        PaymentMethod method = paymentMethods.get(order.getPaymentMethod());
+        return method == null ? order.getPaymentMethod() : method.displayName();
+    }
+
+    private static @Nullable MarketplaceInfo marketplace(ShopOrder order) {
+        MarketplaceOrigin origin = order.getMarketplace();
+        return origin == null ? null : new MarketplaceInfo(origin.getCode(), origin.getName(), origin.getOrderId());
     }
 
     private static @Nullable AddressDto address(@Nullable OrderAddress address) {

@@ -41,10 +41,12 @@ public final class SmtpNotificationSender implements NotificationSender {
             return;
         }
         try {
-            if (message.attachment() == null) {
-                sendText(message);
-            } else {
+            if (message.html() != null) {
+                sendHtml(message, message.html());
+            } else if (message.attachment() != null) {
                 sendWithFile(message, message.attachment());
+            } else {
+                sendText(message);
             }
         } catch (MailException | MessagingException e) {
             throw new NotificationDeliveryException("Email non inviata: " + e.getMessage(), e);
@@ -57,6 +59,21 @@ public final class SmtpNotificationSender implements NotificationSender {
         email.setTo(message.recipient().email());
         email.setSubject(message.subject());
         email.setText(message.body());
+        mail.send(email);
+    }
+
+    /** Testo e HTML insieme; la disiscrizione in un clic segue RFC 8058, chiesta dai grandi provider di posta. */
+    private void sendHtml(OutgoingMessage message, OutgoingMessage.Html html) throws MessagingException {
+        MimeMessage email = mail.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(email, true, StandardCharsets.UTF_8.name());
+        helper.setFrom(from);
+        helper.setTo(Objects.requireNonNull(message.recipient().email()));
+        helper.setSubject(Objects.requireNonNull(message.subject()));
+        helper.setText(Objects.requireNonNull(message.body()), html.content());
+        if (html.unsubscribeUrl() != null) {
+            email.setHeader("List-Unsubscribe", "<" + html.unsubscribeUrl() + ">");
+            email.setHeader("List-Unsubscribe-Post", "List-Unsubscribe=One-Click");
+        }
         mail.send(email);
     }
 

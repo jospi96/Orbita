@@ -33,6 +33,22 @@ export default [
         loadComponent: () => import('./shop-cart').then((m) => m.ShopCartPage),
       },
       {
+        path: 'cart/recover/:token',
+        title: 'Carrello',
+        loadComponent: () => import('./shop-cart-recover').then((m) => m.ShopCartRecoverPage),
+      },
+      {
+        path: 'newsletter/confirm/:token',
+        title: 'Newsletter',
+        data: { confirm: true },
+        loadComponent: () => import('./shop-preferences').then((m) => m.ShopPreferencesPage),
+      },
+      {
+        path: 'preferences/:token',
+        title: 'Le email che ricevi',
+        loadComponent: () => import('./shop-preferences').then((m) => m.ShopPreferencesPage),
+      },
+      {
         path: 'checkout',
         title: 'Pagamento',
         loadComponent: () => import('./shop-checkout').then((m) => m.ShopCheckoutPage),

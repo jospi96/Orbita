@@ -95,7 +95,17 @@ export const PERMISSION_LABELS: Record<
   STOREFRONT_MANAGE: {
     area: 'Negozio online',
     label: 'Configurazione del negozio',
-    hint: 'Insegne, menu, spedizioni, ritiro, stati degli ordini e IVA.',
+    hint: 'Insegne, menu, spedizioni, ritiro, recensioni, stati degli ordini e IVA.',
+  },
+  MARKETING_MANAGE: {
+    area: 'Negozio online',
+    label: 'Marketing',
+    hint: 'Newsletter, iscritti e promemoria dei carrelli abbandonati.',
+  },
+  INTEGRATIONS_MANAGE: {
+    area: 'Negozio online',
+    label: 'Integrazioni',
+    hint: 'Marketplace, webhook e chiavi API, che danno accesso a prodotti, giacenze e ordini.',
   },
   EXTENSIONS_MANAGE: {
     area: 'Negozio online',

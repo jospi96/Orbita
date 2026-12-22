@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import it.orbita.ecommerce.dao.CustomOrderStatusRepository;
 import it.orbita.ecommerce.dao.OrderRefundRepository;
 import it.orbita.ecommerce.dao.ShopOrderRepository;
+import it.orbita.ecommerce.dto.OrderGapsResponse;
 import it.orbita.ecommerce.dto.OrderHistoryResponse;
 import it.orbita.ecommerce.dto.OrderManagementResponse;
 import it.orbita.ecommerce.dto.OrderRefundResponse;
@@ -227,7 +228,11 @@ class OrderFulfillmentServiceImpl implements OrderFulfillmentService {
                                 refund.getRefundedAt()))
                         .toList(),
                 returns.ofOrder(order),
-                picking.serials(order, TO_PREPARE.contains(order.getStatus())));
+                picking.serials(order, TO_PREPARE.contains(order.getStatus())),
+                order.getMarketplace() == null
+                        ? null
+                        : new OrderGapsResponse(
+                                order.getMarketplace().getPaidAt() != null, order.getGaps(), order.isBillable()));
     }
 
     private static String stepName(OrderStep step) {

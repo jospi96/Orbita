@@ -25,6 +25,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import it.orbita.ecommerce.dto.CustomOrderStatusDto;
 import it.orbita.ecommerce.dto.CustomStatusChangeRequest;
+import it.orbita.ecommerce.dto.MarketplaceOption;
+import it.orbita.ecommerce.dto.MarketplaceOrderCompletion;
+import it.orbita.ecommerce.dto.OrderArticle;
 import it.orbita.ecommerce.dto.OrderManagementResponse;
 import it.orbita.ecommerce.dto.OrderNoteRequest;
 import it.orbita.ecommerce.dto.OrderSettingsDto;
@@ -37,8 +40,10 @@ import it.orbita.ecommerce.dto.SerialSwapRequest;
 import it.orbita.ecommerce.dto.ShipmentRequest;
 import it.orbita.ecommerce.dto.ShopReturnPageResponse;
 import it.orbita.ecommerce.dto.ShopReturnResponse;
+import it.orbita.ecommerce.dto.StockGapRequest;
 import it.orbita.ecommerce.dto.VatRuleDto;
 import it.orbita.ecommerce.model.ReturnStatus;
+import it.orbita.ecommerce.service.MarketplaceOrderService;
 import it.orbita.ecommerce.service.OrderFulfillmentService;
 import it.orbita.ecommerce.service.OrderRefundService;
 import it.orbita.ecommerce.service.OrderSettingsService;
@@ -58,13 +63,16 @@ class ShopFulfillmentController {
     private final ShopReturnService returns;
     private final OrderSettingsService settings;
     private final VatRuleService vatRules;
+    private final MarketplaceOrderService marketplaceOrders;
 
     ShopFulfillmentController(
             OrderFulfillmentService fulfillment,
             OrderRefundService refunds,
             ShopReturnService returns,
             OrderSettingsService settings,
-            VatRuleService vatRules) {
+            VatRuleService vatRules,
+            MarketplaceOrderService marketplaceOrders) {
+        this.marketplaceOrders = marketplaceOrders;
         this.vatRules = vatRules;
         this.fulfillment = fulfillment;
         this.refunds = refunds;
@@ -88,6 +96,32 @@ class ShopFulfillmentController {
     @Operation(summary = "Aggiunge un collo spedito, con corriere e tracking, e avvisa il cliente")
     OrderManagementResponse ship(@PathVariable UUID id, @Valid @RequestBody ShipmentRequest request) {
         return fulfillment.ship(id, request);
+    }
+
+    @GetMapping("/orders/marketplaces")
+    @Operation(summary = "Marketplace da cui sono arrivati ordini, con quanti sono da completare")
+    List<MarketplaceOption> marketplaces() {
+        return marketplaceOrders.marketplaces();
+    }
+
+    @GetMapping("/orders/articles")
+    @Operation(summary = "Prodotti da abbinare a un articolo venduto su un marketplace")
+    List<OrderArticle> orderArticles(@RequestParam String q) {
+        return marketplaceOrders.articles(q);
+    }
+
+    @PutMapping("/orders/{id}/marketplace-data")
+    @Operation(summary = "Aggiunge i dati che il marketplace non ha comunicato: cliente, indirizzo, prezzi, fattura")
+    OrderManagementResponse completeMarketplaceOrder(
+            @PathVariable UUID id, @Valid @RequestBody MarketplaceOrderCompletion request) {
+        return marketplaceOrders.complete(id, request);
+    }
+
+    @PostMapping("/orders/{id}/marketplace-stock")
+    @Operation(summary = "Riprova lo scarico della merce di un marketplace, o lo segna come gia' sistemato")
+    OrderManagementResponse resolveMarketplaceStock(
+            @PathVariable UUID id, @Valid @RequestBody StockGapRequest request) {
+        return marketplaceOrders.resolveStock(id, request.unload());
     }
 
     @PutMapping("/orders/{id}/custom-status")

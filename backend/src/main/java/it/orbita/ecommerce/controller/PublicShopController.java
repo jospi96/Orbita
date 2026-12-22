@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import it.orbita.ecommerce.dto.CartContactRequest;
 import it.orbita.ecommerce.dto.CartCreateRequest;
 import it.orbita.ecommerce.dto.CartLineRequest;
 import it.orbita.ecommerce.dto.CartPreferencesRequest;
@@ -144,6 +145,14 @@ class PublicShopController {
     ShopCart preferences(
             HttpServletRequest request, @PathVariable String token, @Valid @RequestBody CartPreferencesRequest body) {
         return carts.setPreferences(TenantFilter.shopDomain(request), token, body);
+    }
+
+    @PutMapping("/carts/{token}/contact")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "L'ospite accetta o toglie il promemoria del carrello via email")
+    void setContact(
+            HttpServletRequest request, @PathVariable String token, @Valid @RequestBody CartContactRequest body) {
+        carts.setContact(TenantFilter.shopDomain(request), token, body, request.getRemoteAddr());
     }
 
     @PutMapping("/carts/{token}/lines/{variantId}")

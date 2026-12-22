@@ -56,6 +56,19 @@ class SmtpNotificationSenderTest {
     }
 
     @Test
+    void sendsHtmlWithTheOneClickUnsubscribeHeaders() throws Exception {
+        when(mail.createMimeMessage()).thenReturn(new MimeMessage((Session) null));
+        var html = new OutgoingMessage.Html("<p>Ciao</p>", "https://negozio.example/u");
+
+        sender.send(message("Ciao", null, html));
+
+        var sent = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(mail).send(sent.capture());
+        assertThat(sent.getValue().getHeader("List-Unsubscribe")).containsExactly("<https://negozio.example/u>");
+        assertThat(sent.getValue().getHeader("List-Unsubscribe-Post")).containsExactly("List-Unsubscribe=One-Click");
+    }
+
+    @Test
     void remindersWithoutTextAreOnlyLogged() {
         sender.send(message(null));
 
@@ -74,6 +87,10 @@ class SmtpNotificationSenderTest {
     }
 
     private static OutgoingMessage message(String body, OutgoingMessage.File file) {
+        return message(body, file, null);
+    }
+
+    private static OutgoingMessage message(String body, OutgoingMessage.File file, OutgoingMessage.Html html) {
         return new OutgoingMessage(
                 UUID.randomUUID(),
                 UUID.randomUUID(),
@@ -82,6 +99,7 @@ class SmtpNotificationSenderTest {
                 new OutgoingMessage.Recipient("Anna", "anna@example.com", null),
                 "Ordine",
                 body,
-                file);
+                file,
+                html);
     }
 }

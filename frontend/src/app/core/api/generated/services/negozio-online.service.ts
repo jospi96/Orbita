@@ -42,6 +42,8 @@ import { publicShopRequestReturn } from '../fn/negozio-online/public-shop-reques
 import { PublicShopRequestReturn$Params } from '../fn/negozio-online/public-shop-request-return';
 import { publicShopReturns } from '../fn/negozio-online/public-shop-returns';
 import { PublicShopReturns$Params } from '../fn/negozio-online/public-shop-returns';
+import { publicShopSetContact } from '../fn/negozio-online/public-shop-set-contact';
+import { PublicShopSetContact$Params } from '../fn/negozio-online/public-shop-set-contact';
 import { publicShopSetLine } from '../fn/negozio-online/public-shop-set-line';
 import { PublicShopSetLine$Params } from '../fn/negozio-online/public-shop-set-line';
 import { publicShopStartCheckout } from '../fn/negozio-online/public-shop-start-checkout';
@@ -250,6 +252,45 @@ export class NegozioOnlineService extends BaseService {
   ): Observable<CheckoutQuote> {
     const resp = this.publicShopQuote$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<CheckoutQuote>): CheckoutQuote => r.body));
+  }
+
+  /** Path part for operation `publicShopSetContact()` */
+  static readonly PublicShopSetContactPath = '/api/v1/shop/carts/{token}/contact';
+
+  /**
+   * L'ospite accetta o toglie il promemoria del carrello via email.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `publicShopSetContact()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  publicShopSetContact$Response(
+    params: PublicShopSetContact$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<void>> {
+    const obs = publicShopSetContact(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * L'ospite accetta o toglie il promemoria del carrello via email.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `publicShopSetContact$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  publicShopSetContact(
+    params: PublicShopSetContact$Params,
+    context?: HttpContext,
+  ): Observable<void> {
+    const resp = this.publicShopSetContact$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
   }
 
   /** Path part for operation `publicShopSetLine()` */

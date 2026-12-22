@@ -18,6 +18,11 @@ spring:
       "[mail.smtp.connectiontimeout]": 5000
       "[mail.smtp.timeout]": 5000
       "[mail.smtp.writetimeout]": 5000
+  # Piu' lavori insieme: un marketplace o un webhook lento non deve fermare email e scadenze.
+  task:
+    scheduling:
+      pool:
+        size: 4
   servlet:
     multipart:
       max-file-size: 3MB
@@ -63,6 +68,8 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
   paths-to-match: /api/**
+  # API pubblica e cataloghi hanno la loro guida (docs/ecommerce/api-pubblica.md): il client del frontend non li usa.
+  paths-to-exclude: /api/public/**
 
 orbita:
   media:

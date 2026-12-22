@@ -11,11 +11,15 @@ import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
 import { CustomOrderStatusDto } from '../models/custom-order-status-dto';
+import { MarketplaceOption } from '../models/marketplace-option';
+import { OrderArticle } from '../models/order-article';
 import { OrderManagementResponse } from '../models/order-management-response';
 import { OrderSettingsDto } from '../models/order-settings-dto';
 import { PickingListResponse } from '../models/picking-list-response';
 import { shopFulfillmentAdvance } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-advance';
 import { ShopFulfillmentAdvance$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-advance';
+import { shopFulfillmentCompleteMarketplaceOrder } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-complete-marketplace-order';
+import { ShopFulfillmentCompleteMarketplaceOrder$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-complete-marketplace-order';
 import { shopFulfillmentCreateStatus } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-create-status';
 import { ShopFulfillmentCreateStatus$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-create-status';
 import { shopFulfillmentCustomStatus } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-custom-status';
@@ -24,10 +28,14 @@ import { shopFulfillmentDecide } from '../fn/negozio-online-evasione-e-resi/shop
 import { ShopFulfillmentDecide$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-decide';
 import { shopFulfillmentDeleteStatus } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-delete-status';
 import { ShopFulfillmentDeleteStatus$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-delete-status';
+import { shopFulfillmentMarketplaces } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-marketplaces';
+import { ShopFulfillmentMarketplaces$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-marketplaces';
 import { shopFulfillmentNote } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-note';
 import { ShopFulfillmentNote$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-note';
 import { shopFulfillmentOrder } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-order';
 import { ShopFulfillmentOrder$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-order';
+import { shopFulfillmentOrderArticles } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-order-articles';
+import { ShopFulfillmentOrderArticles$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-order-articles';
 import { shopFulfillmentPickingList } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-picking-list';
 import { ShopFulfillmentPickingList$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-picking-list';
 import { shopFulfillmentReceive } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-receive';
@@ -36,6 +44,8 @@ import { shopFulfillmentRefund } from '../fn/negozio-online-evasione-e-resi/shop
 import { ShopFulfillmentRefund$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-refund';
 import { shopFulfillmentRefundReturn } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-refund-return';
 import { ShopFulfillmentRefundReturn$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-refund-return';
+import { shopFulfillmentResolveMarketplaceStock } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-resolve-marketplace-stock';
+import { ShopFulfillmentResolveMarketplaceStock$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-resolve-marketplace-stock';
 import { shopFulfillmentReturns } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-returns';
 import { ShopFulfillmentReturns$Params } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-returns';
 import { shopFulfillmentSettings } from '../fn/negozio-online-evasione-e-resi/shop-fulfillment-settings';
@@ -306,6 +316,88 @@ export class NegozioOnlineEvasioneEResiService extends BaseService {
     return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
   }
 
+  /** Path part for operation `shopFulfillmentOrderArticles()` */
+  static readonly ShopFulfillmentOrderArticlesPath = '/api/v1/shop-admin/orders/articles';
+
+  /**
+   * Prodotti da abbinare a un articolo venduto su un marketplace.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `shopFulfillmentOrderArticles()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  shopFulfillmentOrderArticles$Response(
+    params: ShopFulfillmentOrderArticles$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Array<OrderArticle>>> {
+    const obs = shopFulfillmentOrderArticles(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Prodotti da abbinare a un articolo venduto su un marketplace.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `shopFulfillmentOrderArticles$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  shopFulfillmentOrderArticles(
+    params: ShopFulfillmentOrderArticles$Params,
+    context?: HttpContext,
+  ): Observable<Array<OrderArticle>> {
+    const resp = this.shopFulfillmentOrderArticles$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<Array<OrderArticle>>): Array<OrderArticle> => r.body),
+    );
+  }
+
+  /** Path part for operation `shopFulfillmentMarketplaces()` */
+  static readonly ShopFulfillmentMarketplacesPath = '/api/v1/shop-admin/orders/marketplaces';
+
+  /**
+   * Marketplace da cui sono arrivati ordini, con quanti sono da completare.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `shopFulfillmentMarketplaces()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  shopFulfillmentMarketplaces$Response(
+    params?: ShopFulfillmentMarketplaces$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Array<MarketplaceOption>>> {
+    const obs = shopFulfillmentMarketplaces(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Marketplace da cui sono arrivati ordini, con quanti sono da completare.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `shopFulfillmentMarketplaces$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  shopFulfillmentMarketplaces(
+    params?: ShopFulfillmentMarketplaces$Params,
+    context?: HttpContext,
+  ): Observable<Array<MarketplaceOption>> {
+    const resp = this.shopFulfillmentMarketplaces$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<Array<MarketplaceOption>>): Array<MarketplaceOption> => r.body),
+    );
+  }
+
   /** Path part for operation `shopFulfillmentCustomStatus()` */
   static readonly ShopFulfillmentCustomStatusPath = '/api/v1/shop-admin/orders/{id}/custom-status';
 
@@ -383,6 +475,90 @@ export class NegozioOnlineEvasioneEResiService extends BaseService {
     context?: HttpContext,
   ): Observable<OrderManagementResponse> {
     const resp = this.shopFulfillmentOrder$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<OrderManagementResponse>): OrderManagementResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `shopFulfillmentCompleteMarketplaceOrder()` */
+  static readonly ShopFulfillmentCompleteMarketplaceOrderPath =
+    '/api/v1/shop-admin/orders/{id}/marketplace-data';
+
+  /**
+   * Aggiunge i dati che il marketplace non ha comunicato: cliente, indirizzo, prezzi, fattura.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `shopFulfillmentCompleteMarketplaceOrder()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  shopFulfillmentCompleteMarketplaceOrder$Response(
+    params: ShopFulfillmentCompleteMarketplaceOrder$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<OrderManagementResponse>> {
+    const obs = shopFulfillmentCompleteMarketplaceOrder(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Aggiunge i dati che il marketplace non ha comunicato: cliente, indirizzo, prezzi, fattura.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `shopFulfillmentCompleteMarketplaceOrder$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  shopFulfillmentCompleteMarketplaceOrder(
+    params: ShopFulfillmentCompleteMarketplaceOrder$Params,
+    context?: HttpContext,
+  ): Observable<OrderManagementResponse> {
+    const resp = this.shopFulfillmentCompleteMarketplaceOrder$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<OrderManagementResponse>): OrderManagementResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `shopFulfillmentResolveMarketplaceStock()` */
+  static readonly ShopFulfillmentResolveMarketplaceStockPath =
+    '/api/v1/shop-admin/orders/{id}/marketplace-stock';
+
+  /**
+   * Riprova lo scarico della merce di un marketplace, o lo segna come gia' sistemato.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `shopFulfillmentResolveMarketplaceStock()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  shopFulfillmentResolveMarketplaceStock$Response(
+    params: ShopFulfillmentResolveMarketplaceStock$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<OrderManagementResponse>> {
+    const obs = shopFulfillmentResolveMarketplaceStock(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Riprova lo scarico della merce di un marketplace, o lo segna come gia' sistemato.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `shopFulfillmentResolveMarketplaceStock$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  shopFulfillmentResolveMarketplaceStock(
+    params: ShopFulfillmentResolveMarketplaceStock$Params,
+    context?: HttpContext,
+  ): Observable<OrderManagementResponse> {
+    const resp = this.shopFulfillmentResolveMarketplaceStock$Response(params, context);
     return resp.pipe(
       map((r: StrictHttpResponse<OrderManagementResponse>): OrderManagementResponse => r.body),
     );

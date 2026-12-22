@@ -29,6 +29,8 @@ export interface CurrentUserResponse {
     | 'INVOICES_MANAGE'
     | 'INVOICES_READ'
     | 'REPORTS_VIEW'
+    | 'MARKETING_MANAGE'
+    | 'INTEGRATIONS_MANAGE'
     | 'ORDERS_MANAGE'
     | 'QUOTES_MANAGE'
     | 'DISCOUNTS_MANAGE'

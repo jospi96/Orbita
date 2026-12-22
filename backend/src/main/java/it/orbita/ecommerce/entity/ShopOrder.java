@@ -3,6 +3,7 @@ package it.orbita.ecommerce.entity;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,8 +31,8 @@ import org.jspecify.annotations.Nullable;
 import it.orbita.ecommerce.exception.EcommerceErrorCode;
 import it.orbita.ecommerce.model.DeliveryMethod;
 import it.orbita.ecommerce.model.OrderChannel;
+import it.orbita.ecommerce.model.OrderGap;
 import it.orbita.ecommerce.model.OrderStatus;
-import it.orbita.shared.entity.TenantScopedEntity;
 import it.orbita.shared.exception.BusinessRuleException;
 import it.orbita.shared.exception.InvalidStateException;
 
@@ -42,40 +43,17 @@ import it.orbita.shared.exception.InvalidStateException;
  */
 @Entity
 @Table(name = "shop_order")
-public class ShopOrder extends TenantScopedEntity {
-
-    @Column(nullable = false, length = 20, updatable = false)
-    private String number;
-
-    /** Segreto del link con cui l'ospite segue il suo ordine. */
-    @Column(nullable = false, length = 64, unique = true, updatable = false)
-    private String token;
-
-    @Column(name = "storefront_id", nullable = false, updatable = false)
-    private UUID storefrontId;
+public class ShopOrder extends PlacedOrder {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private OrderStatus status;
 
-    @Column(nullable = false, length = 3, updatable = false)
+    @Column(nullable = false, length = 3)
     private String currency;
-
-    @Column(nullable = false, length = 2, updatable = false)
-    private String language;
-
-    @Column(name = "placed_at", nullable = false, updatable = false)
-    private Instant placedAt;
 
     @Embedded
     private OrderCustomer customer;
-
-    @Column(name = "customer_note", length = 1000)
-    private @Nullable String customerNote;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "delivery_method", nullable = false, length = 20)
-    private DeliveryMethod deliveryMethod;
 
     @Embedded
     @AttributeOverrides({
@@ -86,22 +64,6 @@ public class ShopOrder extends TenantScopedEntity {
         @AttributeOverride(name = "country", column = @Column(name = "ship_country"))
     })
     private @Nullable OrderAddress shippingAddress;
-
-    @Column(name = "shipping_rate_name", length = 100)
-    private @Nullable String shippingRateName;
-
-    @Column(name = "pickup_point_id")
-    private @Nullable UUID pickupPointId;
-
-    @Column(name = "pickup_point_name", length = 100)
-    private @Nullable String pickupPointName;
-
-    /** Spedizioni in cui parte la merce: piu' di una se l'ordine e' diviso tra magazzini. */
-    @Column(nullable = false)
-    private int shipments;
-
-    @Column(name = "payment_method", nullable = false, length = 60)
-    private String paymentMethod;
 
     /** Entro quando deve arrivare il pagamento (bonifico); dopo l'ordine si annulla da solo. */
     @Column(name = "payment_due_at")
@@ -139,6 +101,17 @@ public class ShopOrder extends TenantScopedEntity {
 
     @Column(name = "quote_id")
     private @Nullable UUID quoteId;
+
+    /** Presente solo negli ordini dei marketplace. */
+    @Embedded
+    private @Nullable MarketplaceOrigin marketplace;
+
+    /** Dati che il marketplace non ha comunicato e che aspettano l'operatore. */
+    @ElementCollection
+    @CollectionTable(name = "shop_order_gap", joinColumns = @JoinColumn(name = "order_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "gap", nullable = false, length = 20)
+    private Set<OrderGap> gaps = EnumSet.noneOf(OrderGap.class);
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "shop_order_line", joinColumns = @JoinColumn(name = "order_id"))
@@ -186,6 +159,10 @@ public class ShopOrder extends TenantScopedEntity {
     @OrderColumn(name = "position")
     private List<OrderVat> vat = new ArrayList<>();
 
+    /** Quando si e' invitato il cliente a recensire: lo si fa una volta sola. */
+    @Column(name = "review_requested_at")
+    private @Nullable Instant reviewRequestedAt;
+
     protected ShopOrder() {}
 
     public ShopOrder(
@@ -197,40 +174,16 @@ public class ShopOrder extends TenantScopedEntity {
             OrderTotals totals,
             @Nullable InvoiceDetails invoice,
             List<OrderLine> lines) {
-        this.number = header.number();
-        this.token = header.token();
-        this.storefrontId = header.storefrontId();
+        super(header, customerNote, delivery, paymentMethod);
         this.currency = header.currency();
-        this.language = header.language();
-        this.placedAt = header.placedAt();
         this.customer = Objects.requireNonNull(customer, "customer");
-        this.customerNote = customerNote;
-        this.deliveryMethod = delivery.method();
         this.shippingAddress = delivery.address();
-        this.shippingRateName = delivery.rateName();
-        this.pickupPointId = delivery.pickupPointId();
-        this.pickupPointName = delivery.pickupPointName();
-        this.shipments = delivery.shipments();
-        this.paymentMethod = paymentMethod;
         this.totals = Objects.requireNonNull(totals, "totals");
         this.invoice = invoice;
         this.invoiceRequested = invoice != null;
         this.lines.addAll(lines);
         this.status = OrderStatus.PENDING_PAYMENT;
     }
-
-    /** Numero, link segreto, insegna, valuta e lingua dell'ordine. */
-    public record OrderHeader(
-            String number, String token, UUID storefrontId, String currency, String language, Instant placedAt) {}
-
-    /** Consegna scelta al checkout. */
-    public record OrderDelivery(
-            DeliveryMethod method,
-            @Nullable OrderAddress address,
-            @Nullable String rateName,
-            @Nullable UUID pickupPointId,
-            @Nullable String pickupPointName,
-            int shipments) {}
 
     // --- transizioni ---------------------------------------------------------------------------
 
@@ -255,9 +208,13 @@ public class ShopOrder extends TenantScopedEntity {
      * quello che ha e si annota solo l'incasso.
      */
     public void markPaid(Instant now) {
+        if (marketplace != null && !isBillable()) {
+            throw new InvalidStateException(
+                    EcommerceErrorCode.ORDER_STATE, "Completa prima i dati dell'ordine " + getNumber());
+        }
         if (!isAwaitingCollection()) {
             throw new InvalidStateException(
-                    EcommerceErrorCode.ORDER_STATE, "L'ordine " + number + " non e' in attesa di pagamento");
+                    EcommerceErrorCode.ORDER_STATE, "L'ordine " + getNumber() + " non e' in attesa di pagamento");
         }
         if (status == OrderStatus.PENDING_PAYMENT) {
             changeStatus(OrderStatus.PAID);
@@ -280,7 +237,7 @@ public class ShopOrder extends TenantScopedEntity {
 
     /** Aggiunge un collo spedito; il primo porta l'ordine in "spedito". */
     public void ship(OrderParcel parcel) {
-        requireDelivery(DeliveryMethod.SHIPPING, "L'ordine " + number + " non va spedito");
+        requireDelivery(DeliveryMethod.SHIPPING, "L'ordine " + getNumber() + " non va spedito");
         requireStatus("spedire", OrderStatus.PAID, OrderStatus.PROCESSING, OrderStatus.SHIPPED);
         parcels.add(parcel);
         if (status != OrderStatus.SHIPPED) {
@@ -293,7 +250,7 @@ public class ShopOrder extends TenantScopedEntity {
     }
 
     public void readyForPickup(Instant now) {
-        requireDelivery(DeliveryMethod.PICKUP, "L'ordine " + number + " non ha il ritiro in sede");
+        requireDelivery(DeliveryMethod.PICKUP, "L'ordine " + getNumber() + " non ha il ritiro in sede");
         requireStatus("segnare pronto", OrderStatus.PAID, OrderStatus.PROCESSING);
         changeStatus(OrderStatus.READY_FOR_PICKUP);
         this.readyAt = now;
@@ -302,7 +259,7 @@ public class ShopOrder extends TenantScopedEntity {
 
     /** Consegnato o ritirato. Un ordine di soli prodotti virtuali ci arriva senza spedizione. */
     public void deliver(Instant now) {
-        if (deliveryMethod == DeliveryMethod.NONE) {
+        if (getDeliveryMethod() == DeliveryMethod.NONE) {
             requireStatus("consegnare", OrderStatus.PAID, OrderStatus.PROCESSING);
         } else {
             requireStatus("consegnare", OrderStatus.SHIPPED, OrderStatus.READY_FOR_PICKUP);
@@ -317,7 +274,8 @@ public class ShopOrder extends TenantScopedEntity {
         if (custom != null && custom.getBaseStatus() != status) {
             throw new InvalidStateException(
                     EcommerceErrorCode.ORDER_STATE,
-                    "Lo stato \"" + custom.getName() + "\" non vale per l'ordine " + number + " in questo momento");
+                    "Lo stato \"" + custom.getName() + "\" non vale per l'ordine " + getNumber()
+                            + " in questo momento");
         }
         this.customStatusId = custom == null ? null : custom.getId();
         record(now, custom == null ? "Tolto lo stato personalizzato" : "Stato: " + custom.getName());
@@ -351,6 +309,98 @@ public class ShopOrder extends TenantScopedEntity {
         this.channel = OrderChannel.QUOTE;
         this.quoteId = quoteId;
         record(now, "Dal preventivo " + quoteNumber);
+    }
+
+    // --- marketplace ---------------------------------------------------------------------------
+
+    /** Ordine fatto su un marketplace; {@code missing} e' quello che il canale non ha detto degli articoli. */
+    public void comeFrom(MarketplaceOrigin origin, Set<OrderGap> missing, Instant now) {
+        this.channel = OrderChannel.MARKETPLACE;
+        this.marketplace = origin;
+        this.gaps.addAll(missing);
+        findPersonalGaps();
+        record(now, "Da " + origin.getName() + ", ordine " + origin.getOrderId());
+    }
+
+    public @Nullable MarketplaceOrigin getMarketplace() {
+        return marketplace;
+    }
+
+    public Set<OrderGap> getGaps() {
+        return Set.copyOf(gaps);
+    }
+
+    /** Aggiorna cliente e destinazione. Dopo l'incasso il paese e' fermo: da li' dipende l'IVA. */
+    public void completeCustomer(OrderCustomer newCustomer, @Nullable OrderAddress address) {
+        this.customer = newCustomer;
+        if (address != null) {
+            if (paidAt != null
+                    && shippingAddress != null
+                    && !shippingAddress.getCountry().equals(address.getCountry())) {
+                throw new InvalidStateException(
+                        EcommerceErrorCode.ORDER_STATE,
+                        "L'ordine " + getNumber() + " e' gia' stato incassato: il paese non si puo' piu' cambiare");
+            }
+            this.shippingAddress = address;
+        }
+        findPersonalGaps();
+    }
+
+    /** Righe e importi aggiornati, finche' l'ordine non e' incassato. */
+    public void reprice(
+            String newCurrency,
+            List<OrderLine> newLines,
+            OrderTotals newTotals,
+            List<OrderVat> shares,
+            Set<OrderGap> missing) {
+        if (paidAt != null) {
+            throw new InvalidStateException(
+                    EcommerceErrorCode.ORDER_STATE,
+                    "L'ordine " + getNumber() + " e' gia' stato incassato: gli importi non si possono piu' cambiare");
+        }
+        this.currency = newCurrency;
+        this.lines.clear();
+        this.lines.addAll(newLines);
+        this.totals = newTotals;
+        splitVat(shares);
+        gaps.removeAll(Set.of(OrderGap.PRICES, OrderGap.PRODUCT));
+        gaps.addAll(missing);
+    }
+
+    public void requestInvoice(InvoiceDetails details) {
+        this.invoice = details;
+        this.invoiceRequested = true;
+    }
+
+    public void stockMissing(boolean missing) {
+        mark(OrderGap.STOCK, missing);
+    }
+
+    /** Vero se si conoscono importi, aliquote e paese: bastano per la fattura o il corrispettivo. */
+    public boolean isBillable() {
+        return shippingAddress != null && !gaps.contains(OrderGap.PRICES) && !gaps.contains(OrderGap.PRODUCT);
+    }
+
+    /** Vero se tocca all'operatore: prima del pagamento i dati possono ancora arrivare dal canale. */
+    public boolean isToComplete() {
+        return marketplace != null
+                && marketplace.getPaidAt() != null
+                && !gaps.isEmpty()
+                && status != OrderStatus.CANCELLED
+                && status != OrderStatus.REFUNDED;
+    }
+
+    private void findPersonalGaps() {
+        mark(OrderGap.CUSTOMER, customer.isAnonymous());
+        mark(OrderGap.ADDRESS, shippingAddress == null || !shippingAddress.isComplete());
+    }
+
+    private void mark(OrderGap gap, boolean missing) {
+        if (missing) {
+            gaps.add(gap);
+        } else {
+            gaps.remove(gap);
+        }
     }
 
     public OrderChannel getChannel() {
@@ -414,7 +464,7 @@ public class ShopOrder extends TenantScopedEntity {
         return paymentReference;
     }
 
-    public void linkReservation(UUID reservationId) {
+    public void linkReservation(@Nullable UUID reservationId) {
         this.reservationId = reservationId;
     }
 
@@ -426,29 +476,11 @@ public class ShopOrder extends TenantScopedEntity {
         if (!Set.of(allowed).contains(status)) {
             throw new InvalidStateException(
                     EcommerceErrorCode.ORDER_STATE,
-                    "L'ordine " + number + " non si puo' " + action + " in questo stato");
-        }
-    }
-
-    private void requireDelivery(DeliveryMethod expected, String message) {
-        if (deliveryMethod != expected) {
-            throw new InvalidStateException(EcommerceErrorCode.ORDER_STATE, message);
+                    "L'ordine " + getNumber() + " non si puo' " + action + " in questo stato");
         }
     }
 
     // --- lettura -------------------------------------------------------------------------------
-
-    public String getNumber() {
-        return number;
-    }
-
-    public String getToken() {
-        return token;
-    }
-
-    public UUID getStorefrontId() {
-        return storefrontId;
-    }
 
     public OrderStatus getStatus() {
         return status;
@@ -458,48 +490,12 @@ public class ShopOrder extends TenantScopedEntity {
         return currency;
     }
 
-    public String getLanguage() {
-        return language;
-    }
-
-    public Instant getPlacedAt() {
-        return placedAt;
-    }
-
     public OrderCustomer getCustomer() {
         return customer;
     }
 
-    public @Nullable String getCustomerNote() {
-        return customerNote;
-    }
-
-    public DeliveryMethod getDeliveryMethod() {
-        return deliveryMethod;
-    }
-
     public @Nullable OrderAddress getShippingAddress() {
         return shippingAddress;
-    }
-
-    public @Nullable String getShippingRateName() {
-        return shippingRateName;
-    }
-
-    public @Nullable UUID getPickupPointId() {
-        return pickupPointId;
-    }
-
-    public @Nullable String getPickupPointName() {
-        return pickupPointName;
-    }
-
-    public int getShipments() {
-        return shipments;
-    }
-
-    public String getPaymentMethod() {
-        return paymentMethod;
     }
 
     public @Nullable Instant getPaymentDueAt() {
@@ -532,6 +528,30 @@ public class ShopOrder extends TenantScopedEntity {
 
     public @Nullable Instant getDeliveredAt() {
         return deliveredAt;
+    }
+
+    public @Nullable Instant getReviewRequestedAt() {
+        return reviewRequestedAt;
+    }
+
+    public void reviewRequested(Instant now) {
+        this.reviewRequestedAt = now;
+    }
+
+    /**
+     * Vero quando il cliente ha gia' in mano la merce (o e' in viaggio): solo allora puo' recensirla.
+     * I prodotti virtuali si recensiscono appena pagati.
+     */
+    public boolean isReviewable() {
+        if (channel == OrderChannel.MARKETPLACE) {
+            // Il cliente e' del marketplace: le recensioni si lasciano li'.
+            return false;
+        }
+        return switch (status) {
+            case SHIPPED, DELIVERED -> true;
+            case PAID, PROCESSING -> getDeliveryMethod() == DeliveryMethod.NONE && paidAt != null;
+            default -> false;
+        };
     }
 
     public BigDecimal getRefundedTotal() {

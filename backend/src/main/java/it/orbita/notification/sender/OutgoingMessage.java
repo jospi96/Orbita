@@ -18,7 +18,11 @@ public record OutgoingMessage(
         Recipient recipient,
         @Nullable String subject,
         @Nullable String body,
-        @Nullable File attachment) {
+        @Nullable File attachment,
+        @Nullable Html html) {
+
+    /** Versione HTML dell'email, con l'indirizzo di disiscrizione se e' commerciale. */
+    public record Html(String content, @Nullable String unsubscribeUrl) {}
 
     /** File allegato all'email. */
     public record File(String name, String mediaType, byte[] content) {}

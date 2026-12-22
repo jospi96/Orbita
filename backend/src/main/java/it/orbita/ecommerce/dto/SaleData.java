@@ -13,6 +13,7 @@ import it.orbita.ecommerce.model.OrderChannel;
  * Ordine incassato, in euro, al netto di sconti e rimborsi. Gli importi non sono arrotondati: si
  * arrotonda solo il totale mostrato.
  *
+ * @param marketplace nome del marketplace, se la vendita arriva da li'
  * @param country paese di consegna; per ritiri e prodotti virtuali quello di fatturazione o l'Italia
  * @param gross totale incassato, IVA compresa
  * @param net lo stesso senza IVA
@@ -25,6 +26,7 @@ public record SaleData(
         String number,
         Instant paidAt,
         OrderChannel channel,
+        @Nullable String marketplace,
         String country,
         BigDecimal gross,
         BigDecimal net,

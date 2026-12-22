@@ -17,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.ecommerce.dto.SaleData;
-import it.orbita.ecommerce.model.OrderChannel;
 import it.orbita.ecommerce.service.SalesDataService;
 import it.orbita.inventory.service.StockReportService;
 import it.orbita.inventory.service.StockService;
@@ -138,17 +137,19 @@ class SalesAnalysisServiceImpl {
     }
 
     List<Group> byChannel(Analysis analysis) {
-        return groupOrders(analysis, sale -> channel(sale.channel()));
+        return groupOrders(analysis, SalesAnalysisServiceImpl::channel);
     }
 
     List<Group> byCountry(Analysis analysis) {
         return groupOrders(analysis, sale -> Locale.of("", sale.country()).getDisplayCountry(Locale.ITALIAN));
     }
 
-    static String channel(OrderChannel channel) {
-        return switch (channel) {
+    /** Ogni marketplace e' un canale a se'. */
+    static String channel(SaleData sale) {
+        return switch (sale.channel()) {
             case SHOP -> "Negozio online";
             case QUOTE -> "Preventivi";
+            case MARKETPLACE -> Objects.requireNonNullElse(sale.marketplace(), "Marketplace");
         };
     }
 

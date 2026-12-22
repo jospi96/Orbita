@@ -36,6 +36,10 @@ public enum Permission {
     INVOICES_READ(ModuleCode.ECOMMERCE),
     /** Statistiche, report di vendita e margini, esportazioni e invii programmati. */
     REPORTS_VIEW(ModuleCode.ECOMMERCE),
+    /** Newsletter, iscritti e promemoria dei carrelli abbandonati. */
+    MARKETING_MANAGE(ModuleCode.MARKETING),
+    /** API pubblica, webhook, marketplace e cataloghi esterni. */
+    INTEGRATIONS_MANAGE(ModuleCode.ECOMMERCE),
     /** Ordini del negozio: evasione, spedizioni, pagamenti, resi e rimborsi. */
     ORDERS_MANAGE(ModuleCode.ECOMMERCE),
     /** Preventivi con link di acquisto. */

@@ -8,7 +8,7 @@ export const AGENDA_PERMISSIONS: readonly Permission[] = [
   'AGENDA_EDIT_OWN',
 ];
 
-/** Sezione E-commerce: catalogo (prodotti ed estensioni), negozio online, fatturazione e report. */
+/** Sezione E-commerce: catalogo (prodotti ed estensioni), negozio online, fatturazione, report, marketing e integrazioni. */
 export const CATALOG_PERMISSIONS: readonly Permission[] = ['PRODUCTS_MANAGE', 'EXTENSIONS_MANAGE'];
 /** Schede del negozio online: ognuna ha il suo permesso, ne basta uno per aprire la pagina. */
 export const SHOP_PERMISSIONS: readonly Permission[] = [
@@ -22,9 +22,11 @@ export const ECOMMERCE_PERMISSIONS: readonly Permission[] = [
   ...SHOP_PERMISSIONS,
   'INVOICES_READ',
   'REPORTS_VIEW',
+  'MARKETING_MANAGE',
+  'INTEGRATIONS_MANAGE',
 ];
 
-/** Prima pagina della sezione E-commerce che l'utente puo' aprire: negozio, catalogo, fatturazione o report. */
+/** Prima pagina della sezione E-commerce che l'utente puo' aprire: negozio, catalogo, fatturazione, report, marketing o integrazioni. */
 export function ecommerceHome(session: AuthSession): string {
   if (session.canAny(SHOP_PERMISSIONS)) {
     return '/ecommerce/negozio';
@@ -32,7 +34,13 @@ export function ecommerceHome(session: AuthSession): string {
   if (session.canAny(CATALOG_PERMISSIONS)) {
     return '/ecommerce/catalogo';
   }
-  return session.can('INVOICES_READ') ? '/ecommerce/fatturazione' : '/ecommerce/report';
+  if (session.can('INVOICES_READ')) {
+    return '/ecommerce/fatturazione';
+  }
+  if (session.can('REPORTS_VIEW')) {
+    return '/ecommerce/report';
+  }
+  return session.can('MARKETING_MANAGE') ? '/ecommerce/marketing' : '/ecommerce/integrazioni';
 }
 
 /**

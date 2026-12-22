@@ -40,6 +40,11 @@ class OrderSettlementServiceImpl {
 
     /** L'ordine deve aspettare l'incasso (anche alla consegna); va chiamato dentro una transazione. */
     void settlePaid(ShopOrder order) {
+        settlePaid(order, clock.instant());
+    }
+
+    /** {@code paidAt}: quando ha pagato il cliente, che decide il giorno del corrispettivo. */
+    void settlePaid(ShopOrder order, Instant paidAt) {
         UUID reservationId = order.getReservationId();
         Instant now = clock.instant();
         if (reservationId != null) {
@@ -52,7 +57,7 @@ class OrderSettlementServiceImpl {
                 reservations.confirm(reservationId, order.getNumber());
             }
         }
-        order.markPaid(now);
+        order.markPaid(paidAt);
         specialOrders.request(order);
         events.publishEvent(new OrderPaid(order.getTenantId(), order.getId(), order.getNumber()));
         if (order.getStatus() == OrderStatus.PAID) {

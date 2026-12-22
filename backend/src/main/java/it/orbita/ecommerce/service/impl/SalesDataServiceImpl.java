@@ -179,6 +179,9 @@ class SalesDataServiceImpl implements SalesDataService {
                     order.getNumber(),
                     Objects.requireNonNull(order.getPaidAt()),
                     order.getChannel(),
+                    order.getMarketplace() == null
+                            ? null
+                            : order.getMarketplace().getName(),
                     country(),
                     gross.add(accessories),
                     net.add(accessoriesNet),

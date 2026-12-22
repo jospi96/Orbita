@@ -23,6 +23,8 @@ import { BillingIssue$Params } from '../fn/fatturazione/billing-issue';
 import { BillingIssueResponse } from '../models/billing-issue-response';
 import { billingIssues } from '../fn/fatturazione/billing-issues';
 import { BillingIssues$Params } from '../fn/fatturazione/billing-issues';
+import { billingOfOrder } from '../fn/fatturazione/billing-of-order';
+import { BillingOfOrder$Params } from '../fn/fatturazione/billing-of-order';
 import { billingOutcome } from '../fn/fatturazione/billing-outcome';
 import { BillingOutcome$Params } from '../fn/fatturazione/billing-outcome';
 import { billingPdf } from '../fn/fatturazione/billing-pdf';
@@ -41,6 +43,7 @@ import { billingXmlArchive } from '../fn/fatturazione/billing-xml-archive';
 import { BillingXmlArchive$Params } from '../fn/fatturazione/billing-xml-archive';
 import { DocumentPageResponse } from '../models/document-page-response';
 import { DocumentResponse } from '../models/document-response';
+import { OrderBillingStatus } from '../models/order-billing-status';
 import { ReceiptRegisterResponse } from '../models/receipt-register-response';
 
 @Injectable({ providedIn: 'root' })
@@ -545,6 +548,47 @@ export class FatturazioneService extends BaseService {
       map(
         (r: StrictHttpResponse<Array<BillingIssueResponse>>): Array<BillingIssueResponse> => r.body,
       ),
+    );
+  }
+
+  /** Path part for operation `billingOfOrder()` */
+  static readonly BillingOfOrderPath = '/api/v1/billing/orders/{orderId}';
+
+  /**
+   * Fattura o corrispettivo di un ordine.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `billingOfOrder()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  billingOfOrder$Response(
+    params: BillingOfOrder$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<OrderBillingStatus>> {
+    const obs = billingOfOrder(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Fattura o corrispettivo di un ordine.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `billingOfOrder$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  billingOfOrder(
+    params: BillingOfOrder$Params,
+    context?: HttpContext,
+  ): Observable<OrderBillingStatus> {
+    const resp = this.billingOfOrder$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<OrderBillingStatus>): OrderBillingStatus => r.body),
     );
   }
 

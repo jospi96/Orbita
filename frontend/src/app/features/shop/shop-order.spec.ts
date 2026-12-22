@@ -128,6 +128,9 @@ describe('ShopOrderPage', () => {
       returns: [],
     };
     http.expectOne((r) => r.url.endsWith('/shop/orders/tok-1/returns')).flush(options);
+    http
+      .expectOne((r) => r.url.endsWith('/shop/orders/tok-1/reviews'))
+      .flush({ open: false, moderated: true, author: '', items: [] });
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.textContent).toContain('Affidato al corriere');

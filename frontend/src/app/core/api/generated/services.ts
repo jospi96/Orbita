@@ -22,6 +22,7 @@ export { CatalogoProdottiService } from './services/catalogo-prodotti.service';
 export { CatalogoLingueService } from './services/catalogo-lingue.service';
 export { ClientiService } from './services/clienti.service';
 export { EstensioniService } from './services/estensioni.service';
+export { IntegrazioniService } from './services/integrazioni.service';
 export { MagazzinoGiacenzeService } from './services/magazzino-giacenze.service';
 export { MagazzinoOrdiniAiFornitoriService } from './services/magazzino-ordini-ai-fornitori.service';
 export { MagazzinoRiordinoService } from './services/magazzino-riordino.service';
@@ -29,6 +30,8 @@ export { MagazzinoImpostazioniService } from './services/magazzino-impostazioni.
 export { MagazzinoFornitoriService } from './services/magazzino-fornitori.service';
 export { MagazzinoMagazziniService } from './services/magazzino-magazzini.service';
 export { SediService } from './services/sedi.service';
+export { MarketingService } from './services/marketing.service';
+export { MarketplaceService } from './services/marketplace.service';
 export { PiattaformaTenantService } from './services/piattaforma-tenant.service';
 export { PiattaformaUtentiService } from './services/piattaforma-utenti.service';
 export { ProfiliDiAccessoService } from './services/profili-di-accesso.service';
@@ -39,8 +42,11 @@ export { NegozioOnlineGestioneService } from './services/negozio-online-gestione
 export { NegozioOnlineEvasioneEResiService } from './services/negozio-online-evasione-e-resi.service';
 export { NegozioOnlineOrdiniESpedizioniService } from './services/negozio-online-ordini-e-spedizioni.service';
 export { NegozioOnlinePreventiviService } from './services/negozio-online-preventivi.service';
+export { NegozioOnlineRecensioniService } from './services/negozio-online-recensioni.service';
 export { NegozioOnlineAccountService } from './services/negozio-online-account.service';
 export { NegozioOnlineService } from './services/negozio-online.service';
+export { NegozioOnlineNewsletterService } from './services/negozio-online-newsletter.service';
 export { NegozioDocumentiDellOrdineService } from './services/negozio-documenti-dell-ordine.service';
+export { NegozioOnlineRecensioniDeiClientiService } from './services/negozio-online-recensioni-dei-clienti.service';
 export { VetrinaPubblicaPreventiviService } from './services/vetrina-pubblica-preventivi.service';
 export { UtentiDelSaloneService } from './services/utenti-del-salone.service';

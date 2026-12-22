@@ -8,7 +8,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -21,16 +20,17 @@ import org.springframework.transaction.annotation.Transactional;
 import it.orbita.ecommerce.dao.QuoteRepository;
 import it.orbita.ecommerce.dao.ShopOrderRepository;
 import it.orbita.ecommerce.dto.OrderPageResponse;
+import it.orbita.ecommerce.dto.OrderQuery;
 import it.orbita.ecommerce.dto.OrderResponse;
 import it.orbita.ecommerce.entity.ShopOrder;
 import it.orbita.ecommerce.event.OrderCancelled;
-import it.orbita.ecommerce.model.OrderStatus;
 import it.orbita.ecommerce.service.OrderAdminService;
 import it.orbita.inventory.model.ReservationStatus;
 import it.orbita.inventory.service.ReservationService;
 import it.orbita.shared.activity.ActivityLog;
 import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.shared.tenancy.TenantTransactions;
+import it.orbita.shared.util.Strings;
 
 /** Ordini nel back office: incasso dei pagamenti differiti e annullo, anche automatico. */
 @Service
@@ -81,10 +81,16 @@ class OrderAdminServiceImpl implements OrderAdminService {
     }
 
     @Override
-    public OrderPageResponse search(@Nullable OrderStatus status, @Nullable String q, int page, int size) {
+    public OrderPageResponse search(OrderQuery query, int page, int size) {
         int safeSize = Math.clamp(size, 1, MAX_PAGE_SIZE);
-        String like = q == null || q.isBlank() ? null : "%" + q.trim().toLowerCase(Locale.ROOT) + "%";
-        Page<ShopOrder> result = orders.search(status, like, PageRequest.of(Math.max(page, 0), safeSize));
+        String text = Strings.trimToNull(query.text());
+        Page<ShopOrder> result = orders.search(
+                query.status(),
+                text == null ? null : "%" + text.toLowerCase(Locale.ROOT) + "%",
+                query.channel(),
+                Strings.trimToNull(query.marketplace()),
+                query.toComplete(),
+                PageRequest.of(Math.max(page, 0), safeSize));
         return new OrderPageResponse(
                 result.getContent().stream().map(views::toSummary).toList(),
                 result.getTotalElements(),
@@ -137,7 +143,7 @@ class OrderAdminServiceImpl implements OrderAdminService {
         return cancelled;
     }
 
-    private void cancel(ShopOrder order, boolean automatic) {
+    void cancel(ShopOrder order, boolean automatic) {
         order.cancel(clock.instant());
         UUID reservationId = order.getReservationId();
         if (reservationId != null) {

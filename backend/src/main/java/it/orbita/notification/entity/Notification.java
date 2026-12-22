@@ -74,8 +74,16 @@ public class Notification extends BaseEntity {
     @Column(length = 200)
     private String subject;
 
-    @Column(length = 4000)
+    @Column(length = 20000)
     private String body;
+
+    /** Versione HTML dell'email; come l'allegato resta solo fino all'invio. */
+    @Column(length = 200_000)
+    private @Nullable String html;
+
+    /** Indirizzo per la disiscrizione in un clic, scritto nelle intestazioni dell'email. */
+    @Column(name = "unsubscribe_url", length = 500)
+    private @Nullable String unsubscribeUrl;
 
     @Embedded
     private @Nullable Attachment attachment;
@@ -107,6 +115,12 @@ public class Notification extends BaseEntity {
         this.attachment = file;
     }
 
+    /** Aggiunge la versione HTML e, per le email commerciali, l'indirizzo di disiscrizione. */
+    public void useHtml(String content, @Nullable String unsubscribe) {
+        this.html = content;
+        this.unsubscribeUrl = unsubscribe;
+    }
+
     /** Destinatario di un messaggio diretto. */
     public record Recipient(
             String name, @Nullable String email, @Nullable String phone) {}
@@ -129,15 +143,24 @@ public class Notification extends BaseEntity {
     public void markSent(Instant at) {
         status = NotificationStatus.SENT;
         sentAt = at;
-        attachment = null;
+        forgetContent();
     }
 
     public void markFailed(String message) {
         status = NotificationStatus.FAILED;
-        attachment = null;
+        forgetContent();
         error = message == null || message.length() <= MAX_ERROR_LENGTH
                 ? message
                 : message.substring(0, MAX_ERROR_LENGTH);
+    }
+
+    /** File e HTML pesano: dopo l'invio non servono piu'. */
+    private void forgetContent() {
+        attachment = null;
+        if (html != null) {
+            html = null;
+            body = null;
+        }
     }
 
     /** Annulla la notifica se non e' ancora stata inviata. */
@@ -157,6 +180,14 @@ public class Notification extends BaseEntity {
 
     public @Nullable Attachment getAttachment() {
         return attachment;
+    }
+
+    public @Nullable String getHtml() {
+        return html;
+    }
+
+    public @Nullable String getUnsubscribeUrl() {
+        return unsubscribeUrl;
     }
 
     public UUID getReferenceId() {

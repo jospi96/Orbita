@@ -12,6 +12,8 @@ export interface ShopProduct {
   id: string;
   images: Array<PublicImage>;
   priceFrom: ShopPrice;
+  rating: number | null;
+  reviewCount: number;
   slug: string;
   title: string;
   type: 'PHYSICAL' | 'VIRTUAL';
