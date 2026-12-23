@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
@@ -43,6 +44,9 @@ public class PayProfile extends TenantScopedEntity {
     @Column(name = "fixed_term", nullable = false)
     private boolean fixedTerm;
 
+    @Embedded
+    private PensionChoice pension = new PensionChoice();
+
     protected PayProfile() {}
 
     public PayProfile(UUID employeeId) {
@@ -62,6 +66,16 @@ public class PayProfile extends TenantScopedEntity {
         otherDeductions = deductions;
         bonuses = wantsBonuses;
         fixedTerm = hasFixedTerm;
+    }
+
+    /** Iscrive la persona a un fondo; nullo = il TFR resta in azienda. */
+    public void choosePension(@Nullable PensionChoice choice) {
+        pension = choice == null ? new PensionChoice() : choice;
+    }
+
+    /** Sempre presente; senza fondo la persona non e' iscritta. */
+    public PensionChoice getPension() {
+        return pension;
     }
 
     public UUID getEmployeeId() {

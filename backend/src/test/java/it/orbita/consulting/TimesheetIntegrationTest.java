@@ -158,6 +158,7 @@ class TimesheetIntegrationTest {
                             new BigDecimal("2500"),
                             null,
                             null,
+                            null,
                             null));
             client = clients.create(new ClientRequest(
                             "Acme", null, null, null, null, null, null, null, null, "IT", 30, true, null, null, true,
@@ -233,7 +234,6 @@ class TimesheetIntegrationTest {
         refused(entry(MONDAY, adas, "7.25"));
         refused(entry(MONDAY.minusDays(1), adas, "8"));
         refused(entry(MONDAY, adas, "4"), entry(MONDAY, adas, "4"));
-
         UUID training = UUID.fromString(
                 read(call(put(CONSULTING + "/activities"), manager, List.of(new ActivityDto(null, "Formazione", true)))
                                 .andExpect(status().isOk()))

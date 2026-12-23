@@ -1,9 +1,11 @@
 package it.orbita.payroll.service.impl;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,11 +13,13 @@ import it.orbita.payroll.dao.LocalDuesRepository;
 import it.orbita.payroll.dao.PayEntryRepository;
 import it.orbita.payroll.dao.PayItemRepository;
 import it.orbita.payroll.dao.PayProfileRepository;
+import it.orbita.payroll.dao.PensionFundRepository;
 import it.orbita.payroll.dao.YearOpeningRepository;
 import it.orbita.payroll.dto.LocalDuesDto;
 import it.orbita.payroll.dto.PayEntryRequest;
 import it.orbita.payroll.dto.PayProfileDto;
 import it.orbita.payroll.dto.PayrollMonthResponse;
+import it.orbita.payroll.dto.PensionChoiceDto;
 import it.orbita.payroll.dto.SlipResponse;
 import it.orbita.payroll.dto.SlipSummary;
 import it.orbita.payroll.dto.YearOpeningDto;
@@ -23,6 +27,7 @@ import it.orbita.payroll.entity.LocalDues;
 import it.orbita.payroll.entity.PayEntry;
 import it.orbita.payroll.entity.PayItem;
 import it.orbita.payroll.entity.PayProfile;
+import it.orbita.payroll.entity.PensionChoice;
 import it.orbita.payroll.entity.YearOpening;
 import it.orbita.payroll.exception.PayrollErrorCode;
 import it.orbita.payroll.model.MonthState;
@@ -50,6 +55,7 @@ class PayslipServiceImpl implements PayslipService {
     private final PayrollSettingsServiceImpl settings;
     private final PayrollMonthService months;
     private final ClosedSlipServiceImpl closed;
+    private final PensionFundRepository funds;
     private final ActivityLog activities;
 
     PayslipServiceImpl(
@@ -62,6 +68,7 @@ class PayslipServiceImpl implements PayslipService {
             PayrollSettingsServiceImpl settings,
             PayrollMonthService months,
             ClosedSlipServiceImpl closed,
+            PensionFundRepository funds,
             ActivityLog activities) {
         this.engine = engine;
         this.entries = entries;
@@ -72,6 +79,7 @@ class PayslipServiceImpl implements PayslipService {
         this.settings = settings;
         this.months = months;
         this.closed = closed;
+        this.funds = funds;
         this.activities = activities;
     }
 
@@ -91,7 +99,7 @@ class PayslipServiceImpl implements PayslipService {
 
     @Override
     public SlipResponse slip(LocalDate month, UUID employeeId, SlipKind kind) {
-        return engine.snapshots(month).stream()
+        return engine.complete(month, employeeId::equals).stream()
                 .map(SlipSnapshot::slip)
                 .filter(slip -> slip.employeeId().equals(employeeId) && slip.kind() == kind)
                 .findFirst()
@@ -150,7 +158,8 @@ class PayslipServiceImpl implements PayslipService {
                 profile.isFixedTerm(),
                 new LocalDuesDto(due.getRegion(), due.getTown(), due.getTownAdvance()),
                 toDto(openings.findByEmployeeIdAndYear(employeeId, year)
-                        .orElseGet(() -> new YearOpening(employeeId, year))));
+                        .orElseGet(() -> new YearOpening(employeeId, year))),
+                toDto(profile.getPension()));
     }
 
     @Override
@@ -165,6 +174,7 @@ class PayslipServiceImpl implements PayslipService {
                 request.otherDeductions(),
                 request.bonuses(),
                 request.fixedTerm());
+        profile.choosePension(pension(request.pension()));
         profiles.save(profile);
         LocalDues due = dues.findByEmployeeIdAndYear(employeeId, year).orElseGet(() -> new LocalDues(employeeId, year));
         due.update(
@@ -183,7 +193,9 @@ class PayslipServiceImpl implements PayslipService {
                         past.exemptSum(),
                         past.bonus(),
                         past.severance(),
-                        past.days()),
+                        past.days(),
+                        past.pension(),
+                        BigDecimal.ZERO),
                 past.severanceFund());
         openings.save(opening);
         activities.record("PAYROLL_PROFILE_CHANGED", "Dati del cedolino di " + name + " modificati");
@@ -202,6 +214,40 @@ class PayslipServiceImpl implements PayslipService {
                 past.bonus(),
                 past.days(),
                 past.severance(),
-                opening.getSeveranceFund());
+                opening.getSeveranceFund(),
+                past.pension());
+    }
+
+    private @Nullable PensionChoice pension(@Nullable PensionChoiceDto choice) {
+        if (choice == null) {
+            return null;
+        }
+        if (!funds.existsById(choice.fundId())) {
+            throw new ResourceNotFoundException("Fondo pensione", choice.fundId());
+        }
+        return new PensionChoice(
+                choice.fundId(),
+                choice.from(),
+                choice.until(),
+                choice.automatic(),
+                new PensionChoice.Percents(
+                        choice.employeePercent(), choice.companyPercent(), choice.severancePercent()));
+    }
+
+    private static @Nullable PensionChoiceDto toDto(PensionChoice choice) {
+        UUID fundId = choice.getFundId();
+        LocalDate from = choice.getFrom();
+        if (fundId == null || from == null) {
+            return null;
+        }
+        PensionChoice.Percents percents = choice.percents();
+        return new PensionChoiceDto(
+                fundId,
+                from,
+                choice.getUntil(),
+                choice.isAutomatic(),
+                percents.employee(),
+                percents.company(),
+                percents.severance());
     }
 }

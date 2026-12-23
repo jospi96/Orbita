@@ -18,6 +18,7 @@ import it.orbita.payroll.dao.LocalDuesRepository;
 import it.orbita.payroll.dao.LocalTaxRepository;
 import it.orbita.payroll.dao.PayEntryRepository;
 import it.orbita.payroll.dao.PayProfileRepository;
+import it.orbita.payroll.dao.PensionFundRepository;
 import it.orbita.payroll.dao.YearOpeningRepository;
 import it.orbita.payroll.dto.LocalDuesDto;
 import it.orbita.payroll.entity.AgreementRules;
@@ -25,6 +26,8 @@ import it.orbita.payroll.entity.LocalDues;
 import it.orbita.payroll.entity.LocalTax;
 import it.orbita.payroll.entity.PayEntry;
 import it.orbita.payroll.entity.PayProfile;
+import it.orbita.payroll.entity.PensionChoice;
+import it.orbita.payroll.entity.PensionFund;
 import it.orbita.payroll.entity.TaxRules;
 import it.orbita.payroll.entity.YearOpening;
 import it.orbita.payroll.model.LocalTaxKind;
@@ -52,6 +55,7 @@ class SlipDataServiceImpl {
     private final LocalDuesRepository dues;
     private final YearOpeningRepository openings;
     private final LocalTaxRepository localTaxes;
+    private final PensionFundRepository funds;
 
     SlipDataServiceImpl(
             AttendanceService attendances,
@@ -63,7 +67,8 @@ class SlipDataServiceImpl {
             PayProfileRepository profiles,
             LocalDuesRepository dues,
             YearOpeningRepository openings,
-            LocalTaxRepository localTaxes) {
+            LocalTaxRepository localTaxes,
+            PensionFundRepository funds) {
         this.attendances = attendances;
         this.employees = employees;
         this.pay = pay;
@@ -74,6 +79,7 @@ class SlipDataServiceImpl {
         this.dues = dues;
         this.openings = openings;
         this.localTaxes = localTaxes;
+        this.funds = funds;
     }
 
     /**
@@ -93,7 +99,8 @@ class SlipDataServiceImpl {
             Map<UUID, YearOpening> openings,
             Map<UUID, BigDecimal> taxedExpenses,
             Map<UUID, String> jobTitles,
-            BigDecimal companyPercent) {
+            BigDecimal companyPercent,
+            Map<UUID, PensionFund> funds) {
 
         LocalDuesDto duesOf(UUID person) {
             LocalDues due = dues.getOrDefault(person, new LocalDues(person, month.getYear()));
@@ -102,6 +109,13 @@ class SlipDataServiceImpl {
 
         YearOpening openingOf(UUID person) {
             return openings.getOrDefault(person, new YearOpening(person, month.getYear()));
+        }
+
+        /** Fondo a cui si versa in questo mese; nullo se il TFR resta in azienda. */
+        @Nullable
+        PensionFund fundOf(UUID person) {
+            PensionChoice choice = profileOf(person).getPension();
+            return choice.covers(month) ? funds.get(choice.getFundId()) : null;
         }
 
         PayProfile profileOf(UUID person) {
@@ -128,7 +142,8 @@ class SlipDataServiceImpl {
                 employees.directory().stream()
                         .filter(person -> person.jobTitle() != null)
                         .collect(Collectors.toMap(EmployeeSummary::id, EmployeeSummary::jobTitle)),
-                pay.settings().contributionPercent());
+                pay.settings().contributionPercent(),
+                byPerson(funds.findAll(), PensionFund::getId));
     }
 
     AgreementRules agreementRules(PayTerms terms) {

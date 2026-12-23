@@ -52,6 +52,7 @@ export { CedoliniRegoleService } from './services/cedolini-regole.service';
 export { IMieiCedoliniService } from './services/i-miei-cedolini.service';
 export { CedoliniService } from './services/cedolini.service';
 export { ChiusuraCedoliniService } from './services/chiusura-cedolini.service';
+export { FondiPensioneService } from './services/fondi-pensione.service';
 export { PiattaformaTenantService } from './services/piattaforma-tenant.service';
 export { PiattaformaUtentiService } from './services/piattaforma-utenti.service';
 export { ProfiliDiAccessoService } from './services/profili-di-accesso.service';

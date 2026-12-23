@@ -11,6 +11,7 @@ import it.orbita.workforce.dto.DecisionRequest;
 import it.orbita.workforce.dto.LeaveAccountRequest;
 import it.orbita.workforce.dto.LeaveAccountResponse;
 import it.orbita.workforce.dto.LeaveArea;
+import it.orbita.workforce.dto.LeaveStatements;
 import it.orbita.workforce.dto.WorkCalendarDto;
 
 /** Ferie, permessi e altre assenze, con i saldi. */
@@ -41,6 +42,9 @@ public interface AbsenceService {
 
     /** Ore di ferie e permessi maturate e non godute da chi smette di lavorare in un giorno. */
     BigDecimal unusedHours(UUID employeeId, LocalDate lastDay);
+
+    /** Ferie e permessi di una persona a fine mese, per il cedolino. */
+    LeaveStatements statements(UUID employeeId, LocalDate monthEnd);
 
     LeaveAccountResponse updateAccount(UUID employeeId, LeaveAccountRequest request);
 

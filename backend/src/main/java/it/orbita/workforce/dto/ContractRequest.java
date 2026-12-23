@@ -35,4 +35,6 @@ public record ContractRequest(
         BigDecimal superminimum,
 
         @Nullable @DecimalMin("0.01") @Digits(integer = 8, fraction = 2)
-        BigDecimal dailyRate) {}
+        BigDecimal dailyRate,
+
+        @Nullable LocalDate seniorityFrom) {}

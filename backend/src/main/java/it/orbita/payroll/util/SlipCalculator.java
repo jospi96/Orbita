@@ -23,6 +23,7 @@ public final class SlipCalculator {
     private final TaxTables tables;
     private final Person person;
     private final Shares shares;
+    private final @Nullable Pension pension;
     private final @Nullable YearPosition before;
     private final List<Line> lines = new ArrayList<>();
 
@@ -30,6 +31,7 @@ public final class SlipCalculator {
         this.tables = situation.tables();
         this.person = situation.person();
         this.shares = situation.shares();
+        this.pension = situation.pension();
         this.before = situation.before();
     }
 
@@ -86,7 +88,28 @@ public final class SlipCalculator {
     }
 
     /**
+     * Iscrizione a un fondo pensione, in percentuali.
+     *
+     * @param base retribuzione su cui si calcolano i contributi; nulla = quella che conta per il TFR
+     */
+    public record Pension(@Nullable BigDecimal base, BigDecimal employee, BigDecimal company, BigDecimal severance) {}
+
+    /** Versamenti al fondo pensione. */
+    public record PensionShare(BigDecimal base, BigDecimal employee, BigDecimal company, BigDecimal severance) {
+
+        static final PensionShare NONE =
+                new PensionShare(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
+
+        /** Contributi della persona e dell'azienda: insieme contano per il limite non tassato. */
+        BigDecimal contributions() {
+            return employee.add(company);
+        }
+    }
+
+    /**
      * Regole e dati con cui si calcola.
+     *
+     * @param pension nullo se il TFR resta in azienda
      *
      * @param before quanto pagato prima nell'anno: se c'e', il cedolino fa il conguaglio
      */
@@ -95,9 +118,10 @@ public final class SlipCalculator {
             Person person,
             Shares shares,
             Local local,
+            @Nullable Pension pension,
             @Nullable YearPosition before) {}
 
-    public record Slip(List<Line> lines, SlipTotals totals, YearPosition position) {}
+    public record Slip(List<Line> lines, SlipTotals totals, YearPosition position, PensionShare pension) {}
 
     public static Slip calculate(List<Line> earnings, Situation situation) {
         return new SlipCalculator(situation).run(earnings, situation.local());
@@ -112,7 +136,16 @@ public final class SlipCalculator {
         withheld(SlipSection.CONTRIBUTIONS, "Contributi INPS", base, shares.employee(), normal);
         BigDecimal extra = extraContribution(base);
         BigDecimal contributions = normal.add(extra);
-        BigDecimal taxable = sum(Line::taxed).subtract(contributions).max(BigDecimal.ZERO);
+        BigDecimal severance = cents(sum(Line::severance)
+                        .divide(tables.amount(TaxRule.SEVERANCE_DIVISOR), PRECISION, RoundingMode.HALF_UP)
+                        .subtract(TaxTables.percent(base, tables.amount(TaxRule.SEVERANCE_CONTRIBUTION))))
+                .max(BigDecimal.ZERO);
+        PensionShare fund = pension(severance);
+        BigDecimal taxable = sum(Line::taxed)
+                .subtract(contributions)
+                .subtract(fund.employee())
+                .add(overPensionLimit(fund))
+                .max(BigDecimal.ZERO);
         BigDecimal netTax = tax(taxable);
         BigDecimal exempt = exemptSum(taxable);
         BigDecimal bonus = bonus(taxable);
@@ -120,11 +153,8 @@ public final class SlipCalculator {
         withheld("Addizionale comunale, rata", local.town());
         withheld("Acconto addizionale comunale, rata", local.townAdvance());
 
-        BigDecimal severance = cents(sum(Line::severance)
-                        .divide(tables.amount(TaxRule.SEVERANCE_DIVISOR), PRECISION, RoundingMode.HALF_UP)
-                        .subtract(TaxTables.percent(base, tables.amount(TaxRule.SEVERANCE_CONTRIBUTION))))
-                .max(BigDecimal.ZERO);
-        BigDecimal company = cents(TaxTables.percent(base, shares.company().add(shares.accident())));
+        BigDecimal company = cents(TaxTables.percent(base, shares.company().add(shares.accident()))
+                .add(TaxTables.percent(fund.company(), tables.amount(TaxRule.PENSION_SOLIDARITY_PERCENT))));
         // Le indennita' che l'azienda anticipa per l'INPS sono tassate ma senza contributi: le recupera.
         BigDecimal advanced =
                 sum(line -> line.section() == SlipSection.EARNINGS && line.taxed() && !line.contributed());
@@ -137,13 +167,50 @@ public final class SlipCalculator {
                 sum(line -> true),
                 severance,
                 company,
-                gross.subtract(advanced).add(company).add(severance));
+                gross.subtract(advanced).add(company).add(severance).add(fund.company()));
         // Le voci aggiunte che cambiano solo il netto vanno in fondo.
         lines.sort(Comparator.comparing(Line::section));
         return new Slip(
                 List.copyOf(lines),
                 totals,
-                new YearPosition(base, extra, taxable, netTax, exempt, bonus, severance, person.days()));
+                new YearPosition(
+                        base,
+                        extra,
+                        taxable,
+                        netTax,
+                        exempt,
+                        bonus,
+                        severance.subtract(fund.severance()),
+                        person.days(),
+                        fund.contributions(),
+                        fund.severance()),
+                fund);
+    }
+
+    private PensionShare pension(BigDecimal severance) {
+        if (pension == null) {
+            return PensionShare.NONE;
+        }
+        BigDecimal whole = sum(Line::severance).max(BigDecimal.ZERO);
+        BigDecimal base = pension.base() == null ? whole : pension.base().min(whole);
+        PensionShare share = new PensionShare(
+                base,
+                cents(TaxTables.percent(base, pension.employee())),
+                cents(TaxTables.percent(base, pension.company())),
+                cents(TaxTables.percent(severance, pension.severance())));
+        withheld(SlipSection.CONTRIBUTIONS, "Fondo pensione", base, pension.employee(), share.employee());
+        return share;
+    }
+
+    /** Contributi dell'anno oltre il limite non tassato: si aggiungono al reddito nel conguaglio. */
+    private BigDecimal overPensionLimit(PensionShare share) {
+        if (before == null) {
+            return BigDecimal.ZERO;
+        }
+        return before.pension()
+                .add(share.contributions())
+                .subtract(tables.amount(TaxRule.PENSION_LIMIT))
+                .max(BigDecimal.ZERO);
     }
 
     private BigDecimal extraContribution(BigDecimal base) {

@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -33,6 +34,7 @@ import it.orbita.workforce.dto.LaborCost;
 import it.orbita.workforce.dto.PayAlertResponse;
 import it.orbita.workforce.dto.PaySheetResponse;
 import it.orbita.workforce.dto.PayTerms;
+import it.orbita.workforce.dto.SeniorityTerms;
 import it.orbita.workforce.entity.AgreementMinimum;
 import it.orbita.workforce.entity.CostSettings;
 import it.orbita.workforce.entity.Employee;
@@ -157,17 +159,23 @@ class PayServiceImpl implements PayService {
     public Map<UUID, List<PayTerms>> terms() {
         Map<UUID, LaborAgreement> byId =
                 agreements.findAll().stream().collect(Collectors.toMap(LaborAgreement::getId, Function.identity()));
-        return contracts.findAll().stream()
+        Map<UUID, List<EmploymentContract>> byPerson = contracts.findAll().stream()
                 .filter(contract -> contract.getAgreementId() != null)
                 .sorted(Comparator.comparing(EmploymentContract::getStartsOn))
-                .collect(Collectors.groupingBy(
-                        EmploymentContract::getEmployeeId,
-                        Collectors.mapping(
-                                contract -> toTerms(contract, byId.get(contract.getAgreementId())),
-                                Collectors.toList())));
+                .collect(Collectors.groupingBy(EmploymentContract::getEmployeeId));
+        Map<UUID, List<PayTerms>> result = new HashMap<>();
+        byPerson.forEach((person, all) -> result.put(
+                person,
+                all.stream()
+                        .map(contract -> toTerms(
+                                contract,
+                                byId.get(contract.getAgreementId()),
+                                all.getFirst().getStartsOn()))
+                        .toList()));
+        return result;
     }
 
-    private static PayTerms toTerms(EmploymentContract contract, LaborAgreement agreement) {
+    private static PayTerms toTerms(EmploymentContract contract, LaborAgreement agreement, LocalDate hiredOn) {
         return new PayTerms(
                 contract.getStartsOn(),
                 contract.getEndsOn(),
@@ -179,7 +187,20 @@ class PayServiceImpl implements PayService {
                 contract.getPartTimePercent(),
                 contract.getBasePay(),
                 contract.getSeniorityPay(),
-                contract.getSuperminimum());
+                contract.getSuperminimum(),
+                seniority(contract, agreement, hiredOn));
+    }
+
+    private static @Nullable SeniorityTerms seniority(
+            EmploymentContract contract, LaborAgreement agreement, LocalDate hiredOn) {
+        BigDecimal amount = agreement.getStepAmounts().get(contract.getLevel());
+        Integer everyMonths = agreement.getSeniorityMonths();
+        Integer maxSteps = agreement.getSeniorityMaxSteps();
+        if (amount == null || everyMonths == null || maxSteps == null) {
+            return null;
+        }
+        LocalDate since = contract.getSeniorityFrom();
+        return new SeniorityTerms(since == null ? hiredOn : since, everyMonths, maxSteps, amount);
     }
 
     @Override
@@ -229,6 +250,7 @@ class PayServiceImpl implements PayService {
                                     + DAY.format(other.getStartsOn()));
                 });
         contract.period(request.startsOn(), request.endsOn());
+        contract.countSeniorityFrom(request.seniorityFrom());
         if (employee.getKind() == EmployeeKind.EXTERNAL) {
             contract.dailyRate(required(request.dailyRate(), "la tariffa giornaliera"));
             return;
@@ -277,7 +299,11 @@ class PayServiceImpl implements PayService {
                 .map(contract -> cost(contract, byId, settings()))
                 .orElse(null);
         return new PaySheetResponse(
-                all.stream().map(contract -> toResponse(contract, byId, today)).toList(), cost);
+                all.stream()
+                        .map(contract ->
+                                toResponse(contract, byId, all.getLast().getStartsOn(), today))
+                        .toList(),
+                cost);
     }
 
     private static LaborCost cost(
@@ -299,7 +325,11 @@ class PayServiceImpl implements PayService {
                 parameters);
     }
 
-    private static ContractResponse toResponse(EmploymentContract c, Map<UUID, LaborAgreement> byId, LocalDate today) {
+    private static ContractResponse toResponse(
+            EmploymentContract c, Map<UUID, LaborAgreement> byId, LocalDate hiredOn, LocalDate today) {
+        SeniorityTerms seniority = c.getAgreementId() == null || !c.isActiveOn(today)
+                ? null
+                : seniority(c, byId.get(c.getAgreementId()), hiredOn);
         return new ContractResponse(
                 c.getId(),
                 c.getStartsOn(),
@@ -312,7 +342,9 @@ class PayServiceImpl implements PayService {
                 c.getBasePay(),
                 c.getSeniorityPay(),
                 c.getSuperminimum(),
-                c.getDailyRate());
+                c.getDailyRate(),
+                c.getSeniorityFrom(),
+                seniority == null ? null : seniority.on(today, FULL_TIME));
     }
 
     private Employee find(UUID id) {

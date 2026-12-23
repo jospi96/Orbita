@@ -8,6 +8,7 @@ export interface YearOpeningDto {
   exemptSum: number;
   extraContribution: number;
   fromMonth: number;
+  pension: number;
   severance: number;
   severanceFund: number;
   taxPaid: number;

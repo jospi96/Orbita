@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AgreementRequest, AgreementResponse } from '@core/api/generated/models';
+import { AgreementRequest, AgreementResponse, SeniorityRuleDto } from '@core/api/generated/models';
 import { PersonaleContrattiNazionaliService } from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
@@ -161,6 +161,53 @@ interface MinimumDraft {
             Aggiungi un minimo
           </button>
         </fieldset>
+        <fieldset>
+          <legend>Scatti di anzianità</legend>
+          <div class="grid-2">
+            <label class="field">
+              Mesi fra due scatti
+              <input
+                name="everyMonths"
+                type="number"
+                min="1"
+                max="120"
+                step="1"
+                [(ngModel)]="everyMonths"
+              />
+            </label>
+            @if (everyMonths) {
+              <label class="field">
+                Quanti al massimo
+                <input
+                  name="maxSteps"
+                  type="number"
+                  min="1"
+                  max="40"
+                  step="1"
+                  required
+                  [(ngModel)]="maxSteps"
+                />
+              </label>
+            }
+          </div>
+          @if (everyMonths) {
+            <p class="muted">Importo mensile lordo di uno scatto a tempo pieno, per livello.</p>
+            <div class="steps">
+              @for (l of levels(); track l) {
+                <label class="field">
+                  Livello {{ l }} (€)
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    [name]="'step-' + l"
+                    [(ngModel)]="stepAmounts[l]"
+                  />
+                </label>
+              }
+            </div>
+          }
+        </fieldset>
         <label class="field">
           Note
           <textarea name="notes" rows="3" maxlength="1000" [(ngModel)]="draft.notes"></textarea>
@@ -182,6 +229,11 @@ interface MinimumDraft {
       width: 100%;
       min-width: 5rem;
     }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+      gap: 0.75rem;
+    }
     fieldset .btn--ghost {
       margin-top: 0.75rem;
     }
@@ -196,15 +248,33 @@ export class AgreementEditor implements OnInit {
   readonly saved = output<AgreementResponse>();
   readonly closed = output<void>();
 
-  protected draft!: Omit<AgreementRequest, 'minimums'>;
+  protected draft!: Omit<AgreementRequest, 'minimums' | 'seniority'>;
+  protected everyMonths: number | null = null;
+  protected maxSteps: number | null = null;
+  /** Importo di uno scatto per livello. */
+  protected readonly stepAmounts: Record<string, number | null> = {};
   protected readonly minimums = signal<MinimumDraft[]>([]);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 
   ngOnInit(): void {
-    const { minimums, ...rest } = this.agreement();
+    const { minimums, seniority, ...rest } = this.agreement();
+    this.everyMonths = seniority?.everyMonths ?? null;
+    this.maxSteps = seniority?.maxSteps ?? null;
+    seniority?.amounts.forEach((s) => (this.stepAmounts[s.level] = s.amount));
     this.draft = { ...rest };
     this.minimums.set(minimums.map((m) => ({ ...m })));
+  }
+
+  /** Livelli scritti nella tabella dei minimi, una volta sola. */
+  protected levels(): string[] {
+    return [
+      ...new Set(
+        this.minimums()
+          .map((m) => m.level.trim())
+          .filter(Boolean),
+      ),
+    ];
   }
 
   protected add(): void {
@@ -213,6 +283,19 @@ export class AgreementEditor implements OnInit {
 
   protected remove(minimum: MinimumDraft): void {
     this.minimums.update((list) => list.filter((m) => m !== minimum));
+  }
+
+  private seniority(): SeniorityRuleDto | undefined {
+    return this.everyMonths && this.maxSteps
+      ? {
+          everyMonths: this.everyMonths,
+          maxSteps: this.maxSteps,
+          amounts: this.levels().map((level) => ({
+            level,
+            amount: this.stepAmounts[level] ?? 0,
+          })),
+        }
+      : undefined;
   }
 
   protected save(): void {
@@ -227,6 +310,7 @@ export class AgreementEditor implements OnInit {
         validFrom: m.validFrom,
         amount: m.amount ?? 0,
       })),
+      seniority: this.seniority(),
     };
     this.busy.set(true);
     this.error.set(null);

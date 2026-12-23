@@ -18,7 +18,7 @@ import { CedoliniRegoleService, CedoliniService } from '@core/api/generated/serv
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 import { Downloads } from '@shared/util/download';
-import { formatMoney, formatNumber } from '@shared/util/format';
+import { formatDate, formatMoney, formatNumber } from '@shared/util/format';
 import { Observable } from 'rxjs';
 import { SlipKind } from '@shared/util/slip-labels';
 
@@ -95,6 +95,59 @@ const SECTIONS: readonly { code: SlipLineResponse['section']; label: string }[] 
             Addizionali da trattenere l’anno prossimo: regionale {{ money(d.region) }}, comunale
             {{ money(d.town) }}, acconto comunale {{ money(d.townAdvance) }}. TFR accantonato a fine
             anno {{ money(s.severanceFund ?? 0) }}.
+          </p>
+        }
+        @if (s.pension; as x) {
+          <p>
+            {{ x.fundName }}: dal dipendente {{ money(x.employee) }}, dall’azienda
+            {{ money(x.company) }}, TFR {{ money(x.severance) }}.
+          </p>
+        }
+        @if (s.details; as d) {
+          @if (d.seniority; as x) {
+            <p>
+              Scatti di anzianità maturati: {{ x.steps }} di {{ x.maxSteps }}.
+              @if (x.nextOn; as next) {
+                Prossimo scatto dal {{ date(next) }}, {{ money(x.stepAmount) }} al mese.
+              }
+            </p>
+          }
+          @if (leave().length) {
+            <div class="scroll">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Ore a fine mese</th>
+                    <th scope="col" class="num">Residuo anni precedenti</th>
+                    <th scope="col" class="num">Maturato</th>
+                    <th scope="col" class="num">Goduto</th>
+                    <th scope="col" class="num">Residuo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (l of leave(); track l.label) {
+                    <tr>
+                      <td>{{ l.label }}</td>
+                      <td class="num">{{ number(l.hours.previous) }}</td>
+                      <td class="num">{{ number(l.hours.accrued) }}</td>
+                      <td class="num">{{ number(l.hours.taken) }}</td>
+                      <td class="num">
+                        <strong>{{ number(l.hours.left) }}</strong>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          <p class="muted">
+            Da inizio anno: imponibile dei contributi {{ money(d.year.contributionBase) }},
+            imponibile IRPEF {{ money(d.year.taxable) }}, IRPEF trattenuta
+            {{ money(d.year.taxPaid) }}, TFR in azienda {{ money(d.year.severance) }}.
+            @if (s.pension) {
+              Al fondo pensione: contributi {{ money(d.year.pension) }}, TFR
+              {{ money(d.year.pensionSeverance) }}.
+            }
           </p>
         }
         <div class="row">
@@ -204,6 +257,7 @@ export class SlipDetail implements OnInit {
   readonly closed = input(false);
 
   protected readonly money = formatMoney;
+  protected readonly date = formatDate;
   protected readonly number = formatNumber;
   protected readonly slip = signal<SlipResponse | null>(null);
   protected readonly items = signal<PayItemResponse[]>([]);
@@ -222,6 +276,14 @@ export class SlipDetail implements OnInit {
       label: s.label,
       lines: lines.filter((l) => l.section === s.code),
     })).filter((g) => g.lines.length);
+  });
+
+  protected readonly leave = computed(() => {
+    const details = this.slip()?.details;
+    return [
+      { label: 'Ferie', hours: details?.vacation },
+      { label: 'Permessi', hours: details?.permits },
+    ].flatMap((l) => (l.hours ? [{ label: l.label, hours: l.hours }] : []));
   });
 
   ngOnInit(): void {

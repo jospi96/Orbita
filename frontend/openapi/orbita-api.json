@@ -354,6 +354,9 @@
             "minimum" : 0,
             "type" : "number"
           },
+          "seniority" : {
+            "$ref" : "#/components/schemas/SeniorityRuleDto"
+          },
           "weeklyHours" : {
             "maximum" : 48,
             "minimum" : 1,
@@ -397,6 +400,9 @@
           },
           "permitHours" : {
             "type" : "number"
+          },
+          "seniority" : {
+            "$ref" : "#/components/schemas/SeniorityRuleDto"
           },
           "weeklyHours" : {
             "type" : "number"
@@ -1990,6 +1996,10 @@
             "minimum" : 1,
             "type" : "number"
           },
+          "seniorityFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
           "seniorityPay" : {
             "minimum" : 0,
             "type" : "number"
@@ -2038,6 +2048,13 @@
           "partTimePercent" : {
             "type" : "number"
           },
+          "seniority" : {
+            "$ref" : "#/components/schemas/SeniorityStatus"
+          },
+          "seniorityFrom" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
           "seniorityPay" : {
             "type" : "number"
           },
@@ -2049,7 +2066,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "agreementId", "agreementName", "basePay", "current", "dailyRate", "endsOn", "id", "level", "partTimePercent", "seniorityPay", "startsOn", "superminimum" ],
+        "required" : [ "agreementId", "agreementName", "basePay", "current", "dailyRate", "endsOn", "id", "level", "partTimePercent", "seniorityFrom", "seniorityPay", "startsOn", "superminimum" ],
         "type" : "object"
       },
       "CostSettingsDto" : {
@@ -4351,6 +4368,24 @@
         "required" : [ "accrued", "available", "pending", "taken", "yearEnd" ],
         "type" : "object"
       },
+      "LeaveStatement" : {
+        "properties" : {
+          "accrued" : {
+            "type" : "number"
+          },
+          "left" : {
+            "type" : "number"
+          },
+          "previous" : {
+            "type" : "number"
+          },
+          "taken" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "accrued", "left", "previous", "taken" ],
+        "type" : "object"
+      },
       "ListingPageResponse" : {
         "properties" : {
           "items" : {
@@ -6385,6 +6420,9 @@
             "minimum" : 0,
             "type" : "number"
           },
+          "pension" : {
+            "$ref" : "#/components/schemas/PensionChoiceDto"
+          },
           "region" : {
             "maxLength" : 100,
             "minLength" : 0,
@@ -6511,6 +6549,210 @@
           }
         },
         "required" : [ "companyAddress", "companyName", "companyTaxCode", "inailAuthorization", "inailNumber", "inpsNumber", "officialFrom" ],
+        "type" : "object"
+      },
+      "PensionChoiceDto" : {
+        "properties" : {
+          "automatic" : {
+            "type" : "boolean"
+          },
+          "companyPercent" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "employeePercent" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fundId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "severancePercent" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "until" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "automatic", "companyPercent", "employeePercent", "from", "fundId", "severancePercent", "until" ],
+        "type" : "object"
+      },
+      "PensionFundRequest" : {
+        "properties" : {
+          "base" : {
+            "enum" : [ "BASE_PAY", "SEVERANCE_PAY" ],
+            "type" : "string"
+          },
+          "companyPercent" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "dueDay" : {
+            "format" : "int32",
+            "maximum" : 28,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "employeePercent" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "iban" : {
+            "pattern" : "[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}",
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "notes" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "period" : {
+            "enum" : [ "MONTH", "QUARTER" ],
+            "type" : "string"
+          },
+          "referencePattern" : {
+            "maxLength" : 140,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "registerNumber" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "severancePercent" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "base", "companyPercent", "dueDay", "employeePercent", "name", "period", "severancePercent" ],
+        "type" : "object"
+      },
+      "PensionFundResponse" : {
+        "properties" : {
+          "base" : {
+            "enum" : [ "BASE_PAY", "SEVERANCE_PAY" ],
+            "type" : "string"
+          },
+          "companyPercent" : {
+            "type" : "number"
+          },
+          "dueDay" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "employeePercent" : {
+            "type" : "number"
+          },
+          "iban" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "period" : {
+            "enum" : [ "MONTH", "QUARTER" ],
+            "type" : "string"
+          },
+          "referencePattern" : {
+            "type" : [ "string", "null" ]
+          },
+          "registerNumber" : {
+            "type" : [ "string", "null" ]
+          },
+          "severancePercent" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "base", "companyPercent", "dueDay", "employeePercent", "iban", "id", "name", "notes", "period", "referencePattern", "registerNumber", "severancePercent" ],
+        "type" : "object"
+      },
+      "PensionReportResponse" : {
+        "properties" : {
+          "company" : {
+            "type" : "number"
+          },
+          "dueOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "employee" : {
+            "type" : "number"
+          },
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fundId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "fundName" : {
+            "type" : "string"
+          },
+          "iban" : {
+            "type" : [ "string", "null" ]
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "members" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "official" : {
+            "type" : "boolean"
+          },
+          "openMonths" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reference" : {
+            "type" : [ "string", "null" ]
+          },
+          "sentBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "sentOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "sentTotal" : {
+            "type" : [ "number", "null" ]
+          },
+          "severance" : {
+            "type" : "number"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "company", "dueOn", "employee", "from", "fundId", "fundName", "iban", "label", "members", "official", "openMonths", "reference", "sentBy", "sentOn", "sentTotal", "severance", "total" ],
         "type" : "object"
       },
       "PeriodTotals" : {
@@ -9337,6 +9579,75 @@
         "required" : [ "city", "line", "name", "postalCode", "province", "reaNumber", "reaOffice", "regime", "taxCode", "vatId" ],
         "type" : "object"
       },
+      "SeniorityAmountDto" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "level" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "level" ],
+        "type" : "object"
+      },
+      "SeniorityRuleDto" : {
+        "properties" : {
+          "amounts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SeniorityAmountDto"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "everyMonths" : {
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "maxSteps" : {
+            "format" : "int32",
+            "maximum" : 40,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "amounts", "everyMonths", "maxSteps" ],
+        "type" : "object"
+      },
+      "SeniorityStatus" : {
+        "properties" : {
+          "due" : {
+            "type" : "number"
+          },
+          "maxSteps" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "nextOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "since" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "stepAmount" : {
+            "type" : "number"
+          },
+          "steps" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "due", "maxSteps", "nextOn", "since", "stepAmount", "steps" ],
+        "type" : "object"
+      },
       "SerialResponse" : {
         "properties" : {
           "id" : {
@@ -10404,6 +10715,41 @@
         "required" : [ "active", "categoryId", "id", "name" ],
         "type" : "object"
       },
+      "SlipDetails" : {
+        "properties" : {
+          "basePay" : {
+            "type" : "number"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "permits" : {
+            "$ref" : "#/components/schemas/LeaveStatement"
+          },
+          "seniority" : {
+            "$ref" : "#/components/schemas/SeniorityStatus"
+          },
+          "seniorityPay" : {
+            "type" : "number"
+          },
+          "superminimum" : {
+            "type" : "number"
+          },
+          "taxDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "vacation" : {
+            "$ref" : "#/components/schemas/LeaveStatement"
+          },
+          "year" : {
+            "$ref" : "#/components/schemas/SlipYear"
+          }
+        },
+        "required" : [ "basePay", "endsOn", "seniorityPay", "superminimum", "taxDays", "year" ],
+        "type" : "object"
+      },
       "SlipDifference" : {
         "properties" : {
           "closedGross" : {
@@ -10451,10 +10797,51 @@
         "required" : [ "amount", "label", "quantity", "rate", "section" ],
         "type" : "object"
       },
+      "SlipPension" : {
+        "properties" : {
+          "automatic" : {
+            "type" : "boolean"
+          },
+          "base" : {
+            "type" : "number"
+          },
+          "company" : {
+            "type" : "number"
+          },
+          "companyPercent" : {
+            "type" : "number"
+          },
+          "employee" : {
+            "type" : "number"
+          },
+          "employeePercent" : {
+            "type" : "number"
+          },
+          "fundId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "fundName" : {
+            "type" : "string"
+          },
+          "severance" : {
+            "type" : "number"
+          },
+          "since" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "automatic", "base", "company", "companyPercent", "employee", "employeePercent", "fundId", "fundName", "severance", "since" ],
+        "type" : "object"
+      },
       "SlipResponse" : {
         "properties" : {
           "agreementName" : {
             "type" : "string"
+          },
+          "details" : {
+            "$ref" : "#/components/schemas/SlipDetails"
           },
           "employeeId" : {
             "format" : "uuid",
@@ -10507,6 +10894,9 @@
           },
           "partTimePercent" : {
             "type" : "number"
+          },
+          "pension" : {
+            "$ref" : "#/components/schemas/SlipPension"
           },
           "permitHours" : {
             "type" : "number"
@@ -10596,6 +10986,33 @@
           }
         },
         "required" : [ "companyContributions", "companyCost", "contributionBase", "contributions", "gross", "net", "netTax", "severance", "taxable" ],
+        "type" : "object"
+      },
+      "SlipYear" : {
+        "properties" : {
+          "contributionBase" : {
+            "type" : "number"
+          },
+          "pension" : {
+            "type" : "number"
+          },
+          "pensionSeverance" : {
+            "type" : "number"
+          },
+          "severance" : {
+            "type" : "number"
+          },
+          "severanceFund" : {
+            "type" : "number"
+          },
+          "taxPaid" : {
+            "type" : "number"
+          },
+          "taxable" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "contributionBase", "pension", "pensionSeverance", "severance", "severanceFund", "taxPaid", "taxable" ],
         "type" : "object"
       },
       "SoftwareLicenseRequest" : {
@@ -12742,6 +13159,10 @@
             "minimum" : 1,
             "type" : "integer"
           },
+          "pension" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
           "severance" : {
             "minimum" : 0,
             "type" : "number"
@@ -12759,7 +13180,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "bonus", "contributionBase", "days", "exemptSum", "extraContribution", "fromMonth", "severance", "severanceFund", "taxPaid", "taxable" ],
+        "required" : [ "bonus", "contributionBase", "days", "exemptSum", "extraContribution", "fromMonth", "pension", "severance", "severanceFund", "taxPaid", "taxable" ],
         "type" : "object"
       }
     },
@@ -23975,6 +24396,364 @@
         },
         "summary" : "Gli stessi totali in CSV o Excel",
         "tags" : [ "Chiusura cedolini" ]
+      }
+    },
+    "/api/v1/payroll/pension/fund-templates" : {
+      "get" : {
+        "operationId" : "pensionTemplates",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PensionFundRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fondi di categoria gia' compilati",
+        "tags" : [ "Fondi pensione" ]
+      }
+    },
+    "/api/v1/payroll/pension/funds" : {
+      "get" : {
+        "operationId" : "pensionFunds",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PensionFundResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fondi pensione dell'azienda",
+        "tags" : [ "Fondi pensione" ]
+      },
+      "post" : {
+        "operationId" : "pensionCreate",
+        "parameters" : [ {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PensionFundRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PensionFundResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Aggiunge un fondo",
+        "tags" : [ "Fondi pensione" ]
+      }
+    },
+    "/api/v1/payroll/pension/funds/{id}" : {
+      "delete" : {
+        "operationId" : "pensionDelete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Elimina un fondo senza iscritti",
+        "tags" : [ "Fondi pensione" ]
+      },
+      "put" : {
+        "operationId" : "pensionUpdate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PensionFundRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PensionFundResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modifica un fondo; le percentuali di chi e' gia' iscritto non cambiano",
+        "tags" : [ "Fondi pensione" ]
+      }
+    },
+    "/api/v1/payroll/pension/reports" : {
+      "get" : {
+        "operationId" : "pensionReports",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "year",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PensionReportResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Distinte di un anno, dai mesi chiusi",
+        "tags" : [ "Fondi pensione" ]
+      }
+    },
+    "/api/v1/payroll/pension/reports/{fundId}/{from}/file" : {
+      "get" : {
+        "operationId" : "pensionExport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "fundId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CSV", "XLSX" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Distinta in CSV o Excel",
+        "tags" : [ "Fondi pensione" ]
+      }
+    },
+    "/api/v1/payroll/pension/reports/{fundId}/{from}/sent" : {
+      "delete" : {
+        "operationId" : "pensionUndoSent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "fundId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PensionReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Toglie il segno di distinta inviata",
+        "tags" : [ "Fondi pensione" ]
+      },
+      "post" : {
+        "operationId" : "pensionMarkSent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "fundId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Salone: obbligatorio per le chiamate anonime, scelto liberamente dal super admin, ignorato per lo staff (vale il salone del token)",
+          "in" : "header",
+          "name" : "X-Tenant-ID",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PensionReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Segna la distinta come mandata al fondo",
+        "tags" : [ "Fondi pensione" ]
       }
     },
     "/api/v1/payroll/profiles/{employeeId}/{year}" : {

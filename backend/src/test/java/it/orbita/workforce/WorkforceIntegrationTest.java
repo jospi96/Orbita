@@ -176,7 +176,8 @@ class WorkforceIntegrationTest {
     void anExternalHasADailyRateAndNoSalary() throws Exception {
         UUID eva = employee("Eva", EmployeeKind.EXTERNAL, null, null);
         JsonNode sheet = addContract(
-                eva, new ContractRequest(YEAR_START, null, null, null, null, null, null, null, new BigDecimal("280")));
+                eva,
+                new ContractRequest(YEAR_START, null, null, null, null, null, null, null, new BigDecimal("280"), null));
         assertThat(sheet.at("/cost/hourlyCost").decimalValue()).isEqualByComparingTo("35");
         assertThat(sheet.at("/cost/annualCost").isNull()).isTrue();
 
@@ -254,7 +255,8 @@ class WorkforceIntegrationTest {
                 metal.permitHours(),
                 null,
                 null,
-                metal.minimums().stream().filter(m -> m.level().equals("A1")).toList());
+                metal.minimums().stream().filter(m -> m.level().equals("A1")).toList(),
+                null);
         mvc.perform(put(API + "/agreements/{id}", metal.id())
                         .with(hr)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -332,6 +334,7 @@ class WorkforceIntegrationTest {
                 new BigDecimal(basePay),
                 BigDecimal.ZERO,
                 BigDecimal.ZERO,
+                null,
                 null);
     }
 }

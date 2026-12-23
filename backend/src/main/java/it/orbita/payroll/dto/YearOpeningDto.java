@@ -8,7 +8,11 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
-/** Quanto una persona ha gia' ricevuto nell'anno prima del primo cedolino di Orbita. */
+/**
+ * Quanto una persona ha gia' ricevuto nell'anno prima del primo cedolino di Orbita.
+ *
+ * @param pension contributi al fondo pensione, della persona e dell'azienda, senza TFR
+ */
 public record YearOpeningDto(
         @NotNull @Min(1) @Max(12) Integer fromMonth,
 
@@ -36,4 +40,7 @@ public record YearOpeningDto(
         BigDecimal severance,
 
         @NotNull @DecimalMin("0") @Digits(integer = 10, fraction = 2)
-        BigDecimal severanceFund) {}
+        BigDecimal severanceFund,
+
+        @NotNull @DecimalMin("0") @Digits(integer = 8, fraction = 2)
+        BigDecimal pension) {}

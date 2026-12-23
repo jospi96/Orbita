@@ -3,8 +3,11 @@ package it.orbita.workforce.service.impl;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -24,6 +27,8 @@ import it.orbita.workforce.dto.AgreementMinimumDto;
 import it.orbita.workforce.dto.AgreementRequest;
 import it.orbita.workforce.dto.AgreementResponse;
 import it.orbita.workforce.dto.AgreementTemplate;
+import it.orbita.workforce.dto.SeniorityAmountDto;
+import it.orbita.workforce.dto.SeniorityRuleDto;
 import it.orbita.workforce.entity.AgreementMinimum;
 import it.orbita.workforce.entity.EmploymentContract;
 import it.orbita.workforce.entity.LaborAgreement;
@@ -124,6 +129,27 @@ class AgreementServiceImpl implements AgreementService {
                 r.minimums().stream()
                         .map(m -> new AgreementMinimum(m.level(), m.validFrom(), m.amount()))
                         .toList());
+        applySeniority(agreement, r.seniority());
+    }
+
+    private static void applySeniority(LaborAgreement agreement, @Nullable SeniorityRuleDto rule) {
+        if (rule == null) {
+            agreement.seniority(null, null, Map.of());
+            return;
+        }
+        Map<String, BigDecimal> amounts = new HashMap<>();
+        for (SeniorityAmountDto step : rule.amounts()) {
+            String level = step.level().strip();
+            if (!agreement.hasLevel(level)) {
+                throw new BusinessRuleException(
+                        WorkforceErrorCode.INVALID_AGREEMENT, "Lo scatto del livello " + level + " non ha un minimo");
+            }
+            if (amounts.put(level, step.amount()) != null) {
+                throw new BusinessRuleException(
+                        WorkforceErrorCode.INVALID_AGREEMENT, "Il livello " + level + " ha due importi per lo scatto");
+            }
+        }
+        agreement.seniority(rule.everyMonths(), rule.maxSteps(), amounts);
     }
 
     private LaborAgreement find(UUID id) {
@@ -162,6 +188,23 @@ class AgreementServiceImpl implements AgreementService {
                 a.getNotes(),
                 a.getMinimums().stream()
                         .map(m -> new AgreementMinimumDto(m.getLevel(), m.getValidFrom(), m.getAmount()))
+                        .toList(),
+                seniority(a));
+    }
+
+    private static @Nullable SeniorityRuleDto seniority(LaborAgreement a) {
+        if (a.getSeniorityMonths() == null || a.getSeniorityMaxSteps() == null) {
+            return null;
+        }
+        Map<String, BigDecimal> amounts = a.getStepAmounts();
+        return new SeniorityRuleDto(
+                a.getSeniorityMonths(),
+                a.getSeniorityMaxSteps(),
+                a.getMinimums().stream()
+                        .map(AgreementMinimum::getLevel)
+                        .distinct()
+                        .filter(amounts::containsKey)
+                        .map(level -> new SeniorityAmountDto(level, amounts.get(level)))
                         .toList());
     }
 }

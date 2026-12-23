@@ -35,6 +35,7 @@ import it.orbita.workforce.dto.LeaveAccountRequest;
 import it.orbita.workforce.dto.LeaveAccountResponse;
 import it.orbita.workforce.dto.LeaveArea;
 import it.orbita.workforce.dto.LeaveBalance;
+import it.orbita.workforce.dto.LeaveStatements;
 import it.orbita.workforce.dto.WorkCalendarDto;
 import it.orbita.workforce.entity.Closure;
 import it.orbita.workforce.entity.Employee;
@@ -264,6 +265,16 @@ class AbsenceServiceImpl implements AbsenceService {
                 .filter(Objects::nonNull)
                 .map(LeaveBalance::available)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    @Override
+    public LeaveStatements statements(UUID employeeId, LocalDate monthEnd) {
+        Schedule schedule = calendars.of(employeeId);
+        List<Leave> all = absences.findByEmployeeIdOrderByStartsOnDesc(employeeId);
+        LeaveAccount account = balances.account(employeeId, schedule, monthEnd);
+        return new LeaveStatements(
+                balances.statement(LeaveType.VACATION, account, schedule, all, monthEnd),
+                balances.statement(LeaveType.PERMIT, account, schedule, all, monthEnd));
     }
 
     @Override

@@ -114,12 +114,12 @@ class DemoConsultingLoader implements ApplicationRunner {
                 person(EmployeeKind.EMPLOYEE, "Davide", "Ferri", "Sviluppatore senior", "Java, Spring", lead, javaUser);
         UUID web = person(EmployeeKind.EMPLOYEE, "Sofia", "Galli", "Sviluppatrice", "Angular, TypeScript", lead, null);
         UUID external = person(EmployeeKind.EXTERNAL, "Luca", "Moretti", "Sistemista", "Linux, reti", lead, null);
-        salary(lead, metal, "B3", "2838.99", "650");
-        salary(java, metal, "C3", "2211.43", "300");
-        salary(web, retail, "III", "2024.38", "0");
+        salary(lead, metal, "B3", new Pay("2838.99", "81.92", "650"), since(5, 9));
+        salary(java, metal, "C3", new Pay("2211.43", "0", "300"), since(1, 3));
+        salary(web, retail, "III", new Pay("2024.38", "21.95", "0"), since(4, 6));
         pay.addContract(
                 external,
-                new ContractRequest(start(), null, null, null, null, null, null, null, new BigDecimal("280")));
+                new ContractRequest(start(), null, null, null, null, null, null, null, new BigDecimal("280"), null));
         UUID client = clients.create(new ClientRequest(
                         "Officine Aurora",
                         "12345678903",
@@ -225,7 +225,10 @@ class DemoConsultingLoader implements ApplicationRunner {
                 .id();
     }
 
-    private void salary(UUID person, AgreementResponse agreement, String level, String base, String superminimum) {
+    /** Paga base, scatti gia' maturati e superminimo. */
+    private record Pay(String base, String seniority, String superminimum) {}
+
+    private void salary(UUID person, AgreementResponse agreement, String level, Pay amounts, LocalDate seniorityFrom) {
         pay.addContract(
                 person,
                 new ContractRequest(
@@ -234,10 +237,16 @@ class DemoConsultingLoader implements ApplicationRunner {
                         agreement.id(),
                         level,
                         new BigDecimal(100),
-                        new BigDecimal(base),
-                        BigDecimal.ZERO,
-                        new BigDecimal(superminimum),
-                        null));
+                        new BigDecimal(amounts.base()),
+                        new BigDecimal(amounts.seniority()),
+                        new BigDecimal(amounts.superminimum()),
+                        null,
+                        seniorityFrom));
+    }
+
+    /** Primo giorno di un mese di qualche anno fa. */
+    private LocalDate since(int years, int month) {
+        return start().minusYears(years).withMonth(month);
     }
 
     private LocalDate start() {
