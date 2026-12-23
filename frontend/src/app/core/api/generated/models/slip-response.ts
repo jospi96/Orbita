@@ -5,6 +5,7 @@ import { LocalDuesDto } from '../models/local-dues-dto';
 import { PayEntryResponse } from '../models/pay-entry-response';
 import { SlipDetails } from '../models/slip-details';
 import { SlipLineResponse } from '../models/slip-line-response';
+import { SlipPension } from '../models/slip-pension';
 import { SlipTotals } from '../models/slip-totals';
 export interface SlipResponse {
   agreementName: string;
@@ -23,6 +24,7 @@ export interface SlipResponse {
   monthlyPay: number;
   nextDues?: LocalDuesDto;
   partTimePercent: number;
+  pension?: SlipPension;
   permitHours: number;
   severanceFund: number | null;
   taxCode: string | null;

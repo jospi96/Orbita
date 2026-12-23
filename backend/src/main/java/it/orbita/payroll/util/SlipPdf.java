@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 
 import it.orbita.payroll.dto.SlipDetails;
 import it.orbita.payroll.dto.SlipLineResponse;
+import it.orbita.payroll.dto.SlipPension;
 import it.orbita.payroll.dto.SlipResponse;
 import it.orbita.payroll.dto.SlipTotals;
 import it.orbita.payroll.dto.SlipYear;
@@ -74,6 +75,7 @@ public final class SlipPdf {
         pdf.pay();
         pdf.lines();
         pdf.totals();
+        pdf.pension();
         pdf.year();
         sheet.cells(HEIGHT + 8, Cell.of("Firma del datore di lavoro", null, 1), Cell.of("Firma per ricevuta", null, 1));
     }
@@ -202,6 +204,27 @@ public final class SlipPdf {
         sheet.gap(6);
     }
 
+    /** Dove va il TFR: al fondo pensione, con i contributi, o in azienda. */
+    private void pension() throws IOException {
+        SlipPension pension = slip.pension();
+        if (pension == null) {
+            return;
+        }
+        sheet.band("Previdenza complementare, " + pension.fundName());
+        sheet.cells(
+                HEIGHT,
+                Cell.of("Iscrizione dal", DATE.format(pension.since()), 1),
+                Cell.of("Retribuzione di calcolo", PdfSheet.amount(pension.base()), 1),
+                Cell.of(percent("Dipendente", pension.employeePercent()), PdfSheet.amount(pension.employee()), 1),
+                Cell.of(percent("Azienda", pension.companyPercent()), PdfSheet.amount(pension.company()), 1),
+                Cell.of("TFR al fondo", PdfSheet.amount(pension.severance()), 1));
+        sheet.gap(6);
+    }
+
+    private static String percent(String label, BigDecimal percent) {
+        return label + ", " + PdfSheet.number(percent) + "%";
+    }
+
     /** Ferie, permessi e progressivi dell'anno. */
     private void year() throws IOException {
         SlipDetails details = slip.details();
@@ -226,8 +249,14 @@ public final class SlipPdf {
                 Cell.of("Imponibile INPS", PdfSheet.amount(year.contributionBase()), 1),
                 Cell.of("Imponibile IRPEF", PdfSheet.amount(year.taxable()), 1),
                 Cell.of("IRPEF trattenuta", PdfSheet.amount(year.taxPaid()), 1),
-                Cell.of("TFR dell'anno", PdfSheet.amount(year.severance()), 1),
+                Cell.of("TFR dell'anno in azienda", PdfSheet.amount(year.severance()), 1),
                 Cell.of("TFR degli anni precedenti", PdfSheet.amount(year.severanceFund()), 1));
+        if (slip.pension() != null) {
+            sheet.cells(
+                    HEIGHT,
+                    Cell.of("Contributi al fondo pensione", PdfSheet.amount(year.pension()), 1),
+                    Cell.of("TFR al fondo pensione", PdfSheet.amount(year.pensionSeverance()), 1));
+        }
         sheet.gap(6);
     }
 

@@ -95,7 +95,9 @@ class SlipCalculatorTest {
                 new BigDecimal(300),
                 new BigDecimal(200),
                 BigDecimal.ZERO,
-                334);
+                334,
+                null,
+                null);
         SlipCalculator.Slip slip = calculate(new BigDecimal(1000), new BigDecimal(11000), 31, before);
         assertThat(before.plus(slip.position()).exemptSum()).isEqualByComparingTo("0");
         assertThat(before.plus(slip.position()).bonus()).isEqualByComparingTo("0");
@@ -121,7 +123,53 @@ class SlipCalculatorTest {
         return calculate(pay, income, 30, null);
     }
 
+    @Test
+    void thePensionFundTakesContributionsAndSeverance() {
+        SlipCalculator.Pension fund = new SlipCalculator.Pension(
+                new BigDecimal("2000"), new BigDecimal("1.2"), new BigDecimal("2"), new BigDecimal("100"));
+        BigDecimal income = new BigDecimal("29513.25");
+        SlipCalculator.Slip slip = calculate(new BigDecimal(2500), income, 30, fund, null);
+        assertThat(new SlipTotalsView(slip).amount("Fondo pensione")).isEqualByComparingTo("-24");
+        // 2.500 - 229,75 di INPS - 24: l'INPS si paga anche sulla parte che va al fondo.
+        assertThat(slip.totals().contributions()).isEqualByComparingTo("229.75");
+        assertThat(slip.totals().taxable()).isEqualByComparingTo("2246.25");
+        assertThat(slip.pension().company()).isEqualByComparingTo("40");
+        assertThat(slip.pension().severance()).isEqualByComparingTo("172.69");
+        // In azienda non resta TFR; il costo sale di 40 euro piu' il 10% di solidarieta'.
+        assertThat(slip.position().severance()).isEqualByComparingTo("0");
+        assertThat(slip.totals().companyCost()).isEqualByComparingTo("3466.69");
+    }
+
+    @Test
+    void contributionsOverTheYearlyLimitAreTaxedInTheSettlement() {
+        SlipCalculator.Pension fund =
+                new SlipCalculator.Pension(null, new BigDecimal("4"), new BigDecimal("2"), new BigDecimal("100"));
+        YearPosition before = new YearPosition(
+                new BigDecimal(27500),
+                BigDecimal.ZERO,
+                new BigDecimal(24000),
+                new BigDecimal(3000),
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                334,
+                new BigDecimal(5250),
+                BigDecimal.ZERO);
+        SlipCalculator.Slip slip = calculate(new BigDecimal(2500), new BigDecimal(29000), 31, fund, before);
+        // 5.250 + 100 + 50 = 5.400: 100 oltre il limite di 5.300 tornano nel reddito.
+        assertThat(slip.totals().taxable()).isEqualByComparingTo("2270.25");
+    }
+
     private SlipCalculator.Slip calculate(BigDecimal pay, BigDecimal income, int days, @Nullable YearPosition before) {
+        return calculate(pay, income, days, null, before);
+    }
+
+    private SlipCalculator.Slip calculate(
+            BigDecimal pay,
+            BigDecimal income,
+            int days,
+            SlipCalculator.@Nullable Pension pension,
+            @Nullable YearPosition before) {
         return SlipCalculator.calculate(
                 List.of(SlipCalculator.Line.pay("Retribuzione", new BigDecimal(26), pay, pay)),
                 new SlipCalculator.Situation(
@@ -129,6 +177,7 @@ class SlipCalculatorTest {
                         new SlipCalculator.Person(days, income, income, BigDecimal.ZERO, BigDecimal.ZERO, true, false),
                         SHARES,
                         SlipCalculator.Local.NONE,
+                        pension,
                         before));
     }
 

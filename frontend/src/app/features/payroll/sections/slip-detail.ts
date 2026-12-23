@@ -97,6 +97,12 @@ const SECTIONS: readonly { code: SlipLineResponse['section']; label: string }[] 
             anno {{ money(s.severanceFund ?? 0) }}.
           </p>
         }
+        @if (s.pension; as x) {
+          <p>
+            {{ x.fundName }}: dal dipendente {{ money(x.employee) }}, dall’azienda
+            {{ money(x.company) }}, TFR {{ money(x.severance) }}.
+          </p>
+        }
         @if (s.details; as d) {
           @if (d.seniority; as x) {
             <p>
@@ -137,7 +143,11 @@ const SECTIONS: readonly { code: SlipLineResponse['section']; label: string }[] 
           <p class="muted">
             Da inizio anno: imponibile dei contributi {{ money(d.year.contributionBase) }},
             imponibile IRPEF {{ money(d.year.taxable) }}, IRPEF trattenuta
-            {{ money(d.year.taxPaid) }}, TFR {{ money(d.year.severance) }}.
+            {{ money(d.year.taxPaid) }}, TFR in azienda {{ money(d.year.severance) }}.
+            @if (s.pension) {
+              Al fondo pensione: contributi {{ money(d.year.pension) }}, TFR
+              {{ money(d.year.pensionSeverance) }}.
+            }
           </p>
         }
         <div class="row">

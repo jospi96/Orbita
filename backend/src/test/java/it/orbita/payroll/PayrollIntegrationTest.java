@@ -170,7 +170,8 @@ class PayrollIntegrationTest {
                 true,
                 false,
                 new LocalDuesDto(new BigDecimal("100"), new BigDecimal("11"), new BigDecimal("9")),
-                opening("0"));
+                opening("0"),
+                null);
         call(put(API + "/profiles/{id}/2026", ada), payroll, profile).andExpect(status().isOk());
         // Decima rata di 100/11 (9,10 per gli arrotondamenti), 1 e 1.
         assertThat(net("2026-10-01")).isCloseTo(before - 11.09, Offset.offset(0.011));
@@ -225,7 +226,7 @@ class PayrollIntegrationTest {
                 LocalTaxKind.REGION, "Lombardia", 2026, BigDecimal.ZERO, List.of(bracket(null, "1")));
         call(post(API + "/local-taxes"), payroll, region).andExpect(status().isCreated());
         PayProfileDto profile = new PayProfileDto(
-                "Lombardia", null, BigDecimal.ZERO, BigDecimal.ZERO, true, false, zeroDues(), opening("1000"));
+                "Lombardia", null, BigDecimal.ZERO, BigDecimal.ZERO, true, false, zeroDues(), opening("1000"), null);
         call(put(API + "/profiles/{id}/2026", ada), payroll, profile).andExpect(status().isOk());
         String december = API + "/months/2026-12-01";
         call(get(december), payroll, null)
@@ -388,7 +389,8 @@ class PayrollIntegrationTest {
                 BigDecimal.ZERO,
                 0,
                 BigDecimal.ZERO,
-                new BigDecimal(fund));
+                new BigDecimal(fund),
+                BigDecimal.ZERO);
     }
 
     private static BracketDto bracket(@Nullable String upTo, String percent) {

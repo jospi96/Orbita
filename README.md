@@ -137,6 +137,12 @@ qualche appuntamento e fattura aggiunti a mano.
   azienda, persona, elementi della paga, voci fra trattenute e competenze, ferie e permessi con residuo, maturato e
   goduto, progressivi dell'anno e TFR. Mostra gli scatti maturati e la data del prossimo; se uno scatto è maturato e
   nel contratto della persona non c'è ancora, il cedolino lo segnala e la paga non cambia da sola.
+- **Fondi pensione**: i fondi si aggiungono in Cedolini, Fondi pensione (Cometa e Fon.Te. sono già compilati, manca
+  l'IBAN) e si scelgono persona per persona nei dati fiscali. Il cedolino trattiene il contributo del dipendente,
+  lo toglie dall'imponibile IRPEF fino a 5.300 euro all'anno (contributo dell'azienda compreso) e manda il TFR al
+  fondo; il costo dell'azienda comprende il suo contributo e il 10% di solidarietà. Dai mesi chiusi nasce una
+  distinta per periodo, in Excel o CSV, con scadenza, causale e stato di invio. Orbita non la spedisce: è una
+  tabella generale, non il tracciato di caricamento dei singoli fondi.
 - **Presenze**: ore previste, lavorate e assenze di ogni dipendente in un mese, in totale o giorno per giorno, da mandare in
   Excel o CSV a chi fa le paghe. Le ore arrivano da chi le raccoglie (`WorkedHoursSource`); chi non le scrive risulta
   presente come da calendario.

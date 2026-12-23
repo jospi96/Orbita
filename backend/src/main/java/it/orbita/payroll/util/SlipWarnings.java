@@ -87,6 +87,10 @@ public final class SlipWarnings {
                         > 0,
                 "La retribuzione dell'anno supera il massimale dei contributi: per chi è iscritto dal 1996 i contributi"
                         + " in più vanno tolti a mano");
+        BigDecimal pension = before.pension().add(slip.position().pension());
+        add(
+                pension.compareTo(tables.amount(TaxRule.PENSION_LIMIT)) > 0,
+                "I contributi al fondo pensione dell'anno superano il limite non tassato: la parte in più è nel reddito");
         BigDecimal back = slip.position()
                 .exemptSum()
                 .min(BigDecimal.ZERO)

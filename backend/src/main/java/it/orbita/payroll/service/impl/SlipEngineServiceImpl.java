@@ -22,14 +22,18 @@ import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.payroll.dto.LocalDuesDto;
 import it.orbita.payroll.dto.SlipDetails;
+import it.orbita.payroll.dto.SlipPension;
 import it.orbita.payroll.dto.SlipResponse;
 import it.orbita.payroll.dto.SlipYear;
 import it.orbita.payroll.entity.AgreementRules;
 import it.orbita.payroll.entity.LocalTax;
 import it.orbita.payroll.entity.PayProfile;
+import it.orbita.payroll.entity.PensionChoice;
+import it.orbita.payroll.entity.PensionFund;
 import it.orbita.payroll.entity.YearOpening;
 import it.orbita.payroll.model.AgreementRule;
 import it.orbita.payroll.model.LocalTaxKind;
+import it.orbita.payroll.model.PensionBase;
 import it.orbita.payroll.model.SlipKind;
 import it.orbita.payroll.model.SlipSection;
 import it.orbita.payroll.service.impl.SlipDataServiceImpl.MonthData;
@@ -176,7 +180,9 @@ class SlipEngineServiceImpl {
                             year.taxable(),
                             year.taxPaid(),
                             year.severance(),
-                            person.month().openingOf(person.id()).getSeveranceFund()));
+                            person.month().openingOf(person.id()).getSeveranceFund(),
+                            year.pension(),
+                            year.pensionSeverance()));
             result.add(new SlipSnapshot(snapshot.slip().with(details), snapshot.position(), snapshot.days()));
         }
         return result;
@@ -244,8 +250,8 @@ class SlipEngineServiceImpl {
     }
 
     private SlipSnapshot extra(Case person, SlipKind kind, SlipCalculator.Line line) {
-        SlipCalculator.Slip slip =
-                SlipCalculator.calculate(List.of(line), situation(person, 0, SlipCalculator.Local.NONE, null));
+        SlipCalculator.Slip slip = SlipCalculator.calculate(
+                List.of(line), situation(person, 0, SlipCalculator.Local.NONE, extraBase(person, line), null));
         return new SlipSnapshot(
                 response(person, kind, slip, null, null, new SlipWarnings()), slip.position(), List.of());
     }
@@ -259,6 +265,7 @@ class SlipEngineServiceImpl {
                         LocalTaxes.installments(
                                 person.month().duesOf(person.id()),
                                 person.month().month().getMonthValue()),
+                        person.pay().basePay(),
                         null));
         return new SlipSnapshot(
                 response(person, SlipKind.ORDINARY, slip, null, null, warnings(person)),
@@ -276,7 +283,13 @@ class SlipEngineServiceImpl {
         }
         // Prima i conti dell'anno: da li' dipendono le addizionali e il TFR, che poi cambiano solo il netto.
         YearPosition year = before.plus(SlipCalculator.calculate(
-                        earnings, situation(person, person.pay().days(), SlipCalculator.Local.NONE, before))
+                        earnings,
+                        situation(
+                                person,
+                                person.pay().days(),
+                                SlipCalculator.Local.NONE,
+                                person.pay().basePay(),
+                                before))
                 .position());
         SlipWarnings warnings = warnings(person);
         LocalDuesDto next = nextDues(person, year, due, warnings);
@@ -300,7 +313,8 @@ class SlipEngineServiceImpl {
                     "Manca il TFR degli anni prima: scrivilo nei dati della persona, altrimenti non viene pagato");
         }
         SlipCalculator.Slip slip = SlipCalculator.calculate(
-                earnings, situation(person, person.pay().days(), local, before));
+                earnings,
+                situation(person, person.pay().days(), local, person.pay().basePay(), before));
         warnings.settled(before, slip, person.tables());
         return new SlipSnapshot(
                 response(
@@ -381,7 +395,7 @@ class SlipEngineServiceImpl {
     }
 
     private static SlipCalculator.Situation situation(
-            Case person, int days, SlipCalculator.Local local, @Nullable YearPosition before) {
+            Case person, int days, SlipCalculator.Local local, BigDecimal basePay, @Nullable YearPosition before) {
         PayTerms current = person.current();
         AgreementRules rules = person.rules();
         BigDecimal company = rules.amount(AgreementRule.COMPANY_PERCENT);
@@ -393,6 +407,17 @@ class SlipEngineServiceImpl {
         BigDecimal fullYear = MonthPay.monthly(current)
                 .multiply(BigDecimal.valueOf(current.monthsPerYear()))
                 .multiply(BigDecimal.ONE.subtract(shares.employee().movePointLeft(2)));
+        PensionFund fund = person.month().fundOf(person.id());
+        SlipCalculator.Pension pension = null;
+        if (fund != null) {
+            boolean onBasePay = fund.getBase() == PensionBase.BASE_PAY;
+            PensionChoice.Percents percents = profile.getPension().percents();
+            pension = new SlipCalculator.Pension(
+                    onBasePay ? basePay : null, percents.employee(), percents.company(), percents.severance());
+            BigDecimal monthly = onBasePay ? MonthPay.share(current.basePay(), current) : MonthPay.monthly(current);
+            fullYear = fullYear.subtract(TaxTables.percent(
+                    monthly.multiply(BigDecimal.valueOf(current.monthsPerYear())), percents.employee()));
+        }
         return new SlipCalculator.Situation(
                 person.tables(),
                 new SlipCalculator.Person(
@@ -406,7 +431,37 @@ class SlipEngineServiceImpl {
                         profile.isFixedTerm()),
                 shares,
                 local,
+                pension,
                 before);
+    }
+
+    /** Parte di tredicesima o quattordicesima che viene dalla paga base. */
+    private static BigDecimal extraBase(Case person, SlipCalculator.Line line) {
+        BigDecimal monthly = MonthPay.monthly(person.current());
+        return monthly.signum() == 0
+                ? BigDecimal.ZERO
+                : line.amount()
+                        .multiply(MonthPay.share(person.current().basePay(), person.current()))
+                        .divide(monthly, 2, RoundingMode.HALF_UP);
+    }
+
+    private static @Nullable SlipPension pension(Case person, SlipCalculator.PensionShare share) {
+        PensionFund fund = person.month().fundOf(person.id());
+        if (fund == null) {
+            return null;
+        }
+        PensionChoice choice = person.month().profileOf(person.id()).getPension();
+        return new SlipPension(
+                fund.getId(),
+                fund.getName(),
+                choice.getFrom(),
+                choice.isAutomatic(),
+                share.base(),
+                choice.percents().employee(),
+                share.employee(),
+                choice.percents().company(),
+                share.company(),
+                share.severance());
     }
 
     private static SlipWarnings warnings(Case person) {
@@ -456,6 +511,7 @@ class SlipEngineServiceImpl {
                                 .toList()
                         : List.of(),
                 warnings.list(),
+                pension(person, slip.pension()),
                 null);
     }
 }

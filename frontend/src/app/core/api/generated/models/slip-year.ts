@@ -3,6 +3,8 @@
 
 export interface SlipYear {
   contributionBase: number;
+  pension: number;
+  pensionSeverance: number;
   severance: number;
   severanceFund: number;
   taxPaid: number;

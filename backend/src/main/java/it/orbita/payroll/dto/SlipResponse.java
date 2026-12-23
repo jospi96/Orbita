@@ -15,6 +15,7 @@ import it.orbita.payroll.model.SlipKind;
  * @param extraHours ore oltre l'orario, da pagare o meno come straordinario
  * @param nextDues addizionali da trattenere l'anno dopo, nel cedolino che fa il conguaglio
  * @param severanceFund TFR accantonato in tutto a fine anno, nel cedolino che fa il conguaglio
+ * @param pension versamenti al fondo pensione; nulli se il TFR resta in azienda
  * @param details dati del prospetto completo; nulli nei mesi chiusi prima che esistessero
  */
 public record SlipResponse(
@@ -40,6 +41,7 @@ public record SlipResponse(
         BigDecimal extraHours,
         List<PayEntryResponse> entries,
         List<String> warnings,
+        @Nullable SlipPension pension,
         @Nullable SlipDetails details) {
 
     public SlipResponse with(SlipDetails newDetails) {
@@ -66,6 +68,7 @@ public record SlipResponse(
                 extraHours,
                 entries,
                 warnings,
+                pension,
                 newDetails);
     }
 }

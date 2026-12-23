@@ -67,6 +67,16 @@ public final class MonthPay {
                 .sum();
     }
 
+    /** Paga base del mese, senza scatti e superminimo, in proporzione a orario e giorni. */
+    public BigDecimal basePay() {
+        BigDecimal whole = BigDecimal.valueOf(payable(month.atDay(1), month.atEndOfMonth()));
+        return terms.stream()
+                .map(contract -> share(contract.basePay(), contract)
+                        .multiply(BigDecimal.valueOf(payable(first(contract), last(contract))))
+                        .divide(whole, 2, RoundingMode.HALF_UP))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
     public List<SlipCalculator.Line> lines() {
         BigDecimal whole = BigDecimal.valueOf(payable(month.atDay(1), month.atEndOfMonth()));
         List<SlipCalculator.Line> lines = new ArrayList<>();

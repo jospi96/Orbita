@@ -9,8 +9,12 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LocalTaxResponse, PayProfileDto } from '@core/api/generated/models';
-import { CedoliniRegoleService, CedoliniService } from '@core/api/generated/services';
+import { LocalTaxResponse, PayProfileDto, PensionFundResponse } from '@core/api/generated/models';
+import {
+  CedoliniRegoleService,
+  CedoliniService,
+  FondiPensioneService,
+} from '@core/api/generated/services';
 import { problemMessage } from '@core/errors/problem-message';
 import { Alert } from '@shared/ui/alert/alert';
 
@@ -75,6 +79,55 @@ import { Alert } from '@shared/ui/alert/alert';
           <input name="fixedTerm" type="checkbox" [(ngModel)]="p.fixedTerm" />
           Contratto a termine (ha una detrazione minima più alta)
         </label>
+        <fieldset>
+          <legend>Fondo pensione</legend>
+          <label class="field">
+            Dove va il TFR
+            <select
+              name="pensionFund"
+              [ngModel]="p.pension?.fundId ?? ''"
+              (ngModelChange)="choose(p, $event)"
+            >
+              <option value="">Resta in azienda</option>
+              @for (x of funds(); track x.id) {
+                <option [value]="x.id">{{ x.name }}</option>
+              }
+            </select>
+            @if (!funds().length) {
+              <small>I fondi si aggiungono nella scheda Fondi pensione.</small>
+            }
+          </label>
+          @if (p.pension; as x) {
+            <div class="grid-2 pension">
+              <label class="field">
+                Versamenti dal (primo mese)
+                <input name="pensionFrom" type="date" required [(ngModel)]="x.from" />
+              </label>
+              <label class="field">
+                Fino al (vuoto se continuano)
+                <input name="pensionUntil" type="date" [(ngModel)]="x.until" />
+              </label>
+              @for (q of percents; track q.key) {
+                <label class="field">
+                  {{ q.label }}
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.001"
+                    required
+                    [name]="'pension-' + q.key"
+                    [(ngModel)]="x[q.key]"
+                  />
+                </label>
+              }
+            </div>
+            <label class="check">
+              <input name="pensionAutomatic" type="checkbox" [(ngModel)]="x.automatic" />
+              Iscrizione automatica (silenzio-assenso)
+            </label>
+          }
+        </fieldset>
         <fieldset>
           <legend>Addizionali da trattenere nel {{ year() }}</legend>
           <div class="grid-2">
@@ -146,6 +199,9 @@ import { Alert } from '@shared/ui/alert/alert';
       border: 1px solid var(--color-border);
       border-radius: var(--radius);
     }
+    .pension {
+      margin: 0.75rem 0;
+    }
     legend {
       padding: 0 0.35rem;
       font-weight: 600;
@@ -155,6 +211,7 @@ import { Alert } from '@shared/ui/alert/alert';
 export class ProfileForm implements OnInit {
   private readonly api = inject(CedoliniService);
   private readonly setup = inject(CedoliniRegoleService);
+  private readonly pension = inject(FondiPensioneService);
 
   readonly employeeId = input.required<string>();
   readonly year = input.required<number>();
@@ -186,8 +243,15 @@ export class ProfileForm implements OnInit {
     { key: 'bonus', label: 'Trattamento integrativo pagato (€)' },
     { key: 'days', label: 'Giorni di detrazione usati' },
     { key: 'severance', label: 'TFR maturato in quei mesi (€)' },
+    { key: 'pension', label: 'Contributi al fondo pensione, senza TFR (€)' },
     { key: 'severanceFund', label: 'TFR accantonato fino al 31 dicembre prima (€)' },
   ] as const;
+  protected readonly percents = [
+    { key: 'employeePercent', label: 'Contributo del dipendente (%)' },
+    { key: 'companyPercent', label: 'Contributo dell’azienda (%)' },
+    { key: 'severancePercent', label: 'TFR al fondo (%)' },
+  ] as const;
+  protected readonly funds = signal<PensionFundResponse[]>([]);
   protected readonly profile = signal<PayProfileDto | null>(null);
   private readonly taxes = signal<LocalTaxResponse[]>([]);
   protected readonly regions = computed(() => this.names('REGION'));
@@ -203,6 +267,24 @@ export class ProfileForm implements OnInit {
     this.setup
       .payrollSetupLocalTaxes()
       .subscribe({ next: (taxes) => this.taxes.set(taxes), error: fail });
+    this.pension.pensionFunds().subscribe({ next: (funds) => this.funds.set(funds), error: fail });
+  }
+
+  /** Scelto il fondo, le percentuali partono dalle sue e restano modificabili. */
+  protected choose(profile: PayProfileDto, fundId: string): void {
+    const fund = this.funds().find((f) => f.id === fundId);
+    this.profile.set({
+      ...profile,
+      pension: fund && {
+        fundId,
+        from: profile.pension?.from ?? `${this.year()}-01-01`,
+        until: profile.pension?.until ?? null,
+        automatic: profile.pension?.automatic ?? false,
+        employeePercent: fund.employeePercent,
+        companyPercent: fund.companyPercent,
+        severancePercent: fund.severancePercent,
+      },
+    });
   }
 
   protected save(profile: PayProfileDto): void {
@@ -212,6 +294,9 @@ export class ProfileForm implements OnInit {
       ...profile,
       region: profile.region?.trim() || null,
       town: profile.town?.trim() || null,
+      pension: profile.pension
+        ? { ...profile.pension, until: profile.pension.until || null }
+        : undefined,
     };
     this.api
       .payslipUpdateProfile({ employeeId: this.employeeId(), year: this.year(), body })
