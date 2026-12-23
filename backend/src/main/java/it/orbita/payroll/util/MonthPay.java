@@ -43,7 +43,12 @@ public final class MonthPay {
 
     /** Paga mensile con il part-time gia' applicato. */
     public static BigDecimal monthly(PayTerms terms) {
-        return fullTime(terms).multiply(terms.partTimePercent()).divide(HUNDRED, 2, RoundingMode.HALF_UP);
+        return share(fullTime(terms), terms);
+    }
+
+    /** Importo a tempo pieno in proporzione all'orario del contratto. */
+    public static BigDecimal share(BigDecimal amount, PayTerms terms) {
+        return amount.multiply(terms.partTimePercent()).divide(HUNDRED, 2, RoundingMode.HALF_UP);
     }
 
     /** Paga di un'ora: e' la stessa anche con il part-time. */

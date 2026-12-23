@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.workforce.dao.LeaveAccountRepository;
 import it.orbita.workforce.dto.LeaveBalance;
+import it.orbita.workforce.dto.LeaveStatement;
 import it.orbita.workforce.entity.EmploymentContract;
 import it.orbita.workforce.entity.Leave;
 import it.orbita.workforce.entity.LeaveAccount;
@@ -63,11 +64,7 @@ class LeaveBalanceServiceImpl {
         boolean vacation = type == LeaveType.VACATION;
         BigDecimal own = vacation ? account.getVacationYear() : account.getPermitYear();
         BigDecimal opening = vacation ? account.getVacationOpening() : account.getPermitOpening();
-        boolean entitled = own != null
-                || opening.signum() != 0
-                || schedule.contracts().stream()
-                        .anyMatch(contract -> schedule.agreementOf(contract).isPresent());
-        if (!entitled) {
+        if (!entitled(own, opening, schedule)) {
             return null;
         }
         Function<Terms, BigDecimal> yearly = vacation ? Terms::getLeaveHours : Terms::getPermitHours;
@@ -83,6 +80,43 @@ class LeaveBalanceServiceImpl {
                 round(pending),
                 round(accrued.subtract(taken)),
                 round(atYearEnd.subtract(taken).subtract(pending)));
+    }
+
+    /** Situazione a fine mese; nulla se non spettano, o se il conto della persona parte dopo. */
+    @Nullable
+    LeaveStatement statement(
+            LeaveType type, LeaveAccount account, Schedule schedule, List<Leave> absences, LocalDate monthEnd) {
+        boolean vacation = type == LeaveType.VACATION;
+        BigDecimal own = vacation ? account.getVacationYear() : account.getPermitYear();
+        BigDecimal opening = vacation ? account.getVacationOpening() : account.getPermitOpening();
+        LocalDate from = account.getCountedFrom();
+        if (from.isAfter(monthEnd) || !entitled(own, opening, schedule)) {
+            return null;
+        }
+        Function<Terms, BigDecimal> yearly = vacation ? Terms::getLeaveHours : Terms::getPermitHours;
+        LocalDate yearStart = monthEnd.withDayOfYear(1);
+        LocalDate start = from.isAfter(yearStart) ? from : yearStart;
+        BigDecimal previous = round(opening.add(accrued(schedule, own, yearly, from, yearStart))
+                .subtract(taken(schedule, absences, type, from, yearStart.minusDays(1))));
+        BigDecimal accrued = round(accrued(schedule, own, yearly, start, monthEnd.plusDays(1)));
+        BigDecimal taken = round(taken(schedule, absences, type, start, monthEnd));
+        return new LeaveStatement(
+                previous, accrued, taken, previous.add(accrued).subtract(taken));
+    }
+
+    private static boolean entitled(@Nullable BigDecimal own, BigDecimal opening, Schedule schedule) {
+        return own != null
+                || opening.signum() != 0
+                || schedule.contracts().stream()
+                        .anyMatch(contract -> schedule.agreementOf(contract).isPresent());
+    }
+
+    private static BigDecimal taken(
+            Schedule schedule, List<Leave> absences, LeaveType type, LocalDate from, LocalDate to) {
+        return absences.stream()
+                .filter(absence -> absence.getType() == type && absence.getStatus() == AbsenceStatus.APPROVED)
+                .map(absence -> schedule.absenceBetween(absence, from, to))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private static BigDecimal accrued(

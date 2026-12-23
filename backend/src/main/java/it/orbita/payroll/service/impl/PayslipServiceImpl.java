@@ -91,7 +91,7 @@ class PayslipServiceImpl implements PayslipService {
 
     @Override
     public SlipResponse slip(LocalDate month, UUID employeeId, SlipKind kind) {
-        return engine.snapshots(month).stream()
+        return engine.complete(month, employeeId::equals).stream()
                 .map(SlipSnapshot::slip)
                 .filter(slip -> slip.employeeId().equals(employeeId) && slip.kind() == kind)
                 .findFirst()

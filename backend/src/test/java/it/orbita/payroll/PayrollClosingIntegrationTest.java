@@ -219,6 +219,7 @@ class PayrollClosingIntegrationTest {
                 new BigDecimal(basePay),
                 null,
                 null,
+                null,
                 null);
     }
 

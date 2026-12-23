@@ -144,7 +144,7 @@ class PayrollMonthServiceImpl implements PayrollMonthService {
         if (state.blocked() != null) {
             throw refused(state.blocked());
         }
-        List<SlipSnapshot> snapshots = engine.snapshots(month);
+        List<SlipSnapshot> snapshots = engine.complete(month, person -> true);
         if (snapshots.isEmpty()) {
             throw refused("In questo mese non ci sono cedolini");
         }

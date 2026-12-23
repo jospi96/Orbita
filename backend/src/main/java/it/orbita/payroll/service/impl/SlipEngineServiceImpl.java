@@ -7,11 +7,13 @@ import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
@@ -19,7 +21,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.orbita.payroll.dto.LocalDuesDto;
+import it.orbita.payroll.dto.SlipDetails;
 import it.orbita.payroll.dto.SlipResponse;
+import it.orbita.payroll.dto.SlipYear;
 import it.orbita.payroll.entity.AgreementRules;
 import it.orbita.payroll.entity.LocalTax;
 import it.orbita.payroll.entity.PayProfile;
@@ -44,6 +48,7 @@ import it.orbita.shared.exception.ResourceNotFoundException;
 import it.orbita.workforce.dto.Attendance;
 import it.orbita.workforce.dto.AttendanceDay;
 import it.orbita.workforce.dto.EmployeeSummary;
+import it.orbita.workforce.dto.LeaveStatements;
 import it.orbita.workforce.dto.PayTerms;
 import it.orbita.workforce.model.LeaveType;
 import it.orbita.workforce.service.AbsenceService;
@@ -107,23 +112,74 @@ class SlipEngineServiceImpl {
                 .orElseThrow(() -> new ResourceNotFoundException("Persona", employeeId));
     }
 
-    /** Cedolini di un mese: quelli chiusi com'erano, gli altri calcolati adesso. */
+    /** Cedolini di un mese: quelli chiusi com'erano, gli altri calcolati adesso, senza i dati del prospetto. */
     List<SlipSnapshot> snapshots(LocalDate month) {
         return closed.of(month).orElseGet(() -> compute(month));
     }
 
+    /** Come {@link #snapshots}, con i dati del prospetto per le persone scelte: servono i conti di tutto l'anno. */
+    List<SlipSnapshot> complete(LocalDate month, Predicate<UUID> people) {
+        return closed.of(month).orElseGet(() -> compute(month, people));
+    }
+
     /** Calcola con i dati di adesso, anche se il mese e' chiuso. */
     List<SlipSnapshot> compute(LocalDate day) {
+        return compute(day, person -> false);
+    }
+
+    private List<SlipSnapshot> compute(LocalDate day, Predicate<UUID> complete) {
         MonthData month = data.load(YearMonth.from(day));
         List<Case> cases = cases(month);
         Set<UUID> settled = cases.stream()
                 .filter(person -> person.leaving() || month.month().getMonthValue() == DECEMBER)
                 .map(Case::id)
                 .collect(Collectors.toSet());
-        Map<UUID, YearPosition> past = yearBefore(month, settled);
+        Set<UUID> detailed = cases.stream().map(Case::id).filter(complete).collect(Collectors.toSet());
+        Set<UUID> needed = new HashSet<>(settled);
+        needed.addAll(detailed);
+        Map<UUID, YearPosition> past = yearBefore(month, needed);
         return cases.stream()
-                .flatMap(person -> slips(person, past.get(person.id())).stream())
+                .flatMap(person -> {
+                    YearPosition before = past.get(person.id());
+                    List<SlipSnapshot> slips = slips(person, settled.contains(person.id()) ? before : null);
+                    return (detailed.contains(person.id()) ? detailed(person, slips, before) : slips).stream();
+                })
                 .toList();
+    }
+
+    /** Aggiunge i dati del prospetto. Il cedolino del mese e' il primo, ma nei progressivi conta per ultimo. */
+    private List<SlipSnapshot> detailed(Case person, List<SlipSnapshot> slips, YearPosition before) {
+        PayTerms terms = person.current();
+        LocalDate first = person.month().month().atDay(1);
+        LeaveStatements leave =
+                absences.statements(person.id(), person.month().month().atEndOfMonth());
+        BigDecimal seniorityPay = MonthPay.share(terms.seniorityPay(), terms);
+        BigDecimal superminimum = MonthPay.share(terms.superminimum(), terms);
+        YearPosition total = slips.stream().map(SlipSnapshot::position).reduce(before, YearPosition::plus);
+        YearPosition running = before;
+        List<SlipSnapshot> result = new ArrayList<>();
+        for (SlipSnapshot snapshot : slips) {
+            boolean ordinary = snapshot.slip().kind() == SlipKind.ORDINARY;
+            running = ordinary ? running : running.plus(snapshot.position());
+            YearPosition year = ordinary ? total : running;
+            SlipDetails details = new SlipDetails(
+                    terms.endsOn(),
+                    MonthPay.monthly(terms).subtract(seniorityPay).subtract(superminimum),
+                    seniorityPay,
+                    superminimum,
+                    ordinary ? person.pay().days() : 0,
+                    terms.seniority() == null ? null : terms.seniority().on(first, terms.partTimePercent()),
+                    leave.vacation(),
+                    leave.permits(),
+                    new SlipYear(
+                            year.contributionBase(),
+                            year.taxable(),
+                            year.taxPaid(),
+                            year.severance(),
+                            person.month().openingOf(person.id()).getSeveranceFund()));
+            result.add(new SlipSnapshot(snapshot.slip().with(details), snapshot.position(), snapshot.days()));
+        }
+        return result;
     }
 
     private List<Case> cases(MonthData month) {
@@ -356,7 +412,8 @@ class SlipEngineServiceImpl {
     private static SlipWarnings warnings(Case person) {
         return new SlipWarnings()
                 .rules(person.month().taxRules(), person.month().month().getYear())
-                .attendance(person.attendance());
+                .attendance(person.attendance())
+                .seniority(person.current(), person.month().month().atDay(1));
     }
 
     private static SlipResponse response(
@@ -398,6 +455,7 @@ class SlipEngineServiceImpl {
                                 .map(SlipLines::toResponse)
                                 .toList()
                         : List.of(),
-                warnings.list());
+                warnings.list(),
+                null);
     }
 }

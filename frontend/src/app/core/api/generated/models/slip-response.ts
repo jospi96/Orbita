@@ -3,10 +3,12 @@
 
 import { LocalDuesDto } from '../models/local-dues-dto';
 import { PayEntryResponse } from '../models/pay-entry-response';
+import { SlipDetails } from '../models/slip-details';
 import { SlipLineResponse } from '../models/slip-line-response';
 import { SlipTotals } from '../models/slip-totals';
 export interface SlipResponse {
   agreementName: string;
+  details?: SlipDetails;
   employeeId: string;
   employeeName: string;
   entries: Array<PayEntryResponse>;

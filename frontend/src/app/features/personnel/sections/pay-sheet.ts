@@ -94,6 +94,25 @@ import { levelsOf, minimumOn } from './minimums';
                     @if (c.current) {
                       <span class="badge badge--success">In corso</span>
                     }
+                    @if (c.seniority; as x) {
+                      <small class="muted">
+                        Scatti di anzianità {{ x.steps }} di {{ x.maxSteps
+                        }}{{
+                          x.nextOn
+                            ? ', il prossimo dal ' +
+                              date(x.nextOn) +
+                              ' (' +
+                              money(x.stepAmount) +
+                              ')'
+                            : ''
+                        }}
+                      </small>
+                      @if (x.due > c.seniorityPay) {
+                        <span class="badge badge--warning">
+                          Scatti da aggiornare: {{ money(x.due) }}
+                        </span>
+                      }
+                    }
                   </td>
                   <td>
                     @if (c.dailyRate !== null) {
@@ -223,6 +242,10 @@ import { levelsOf, minimumOn } from './minimums';
                       step="0.01"
                       [(ngModel)]="d.body.seniorityPay"
                     />
+                  </label>
+                  <label class="field">
+                    Anzianità dal (vuoto: dal primo contratto)
+                    <input name="seniorityFrom" type="date" [(ngModel)]="d.body.seniorityFrom" />
                   </label>
                   <label class="field">
                     Superminimo (€)
@@ -429,5 +452,6 @@ function toRequest(c: ContractResponse): ContractRequest {
     seniorityPay: c.seniorityPay,
     superminimum: c.superminimum,
     dailyRate: c.dailyRate ?? undefined,
+    seniorityFrom: c.seniorityFrom ?? undefined,
   };
 }

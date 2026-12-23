@@ -1,5 +1,6 @@
 package it.orbita.payroll;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -9,6 +10,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.assertj.core.data.Offset;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
@@ -277,9 +281,52 @@ class PayrollIntegrationTest {
         assertThat(net("2026-11-01")).isCloseTo(net("2026-09-01"), Offset.offset(5.0));
     }
 
+    @Test
+    void theSlipShowsLeaveSeniorityAndYearTotals() throws Exception {
+        UUID cleo = TenantContext.callAs(company, () -> {
+            leave(LeaveType.VACATION, LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 9));
+            // Assenza di novembre: a fine ottobre non e' ancora goduta.
+            leave(LeaveType.VACATION, LocalDate.of(2026, 11, 2), LocalDate.of(2026, 11, 6));
+            return hire("Cleo", LocalDate.of(2026, 1, 1), null, "2500", LocalDate.of(2024, 5, 15));
+        });
+        call(get(OCTOBER + "/slips/{id}", ada), payroll, null)
+                .andExpect(jsonPath("$.warnings.length()").value(0))
+                .andExpect(jsonPath("$.details.vacation.previous").value(0.0))
+                .andExpect(jsonPath("$.details.vacation.accrued").value(133.33))
+                .andExpect(jsonPath("$.details.vacation.taken").value(40.0))
+                .andExpect(jsonPath("$.details.vacation.left").value(93.33))
+                .andExpect(jsonPath("$.details.permits.left").value(86.67))
+                .andExpect(jsonPath("$.details.seniority.steps").value(0))
+                .andExpect(jsonPath("$.details.seniority.nextOn").value("2028-01-01"))
+                .andExpect(jsonPath("$.details.year.contributionBase").value(25000));
+        call(get(OCTOBER + "/slips/{id}", cleo), payroll, null)
+                .andExpect(jsonPath("$.details.seniority.steps").value(1))
+                .andExpect(jsonPath("$.details.seniority.stepAmount").value(21.59))
+                .andExpect(jsonPath("$.details.seniority.nextOn").value("2028-06-01"))
+                // Lo scatto e' maturato ma nel contratto non c'e'.
+                .andExpect(jsonPath("$.warnings.length()").value(1));
+
+        String text = text(call(get(OCTOBER + "/slips/{id}/pdf", cleo), payroll, null)
+                .andReturn()
+                .getResponse()
+                .getContentAsByteArray());
+        assertThat(text).contains("Prossimo scatto", "01/06/2028", "1 di 5", "Residuo anni prec.", "133,33");
+    }
+
     // --- supporto ------------------------------------------------------------------------------
 
+    private static String text(byte[] pdf) throws IOException {
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            return new PDFTextStripper().getText(document);
+        }
+    }
+
     private UUID hire(String name, LocalDate from, @Nullable LocalDate to, String basePay) {
+        return hire(name, from, to, basePay, null);
+    }
+
+    private UUID hire(
+            String name, LocalDate from, @Nullable LocalDate to, String basePay, @Nullable LocalDate seniorityFrom) {
         UUID id = employees
                 .create(new EmployeeRequest(
                         EmployeeKind.EMPLOYEE,
@@ -307,7 +354,8 @@ class PayrollIntegrationTest {
                         new BigDecimal(basePay),
                         null,
                         null,
-                        null));
+                        null,
+                        seniorityFrom));
         return id;
     }
 

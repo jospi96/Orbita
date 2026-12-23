@@ -1,9 +1,12 @@
 package it.orbita.workforce.entity;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import jakarta.persistence.CollectionTable;
@@ -12,6 +15,7 @@ import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 
@@ -45,6 +49,20 @@ public class LaborAgreement extends TenantScopedEntity {
     @OrderColumn(name = "position")
     private List<AgreementMinimum> minimums = new ArrayList<>();
 
+    /** Ogni quanti mesi matura uno scatto di anzianita'; nullo = nessuno scatto. */
+    @Column(name = "seniority_months")
+    private @Nullable Integer seniorityMonths;
+
+    @Column(name = "seniority_max_steps")
+    private @Nullable Integer seniorityMaxSteps;
+
+    /** Importo mensile di uno scatto per livello. */
+    @ElementCollection
+    @CollectionTable(name = "workforce_agreement_step", joinColumns = @JoinColumn(name = "agreement_id"))
+    @MapKeyColumn(name = "level_code", length = 20)
+    @Column(name = "amount", nullable = false, precision = 10, scale = 2)
+    private Map<String, BigDecimal> stepAmounts = new HashMap<>();
+
     protected LaborAgreement() {}
 
     public LaborAgreement(String name) {
@@ -63,6 +81,14 @@ public class LaborAgreement extends TenantScopedEntity {
         this.notes = Strings.trimToNull(notes);
         this.minimums.clear();
         this.minimums.addAll(minimums);
+    }
+
+    /** Scatti di anzianita'; senza mesi il contratto non ne prevede. */
+    public void seniority(@Nullable Integer everyMonths, @Nullable Integer maxSteps, Map<String, BigDecimal> amounts) {
+        seniorityMonths = everyMonths;
+        seniorityMaxSteps = maxSteps;
+        stepAmounts.clear();
+        stepAmounts.putAll(amounts);
     }
 
     public boolean hasLevel(String level) {
@@ -99,6 +125,18 @@ public class LaborAgreement extends TenantScopedEntity {
 
     public @Nullable String getNotes() {
         return notes;
+    }
+
+    public @Nullable Integer getSeniorityMonths() {
+        return seniorityMonths;
+    }
+
+    public @Nullable Integer getSeniorityMaxSteps() {
+        return seniorityMaxSteps;
+    }
+
+    public Map<String, BigDecimal> getStepAmounts() {
+        return Map.copyOf(stepAmounts);
     }
 
     public List<AgreementMinimum> getMinimums() {

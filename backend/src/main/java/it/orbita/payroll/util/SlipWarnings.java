@@ -1,6 +1,7 @@
 package it.orbita.payroll.util;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,6 +11,8 @@ import it.orbita.payroll.model.TaxRule;
 import it.orbita.shared.util.PdfSheet;
 import it.orbita.workforce.dto.Attendance;
 import it.orbita.workforce.dto.AttendanceDay;
+import it.orbita.workforce.dto.PayTerms;
+import it.orbita.workforce.dto.SeniorityStatus;
 import it.orbita.workforce.model.AttendanceOrigin;
 import it.orbita.workforce.model.LeaveType;
 
@@ -18,6 +21,8 @@ public final class SlipWarnings {
 
     /** Sopra questa cifra i bonus da restituire si dividono in dieci rate. */
     private static final BigDecimal RECOVERY_LIMIT = new BigDecimal(60);
+
+    private static final BigDecimal FULL_TIME = new BigDecimal(100);
 
     private final List<String> found = new ArrayList<>();
 
@@ -43,6 +48,19 @@ public final class SlipWarnings {
                 attendance.absent(LeaveType.SICKNESS).signum() > 0
                         || attendance.absent(LeaveType.MATERNITY).signum() > 0,
                 "L'indennità dell'INPS è stimata sulle ore di assenza: confrontala con il conto dell'INPS");
+    }
+
+    /** Scatti maturati e non ancora scritti nel contratto della persona. */
+    public SlipWarnings seniority(PayTerms terms, LocalDate day) {
+        if (terms.seniority() == null) {
+            return this;
+        }
+        SeniorityStatus status = terms.seniority().on(day, FULL_TIME);
+        return add(
+                status.due().compareTo(terms.seniorityPay()) > 0,
+                "Scatti di anzianità maturati: " + status.steps() + ", " + PdfSheet.amount(status.due())
+                        + " euro al mese a tempo pieno. Nel contratto della persona ce ne sono "
+                        + PdfSheet.amount(terms.seniorityPay()) + ": aggiorna le condizioni");
     }
 
     public SlipWarnings totals(SlipTotals totals, Attendance attendance, TaxTables tables) {

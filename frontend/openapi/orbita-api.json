@@ -354,6 +354,9 @@
             "minimum" : 0,
             "type" : "number"
           },
+          "seniority" : {
+            "$ref" : "#/components/schemas/SeniorityRuleDto"
+          },
           "weeklyHours" : {
             "maximum" : 48,
             "minimum" : 1,
@@ -397,6 +400,9 @@
           },
           "permitHours" : {
             "type" : "number"
+          },
+          "seniority" : {
+            "$ref" : "#/components/schemas/SeniorityRuleDto"
           },
           "weeklyHours" : {
             "type" : "number"
@@ -1990,6 +1996,10 @@
             "minimum" : 1,
             "type" : "number"
           },
+          "seniorityFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
           "seniorityPay" : {
             "minimum" : 0,
             "type" : "number"
@@ -2038,6 +2048,13 @@
           "partTimePercent" : {
             "type" : "number"
           },
+          "seniority" : {
+            "$ref" : "#/components/schemas/SeniorityStatus"
+          },
+          "seniorityFrom" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
           "seniorityPay" : {
             "type" : "number"
           },
@@ -2049,7 +2066,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "agreementId", "agreementName", "basePay", "current", "dailyRate", "endsOn", "id", "level", "partTimePercent", "seniorityPay", "startsOn", "superminimum" ],
+        "required" : [ "agreementId", "agreementName", "basePay", "current", "dailyRate", "endsOn", "id", "level", "partTimePercent", "seniorityFrom", "seniorityPay", "startsOn", "superminimum" ],
         "type" : "object"
       },
       "CostSettingsDto" : {
@@ -4349,6 +4366,24 @@
           }
         },
         "required" : [ "accrued", "available", "pending", "taken", "yearEnd" ],
+        "type" : "object"
+      },
+      "LeaveStatement" : {
+        "properties" : {
+          "accrued" : {
+            "type" : "number"
+          },
+          "left" : {
+            "type" : "number"
+          },
+          "previous" : {
+            "type" : "number"
+          },
+          "taken" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "accrued", "left", "previous", "taken" ],
         "type" : "object"
       },
       "ListingPageResponse" : {
@@ -9337,6 +9372,75 @@
         "required" : [ "city", "line", "name", "postalCode", "province", "reaNumber", "reaOffice", "regime", "taxCode", "vatId" ],
         "type" : "object"
       },
+      "SeniorityAmountDto" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "level" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "level" ],
+        "type" : "object"
+      },
+      "SeniorityRuleDto" : {
+        "properties" : {
+          "amounts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SeniorityAmountDto"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "everyMonths" : {
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "maxSteps" : {
+            "format" : "int32",
+            "maximum" : 40,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "amounts", "everyMonths", "maxSteps" ],
+        "type" : "object"
+      },
+      "SeniorityStatus" : {
+        "properties" : {
+          "due" : {
+            "type" : "number"
+          },
+          "maxSteps" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "nextOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "since" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "stepAmount" : {
+            "type" : "number"
+          },
+          "steps" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "due", "maxSteps", "nextOn", "since", "stepAmount", "steps" ],
+        "type" : "object"
+      },
       "SerialResponse" : {
         "properties" : {
           "id" : {
@@ -10404,6 +10508,41 @@
         "required" : [ "active", "categoryId", "id", "name" ],
         "type" : "object"
       },
+      "SlipDetails" : {
+        "properties" : {
+          "basePay" : {
+            "type" : "number"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "permits" : {
+            "$ref" : "#/components/schemas/LeaveStatement"
+          },
+          "seniority" : {
+            "$ref" : "#/components/schemas/SeniorityStatus"
+          },
+          "seniorityPay" : {
+            "type" : "number"
+          },
+          "superminimum" : {
+            "type" : "number"
+          },
+          "taxDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "vacation" : {
+            "$ref" : "#/components/schemas/LeaveStatement"
+          },
+          "year" : {
+            "$ref" : "#/components/schemas/SlipYear"
+          }
+        },
+        "required" : [ "basePay", "endsOn", "seniorityPay", "superminimum", "taxDays", "year" ],
+        "type" : "object"
+      },
       "SlipDifference" : {
         "properties" : {
           "closedGross" : {
@@ -10455,6 +10594,9 @@
         "properties" : {
           "agreementName" : {
             "type" : "string"
+          },
+          "details" : {
+            "$ref" : "#/components/schemas/SlipDetails"
           },
           "employeeId" : {
             "format" : "uuid",
@@ -10596,6 +10738,27 @@
           }
         },
         "required" : [ "companyContributions", "companyCost", "contributionBase", "contributions", "gross", "net", "netTax", "severance", "taxable" ],
+        "type" : "object"
+      },
+      "SlipYear" : {
+        "properties" : {
+          "contributionBase" : {
+            "type" : "number"
+          },
+          "severance" : {
+            "type" : "number"
+          },
+          "severanceFund" : {
+            "type" : "number"
+          },
+          "taxPaid" : {
+            "type" : "number"
+          },
+          "taxable" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "contributionBase", "severance", "severanceFund", "taxPaid", "taxable" ],
         "type" : "object"
       },
       "SoftwareLicenseRequest" : {

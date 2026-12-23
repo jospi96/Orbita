@@ -17,4 +17,5 @@ public record AgreementResponse(
         BigDecimal permitHours,
         @Nullable LocalDate expiresOn,
         @Nullable String notes,
-        List<AgreementMinimumDto> minimums) {}
+        List<AgreementMinimumDto> minimums,
+        @Nullable SeniorityRuleDto seniority) {}

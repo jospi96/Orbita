@@ -54,6 +54,10 @@ public class EmploymentContract extends TenantScopedEntity {
     @Column(name = "daily_rate", precision = 10, scale = 2)
     private @Nullable BigDecimal dailyRate;
 
+    /** Da quando conta l'anzianita'; nullo = dal primo contratto della persona. */
+    @Column(name = "seniority_from")
+    private @Nullable LocalDate seniorityFrom;
+
     protected EmploymentContract() {}
 
     public EmploymentContract(UUID employeeId) {
@@ -91,7 +95,12 @@ public class EmploymentContract extends TenantScopedEntity {
         basePay = BigDecimal.ZERO;
         seniorityPay = BigDecimal.ZERO;
         superminimum = BigDecimal.ZERO;
+        seniorityFrom = null;
         dailyRate = rate;
+    }
+
+    public void countSeniorityFrom(@Nullable LocalDate day) {
+        seniorityFrom = day;
     }
 
     public boolean isActiveOn(LocalDate day) {
@@ -136,6 +145,10 @@ public class EmploymentContract extends TenantScopedEntity {
 
     public BigDecimal getSuperminimum() {
         return superminimum;
+    }
+
+    public @Nullable LocalDate getSeniorityFrom() {
+        return seniorityFrom;
     }
 
     public @Nullable BigDecimal getDailyRate() {
