@@ -10,6 +10,7 @@ import java.util.Locale;
 
 import it.orbita.payroll.dto.PayrollMonthResponse;
 import it.orbita.payroll.dto.SlipLineResponse;
+import it.orbita.payroll.dto.SlipPension;
 import it.orbita.payroll.dto.SlipResponse;
 import it.orbita.payroll.dto.SlipTotals;
 import it.orbita.payroll.model.MonthState;
@@ -40,6 +41,9 @@ public final class PayrollTotals {
                 .money("Trattamento integrativo")
                 .money("Netto")
                 .money("TFR maturato")
+                .money("Fondo pensione, dipendente")
+                .money("Fondo pensione, azienda")
+                .money("Fondo pensione, TFR")
                 .money("Costo azienda");
         for (SlipResponse slip : slips) {
             List<Object> cells = new ArrayList<>();
@@ -65,11 +69,12 @@ public final class PayrollTotals {
     }
 
     private static int amountsCount() {
-        return 13;
+        return 16;
     }
 
     private static List<BigDecimal> amounts(SlipResponse slip) {
         SlipTotals t = slip.totals();
+        SlipPension pension = slip.pension();
         return List.of(
                 t.gross(),
                 t.contributionBase(),
@@ -83,6 +88,9 @@ public final class PayrollTotals {
                 lines(slip, "rattamento integrativo"),
                 t.net(),
                 t.severance(),
+                pension == null ? BigDecimal.ZERO : pension.employee(),
+                pension == null ? BigDecimal.ZERO : pension.company(),
+                pension == null ? BigDecimal.ZERO : pension.severance(),
                 t.companyCost());
     }
 

@@ -24,4 +24,5 @@ public record PayProfileDto(
         boolean bonuses,
         boolean fixedTerm,
         @NotNull @Valid LocalDuesDto dues,
-        @NotNull @Valid YearOpeningDto opening) {}
+        @NotNull @Valid YearOpeningDto opening,
+        @Nullable @Valid PensionChoiceDto pension) {}

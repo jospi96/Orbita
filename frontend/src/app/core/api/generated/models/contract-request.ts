@@ -8,6 +8,7 @@ export interface ContractRequest {
   endsOn?: string;
   level?: string;
   partTimePercent?: number;
+  seniorityFrom?: string;
   seniorityPay?: number;
   startsOn: string;
   superminimum?: number;

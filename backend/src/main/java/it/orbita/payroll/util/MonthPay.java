@@ -43,7 +43,12 @@ public final class MonthPay {
 
     /** Paga mensile con il part-time gia' applicato. */
     public static BigDecimal monthly(PayTerms terms) {
-        return fullTime(terms).multiply(terms.partTimePercent()).divide(HUNDRED, 2, RoundingMode.HALF_UP);
+        return share(fullTime(terms), terms);
+    }
+
+    /** Importo a tempo pieno in proporzione all'orario del contratto. */
+    public static BigDecimal share(BigDecimal amount, PayTerms terms) {
+        return amount.multiply(terms.partTimePercent()).divide(HUNDRED, 2, RoundingMode.HALF_UP);
     }
 
     /** Paga di un'ora: e' la stessa anche con il part-time. */
@@ -60,6 +65,16 @@ public final class MonthPay {
         return (int) terms.stream()
                 .mapToLong(contract -> ChronoUnit.DAYS.between(first(contract), last(contract)) + 1)
                 .sum();
+    }
+
+    /** Paga base del mese, senza scatti e superminimo, in proporzione a orario e giorni. */
+    public BigDecimal basePay() {
+        BigDecimal whole = BigDecimal.valueOf(payable(month.atDay(1), month.atEndOfMonth()));
+        return terms.stream()
+                .map(contract -> share(contract.basePay(), contract)
+                        .multiply(BigDecimal.valueOf(payable(first(contract), last(contract))))
+                        .divide(whole, 2, RoundingMode.HALF_UP))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public List<SlipCalculator.Line> lines() {

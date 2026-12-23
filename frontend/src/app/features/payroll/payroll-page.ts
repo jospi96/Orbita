@@ -3,10 +3,11 @@ import { AgreementRulesSection } from './sections/agreement-rules-section';
 import { CompanySection } from './sections/company-section';
 import { LocalTaxesSection } from './sections/local-taxes-section';
 import { PayItemsSection } from './sections/pay-items-section';
+import { PensionSection } from './sections/pension-section';
 import { SlipsSection } from './sections/slips-section';
 import { TaxRulesSection } from './sections/tax-rules-section';
 
-type Tab = 'cedolini' | 'voci' | 'regole' | 'contratti' | 'addizionali' | 'azienda';
+type Tab = 'cedolini' | 'voci' | 'regole' | 'contratti' | 'addizionali' | 'fondi' | 'azienda';
 
 /** Cedolini del mese e regole con cui si calcolano. */
 @Component({
@@ -17,6 +18,7 @@ type Tab = 'cedolini' | 'voci' | 'regole' | 'contratti' | 'addizionali' | 'azien
     TaxRulesSection,
     AgreementRulesSection,
     LocalTaxesSection,
+    PensionSection,
     CompanySection,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,6 +55,9 @@ type Tab = 'cedolini' | 'voci' | 'regole' | 'contratti' | 'addizionali' | 'azien
         @case ('addizionali') {
           <app-local-taxes-section />
         }
+        @case ('fondi') {
+          <app-pension-section />
+        }
         @case ('azienda') {
           <app-company-section />
         }
@@ -67,6 +72,7 @@ export class PayrollPage {
     { id: 'regole', label: 'Imposte e contributi' },
     { id: 'contratti', label: 'Regole dei contratti' },
     { id: 'addizionali', label: 'Addizionali' },
+    { id: 'fondi', label: 'Fondi pensione' },
     { id: 'azienda', label: 'Azienda e avvio' },
   ];
   protected readonly tab = signal<Tab>('cedolini');

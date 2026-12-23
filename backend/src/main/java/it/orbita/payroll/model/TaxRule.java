@@ -44,7 +44,11 @@ public enum TaxRule {
     SEVERANCE_DIVISOR("Divisore del TFR", RuleUnit.NUMBER, "13.5"),
     SEVERANCE_CONTRIBUTION("Contributo tolto dal TFR, sull'imponibile previdenziale", RuleUnit.PERCENT, "0.5"),
     SEVERANCE_REVALUATION("Rivalutazione annua del TFR (1,5% più il 75% dell'inflazione)", RuleUnit.PERCENT, "1.5"),
-    SEVERANCE_REVALUATION_TAX("Imposta sulla rivalutazione del TFR", RuleUnit.PERCENT, "17");
+    SEVERANCE_REVALUATION_TAX("Imposta sulla rivalutazione del TFR", RuleUnit.PERCENT, "17"),
+
+    PENSION_LIMIT("Fondo pensione: contributi non tassati all'anno, senza TFR", RuleUnit.EURO, "5300"),
+    PENSION_SOLIDARITY_PERCENT(
+            "Fondo pensione: contributo di solidarietà dell'azienda sulla sua quota", RuleUnit.PERCENT, "10");
 
     private final String label;
     private final RuleUnit unit;

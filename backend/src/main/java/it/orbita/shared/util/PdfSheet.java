@@ -30,6 +30,14 @@ public final class PdfSheet {
     private static final float BOTTOM = 70;
     private static final float ROW = 14;
 
+    /** Righe, testi ed etichette dentro i riquadri. */
+    private static final float LINE = 13;
+
+    private static final float SMALL = 8;
+    private static final float LABEL = 6;
+    private static final float PAD = 4;
+    private static final float SHADE = 0.9f;
+
     private final PDDocument pdf;
     private PDPageContentStream page;
     private float y;
@@ -104,6 +112,11 @@ public final class PdfSheet {
         y -= rows * ROW;
     }
 
+    /** Lascia uno stacco piccolo, in punti. */
+    public void gap(float points) {
+        y -= points;
+    }
+
     /** Vero se nella pagina restano almeno queste righe. */
     public boolean fits(int rows) {
         return y - rows * ROW >= BOTTOM;
@@ -115,6 +128,148 @@ public final class PdfSheet {
         page.moveTo(MARGIN, y);
         page.lineTo(RIGHT, y);
         page.stroke();
+    }
+
+    // --- riquadri ------------------------------------------------------------------------------
+
+    /**
+     * Riquadro con un'etichetta piccola sopra il valore.
+     *
+     * @param weight larghezza in proporzione agli altri della riga
+     * @param strong vero per i valori da far risaltare
+     */
+    public record Cell(String label, String value, float weight, boolean strong) {
+
+        public static Cell of(String label, @Nullable String value, float weight) {
+            return new Cell(label, value == null ? "" : value, weight, false);
+        }
+
+        public static Cell strong(String label, String value, float weight) {
+            return new Cell(label, value, weight, true);
+        }
+    }
+
+    /** Riga di riquadri a tutta larghezza. */
+    public void cells(float height, Cell... cells) throws IOException {
+        room(height);
+        float total = 0;
+        for (Cell cell : cells) {
+            total += cell.weight();
+        }
+        float x = MARGIN;
+        for (Cell cell : cells) {
+            float width = (RIGHT - MARGIN) * cell.weight() / total;
+            box(x, width, height, false);
+            put(cell.label(), x + PAD, y - LABEL - 2, REGULAR, LABEL);
+            PDFont font = cell.strong() ? BOLD : REGULAR;
+            float size = cell.strong() ? TEXT + 2 : TEXT;
+            Fitted value = fit(cell.value(), width - 2 * PAD, font, size);
+            put(value.text(), x + PAD, y - height + PAD + 1, font, value.size());
+            x += width;
+        }
+        y -= height;
+    }
+
+    /** Titolo di una parte del documento, su fondo grigio. */
+    public void band(String title) throws IOException {
+        room(LINE);
+        box(MARGIN, RIGHT - MARGIN, LINE, true);
+        put(title, MARGIN + PAD, y - LINE + PAD, BOLD, SMALL);
+        y -= LINE;
+    }
+
+    /**
+     * Tabella con le colonne separate da righe verticali; la prima e' allineata a sinistra.
+     *
+     * @param weights larghezze in proporzione
+     * @param minRows righe da lasciare comunque, anche vuote
+     */
+    public void grid(float[] weights, List<String> headers, List<List<String>> rows, int minRows) throws IOException {
+        room(3 * LINE);
+        gridRow(weights, headers, true);
+        float top = y;
+        for (List<String> row : rows) {
+            if (y - LINE < BOTTOM) {
+                frame(weights, top);
+                newPage();
+                gridRow(weights, headers, true);
+                top = y;
+            }
+            gridRow(weights, row, false);
+        }
+        y = Math.max(BOTTOM, Math.min(y, top - minRows * LINE));
+        frame(weights, top);
+    }
+
+    private void gridRow(float[] weights, List<String> values, boolean header) throws IOException {
+        float x = MARGIN;
+        PDFont font = header ? BOLD : REGULAR;
+        for (int i = 0; i < weights.length; i++) {
+            float width = columnWidth(weights, i);
+            if (header) {
+                box(x, width, LINE, true);
+            }
+            Fitted value = fit(values.get(i), width - 2 * PAD, font, SMALL);
+            float left = i == 0 ? x + PAD : x + width - PAD - width(value.text(), font, value.size());
+            put(value.text(), left, y - LINE + PAD, font, value.size());
+            x += width;
+        }
+        y -= LINE;
+    }
+
+    /** Bordi delle colonne, da un punto della pagina fino a quello attuale. */
+    private void frame(float[] weights, float top) throws IOException {
+        float bottom = y;
+        y = top;
+        float x = MARGIN;
+        for (int i = 0; i < weights.length; i++) {
+            float width = columnWidth(weights, i);
+            box(x, width, top - bottom, false);
+            x += width;
+        }
+        y = bottom;
+    }
+
+    private static float columnWidth(float[] weights, int column) {
+        float total = 0;
+        for (float weight : weights) {
+            total += weight;
+        }
+        return (RIGHT - MARGIN) * weights[column] / total;
+    }
+
+    /** Pagina nuova se l'altezza non ci sta. */
+    private void room(float height) throws IOException {
+        if (y - height < BOTTOM) {
+            newPage();
+        }
+    }
+
+    private void box(float x, float width, float height, boolean shaded) throws IOException {
+        if (shaded) {
+            page.setNonStrokingColor(SHADE);
+            page.addRect(x, y - height, width, height);
+            page.fill();
+            page.setNonStrokingColor(0f);
+        }
+        page.setLineWidth(0.5f);
+        page.addRect(x, y - height, width, height);
+        page.stroke();
+    }
+
+    private record Fitted(String text, float size) {}
+
+    /** Rimpicciolisce il testo finche' sta nella larghezza; se non basta lo taglia. */
+    private static Fitted fit(String text, float maxWidth, PDFont font, float size) throws IOException {
+        String clean = LatinText.clean(text);
+        float smaller = size;
+        while (smaller > LABEL && width(clean, font, smaller) > maxWidth) {
+            smaller -= 0.5f;
+        }
+        while (clean.length() > 1 && width(clean, font, smaller) > maxWidth) {
+            clean = clean.substring(0, clean.length() - 1);
+        }
+        return new Fitted(clean, smaller);
     }
 
     // --- testo ---------------------------------------------------------------------------------
@@ -173,9 +328,13 @@ public final class PdfSheet {
     }
 
     private void write(String text, float x, PDFont font, float size) throws IOException {
+        put(LatinText.clean(text), x, y, font, size);
+    }
+
+    private void put(String text, float x, float baseline, PDFont font, float size) throws IOException {
         page.beginText();
         page.setFont(font, size);
-        page.newLineAtOffset(x, y);
+        page.newLineAtOffset(x, baseline);
         page.showText(LatinText.clean(text));
         page.endText();
     }

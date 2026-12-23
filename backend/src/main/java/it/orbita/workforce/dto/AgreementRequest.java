@@ -40,4 +40,5 @@ public record AgreementRequest(
 
         @Nullable LocalDate expiresOn,
         @Nullable @Size(max = 1000) String notes,
-        @NotEmpty @Size(max = 500) List<@Valid @NotNull AgreementMinimumDto> minimums) {}
+        @NotEmpty @Size(max = 500) List<@Valid @NotNull AgreementMinimumDto> minimums,
+        @Nullable @Valid SeniorityRuleDto seniority) {}

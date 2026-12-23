@@ -10,6 +10,21 @@
       "permitHours": 104,
       "expiresOn": "2028-06-30",
       "notes": "Importi raccolti da siti di settore a dicembre 2026: confrontali con il testo ufficiale.",
+      "seniority": {
+        "everyMonths": 24,
+        "maxSteps": 5,
+        "amounts": [
+          { "level": "D1", "amount": 21.59 },
+          { "level": "D2", "amount": 25.05 },
+          { "level": "C1", "amount": 25.05 },
+          { "level": "C2", "amount": 26.75 },
+          { "level": "C3", "amount": 29.64 },
+          { "level": "B1", "amount": 32.43 },
+          { "level": "B2", "amount": 36.41 },
+          { "level": "B3", "amount": 40.96 },
+          { "level": "A1", "amount": 40.96 }
+        ]
+      },
       "minimums": [
         { "level": "D1", "validFrom": "2026-06-01", "amount": 1784.94 },
         { "level": "D1", "validFrom": "2027-06-01", "amount": 1833.02 },
@@ -52,6 +67,20 @@
       "permitHours": 104,
       "expiresOn": "2027-03-31",
       "notes": "Importi raccolti da siti di settore a dicembre 2026: confrontali con il testo ufficiale. I permessi sono pieni e per aziende con più di 15 dipendenti: fino a 15 sono 88 ore. I minimi comprendono contingenza e terzo elemento, e per i quadri l'indennità di funzione.",
+      "seniority": {
+        "everyMonths": 36,
+        "maxSteps": 10,
+        "amounts": [
+          { "level": "Quadri", "amount": 25.46 },
+          { "level": "I", "amount": 24.84 },
+          { "level": "II", "amount": 22.83 },
+          { "level": "III", "amount": 21.95 },
+          { "level": "IV", "amount": 20.66 },
+          { "level": "V", "amount": 20.30 },
+          { "level": "VI", "amount": 19.73 },
+          { "level": "VII", "amount": 19.47 }
+        ]
+      },
       "minimums": [
         { "level": "Quadri", "validFrom": "2026-11-01", "amount": 3047.05 },
         { "level": "Quadri", "validFrom": "2027-02-01", "amount": 3116.49 },
@@ -83,6 +112,16 @@
       "permitHours": 48,
       "expiresOn": "2026-12-31",
       "notes": "Importi raccolti da siti di settore a dicembre 2026: confrontali con il testo ufficiale. I permessi sono 16 ore di riduzione dell'orario più 32 di ex festività. Dopo cinque anni di anzianità spettano 176 ore di ferie: si scrivono nel saldo della persona.",
+      "seniority": {
+        "everyMonths": 24,
+        "maxSteps": 5,
+        "amounts": [
+          { "level": "1", "amount": 9.30 },
+          { "level": "2", "amount": 8.26 },
+          { "level": "3", "amount": 7.75 },
+          { "level": "4", "amount": 7.23 }
+        ]
+      },
       "minimums": [
         { "level": "1", "validFrom": "2026-10-01", "amount": 1722.76 },
         { "level": "2", "validFrom": "2026-10-01", "amount": 1573.78 },

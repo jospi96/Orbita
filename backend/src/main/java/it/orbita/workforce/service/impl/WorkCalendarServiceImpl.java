@@ -99,11 +99,17 @@ class WorkCalendarServiceImpl {
 
         /** Ore di lavoro coperte dall'assenza da un certo giorno in poi. */
         BigDecimal absenceSince(Leave absence, @Nullable LocalDate from) {
+            return absenceBetween(absence, from, absence.getEndsOn());
+        }
+
+        /** Ore di lavoro coperte dall'assenza in un periodo, estremi compresi. */
+        BigDecimal absenceBetween(Leave absence, @Nullable LocalDate from, LocalDate to) {
             LocalDate start = from == null || from.isBefore(absence.getStartsOn()) ? absence.getStartsOn() : from;
-            if (start.isAfter(absence.getEndsOn())) {
+            LocalDate end = to.isBefore(absence.getEndsOn()) ? to : absence.getEndsOn();
+            if (start.isAfter(end)) {
                 return BigDecimal.ZERO;
             }
-            return start.datesUntil(absence.getEndsOn().plusDays(1))
+            return start.datesUntil(end.plusDays(1))
                     .map(day -> absenceOn(absence, day))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
         }

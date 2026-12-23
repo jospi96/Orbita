@@ -57,6 +57,10 @@ public class YearOpening extends TenantScopedEntity {
     @Column(name = "severance_fund", nullable = false, precision = 12, scale = 2)
     private BigDecimal severanceFund = BigDecimal.ZERO;
 
+    /** Contributi al fondo pensione, della persona e dell'azienda, senza TFR. */
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal pension = BigDecimal.ZERO;
+
     protected YearOpening() {}
 
     public YearOpening(UUID employeeId, int year) {
@@ -75,6 +79,7 @@ public class YearOpening extends TenantScopedEntity {
         severance = past.severance();
         days = past.days();
         severanceFund = fund;
+        pension = past.pension();
     }
 
     public UUID getEmployeeId() {
@@ -95,6 +100,15 @@ public class YearOpening extends TenantScopedEntity {
 
     public YearPosition position() {
         return new YearPosition(
-                contributionBase, extraContribution, taxable, taxPaid, exemptSum, bonus, severance, days);
+                contributionBase,
+                extraContribution,
+                taxable,
+                taxPaid,
+                exemptSum,
+                bonus,
+                severance,
+                days,
+                pension,
+                BigDecimal.ZERO);
     }
 }

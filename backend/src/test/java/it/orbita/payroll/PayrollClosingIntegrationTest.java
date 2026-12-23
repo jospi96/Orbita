@@ -3,6 +3,8 @@ package it.orbita.payroll;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -24,6 +26,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import it.orbita.identity.dto.CreateUserRequest;
 import it.orbita.identity.model.SystemRole;
@@ -44,6 +47,7 @@ import it.orbita.workforce.service.EmployeeService;
 import it.orbita.workforce.service.PayService;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -202,6 +206,63 @@ class PayrollClosingIntegrationTest {
         assertThat(new String(file, 0, 2, StandardCharsets.US_ASCII)).isEqualTo("PK");
     }
 
+    @Test
+    void thePensionFundGetsItsStatement() throws Exception {
+        String pension = API + "/pension";
+        JsonNode template =
+                read(call(get(pension + "/fund-templates"), payroll, null)).get(0);
+        String fund = read(call(post(pension + "/funds"), payroll, template).andExpect(status().isCreated()))
+                .get("id")
+                .asString();
+        ObjectNode profile = (ObjectNode) read(call(get(API + "/profiles/{id}/2026", ada), payroll, null));
+        profile.set(
+                "pension",
+                json.valueToTree(Map.of(
+                        "fundId",
+                        fund,
+                        "from",
+                        "2026-01-01",
+                        "automatic",
+                        false,
+                        "employeePercent",
+                        1.2,
+                        "companyPercent",
+                        2,
+                        "severancePercent",
+                        100)));
+        call(put(API + "/profiles/{id}/2026", ada), payroll, profile).andExpect(status().isOk());
+        call(delete(pension + "/funds/{id}", fund), payroll, null).andExpect(status().isConflict());
+        call(get(JANUARY + "/slips/{id}", ada), payroll, null)
+                .andExpect(jsonPath("$.pension.employee").value(30.00))
+                .andExpect(jsonPath("$.pension.severance").value(172.69))
+                .andExpect(jsonPath("$.details.year.severance").value(0.0))
+                .andExpect(jsonPath("$.details.year.pension").value(80.0));
+
+        String quarter = pension + "/reports/" + fund + "/2026-01-01";
+        call(post(JANUARY + "/close"), payroll, null).andExpect(status().isOk());
+        call(post(quarter + "/sent"), payroll, null).andExpect(status().isConflict());
+        for (String month : List.of("2026-02-01", "2026-03-01")) {
+            call(post(API + "/months/" + month + "/close"), payroll, null).andExpect(status().isOk());
+        }
+        call(post(quarter + "/sent"), payroll, null).andExpect(status().isOk());
+        call(get(pension + "/reports?year=2026"), payroll, null)
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].label").value("1° trimestre 2026"))
+                .andExpect(jsonPath("$[0].total").value(758.07))
+                .andExpect(jsonPath("$[0].sentTotal").value(758.07))
+                .andExpect(jsonPath("$[0].dueOn").value("2026-04-20"));
+        String file = call(get(quarter + "/file?format=CSV"), payroll, null)
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+        assertThat(file).contains("Ada Prova", "758,07");
+        call(delete(quarter + "/sent"), payroll, null)
+                .andExpect(jsonPath("$.sentOn").value((Object) null));
+        assertThat(text(API + "/months/2026-03-01/slips/" + ada + "/pdf", payroll))
+                .contains("Previdenza complementare", "TFR al fondo");
+    }
+
     // --- supporto ------------------------------------------------------------------------------
 
     private static PayrollSettingsDto settings(@Nullable String name, @Nullable String taxCode) {
@@ -217,6 +278,7 @@ class PayrollClosingIntegrationTest {
                 agreement.minimums().getFirst().level(),
                 null,
                 new BigDecimal(basePay),
+                null,
                 null,
                 null,
                 null);
